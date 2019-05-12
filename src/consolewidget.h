@@ -1,0 +1,30 @@
+#ifndef CONSOLEWIDGET_H
+#define CONSOLEWIDGET_H
+
+#include <QWidget>
+#include <QFrame>
+#include <QPixmap>
+
+#include "preview/topview.h"
+#include "preview/bottomview.h"
+#include "preview/bottomwidget.h"
+
+class ConsoleWidget : public QFrame {
+    Q_OBJECT
+
+    public:
+        explicit ConsoleWidget(QWidget *parent = 0);
+        ~ConsoleWidget();
+
+    protected:
+        void paintEvent(QPaintEvent *event);
+
+    private:
+        QWidget *_widget;
+        TopView *_topview;
+        BottomView *_bottomview;
+        BottomWidget *_bottomwidget;
+        QPixmap _pixmap;
+};
+
+#endif // CONSOLEWIDGET_H

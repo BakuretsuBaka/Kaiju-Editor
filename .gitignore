@@ -1,0 +1,7 @@
+*.o
+kame-editor
+*.moc
+moc_*
+qrc_*
+**/*~
+.qmake.stash

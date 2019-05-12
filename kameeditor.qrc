@@ -1,0 +1,16 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/">
+    <file>resources/skins/3ds/frame.png</file>
+
+    <file>resources/shaders/tileFragmentShader.fsh</file>
+    <file>resources/shaders/textureFragmentShader.fsh</file>
+    <file>resources/shaders/topVertexShader.vsh</file>
+
+    <file>resources/defaults/topExt.png</file>
+
+    <file>resources/preview/battery.png</file>
+    <file>resources/preview/bottom-icons.png</file>
+
+    <file>resources/fonts/NimbusSans-Regular.otf</file>
+</qresource>
+</RCC>

@@ -1,0 +1,28 @@
+#ifndef KAMEWIDGET_H
+#define KAMEWIDGET_H
+
+#include <QMainWindow>
+#include <QPixmap>
+
+#include "consolewidget.h"
+
+class KameWidget : public QMainWindow {
+    public:
+        KameWidget(QWidget * parent);
+        ~KameWidget();
+        void createDockWidgets();
+
+        virtual void paintEvent(QPaintEvent * e);
+
+    protected:
+        void mouseMoveEvent(QMouseEvent *event) override;
+        void mousePressEvent(QMouseEvent *event) override;
+        void resizeEvent(QResizeEvent *event) override;
+
+    private:
+        ConsoleWidget *_consoleWidget;
+        QPixmap _pixmap;
+        QPoint _dragPosition;
+};
+
+#endif // KAMEWIDGET_H

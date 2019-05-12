@@ -1,0 +1,388 @@
+#include <QOpenGLFunctions>
+#include <QOpenGLContext>
+#include <QTimer>
+#include <QDateTime>
+#include <QPainter>
+#include <QPainterPath>
+#include <QDebug>
+
+#include "topview.h"
+#include "preview.h"
+
+// 410 / 64
+const GLfloat TopView::TILE_X = 6.40625;
+// 240 / 64
+const GLfloat TopView::TILE_Y = 3.75;
+
+TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
+    QSurfaceFormat fmt;
+    fmt.setDepthBufferSize(24);
+
+    fmt.setSwapInterval(1);
+    fmt.setSamples(8);
+    fmt.setVersion(3, 3);
+    fmt.setProfile(QSurfaceFormat::CoreProfile);
+    fmt.setAlphaBufferSize(8);
+    setFormat(fmt);
+}
+
+TopView::~TopView() {
+    cleanup();
+}
+
+QSize TopView::sizeHint() const {
+    return QSize(Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
+}
+
+void TopView::initializeGL() {
+    connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &TopView::cleanup);
+
+    _battery = new QImage(":/resources/preview/battery.png");
+
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glClearColor(235.0 / 255.0, 235.0 / 255.0, 240.0 / 255.0, 1);
+
+    _color = QColor(Qt::white);
+    _textcolor = QColor("#484C4F");
+
+    _shader = new QOpenGLShaderProgram;
+    _shader->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/resources/shaders/topVertexShader.vsh");
+    // Solid color texture is the default
+    _shader->addShaderFromSourceFile(QOpenGLShader::Fragment, ":/resources/shaders/tileFragmentShader.fsh");
+    _shader->link();
+
+    GLfloat w = 1.0f;
+    GLfloat h = GLfloat(Preview::TOP_SCREEN_HEIGHT) / GLfloat(Preview::TOP_SCREEN_WIDTH);
+
+    _vertices << -0.5 * w << 0.5 * h << -2
+        << -0.5 * w << -0.5 * h << -2
+        << 0.5 * w << -0.5 * h << -2
+        << 0.5 * w << -0.5 * h << -2
+        << 0.5 * w << 0.5 * h << -2
+        << -0.5 * w << 0.5 * h << -2;
+
+    _uv << QVector2D(0, TopView::TILE_Y) << QVector2D(0, 0) << QVector2D(TopView::TILE_X, 0) << QVector2D(TopView::TILE_X, 0) << QVector2D(TopView::TILE_X, TopView::TILE_Y) << QVector2D(0, TopView::TILE_Y);
+
+    _shader->bind();
+
+    _colorid = _shader->uniformLocation("color");
+    _timeid = _shader->uniformLocation("time");
+
+    _vbo.create();
+    _vbo.bind();
+    _vbo.allocate(_vertices.constData(), 18 * sizeof(GLfloat));
+
+    _tvbo.create();
+    _tvbo.bind();
+    _tvbo.allocate(_uv.constData(), 12 * sizeof(GLfloat));
+
+    _vao.create();
+    QOpenGLVertexArrayObject::Binder vaoBinder(&_vao);
+
+    QOpenGLFunctions *f = QOpenGLContext::currentContext()->functions();
+    f->glEnableVertexAttribArray(0);
+    f->glBindBuffer(GL_ARRAY_BUFFER, _vbo.bufferId());
+    f->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+    f->glEnableVertexAttribArray(1);
+    f->glBindBuffer(GL_ARRAY_BUFFER, _tvbo.bufferId());
+    f->glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+
+    _vbo.release();
+    _tvbo.release();
+
+    _shader->release();
+
+    // Tiling animation and texture
+    _texture = new QOpenGLTexture(QImage(QString(":/resources/defaults/topExt.png")).mirrored());
+
+    _timer = new QTimer(this);
+    connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
+    _timer->setInterval(0);
+    _timer->start();
+}
+
+void TopView::resizeGL(int width, int height) {
+    if (height == 0) {
+        height = 1;
+    }
+
+    GLfloat h = GLfloat(Preview::TOP_SCREEN_HEIGHT) / GLfloat(Preview::TOP_SCREEN_WIDTH);
+
+    _pMatrix.setToIdentity();
+    _pMatrix.ortho(-0.5f, 0.5f, -0.5f * h, 0.5f * h, -3.0f, 1000.0f);
+
+    glViewport(0, 0, Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
+}
+
+void TopView::paintGL() {
+    makeCurrent();
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glClearColor(235.0 / 255.0, 235.0 / 255.0, 240.0 / 255.0, 1);
+    glColorMask(1, 1, 1, 0);
+
+    QMatrix4x4 mMatrix;
+    QMatrix4x4 vMatrix;
+
+    QOpenGLVertexArrayObject::Binder vaoBinder(&_vao);
+
+    _shader->bind();
+
+    _shader->setUniformValue("mvpMatrix", _pMatrix * vMatrix * mMatrix);
+
+    _shader->setUniformValue(_colorid, _color);
+
+    QDateTime date = QDateTime::currentDateTime();
+    GLfloat timeDelta = ((date.time().minute() % 4) * 60 + date.time().second()) * 1000 + date.time().msec();
+    _shader->setUniformValue(_timeid, timeDelta);
+
+    _texture->bind();
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    _shader->release();
+
+    glDisable(GL_CULL_FACE);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND);
+
+    QPainter p(this);
+    drawForeground(&p);
+    p.end();
+    doneCurrent();
+}
+
+void TopView::drawButtons(QPainter *p, int offsetY) {
+    QPainterPath path;
+
+    int buttonOffset = offsetY - 23;
+
+    // Draw button faces
+    path.moveTo(0, 23 + buttonOffset);
+    path.lineTo(0, buttonOffset);
+    path.lineTo(76, buttonOffset);
+    path.quadTo(88, buttonOffset, 90, 10 + buttonOffset);
+    path.lineTo(92, 23 + buttonOffset);
+    path.moveTo(200, 23 + buttonOffset);
+    path.moveTo(320, 23 + buttonOffset);
+    path.lineTo(323, 10 + buttonOffset);
+    path.quadTo(326, buttonOffset, 334, buttonOffset);
+    path.lineTo(412, buttonOffset);
+    path.lineTo(412, 23 + buttonOffset);
+    path.moveTo(0, 23 + buttonOffset);
+
+    p->setPen(QColor("#33484C4F"));
+    p->setBrush(QColor("#CCDCDCE2"));
+    p->drawPath(path);
+
+    int cameraOffsetY = buttonOffset + 6;
+    int cameraOffsetX = 16;
+
+    // Draw corner button icons
+    path = QPainterPath();
+
+    // Draw the left icon
+    path.moveTo(9 + cameraOffsetX, 12 + cameraOffsetY);
+    path.lineTo(2 + cameraOffsetX, 12 + cameraOffsetY);
+    path.quadTo(cameraOffsetX, 12 + cameraOffsetY, cameraOffsetX, 10 + cameraOffsetY);
+    path.lineTo(cameraOffsetX, 2 + cameraOffsetY);
+    path.quadTo(cameraOffsetX, cameraOffsetY, 2 + cameraOffsetX, cameraOffsetY);
+    path.lineTo(15 + cameraOffsetX, cameraOffsetY);
+    path.quadTo(17 + cameraOffsetX, cameraOffsetY, 17 + cameraOffsetX, 2 + cameraOffsetY);
+
+    QPen pen;
+    pen.setColor(_textcolor);
+    pen.setWidth(2);
+
+    p->setPen(pen);
+    p->setBrush(QColor(Qt::transparent));
+    p->drawPath(path);
+
+    path = QPainterPath();
+
+    path.addRoundedRect(14 + cameraOffsetX, 4 + cameraOffsetY, 6, 4, 3, 3);
+
+    p->setPen(QColor(Qt::transparent));
+    p->setBrush(_textcolor);
+    p->drawPath(path);
+
+    path = QPainterPath();
+
+    QPainterPath camera;
+
+    camera.addRoundedRect(11 + cameraOffsetX, 6 + cameraOffsetY, 12, 8, 1.5, 1.5);
+
+    QPainterPath cameraHole;
+    cameraHole.addEllipse(15.25 + cameraOffsetX, 8 + cameraOffsetY, 3.5, 3.5);
+
+    path = camera.subtracted(cameraHole);
+
+    p->drawPath(path);
+
+    path = QPainterPath();
+
+    path.addEllipse(36 + cameraOffsetX, cameraOffsetY - 1, 14, 14);
+
+    QFont font = QFont("Nimbus Sans", 7);
+
+    path.addText(40 + cameraOffsetX, 9.5 + cameraOffsetY, font, "Y");
+
+    p->setBrush(QColor(Qt::transparent));
+    p->setPen(pen);
+    p->drawPath(path);
+
+    // Draw the right icon
+    path = QPainterPath();
+
+    cameraOffsetX = 334;
+
+    path.addRoundedRect(4 + cameraOffsetX, cameraOffsetY, 8, 4, 3, 3);
+
+    p->setBrush(_textcolor);
+    p->setPen(QColor(Qt::transparent));
+    p->drawPath(path);
+
+    camera = QPainterPath();
+    camera.addRoundedRect(cameraOffsetX, 2 + cameraOffsetY, 16, 12, 1.5, 1.5);
+
+    cameraHole = QPainterPath();
+    cameraHole.addEllipse(5 + cameraOffsetX, 4.5 + cameraOffsetY, 6, 6);
+
+    path = camera.subtracted(cameraHole);
+
+    p->drawPath(path);
+
+    path = QPainterPath();
+
+    path.moveTo(22 + cameraOffsetX, 13 + cameraOffsetY);
+    path.quadTo(24 + cameraOffsetX, cameraOffsetY, 25 + cameraOffsetX, cameraOffsetY);
+    path.lineTo(38 + cameraOffsetX, cameraOffsetY);
+    path.quadTo(37 + cameraOffsetX, 2 + cameraOffsetY, 35 + cameraOffsetX, 13 + cameraOffsetY);
+    path.lineTo(22 + cameraOffsetX, 13 + cameraOffsetY);
+
+    path.moveTo(70 + cameraOffsetX, 13 + cameraOffsetY);
+    path.quadTo(68 + cameraOffsetX, cameraOffsetY, 67 + cameraOffsetX, cameraOffsetY);
+    path.lineTo(54 + cameraOffsetX, cameraOffsetY);
+    path.quadTo(55 + cameraOffsetX, 2 + cameraOffsetY, 57 + cameraOffsetX, 13 + cameraOffsetY);
+    path.lineTo(70 + cameraOffsetX, 13 + cameraOffsetY);
+    
+    font.setPointSize(8);
+    path.addText(26.5 + cameraOffsetX, 10.5 + cameraOffsetY, font, "L");
+    path.addText(43 + cameraOffsetX, 9.5 + cameraOffsetY, font, "+");
+    path.addText(58.5 + cameraOffsetX, 10.5 + cameraOffsetY, font, "R");
+
+    p->setBrush(QColor(Qt::transparent));
+    p->setPen(pen);
+    p->drawPath(path);
+}
+
+void TopView::drawStatus(QPainter *p) {
+    p->drawImage(378, -6, *_battery);
+
+    QPainterPath path;
+
+    // Draw wifi icons
+    path.addRect(3, 8, 3, 10);
+    path.addRect(7, 13, 5, 5);
+    path.addRect(12, 8, 5, 10);
+    path.addRect(17, 3, 5, 15);
+    path.addEllipse(1.5, 2, 6, 6);
+
+    QRect internetRect = QRect(24, 2, 110, 17);
+    path.addRoundedRect(internetRect, 4, 4);
+
+    QLinearGradient gradient(QPointF(0, 0), QPointF(0, 17));
+    gradient.setColorAt(0, QColor("#31AADF"));
+    gradient.setColorAt(0.5, QColor("#59C3F3"));
+    gradient.setColorAt(0.51, QColor("#31AADF"));
+    gradient.setColorAt(1, QColor("#59C3F3"));
+
+    p->setBrush(gradient);
+    p->setPen(QColor(Qt::white));
+    p->drawPath(path);
+
+    QFont font = QFont("Nimbus Sans", 10);
+
+    p->setBrush(QColor(Qt::transparent));
+    p->setFont(font);
+    p->drawText(internetRect, Qt::AlignCenter, tr("Internet"));
+
+    // Draw coin icon
+    gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 18));
+    gradient.setColorAt(0, QColor("#B4AD03"));
+    gradient.setColorAt(1, QColor("#AA7900"));
+
+    p->setBrush(gradient);
+    p->drawEllipse(145, 2, 17, 17);
+
+    p->setBrush(QColor(Qt::transparent));
+    p->drawEllipse(147, 4, 13, 13);
+
+    QPainterPath frame = QPainterPath();
+
+    frame.addRoundedRect(149.5, 6.5, 8, 8, 1, 1);
+
+    QPainterPath screens = QPainterPath();
+    screens.addRect(151.5, 7.5, 4, 2);
+    screens.addRect(151.75, 11.5, 3.5, 2);
+
+    path = frame.subtracted(screens);
+
+    p->setBrush(QColor(Qt::white));
+    p->setPen(QColor(Qt::transparent));
+    p->drawPath(path);
+
+    // Draw text
+    font.setPointSize(11);
+    font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
+
+    path = QPainterPath();
+    path.addText(166, 16, font, "300");
+
+    QLocale locale;
+    QString dateTime = locale.toString(QDateTime::currentDateTime(), "d/MM (ddd) HH:mm");
+
+    QFontMetrics dateMetrics(font);
+
+    int dateWidth = dateMetrics.width(dateTime);
+
+    path.addText(370 - dateWidth, 16, font, dateTime);
+
+    QPen pen(QColor(Qt::white));
+    pen.setWidth(2);
+    QBrush brush(QColor("#343434"));
+
+    p->strokePath(path, pen);
+    p->fillPath(path, brush);
+}
+
+void TopView::drawForeground(QPainter *p) {
+    p->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+
+    int offsetY = Preview::TOP_SCREEN_HEIGHT;
+    drawButtons(p, offsetY);
+    drawStatus(p);
+}
+
+void TopView::cleanup() {
+    if (_shader == nullptr) {
+        return;
+    }
+
+    makeCurrent();
+    _vbo.destroy();
+    _tvbo.destroy();
+    delete _timer;
+    delete _battery;
+    delete _texture;
+    delete _shader;
+    _shader = 0;
+    doneCurrent();
+}
