@@ -99,6 +99,8 @@ void TopView::initializeGL() {
     // Tiling animation and texture
     _texture = new QOpenGLTexture(QImage(QString(":/resources/defaults/topExt.png")).mirrored());
 
+    // Only enable this when needed (ie, when using solid color textures)
+    // TODO - disable this when application loses focus
     _timer = new QTimer(this);
     connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
     _timer->setInterval(0);
@@ -298,7 +300,7 @@ void TopView::drawStatus(QPainter *p) {
     QRect internetRect = QRect(24, 2, 110, 17);
     path.addRoundedRect(internetRect, 4, 4);
 
-    QLinearGradient gradient(QPointF(0, 0), QPointF(0, 17));
+    QLinearGradient gradient(QPointF(0, 2), QPointF(0, 19));
     gradient.setColorAt(0, QColor("#31AADF"));
     gradient.setColorAt(0.5, QColor("#59C3F3"));
     gradient.setColorAt(0.51, QColor("#31AADF"));
@@ -315,7 +317,7 @@ void TopView::drawStatus(QPainter *p) {
     p->drawText(internetRect, Qt::AlignCenter, tr("Internet"));
 
     // Draw coin icon
-    gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 18));
+    gradient = QLinearGradient(QPointF(0, 2), QPointF(0, 20));
     gradient.setColorAt(0, QColor("#B4AD03"));
     gradient.setColorAt(1, QColor("#AA7900"));
 

@@ -25,11 +25,23 @@ HEADERS += src/kamewidget.h \
            src/preview/preview.h \
            src/preview/topview.h \
            src/preview/bottomview.h \
-           src/preview/bottomwidget.h
+           src/preview/bottomwidget.h \
+           src/preview/fakebutton.h \
+           src/preview/zoomwidget.h \
+           src/preview/zoominbutton.h \
+           src/preview/zoomoutbutton.h \
+           src/preview/openclosewidget.h \
+           src/preview/openbutton.h
 SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
            src/preview/topview.cpp \
            src/preview/bottomview.cpp \
-           src/preview/bottomwidget.cpp
+           src/preview/bottomwidget.cpp \
+           src/preview/fakebutton.cpp \
+           src/preview/zoomwidget.cpp \
+           src/preview/zoominbutton.cpp \
+           src/preview/zoomoutbutton.cpp \
+           src/preview/openclosewidget.cpp \
+           src/preview/openbutton.cpp
 RESOURCES += kameeditor.qrc
