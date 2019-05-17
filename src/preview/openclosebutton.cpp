@@ -1,61 +1,60 @@
 #include <QPainter>
 
-#include "openbutton.h"
+#include "openclosebutton.h"
 #include "preview.h"
 
-OpenButton::OpenButton(QWidget *parent) : QAbstractButton(parent) {
-    _mode = OpenButton::Mode::SINGLE;
+OpenCloseButton::OpenCloseButton(QWidget *parent) : QAbstractButton(parent) {
+    _mode = OpenCloseButton::Mode::SINGLE;
     _isclose = false;
 }
 
-OpenButton::~OpenButton() {
+OpenCloseButton::~OpenCloseButton() {
 
 }
 
-OpenButton::Mode OpenButton::mode() {
+OpenCloseButton::Mode OpenCloseButton::mode() {
     return _mode;
 }
 
-void OpenButton::setMode(OpenButton::Mode mode) {
+void OpenCloseButton::setMode(OpenCloseButton::Mode mode) {
     _mode = mode;
 }
 
-QString OpenButton::text() {
+QString OpenCloseButton::text() {
     return _text;
 }
 
-void OpenButton::setText(QString value) {
+void OpenCloseButton::setText(QString value) {
     _text = value;
 
     update();
 }
 
-bool OpenButton::isClose() {
+bool OpenCloseButton::isClose() {
     return _isclose;
 }
 
-void OpenButton::setIsClose(bool value) {
+void OpenCloseButton::setIsClose(bool value) {
     _isclose = value;
 }
 
-void OpenButton::paintEvent(QPaintEvent *) {
+void OpenCloseButton::paintEvent(QPaintEvent *) {
     QPainter p(this);
 
     p.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
 
-    // SINGLE mode
     QPainterPath path;
 
-    int buttonWidth = Preview::BOTTOM_SCREEN_WIDTH + 2;
+    int buttonWidth = Preview::BOTTOM_SCREEN_WIDTH;
 
     path.addRoundedRect(0, 1, buttonWidth, 36, 10, 10);
 
-    if (_mode == OpenButton::Mode::LEFT) {
+    if (_mode == OpenCloseButton::Mode::LEFT) {
         QPainterPath clip;
         clip.addRect(106, 1, Preview::BOTTOM_SCREEN_WIDTH, 36);
         path = path.subtracted(clip);
         buttonWidth = 106;
-    } else if (_mode == OpenButton::Mode::RIGHT) {
+    } else if (_mode == OpenCloseButton::Mode::RIGHT) {
         QPainterPath clip;
         clip.addRect(0, 1, 106, 36);
         path.translate(-106, 0);
@@ -78,12 +77,16 @@ void OpenButton::paintEvent(QPaintEvent *) {
         p.drawPath(path);
 
         int shadingWidth = buttonWidth;
-        if (_mode == OpenButton::Mode::LEFT) {
+        if (_mode == OpenCloseButton::Mode::LEFT) {
             p.setClipRect(QRect(0, 0, 105, 26));
             shadingWidth = Preview::BOTTOM_SCREEN_WIDTH;
         } 
-        Preview::drawRoundedRectShadow(p, QColor("#E8E5E1"), QRect(0, 2, shadingWidth, 36), 10.0, 3.0);
-        Preview::drawRoundedRectShadow(p, QColor("#E0DCD8"), QRect(0, 5, shadingWidth, 36), 10.0, 13.0);
+        QPointF radius = QPointF(10.0, 10.0);
+        if (_mode == OpenCloseButton::Mode::RIGHT) {
+            radius.setX(0.0);
+        }
+        Preview::drawRoundedRectShadow(p, QColor("#E8E5E1"), QRect(0, 2, shadingWidth, 36), radius, 3.0);
+        Preview::drawRoundedRectShadow(p, QColor("#E0DCD8"), QRect(0, 5, shadingWidth, 36), radius, 13.0);
 
         gradient = QLinearGradient(QPointF(0, 13), QPointF(0, 26));
         gradient.setColorAt(0, QColor("#00C8C4C0"));
@@ -112,19 +115,19 @@ void OpenButton::paintEvent(QPaintEvent *) {
     if (_isclose) {
         path = QPainterPath();
 
-        path.addRoundedRect(12, 6, 15, 15, 3, 3);
+        path.addRoundedRect(12, 7, 15, 15, 3, 3);
 
         QPainterPath slash;
-        slash.moveTo(15, 10);
-        slash.lineTo(23, 17);
-        slash.lineTo(24, 16);
-        slash.lineTo(16, 9);
+        slash.moveTo(15, 11);
+        slash.lineTo(23, 18);
+        slash.lineTo(24, 17);
+        slash.lineTo(16, 10);
 
         QPainterPath backslash;
-        backslash.moveTo(23, 9);
-        backslash.lineTo(15, 16);
-        backslash.lineTo(16, 17);
-        backslash.lineTo(24, 10);
+        backslash.moveTo(23, 10);
+        backslash.lineTo(15, 17);
+        backslash.lineTo(16, 18);
+        backslash.lineTo(24, 11);
 
         QPainterPath cross = slash.united(backslash);
 
@@ -134,6 +137,11 @@ void OpenButton::paintEvent(QPaintEvent *) {
         if (isDown()) {
             p.setBrush(QColor("#FCFBF7"));
         } else {
+            p.setBrush(QColor("#FCFBF7"));
+            p.drawPath(path);
+
+            path.translate(0, -1);
+
             p.setBrush(QColor("#4F4C48"));
         }
         p.drawPath(path);

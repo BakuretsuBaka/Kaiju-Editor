@@ -3,7 +3,7 @@
 
 #include <QFrame>
 
-#include "openbutton.h"
+#include "openclosebutton.h"
 
 class OpenCloseWidget : public QFrame {
     Q_OBJECT
@@ -13,9 +13,9 @@ class OpenCloseWidget : public QFrame {
         ~OpenCloseWidget();
 
     private:
-        OpenButton *_flexbutton;
-        OpenButton *_leftbutton;
-        OpenButton *_closebutton;
+        OpenCloseButton *_flexbutton;
+        OpenCloseButton *_leftbutton;
+        OpenCloseButton *_closebutton;
 };
 
 #endif // OPENCLOSEWIDGET_H

@@ -1,14 +1,14 @@
-#ifndef OPENBUTTON_H
-#define OPENBUTTON_H
+#ifndef OPENCLOSEBUTTON_H
+#define OPENCLOSEBUTTON_H
 
 #include <QAbstractButton>
 
-class OpenButton : public QAbstractButton {
+class OpenCloseButton : public QAbstractButton {
     Q_OBJECT
 
     public:
-        explicit OpenButton(QWidget *parent = 0);
-        ~OpenButton();
+        explicit OpenCloseButton(QWidget *parent = 0);
+        ~OpenCloseButton();
 
         enum class Mode {
             SINGLE,
@@ -16,8 +16,8 @@ class OpenButton : public QAbstractButton {
             RIGHT
         };
 
-        OpenButton::Mode mode();
-        void setMode(OpenButton::Mode mode);
+        OpenCloseButton::Mode mode();
+        void setMode(OpenCloseButton::Mode mode);
 
         QString text();
         void setText(QString value);
@@ -29,9 +29,9 @@ class OpenButton : public QAbstractButton {
         void paintEvent(QPaintEvent *event);
 
     private:
-        OpenButton::Mode _mode;
+        OpenCloseButton::Mode _mode;
         QString _text;
         bool _isclose;
 };
 
-#endif // OPENBUTTON_H
+#endif // OPENCLOSEBUTTON_H
