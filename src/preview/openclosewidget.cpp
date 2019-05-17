@@ -6,7 +6,7 @@ OpenCloseWidget::OpenCloseWidget(QWidget *parent) : QFrame(parent) {
     _leftbutton = new OpenCloseButton(this);
     _closebutton = new OpenCloseButton(this);
 
-    _flexbutton->setGeometry(106, 0, Preview::BOTTOM_SCREEN_WIDTH + 2, 26);
+    _flexbutton->setGeometry(106, 0, Preview::BOTTOM_SCREEN_WIDTH, 26);
     _flexbutton->setText(tr("Start"));
     _flexbutton->setMode(OpenCloseButton::Mode::RIGHT);
 

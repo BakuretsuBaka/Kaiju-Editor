@@ -2,6 +2,7 @@
 #include <QGraphicsDropShadowEffect>
 
 #include "bottomview.h"
+#include "preview.h"
 
 class Texture : public QObject, public QGraphicsPixmapItem {
     Q_OBJECT
@@ -42,8 +43,7 @@ public:
 
 BottomView::BottomView(QWidget *parent) : QGraphicsView(parent) {
     _scene = new QGraphicsScene(parent);
-    // Add extra 2px to make up for missing border
-    _scene->setSceneRect(0, 0, 322, 240);
+    _scene->setSceneRect(0, 0, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
     setScene(_scene);
 

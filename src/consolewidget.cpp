@@ -3,6 +3,7 @@
 #include <QDebug>
 
 #include "consolewidget.h"
+#include "preview/preview.h"
 
 ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _pixmap.load(":/resources/skins/3ds/frame.png");
@@ -16,17 +17,17 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
 
     // TODO - add consolewidget contents
     _topview = new TopView(_widget);
-    _topview->setGeometry(161, 84, 410, 240);
+    _topview->setGeometry(161, 84, Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
     _topview->raise();
 
     _bottomview = new BottomView(_widget);
-    _bottomview->setGeometry(203, 425, 322, 240);
+    _bottomview->setGeometry(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
     _bottomview->raise();
 
     _bottomview->show();
 
     _bottomwidget = new BottomWidget(_widget);
-    _bottomwidget->setGeometry(203, 425, 322, 240);
+    _bottomwidget->setGeometry(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
     QSizeGrip *sizeGrip = new QSizeGrip(_widget);
 
