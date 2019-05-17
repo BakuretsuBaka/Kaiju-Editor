@@ -6,6 +6,7 @@
 #include "fakebutton.h"
 #include "zoomwidget.h"
 #include "openclosewidget.h"
+#include "arrowbutton.h"
 
 class BottomWidget : public QFrame {
     Q_OBJECT
@@ -18,6 +19,8 @@ class BottomWidget : public QFrame {
         FakeButton *_fakebutton;
         ZoomWidget *_zoomwidget;
         OpenCloseWidget *_openclosewidget;
+        ArrowButton *_leftarrow;
+        ArrowButton *_rightarrow;
 };
 
 #endif // BOTTOMWIDGET_H

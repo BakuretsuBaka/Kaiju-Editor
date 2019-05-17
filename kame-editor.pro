@@ -32,6 +32,7 @@ HEADERS += src/kamewidget.h \
            src/preview/zoomoutbutton.h \
            src/preview/openclosewidget.h \
            src/preview/openclosebutton.h \
+           src/preview/arrowbutton.h
 SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
@@ -44,4 +45,5 @@ SOURCES += src/main.cpp \
            src/preview/zoomoutbutton.cpp \
            src/preview/openclosewidget.cpp \
            src/preview/openclosebutton.cpp \
+           src/preview/arrowbutton.cpp
 RESOURCES += kameeditor.qrc
