@@ -20,11 +20,21 @@ class ArrowButton : public QAbstractButton {
         ArrowButton::Direction direction();
         void setDirection(ArrowButton::Direction direction);
 
+    signals:
+        void pressedTimer();
+
+    public slots:
+        void updateVisibility(bool showLeft, bool showRight);
+
     protected:
         void paintEvent(QPaintEvent *event);
+        void timerEvent(QTimerEvent *event);
 
     private:
         ArrowButton::Direction _direction;
+        int _timerid;
+        void startDragTimer();
+        void stopDragTimer();
 };
 
 #endif // ARROWBUTTON_H

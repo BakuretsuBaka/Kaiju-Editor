@@ -13,12 +13,22 @@ BottomWidget::BottomWidget(QWidget *parent) : QFrame(parent) {
 
     _openclosewidget->setGeometry(0, 214, Preview::BOTTOM_SCREEN_WIDTH, 26);
 
+    _gridwidget = new GridWidget(this);
+
     _leftarrow = new ArrowButton(this);
     _leftarrow->setGeometry(0, (Preview::BOTTOM_SCREEN_HEIGHT - 70.0) / 2, _leftarrow->boundingRect().width(), _leftarrow->boundingRect().height());
+    _leftarrow->hide();
 
     _rightarrow = new ArrowButton(this);
     _rightarrow->setDirection(ArrowButton::Direction::RIGHT);
     _rightarrow->setGeometry(Preview::BOTTOM_SCREEN_WIDTH - _rightarrow->boundingRect().width() / 4, (Preview::BOTTOM_SCREEN_HEIGHT - 70.0) / 2, _rightarrow->boundingRect().width(), _rightarrow->boundingRect().height());
+
+    connect(_leftarrow, &QAbstractButton::clicked, _gridwidget, &GridWidget::scrollLeft);
+    connect(_leftarrow, &ArrowButton::pressedTimer, _gridwidget, &GridWidget::scrollLeft);
+    connect(_rightarrow, &QAbstractButton::clicked, _gridwidget, &GridWidget::scrollRight);
+    connect(_rightarrow, &ArrowButton::pressedTimer, _gridwidget, &GridWidget::scrollRight);
+    connect(_gridwidget, &GridWidget::updateArrows, _leftarrow, &ArrowButton::updateVisibility);
+    connect(_gridwidget, &GridWidget::updateArrows, _rightarrow, &ArrowButton::updateVisibility);
 }
 
 BottomWidget::~BottomWidget() {
@@ -27,4 +37,13 @@ BottomWidget::~BottomWidget() {
     delete _openclosewidget;
     delete _leftarrow;
     delete _rightarrow;
+    delete _gridwidget;
+}
+
+void BottomWidget::mousePressEvent(QMouseEvent *event) {
+    event->accept();
+}
+
+void BottomWidget::mouseMoveEvent(QMouseEvent *event) {
+    event->accept();
 }

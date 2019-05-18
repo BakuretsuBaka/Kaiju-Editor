@@ -11,6 +11,12 @@ class Preview {
         static const int BOTTOM_SCREEN_WIDTH = 320;
         static const int BOTTOM_SCREEN_HEIGHT = 240;
 
+        static const int ICON_WIDTH = 72;
+        static const int ICON_HEIGHT = 71;
+        static const int ICON_1X_HEIGHT = 148;
+        static const int EMPTY_ICON_SIZE = 24;
+        static const int INNER_ICON_SIZE = 48;
+
         // radius: left, right
         static void drawRoundedRectShadow(QPainter &p, QColor color, QRect rect, QPointF radius, float blurradius) {
 

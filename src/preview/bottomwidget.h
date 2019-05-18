@@ -7,6 +7,7 @@
 #include "zoomwidget.h"
 #include "openclosewidget.h"
 #include "arrowbutton.h"
+#include "gridwidget.h"
 
 class BottomWidget : public QFrame {
     Q_OBJECT
@@ -15,12 +16,17 @@ class BottomWidget : public QFrame {
         explicit BottomWidget(QWidget *parent = 0);
         ~BottomWidget();
 
+    protected:
+        virtual void mousePressEvent(QMouseEvent *event);
+        virtual void mouseMoveEvent(QMouseEvent *event);
+
     private:
         FakeButton *_fakebutton;
         ZoomWidget *_zoomwidget;
         OpenCloseWidget *_openclosewidget;
         ArrowButton *_leftarrow;
         ArrowButton *_rightarrow;
+        GridWidget *_gridwidget;
 };
 
 #endif // BOTTOMWIDGET_H

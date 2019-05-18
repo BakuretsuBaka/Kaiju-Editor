@@ -13,6 +13,9 @@ ArrowButton::ArrowButton(QWidget *parent) : QAbstractButton(parent) {
     setGraphicsEffect(shadow);
 
     _direction = ArrowButton::Direction::LEFT;
+
+    connect(this, &QAbstractButton::pressed, this, &ArrowButton::startDragTimer);
+    connect(this, &QAbstractButton::released, this, &ArrowButton::stopDragTimer);
 }
 
 ArrowButton::~ArrowButton() {
@@ -31,6 +34,34 @@ void ArrowButton::setDirection(ArrowButton::Direction direction) {
 QRect ArrowButton::boundingRect() {
     float radius = 70.0 / sqrt(3);
     return QRect(0, 0, radius * 2, radius * 2);
+}
+
+void ArrowButton::startDragTimer() {
+    _timerid = startTimer(400);
+}
+
+void ArrowButton::stopDragTimer() {
+    killTimer(_timerid);
+}
+
+void ArrowButton::timerEvent(QTimerEvent *) {
+    emit pressedTimer();
+}
+
+void ArrowButton::updateVisibility(bool showLeft, bool showRight) {
+    if (_direction == ArrowButton::Direction::LEFT) {
+        if (showLeft) {
+            show();
+        } else {
+            hide();
+        }
+    } else {
+        if (showRight) {
+            show();
+        } else {
+            hide();
+        }
+    }
 }
 
 void ArrowButton::paintEvent(QPaintEvent *) {
