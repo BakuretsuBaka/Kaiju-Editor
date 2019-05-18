@@ -13,26 +13,52 @@ class GridWidget : public QFrame {
         explicit GridWidget(QWidget *parent = 0);
         ~GridWidget();
 
+        static const int BG_HEIGHT = 172;
+
+        static QPointF OFFSET[6];
+        static int SPACING[6];
+        static int VISIBLE_ITEMS[6];
+        static const int ITEM_COUNT = 240;
+
+        static QPointF ICON_SIZE[6];
+        static const int ICON_1X_HEIGHT = 148;
+        static float EMPTY_ICON_SIZE;
+        static int INNER_ICON_SIZE[6];
+        static QPointF INNER_ICON_POS[6];
+        static QPointF ICON_RADIUS[6];
+
+        void setZoomLevel(int zoom);
+        int zoomLevel();
+
     signals:
         void updateArrows(bool showLeft, bool showRight);
+        void zoomLevelChanged(int zoom);
 
     public slots:
         void scrollLeft();
         void scrollRight();
+        void zoomIn();
+        void zoomOut();
 
     protected:
         virtual void mousePressEvent(QMouseEvent *event);
         virtual void mouseMoveEvent(QMouseEvent *event);
         virtual void mouseReleaseEvent(QMouseEvent *event);
+        void paintEvent(QPaintEvent *event);
         void displayArrows();
+        int snapPosX(int x);
 
     private:
         QList<QAbstractButton *> _items;
         QPropertyAnimation *_animation;
         int _scrollpos;
         int _mousestart;
-        int _mousex;
+        // 0 = largest - 5 = smallest
+        int _zoomlevel;
+        float getOffset();
+        float getMaxScroll();
         void scroll(int direction);
+        void updateZoomLevel();
 };
 
 #endif // GRIDWIDGET_H

@@ -13,8 +13,19 @@ class ZoomWidget : public QWidget {
         explicit ZoomWidget(QWidget *parent = 0);
         ~ZoomWidget();
 
+    signals:
+        void zoomInClicked();
+        void zoomOutClicked();
+
+    public slots:
+        void updateZoomLevel(int zoom);
+
     protected:
         void paintEvent(QPaintEvent *event);
+
+    protected slots:
+        void slot_zoomInClicked();
+        void slot_zoomOutClicked();
 
     private:
         ZoomInButton *_zoominbutton;

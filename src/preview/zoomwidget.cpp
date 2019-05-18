@@ -15,11 +15,32 @@ ZoomWidget::ZoomWidget(QWidget *parent) : QWidget(parent) {
 
     _zoomoutbutton = new ZoomOutButton(this);
     _zoomoutbutton->setGeometry(0, 0, 24, 32);
+
+    connect(_zoominbutton, &QAbstractButton::clicked, this, &ZoomWidget::slot_zoomInClicked);
+    connect(_zoomoutbutton, &QAbstractButton::clicked, this, &ZoomWidget::slot_zoomOutClicked);
 }
 
 ZoomWidget::~ZoomWidget() {
     delete _zoominbutton;
     delete _zoomoutbutton;
+}
+
+void ZoomWidget::slot_zoomInClicked() {
+    emit zoomInClicked();
+}
+
+void ZoomWidget::slot_zoomOutClicked() {
+    emit zoomOutClicked();
+}
+
+void ZoomWidget::updateZoomLevel(int zoom) {
+    _zoominbutton->setEnabled(true);
+    _zoomoutbutton->setEnabled(true);
+    if (zoom == 0) {
+        _zoomoutbutton->setEnabled(false);
+    } else if (zoom == 5) {
+        _zoominbutton->setEnabled(false);
+    }
 }
 
 void ZoomWidget::paintEvent(QPaintEvent *) {

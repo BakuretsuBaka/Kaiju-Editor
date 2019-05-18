@@ -23,12 +23,18 @@ BottomWidget::BottomWidget(QWidget *parent) : QFrame(parent) {
     _rightarrow->setDirection(ArrowButton::Direction::RIGHT);
     _rightarrow->setGeometry(Preview::BOTTOM_SCREEN_WIDTH - _rightarrow->boundingRect().width() / 4, (Preview::BOTTOM_SCREEN_HEIGHT - 70.0) / 2, _rightarrow->boundingRect().width(), _rightarrow->boundingRect().height());
 
+    _zoomwidget->updateZoomLevel(_gridwidget->zoomLevel());
+
     connect(_leftarrow, &QAbstractButton::clicked, _gridwidget, &GridWidget::scrollLeft);
     connect(_leftarrow, &ArrowButton::pressedTimer, _gridwidget, &GridWidget::scrollLeft);
     connect(_rightarrow, &QAbstractButton::clicked, _gridwidget, &GridWidget::scrollRight);
     connect(_rightarrow, &ArrowButton::pressedTimer, _gridwidget, &GridWidget::scrollRight);
     connect(_gridwidget, &GridWidget::updateArrows, _leftarrow, &ArrowButton::updateVisibility);
     connect(_gridwidget, &GridWidget::updateArrows, _rightarrow, &ArrowButton::updateVisibility);
+
+    connect(_zoomwidget, &ZoomWidget::zoomInClicked, _gridwidget, &GridWidget::zoomIn);
+    connect(_zoomwidget, &ZoomWidget::zoomOutClicked, _gridwidget, &GridWidget::zoomOut);
+    connect(_gridwidget, &GridWidget::zoomLevelChanged, _zoomwidget, &ZoomWidget::updateZoomLevel);
 }
 
 BottomWidget::~BottomWidget() {

@@ -16,7 +16,7 @@ void ZoomOutButton::paintEvent(QPaintEvent *) {
 
     p.setRenderHints(QPainter::Antialiasing);
 
-    if (isDown()) {
+    if (isDown() && isEnabled()) {
         Preview::drawRoundedRectShadow(p, QColor("#849EC6"), QRect(0, 2, 24, 28), 4.0, 6.0);
     }
 
@@ -24,10 +24,16 @@ void ZoomOutButton::paintEvent(QPaintEvent *) {
 
     path.addRoundedRect(6, 10, 12, 12, 3, 3);
 
-    if (isDown()) {
+    QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 26));
+
+    if (!isEnabled()) {
+        gradient.setColorAt(0, QColor("#3395B0D3"));
+        gradient.setColorAt(1, QColor("#33849EC6"));
+
+        p.setBrush(gradient);
+    } else if (isDown()) {
         p.setBrush(QColor(Qt::white));
     } else {
-        QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 26));
         gradient.setColorAt(0, QColor("#95B0D3"));
         gradient.setColorAt(1, QColor("#849EC6"));
 

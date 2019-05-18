@@ -2,10 +2,12 @@
 #include <QDebug>
 
 #include "emptyicon.h"
-#include "preview.h"
+#include "gridwidget.h"
 
 EmptyIcon::EmptyIcon(QWidget *parent) : QAbstractButton(parent) {
-    setFixedSize(Preview::ICON_WIDTH, Preview::ICON_1X_HEIGHT);
+    int zoomlevel = static_cast<GridWidget*>(parent)->zoomLevel();
+    int iconheight = zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[zoomlevel].y();
+    setFixedSize(GridWidget::ICON_SIZE[zoomlevel].x(), iconheight);
 }
 
 EmptyIcon::~EmptyIcon() {
@@ -17,18 +19,30 @@ void EmptyIcon::mousePressEvent(QMouseEvent *event) {
 }
 
 void EmptyIcon::paintEvent(QPaintEvent *) {
+    int zoomlevel = static_cast<GridWidget*>(parentWidget())->zoomLevel();
     QPainter p(this);
 
     p.setRenderHints(QPainter::Antialiasing);
 
+    int offsety = 0;
+
+    if (zoomlevel == 0) {
+        offsety = GridWidget::ICON_1X_HEIGHT - GridWidget::ICON_SIZE[zoomlevel].y();
+    }
+
+    // Debugging only
+    /*
     p.setPen(QColor("#FF0000"));
-    p.drawRect(0, 0, Preview::ICON_WIDTH, Preview::ICON_HEIGHT);
+    p.drawRect(0, offsety, GridWidget::ICON_SIZE[zoomlevel].x(), GridWidget::ICON_SIZE[zoomlevel].y());
+    */
 
     QPainterPath path;
 
-    int posx = (Preview::ICON_WIDTH - Preview::EMPTY_ICON_SIZE) / 2;
-    int posy = (Preview::ICON_HEIGHT - Preview::EMPTY_ICON_SIZE) / 2;
-    path.addRoundedRect(posx, posy, Preview::EMPTY_ICON_SIZE, Preview::EMPTY_ICON_SIZE, 4, 4);
+    float emptyIconSize = GridWidget::ICON_SIZE[zoomlevel].x() * GridWidget::EMPTY_ICON_SIZE;
+    int posx = (GridWidget::ICON_SIZE[zoomlevel].x() - emptyIconSize) / 2;
+    int posy = (GridWidget::ICON_SIZE[zoomlevel].y() - emptyIconSize) / 2;
+    float ratio = GridWidget::SPACING[zoomlevel] / GridWidget::SPACING[0];
+    path.addRoundedRect(posx, offsety + posy, emptyIconSize, emptyIconSize, 4 * ratio, 4 * ratio);
 
     p.setPen(QColor("#33FFFFFF"));
     p.setBrush(QColor("#10000000"));

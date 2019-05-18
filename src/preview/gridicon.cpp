@@ -1,38 +1,56 @@
 #include <QPainter>
 #include <QGraphicsDropShadowEffect>
-#include <QDebug>
 
 #include "gridicon.h"
-#include "preview.h"
+#include "gridwidget.h"
 
 GridIcon::GridIcon(QWidget *parent) : QAbstractButton(parent) {
-    setFixedSize(Preview::ICON_WIDTH, Preview::ICON_1X_HEIGHT);
-    QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
-    shadow->setColor(QColor("#33000000"));
-    shadow->setBlurRadius(12);
-    shadow->setOffset(QPointF(0, 1));
-    setGraphicsEffect(shadow);
+    int zoomlevel = static_cast<GridWidget*>(parent)->zoomLevel();
+    int iconheight = zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[zoomlevel].y();
+
+    setFixedSize(GridWidget::ICON_SIZE[zoomlevel].x(), iconheight);
+    setZoomLevel(zoomlevel);
 }
 
 GridIcon::~GridIcon() {
 
 }
 
+void GridIcon::setZoomLevel(int zoom) {
+    QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
+    shadow->setColor(QColor("#33000000"));
+    shadow->setBlurRadius(GridWidget::SPACING[zoom]);
+    shadow->setOffset(QPointF(0, 1));
+    setGraphicsEffect(shadow);
+}
+
+void GridIcon::resizeEvent(QResizeEvent *) {
+    setZoomLevel(static_cast<GridWidget*>(parent())->zoomLevel());
+}
+
 void GridIcon::mousePressEvent(QMouseEvent *event) {
-    qDebug() << "press grid icon";
     event->ignore();
 }
 
 void GridIcon::paintEvent(QPaintEvent *) {
+    int zoomlevel = static_cast<GridWidget*>(parentWidget())->zoomLevel();
     QPainter p(this);
 
     p.setRenderHints(QPainter::Antialiasing);
 
+    int offsety = 0;
+
+    if (zoomlevel == 0) {
+        offsety = GridWidget::ICON_1X_HEIGHT - GridWidget::ICON_SIZE[zoomlevel].y();
+    }
+
     QPainterPath path;
 
-    path.addRoundedRect(0, 0, Preview::ICON_WIDTH, Preview::ICON_HEIGHT, 12, 12);
+    path.addRoundedRect(0, 0, GridWidget::ICON_SIZE[zoomlevel].x(), GridWidget::ICON_SIZE[zoomlevel].y(), GridWidget::ICON_RADIUS[zoomlevel].x(), GridWidget::ICON_RADIUS[zoomlevel].x());
 
-    QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, Preview::ICON_HEIGHT));
+    path.translate(0, offsety);
+
+    QLinearGradient gradient = QLinearGradient(QPointF(0, offsety), QPointF(0, offsety + GridWidget::ICON_SIZE[zoomlevel].y()));
     gradient.setColorAt(1, QColor("#DADADA"));
     gradient.setColorAt(3.0 / 16, QColor("#F6F6F6"));
     gradient.setColorAt(13.0 / 16, QColor("#F6F6F6"));
@@ -45,7 +63,9 @@ void GridIcon::paintEvent(QPaintEvent *) {
 
     path = QPainterPath();
 
-    path.addRoundedRect(12, 11, Preview::INNER_ICON_SIZE, Preview::INNER_ICON_SIZE, 4, 4);
+    path.addRoundedRect(GridWidget::INNER_ICON_POS[zoomlevel].x(), GridWidget::INNER_ICON_POS[zoomlevel].y(), GridWidget::INNER_ICON_SIZE[zoomlevel], GridWidget::INNER_ICON_SIZE[zoomlevel], GridWidget::ICON_RADIUS[zoomlevel].y(), GridWidget::ICON_RADIUS[zoomlevel].y());
+
+    path.translate(0, offsety);
 
     p.setPen(QColor(Qt::transparent));
     p.setBrush(QColor("#4A9A5A"));

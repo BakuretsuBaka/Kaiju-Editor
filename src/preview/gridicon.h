@@ -11,8 +11,11 @@ class GridIcon : public QAbstractButton {
         explicit GridIcon(QWidget *parent = 0);
         ~GridIcon();
 
+        void setZoomLevel(int zoom);
+
     protected:
         void paintEvent(QPaintEvent *event);
+        void resizeEvent(QResizeEvent *event);
         virtual void mousePressEvent(QMouseEvent *event);
 };
 
