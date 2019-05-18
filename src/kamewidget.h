@@ -5,6 +5,7 @@
 #include <QPixmap>
 
 #include "consolewidget.h"
+#include "dock/kamedockwidget.h"
 
 class KameWidget : public QMainWindow {
     public:
@@ -23,6 +24,7 @@ class KameWidget : public QMainWindow {
         ConsoleWidget *_consoleWidget;
         QPixmap _pixmap;
         QPoint _dragPosition;
+        KameDockWidget *_dockWidget;
 };
 
 #endif // KAMEWIDGET_H

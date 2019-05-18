@@ -22,6 +22,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # Input
 HEADERS += src/kamewidget.h \
            src/consolewidget.h \
+           src/dock/kamedockwidget.h \
            src/preview/preview.h \
            src/preview/topview.h \
            src/preview/bottomview.h \
@@ -36,6 +37,7 @@ HEADERS += src/kamewidget.h \
 SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
+           src/dock/kamedockwidget.cpp \
            src/preview/topview.cpp \
            src/preview/bottomview.cpp \
            src/preview/bottomwidget.cpp \

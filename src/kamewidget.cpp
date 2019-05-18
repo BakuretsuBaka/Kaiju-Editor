@@ -2,6 +2,7 @@
 #include <QPainter>
 #include <QVBoxLayout>
 #include <QFontDatabase>
+#include <QListWidget>
 
 #include "kamewidget.h"
 
@@ -24,10 +25,19 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
 KameWidget::~KameWidget() {
     delete _consoleWidget;
+    delete _dockWidget;
 }
 
 void KameWidget::createDockWidgets() {
     //TODO - add dock widgets
+    QListWidget *about = new QListWidget();
+    about->addItems(QStringList()
+            << "Kame Editor 0.2"
+            << "GPL 3+"
+            << "by beelzy");
+
+    _dockWidget = new KameDockWidget(about, tr("Info"), this);
+    addDockWidget(Qt::RightDockWidgetArea, _dockWidget);
 }
 
 void KameWidget::resizeEvent(QResizeEvent *) {
