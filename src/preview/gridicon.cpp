@@ -4,7 +4,7 @@
 #include "gridicon.h"
 #include "gridwidget.h"
 
-GridIcon::GridIcon(QWidget *parent) : QAbstractButton(parent) {
+GridIcon::GridIcon(QWidget *parent) : QWidget(parent) {
     int zoomlevel = static_cast<GridWidget*>(parent)->zoomLevel();
     int iconheight = zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[zoomlevel].y();
 

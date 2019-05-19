@@ -1,12 +1,10 @@
 #ifndef GRIDICON_H
 #define GRIDICON_H
 
-#include <QAbstractButton>
+#include <QWidget>
 #include <QMouseEvent>
 
-class GridIcon : public QAbstractButton {
-    Q_OBJECT
-
+class GridIcon : public QWidget {
     public:
         explicit GridIcon(QWidget *parent = 0);
         ~GridIcon();

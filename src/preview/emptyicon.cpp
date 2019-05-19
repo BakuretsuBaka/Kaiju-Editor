@@ -1,10 +1,9 @@
 #include <QPainter>
-#include <QDebug>
 
 #include "emptyicon.h"
 #include "gridwidget.h"
 
-EmptyIcon::EmptyIcon(QWidget *parent) : QAbstractButton(parent) {
+EmptyIcon::EmptyIcon(QWidget *parent) : QWidget(parent) {
     int zoomlevel = static_cast<GridWidget*>(parent)->zoomLevel();
     int iconheight = zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[zoomlevel].y();
     setFixedSize(GridWidget::ICON_SIZE[zoomlevel].x(), iconheight);

@@ -103,7 +103,7 @@ void TopView::initializeGL() {
     // TODO - disable this when application loses focus
     _timer = new QTimer(this);
     connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
-    _timer->setInterval(0);
+    _timer->setInterval(100);
     _timer->start();
 }
 

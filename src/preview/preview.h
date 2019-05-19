@@ -11,6 +11,92 @@ class Preview {
         static const int BOTTOM_SCREEN_WIDTH = 320;
         static const int BOTTOM_SCREEN_HEIGHT = 240;
 
+        // Use this for better shadow performance
+        static void drawRoundedRectGlow(QPainter &p, QColor color, QRectF rect, float radius, float blurradius) {
+            QPainterPath path;
+            path.moveTo(rect.x() + radius, rect.y() - blurradius);
+            path.arcTo(rect.x() - blurradius, rect.y() - blurradius, 2 * (radius + blurradius), 2 * (radius + blurradius), 90, 90);
+            path.lineTo(rect.x(), rect.y() + radius);
+            path.arcTo(rect.x(), rect.y(), radius * 2, radius * 2, 180, -90);
+            path.lineTo(rect.x() + radius, rect.y() - blurradius);
+
+            QRadialGradient corner = QRadialGradient(QPointF(rect.x() + radius, rect.y() + radius), radius + blurradius, QPointF(rect.x() + radius, rect.y() + radius));
+
+            QColor color1 = color;
+            color1.setAlpha(0);
+            corner.setColorAt(0, color);
+            corner.setColorAt(radius / (radius + blurradius), color);
+            corner.setColorAt(1, color1);
+
+            p.setPen(QColor(Qt::transparent));
+            p.setBrush(corner);
+            p.drawPath(path);
+
+            path = QPainterPath();
+
+            path.moveTo(rect.x() + rect.width() - radius, rect.y() - blurradius);
+            path.arcTo(rect.x() + rect.width() - 2 * radius - blurradius, rect.y() - blurradius, 2 * (radius + blurradius), 2 * (radius + blurradius), 90, -90);
+            path.lineTo(rect.x() + rect.width(), rect.y() + radius);
+            path.arcTo(rect.x() + rect.width() - 2 * radius, rect.y(), radius * 2, radius * 2, 0, 90);
+            path.lineTo(rect.x() + rect.width() - radius, rect.y() - blurradius);
+
+            corner.setCenter(QPointF(rect.x() + rect.width() - radius, rect.y() + radius));
+            corner.setFocalPoint(corner.center());
+
+            p.setBrush(corner);
+            p.drawPath(path);
+
+            path = QPainterPath();
+
+            path.moveTo(rect.x() - blurradius, rect.y() + rect.height() - radius);
+            path.arcTo(rect.x() - blurradius, rect.y() + rect.height() - 2 * radius - blurradius, 2 * (radius + blurradius), 2 * (radius + blurradius), 180, 90);
+            path.lineTo(rect.x() + radius, rect.y() + rect.height());
+            path.arcTo(rect.x(), rect.y() + rect.height() - 2 * radius, 2 * radius, 2 * radius, -90, -90);
+            path.lineTo(rect.x() - blurradius, rect.y() + rect.height() - radius);
+
+            corner.setCenter(QPointF(rect.x() + radius, rect.y() + rect.height() - radius));
+            corner.setFocalPoint(corner.center());
+
+            p.setBrush(corner);
+            p.drawPath(path);
+
+            path = QPainterPath();
+
+            path.moveTo(rect.x() + rect.width() - radius, rect.y() + rect.height() + blurradius);
+            path.arcTo(rect.x() + rect.width() - 2 * radius - blurradius, rect.y() + rect.height() - 2 * radius - blurradius, 2 * (radius + blurradius) , 2 * (radius + blurradius), -90, 90);
+            path.lineTo(rect.x() + rect.width(), rect.y() + rect.height() - radius);
+            path.arcTo(rect.x() + rect.width() - 2 * radius, rect.y() + rect.height() - 2 * radius, 2 * radius, 2 * radius, 0, -90);
+            path.lineTo(rect.x() + rect.width() - radius, rect.y() + rect.height() + blurradius);
+
+            corner.setCenter(QPointF(rect.x() + rect.width() - radius, rect.y() + rect.height() - radius));
+            corner.setFocalPoint(corner.center());
+
+            p.setBrush(corner);
+            p.drawPath(path);
+
+            QLinearGradient gradient = QLinearGradient(QPointF(rect.x() - blurradius, 0), QPointF(rect.x(), 0));
+
+            gradient.setColorAt(0, color1);
+            gradient.setColorAt(1, color);
+
+            p.fillRect(rect.x() - blurradius, rect.y() + radius, blurradius, rect.height() - 2 * radius, QBrush(gradient));
+
+            gradient.setFinalStop(QPointF(rect.x() + rect.width(), 0));
+            gradient.setStart(QPointF(rect.x() + rect.width() + blurradius, 0));
+
+            p.fillRect(rect.x() + rect.width(), rect.y() + radius, blurradius, rect.height() - 2 * radius, QBrush(gradient));
+
+            gradient.setStart(QPointF(0, rect.y() - blurradius));
+            gradient.setFinalStop(QPointF(0, rect.y()));
+
+            p.fillRect(rect.x() + radius, rect.y() - blurradius, rect.width() - 2 * radius, blurradius, QBrush(gradient));
+
+            gradient.setFinalStop(QPointF(0, rect.y() + rect.height()));
+            gradient.setStart(QPointF(0, rect.y() + rect.height() + blurradius));
+
+            p.fillRect(rect.x() + radius, rect.y() + rect.height(), rect.width() - 2 * radius, blurradius, QBrush(gradient));
+        }
+
         // radius: left, right
         static void drawRoundedRectShadow(QPainter &p, QColor color, QRect rect, QPointF radius, float blurradius) {
 

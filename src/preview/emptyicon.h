@@ -1,12 +1,10 @@
 #ifndef EMPTYICON_H
 #define EMPTYICON_H
 
-#include <QAbstractButton>
+#include <QWidget>
 #include <QMouseEvent>
 
-class EmptyIcon : public QAbstractButton {
-    Q_OBJECT
-
+class EmptyIcon : public QWidget {
     public:
         explicit EmptyIcon(QWidget *parent = 0);
         ~EmptyIcon();

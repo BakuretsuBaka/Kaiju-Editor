@@ -6,6 +6,7 @@
 
 #include "gridwidget.h"
 #include "gridicon.h"
+#include "preview.h"
 
 QPointF GridWidget::OFFSET[6] = {QPointF(28, 11), QPointF(28, 9), QPointF(23, 9), QPointF(22, 9), QPointF(15, 7), QPointF(19, 3.5)};
 int GridWidget::SPACING[6] = {12, 12, 4, 3, 2, 2};
@@ -19,12 +20,6 @@ QPointF GridWidget::INNER_ICON_POS[6] = {QPointF(12, 11), QPointF(12, 11), QPoin
 QPointF GridWidget::ICON_RADIUS[6] = {QPointF(12, 4), QPointF(12, 4), QPointF(7, 3), QPointF(5, 2), QPointF(3, 2), QPointF(3, 2)};
 
 GridWidget::GridWidget(QWidget *parent) : QFrame(parent) {
-    QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
-    shadow->setColor(QColor("#33000000"));
-    shadow->setBlurRadius(6);
-    shadow->setOffset(QPointF(0, 1));
-    setGraphicsEffect(shadow);
-
     _zoomlevel = 0;
 
     QGridLayout *layout = new QGridLayout;
@@ -73,13 +68,13 @@ void GridWidget::updateZoomLevel() {
     float newheight = _zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : (_zoomlevel + 1) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].y()) - SPACING[_zoomlevel];
     float newwidth = (ITEM_COUNT / (_zoomlevel + 1)) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x()) + 2 * getOffset();
 
-    setGeometry(_scrollpos, 38, newwidth, BG_HEIGHT);
-    layout()->setContentsMargins(getOffset(), OFFSET[_zoomlevel].y(), getOffset(), BG_HEIGHT - newheight - OFFSET[_zoomlevel].y());
+    setGeometry(_scrollpos, 32, newwidth, BG_HEIGHT + 12);
+    layout()->setContentsMargins(getOffset(), OFFSET[_zoomlevel].y() + 6, getOffset(), BG_HEIGHT + 6 - newheight - OFFSET[_zoomlevel].y());
     layout()->setSpacing(SPACING[_zoomlevel]);
 
     for (int i = 0; i < cols; i++) {
         for (int j = 0; j < rows; j++) {
-           QAbstractButton *item = _items[i * rows + j];
+           QWidget *item = _items[i * rows + j];
            int iconheight = _zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[_zoomlevel].y();
            item->setFixedSize(GridWidget::ICON_SIZE[_zoomlevel].x(), iconheight);
            static_cast<QGridLayout*>(layout())->addWidget(item, j, i);
@@ -134,7 +129,9 @@ void GridWidget::paintEvent(QPaintEvent *) {
     QPainter p(this);
     p.setRenderHints(QPainter::Antialiasing);
 
-    QRectF rect = QRectF(11, 0, width() - 22 - SPACING[_zoomlevel], BG_HEIGHT);
+    QRectF rect = QRectF(11, 6, width() - 22 - SPACING[_zoomlevel], BG_HEIGHT);
+
+    Preview::drawRoundedRectGlow(p, QColor("#33000000"), rect, 8.0f, 4.0f);
 
     QPainterPath path;
     path.addRoundedRect(rect, 8, 8);

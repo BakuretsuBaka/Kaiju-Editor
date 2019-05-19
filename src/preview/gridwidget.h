@@ -49,7 +49,7 @@ class GridWidget : public QFrame {
         int snapPosX(int x);
 
     private:
-        QList<QAbstractButton *> _items;
+        QList<QWidget *> _items;
         QPropertyAnimation *_animation;
         int _scrollpos;
         int _mousestart;
