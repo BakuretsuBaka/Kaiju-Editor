@@ -36,7 +36,9 @@ HEADERS += src/kamewidget.h \
            src/preview/arrowbutton.h \
            src/preview/emptyicon.h \
            src/preview/gridicon.h \
-           src/preview/gridwidget.h
+           src/preview/gridwidget.h \
+           src/preview/cursoroverlay.h \
+           src/preview/cursorwidget.h
 SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
@@ -53,5 +55,7 @@ SOURCES += src/main.cpp \
            src/preview/arrowbutton.cpp \
            src/preview/emptyicon.cpp \
            src/preview/gridicon.cpp \
-           src/preview/gridwidget.cpp
+           src/preview/gridwidget.cpp \
+           src/preview/cursoroverlay.cpp \
+           src/preview/cursorwidget.cpp
 RESOURCES += kameeditor.qrc

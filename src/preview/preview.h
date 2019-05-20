@@ -103,7 +103,6 @@ class Preview {
                 QColor color1 = color;
                 color1.setAlpha(0);
                 QColor color2 = color;
-                color2.setAlpha(255);
 
                 QPointF maxradius = QPointF(
                         std::max(float(radius.x()), blurradius),

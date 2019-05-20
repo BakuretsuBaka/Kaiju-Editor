@@ -32,7 +32,8 @@ class GridWidget : public QFrame {
 
     signals:
         void updateArrows(bool showLeft, bool showRight);
-        void zoomLevelChanged(int zoom);
+        void zoomLevelChanged(int zoom, QMargins bounds);
+        void iconClicked(QPointF pos, int scrollpos);
 
     public slots:
         void scrollLeft();
@@ -53,6 +54,7 @@ class GridWidget : public QFrame {
         QPropertyAnimation *_animation;
         int _scrollpos;
         int _mousestart;
+        int _globalmousex;
         // 0 = largest - 5 = smallest
         int _zoomlevel;
         float getOffset();

@@ -8,14 +8,14 @@
 #include "gridicon.h"
 #include "preview.h"
 
-QPointF GridWidget::OFFSET[6] = {QPointF(28, 11), QPointF(28, 9), QPointF(23, 9), QPointF(22, 9), QPointF(15, 7), QPointF(19, 3.5)};
-int GridWidget::SPACING[6] = {12, 12, 4, 3, 2, 2};
+QPointF GridWidget::OFFSET[6] = {QPointF(27, 11), QPointF(27, 3), QPointF(22, 6), QPointF(17, 6), QPointF(14, 6), QPointF(18, 2.5)};
+int GridWidget::SPACING[6] = {14, 14, 6, 6, 4, 4};
 int GridWidget::VISIBLE_ITEMS[6] = {3, 3, 5, 7, 9, 10};
 
-QPointF GridWidget::ICON_SIZE[6] = {QPointF(72, 71), QPointF(72, 71), QPointF(50, 49), QPointF(36, 36), QPointF(30, 30), QPointF(26, 26)};
+QPointF GridWidget::ICON_SIZE[6] = {QPointF(70, 69), QPointF(70, 69), QPointF(48, 47), QPointF(34, 34), QPointF(28, 28), QPointF(24, 24)};
 float GridWidget::EMPTY_ICON_SIZE = 1.0 / 3;
 int GridWidget::INNER_ICON_SIZE[6] = {48, 48, 38, 28, 24, 20};
-QPointF GridWidget::INNER_ICON_POS[6] = {QPointF(12, 11), QPointF(12, 11), QPointF(6, 6), QPointF(4, 4), QPointF(3, 3), QPointF(3, 3)};
+QPointF GridWidget::INNER_ICON_POS[6] = {QPointF(11, 10), QPointF(11, 10), QPointF(5, 5), QPointF(3, 3), QPointF(2, 2), QPointF(2, 2)};
 // outer inner
 QPointF GridWidget::ICON_RADIUS[6] = {QPointF(12, 4), QPointF(12, 4), QPointF(7, 3), QPointF(5, 2), QPointF(3, 2), QPointF(3, 2)};
 
@@ -65,18 +65,19 @@ void GridWidget::updateZoomLevel() {
 
     float progress = float(_scrollpos) / width();
 
-    float newheight = _zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : (_zoomlevel + 1) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].y()) - SPACING[_zoomlevel];
-    float newwidth = (ITEM_COUNT / (_zoomlevel + 1)) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x()) + 2 * getOffset();
+    float newheight = _zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : (_zoomlevel + 1) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].y());
+    float newwidth = (ITEM_COUNT / (_zoomlevel + 1)) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x()) + 2 * getOffset() + SPACING[_zoomlevel];
 
     setGeometry(_scrollpos, 32, newwidth, BG_HEIGHT + 12);
+
     layout()->setContentsMargins(getOffset(), OFFSET[_zoomlevel].y() + 6, getOffset(), BG_HEIGHT + 6 - newheight - OFFSET[_zoomlevel].y());
-    layout()->setSpacing(SPACING[_zoomlevel]);
+    layout()->setSpacing(0);
 
     for (int i = 0; i < cols; i++) {
         for (int j = 0; j < rows; j++) {
            QWidget *item = _items[i * rows + j];
            int iconheight = _zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[_zoomlevel].y();
-           item->setFixedSize(GridWidget::ICON_SIZE[_zoomlevel].x(), iconheight);
+           item->setFixedSize(GridWidget::SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x(), iconheight + GridWidget::SPACING[_zoomlevel]);
            static_cast<QGridLayout*>(layout())->addWidget(item, j, i);
         }
     }
@@ -86,7 +87,7 @@ void GridWidget::updateZoomLevel() {
     move(_scrollpos, pos().y());
     displayArrows();
 
-    emit zoomLevelChanged(_zoomlevel);
+    emit zoomLevelChanged(_zoomlevel, layout()->contentsMargins());
 }
 
 void GridWidget::zoomOut() {
@@ -108,7 +109,7 @@ int GridWidget::zoomLevel() {
 }
 
 float GridWidget::getOffset() {
-    return OFFSET[_zoomlevel].x() + SPACING[_zoomlevel];
+    return OFFSET[_zoomlevel].x() + SPACING[_zoomlevel] / 2.0;
 }
 
 float GridWidget::getMaxScroll() {
@@ -168,6 +169,7 @@ void GridWidget::scrollRight() {
 
 void GridWidget::mousePressEvent(QMouseEvent *event) {
     _mousestart = event->pos().x();
+    _globalmousex = event->globalPos().x();
     emit updateArrows(false, false);
 }
 
@@ -180,4 +182,13 @@ void GridWidget::mouseReleaseEvent(QMouseEvent *event) {
     _scrollpos = snapPosX(posx);
     move(_scrollpos, pos().y());
     displayArrows();
+
+    if (_globalmousex == event->globalPos().x() && childAt(event->pos()) != nullptr) {
+        QPointF pos = childAt(event->pos())->pos();
+        bool inRange = pos.x() >= std::abs(_scrollpos) && pos.x() <= abs(_scrollpos) + GridWidget::VISIBLE_ITEMS[_zoomlevel] * (GridWidget::ICON_SIZE[_zoomlevel].x() + GridWidget::SPACING[_zoomlevel]);
+
+        if (inRange) {
+            emit iconClicked(pos, _scrollpos);
+        }
+    }
 }

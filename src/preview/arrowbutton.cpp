@@ -12,7 +12,7 @@ ArrowButton::ArrowButton(QWidget *parent) : QAbstractButton(parent) {
     shadow->setOffset(QPointF(0, 1));
     setGraphicsEffect(shadow);
 
-    _direction = ArrowButton::Direction::LEFT;
+    setDirection(ArrowButton::Direction::LEFT);
 
     connect(this, &QAbstractButton::pressed, this, &ArrowButton::startDragTimer);
     connect(this, &QAbstractButton::released, this, &ArrowButton::stopDragTimer);
@@ -28,6 +28,18 @@ ArrowButton::Direction ArrowButton::direction() {
 
 void ArrowButton::setDirection(ArrowButton::Direction direction) {
     _direction = direction;
+
+    float posX = 0;
+    float radius = 70.0 / sqrt(3);
+    float sign = 1;
+    if (_direction == ArrowButton::Direction::LEFT) {
+        posX = -radius * 1.5;
+        sign = -1;
+    }
+
+    QRegion clickableMask(QRect(posX - sign, 0, radius * 2, radius * 2), QRegion::Ellipse);
+
+    setMask(clickableMask);
     update();
 }
 
@@ -83,9 +95,9 @@ void ArrowButton::paintEvent(QPaintEvent *) {
     }
 
     QRadialGradient gradient = QRadialGradient(QPointF(center + offsetX, radius), radius, QPointF(center + offsetX, radius + 10));
-    gradient.setColorAt(0, QColor("#CCD9D8D8"));
-    gradient.setColorAt(0.75, QColor("#CCD9D8D8"));
-    gradient.setColorAt(1, QColor("#CCF4F4F4"));
+    gradient.setColorAt(0, QColor("#DDD9D8D8"));
+    gradient.setColorAt(0.75, QColor("#DDD9D8D8"));
+    gradient.setColorAt(1, QColor("#DDF4F4F4"));
 
     p.setPen(QColor(Qt::transparent));
     p.setBrush(gradient);
