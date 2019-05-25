@@ -5,7 +5,7 @@
 #include "cursorwidget.h"
 #include "gridwidget.h"
 
-float CursorWidget::MAX_SCALE = 1.1;
+float CursorWidget::MAX_SCALE = 1.05;
 int CursorWidget::DURATION = 800;
 
 CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
