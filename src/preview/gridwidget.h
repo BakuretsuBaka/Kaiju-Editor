@@ -30,6 +30,7 @@ class GridWidget : public QFrame {
         void setZoomLevel(int zoom);
         int zoomLevel();
 
+        int screenIndex();
         void setScreenIndex(int value);
 
     signals:

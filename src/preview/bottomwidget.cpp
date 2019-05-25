@@ -15,6 +15,10 @@ BottomWidget::BottomWidget(QWidget *parent) : QFrame(parent) {
 
     _gridwidget = new GridWidget(this);
 
+    _gametext = new GameTextWidget(this);
+
+    _gametext->setGeometry(-4, 46, Preview::BOTTOM_SCREEN_WIDTH, 90);
+
     _gridcursor = new CursorOverlay(this);
 
     _gridcursor->setGeometry(0, 32, Preview::BOTTOM_SCREEN_WIDTH, GridWidget::BG_HEIGHT + 12);
@@ -40,8 +44,12 @@ BottomWidget::BottomWidget(QWidget *parent) : QFrame(parent) {
     connect(_zoomwidget, &ZoomWidget::zoomOutClicked, _gridwidget, &GridWidget::zoomOut);
     connect(_gridwidget, &GridWidget::zoomLevelChanged, _zoomwidget, &ZoomWidget::updateZoomLevel);
     connect(_gridwidget, &GridWidget::zoomLevelChanged, _gridcursor, &CursorOverlay::changeZoom);
+    connect(_gridwidget, &GridWidget::zoomLevelChanged, _gametext, &GameTextWidget::onZoomLevelChanged);
     connect(_gridwidget, &GridWidget::iconClicked, _gridcursor, &CursorOverlay::updatePosition);
     connect(_gridwidget, &GridWidget::iconChanged, _openclosewidget, &OpenCloseWidget::onCursorChange);
+    connect(_gridwidget, &GridWidget::iconChanged, _gametext, &GameTextWidget::onIconChanged);
+
+    _gridwidget->setScreenIndex(0);
 }
 
 BottomWidget::~BottomWidget() {
@@ -52,6 +60,7 @@ BottomWidget::~BottomWidget() {
     delete _rightarrow;
     delete _gridwidget;
     delete _gridcursor;
+    delete _gametext;
 }
 
 void BottomWidget::mousePressEvent(QMouseEvent *event) {

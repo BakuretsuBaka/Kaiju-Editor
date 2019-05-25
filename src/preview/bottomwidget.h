@@ -9,6 +9,7 @@
 #include "arrowbutton.h"
 #include "gridwidget.h"
 #include "cursoroverlay.h"
+#include "gametextwidget.h"
 
 class BottomWidget : public QFrame {
     Q_OBJECT
@@ -29,6 +30,7 @@ class BottomWidget : public QFrame {
         ArrowButton *_rightarrow;
         GridWidget *_gridwidget;
         CursorOverlay *_gridcursor;
+        GameTextWidget *_gametext;
 };
 
 #endif // BOTTOMWIDGET_H

@@ -16,6 +16,22 @@ GridIcon::~GridIcon() {
 
 }
 
+QString GridIcon::gametext() {
+    return _gametext;
+}
+
+void GridIcon::setGameText(QString value) {
+    _gametext = value;
+}
+
+QString GridIcon::demotext() {
+    return _demotext;
+}
+
+void GridIcon::setDemoText(QString value) {
+    _demotext = value;
+}
+
 void GridIcon::mousePressEvent(QMouseEvent *event) {
     event->ignore();
 }

@@ -9,9 +9,17 @@ class GridIcon : public QWidget {
         explicit GridIcon(QWidget *parent = 0);
         ~GridIcon();
 
+        QString gametext();
+        void setGameText(QString value);
+
+        QString demotext();
+        void setDemoText(QString value);
+
     protected:
         void paintEvent(QPaintEvent *event);
         virtual void mousePressEvent(QMouseEvent *event);
+        QString _gametext;
+        QString _demotext;
 };
 
 #endif // GRIDICON_H

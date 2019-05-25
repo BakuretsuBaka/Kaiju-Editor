@@ -27,8 +27,20 @@ GridWidget::GridWidget(QWidget *parent) : QFrame(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
 
     GridIcon *gridicon = new GridIcon(this);
+
+    gridicon->setGameText("Kame Editor");
+    gridicon->setDemoText(tr("Try interacting with this preview. Use the mouse to click and drag on various elements."));
+
     GridIcon *gridicon2 = new GridIcon(this);
+
+    gridicon2->setGameText("Turtle Game");
+    gridicon2->setDemoText(tr("Some buttons in this preview don't do anything, but you can still click on them to see their pressed states."));
+
     GridIcon *gridicon3 = new GridIcon(this);
+
+    gridicon3->setGameText("Another Game");
+    gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment that results from this."));
+
     _items.append(gridicon);
     _items.append(gridicon2);
     _items.append(gridicon3);
@@ -107,6 +119,10 @@ void GridWidget::setZoomLevel(int zoom) {
 
 int GridWidget::zoomLevel() {
     return _zoomlevel;
+}
+
+int GridWidget::screenIndex() {
+    return _screenIndex;
 }
 
 void GridWidget::setScreenIndex(int value) {
