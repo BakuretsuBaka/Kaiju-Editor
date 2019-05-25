@@ -36,6 +36,8 @@ class GridWidget : public QFrame {
     signals:
         void updateArrows(bool showLeft, bool showRight);
         void zoomLevelChanged(int zoom, QMargins bounds);
+        void scrollPositionChanged(int pos);
+        void pageScroll(QPointF start, QPointF end);
         void iconClicked(QPointF pos, int scrollpos);
         void iconChanged(QWidget* icon);
 
@@ -67,6 +69,7 @@ class GridWidget : public QFrame {
         float getMaxScroll();
         void scroll(int direction);
         void updateZoomLevel();
+        bool _mouseallowed;
 };
 
 #endif // GRIDWIDGET_H

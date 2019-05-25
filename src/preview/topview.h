@@ -6,12 +6,20 @@
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLBuffer>
 #include <QOpenGLTexture>
+#include <QPropertyAnimation>
 
 class TopView : public QOpenGLWidget {
     Q_OBJECT
+    Q_PROPERTY(float scrollpos READ scrollpos WRITE setScrollPos);
 
     static const GLfloat TILE_X;
     static const GLfloat TILE_Y;
+
+    static const GLfloat TEXTURE_X;
+    static const GLfloat TEXTURE_Y;
+
+    static const float SLOWSCROLL_DAMPING;
+    static const QString DEFAULT_TEXTURE;
 
     public:
         TopView(QWidget *parent = 0);
@@ -20,8 +28,23 @@ class TopView : public QOpenGLWidget {
 
         static const int DEMO_OFFSET = 10;
 
+        enum class DrawType {
+            NONE,
+            COLOR,
+            COLORTEXTURE,
+            TEXTURE
+        };
+
+        void setDrawType(DrawType type);
+        void setTexture(QString path);
+
+        float scrollpos();
+        void setScrollPos(float value);
+
     public slots:
         void onIconChange(QWidget *icon);
+        void onScrollPositionChange(int pos);
+        void onPageScroll(QPointF start, QPointF end);
         void enableScrolling();
 
     protected:
@@ -36,12 +59,16 @@ class TopView : public QOpenGLWidget {
         void drawStatus(QPainter *p);
         void drawText(QPainter *p);
         QMatrix4x4 _pMatrix;
-        QOpenGLShaderProgram *_shader;
+        QOpenGLShaderProgram *_tileshader;
+        QOpenGLShaderProgram *_textureshader;
         QOpenGLVertexArrayObject _vao;
         QOpenGLBuffer _vbo;
         QOpenGLBuffer _tvbo;
         QOpenGLTexture *_texture;
+        QOpenGLTexture *_textureext;
         QImage *_battery;
+        QImage _textureimage;
+        QImage _textureextimage;
         QVector<GLfloat> _vertices;
         QVector<QVector2D> _uv;
         QColor _color;
@@ -50,9 +77,13 @@ class TopView : public QOpenGLWidget {
         QTimer *_demotimer;
         int _colorid;
         int _timeid;
+        int _texturetimeid;
         QString _text;
         bool _scrollenabled;
+        GLfloat _scrollpos;
+        QPropertyAnimation *_scrollanimation;
         int _demoscrollpos;
+        DrawType _drawtype;
 };
 
 #endif // TOPVIEW_H

@@ -14,10 +14,18 @@
 const GLfloat TopView::TILE_X = 6.40625;
 // 240 / 64
 const GLfloat TopView::TILE_Y = 3.75;
+// 400 / 512
+const GLfloat TopView::TEXTURE_X = 0.78125;
+// 240 / 256
+const GLfloat TopView::TEXTURE_Y = 0.9375;
+const float TopView::SLOWSCROLL_DAMPING = 0.8;
+const QString TopView::DEFAULT_TEXTURE = ":/resources/defaults/topExt.png";
 
 TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _demoscrollpos = DEMO_OFFSET;
+    _scrollpos = 0;
     _scrollenabled = false;
+    _drawtype = DrawType::NONE;
     QSurfaceFormat fmt;
     fmt.setDepthBufferSize(24);
 
@@ -28,13 +36,28 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     fmt.setAlphaBufferSize(8);
     setFormat(fmt);
 
+    _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
+    _textureextimage = QImage(DEFAULT_TEXTURE).mirrored();
+
+    _texture = new QOpenGLTexture(_textureimage);
+    _textureext = new QOpenGLTexture(_textureextimage);
+
+    _battery = new QImage(":/resources/preview/battery.png");
+
     _demotimer = new QTimer(this);
     connect(_demotimer, SIGNAL(timeout()), this, SLOT(enableScrolling()));
     _demotimer->setInterval(2000);
+
+    _scrollanimation = new QPropertyAnimation(this, "scrollpos");
+    _scrollanimation->setDuration(200);
 }
 
 TopView::~TopView() {
     cleanup();
+
+    delete _battery;
+    delete _demotimer;
+    delete _scrollanimation;
 }
 
 QSize TopView::sizeHint() const {
@@ -43,8 +66,6 @@ QSize TopView::sizeHint() const {
 
 void TopView::initializeGL() {
     connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &TopView::cleanup);
-
-    _battery = new QImage(":/resources/preview/battery.png");
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
@@ -56,11 +77,17 @@ void TopView::initializeGL() {
     _color = QColor(Qt::white);
     _textcolor = QColor("#484C4F");
 
-    _shader = new QOpenGLShaderProgram;
-    _shader->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/resources/shaders/topVertexShader.vsh");
+    _tileshader = new QOpenGLShaderProgram;
+    _tileshader->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/resources/shaders/topVertexShader.vsh");
     // Solid color texture is the default
-    _shader->addShaderFromSourceFile(QOpenGLShader::Fragment, ":/resources/shaders/tileFragmentShader.fsh");
-    _shader->link();
+    _tileshader->addShaderFromSourceFile(QOpenGLShader::Fragment, ":/resources/shaders/tileFragmentShader.fsh");
+    _tileshader->link();
+
+    _textureshader = new QOpenGLShaderProgram;
+    _textureshader->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/resources/shaders/topVertexShader.vsh");
+    _textureshader->addShaderFromSourceFile(QOpenGLShader::Fragment, ":/resources/shaders/textureFragmentShader.fsh");
+    _textureshader->link();
+
 
     GLfloat w = 1.0f;
     GLfloat h = GLfloat(Preview::TOP_SCREEN_HEIGHT) / GLfloat(Preview::TOP_SCREEN_WIDTH);
@@ -72,12 +99,29 @@ void TopView::initializeGL() {
         << 0.5 * w << 0.5 * h << -2
         << -0.5 * w << 0.5 * h << -2;
 
-    _uv << QVector2D(0, TopView::TILE_Y) << QVector2D(0, 0) << QVector2D(TopView::TILE_X, 0) << QVector2D(TopView::TILE_X, 0) << QVector2D(TopView::TILE_X, TopView::TILE_Y) << QVector2D(0, TopView::TILE_Y);
+    GLfloat offsetX = TopView::TILE_X;
+    GLfloat offsetY = TopView::TILE_Y;
 
-    _shader->bind();
+    if (_drawtype == DrawType::TEXTURE) {
+        //TODO check frame type as well; single can stay 512, scrolling requires 1008 pixels.
+        offsetX = 400.0/1008;
+        offsetY = TopView::TEXTURE_Y;
+    }
 
-    _colorid = _shader->uniformLocation("color");
-    _timeid = _shader->uniformLocation("time");
+    _uv << QVector2D(0, offsetY) << QVector2D(0, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, offsetY) << QVector2D(0, offsetY);
+
+    _tileshader->bind();
+
+    _colorid = _tileshader->uniformLocation("color");
+    _timeid = _tileshader->uniformLocation("time");
+
+    _tileshader->release();
+
+    _textureshader->bind();
+
+    _texturetimeid = _textureshader->uniformLocation("time");
+
+    _textureshader->release();
 
     _vbo.create();
     _vbo.bind();
@@ -101,17 +145,37 @@ void TopView::initializeGL() {
     _vbo.release();
     _tvbo.release();
 
-    _shader->release();
-
     // Tiling animation and texture
-    _texture = new QOpenGLTexture(QImage(QString(":/resources/defaults/topExt.png")).mirrored());
+    _texture = new QOpenGLTexture(_textureimage);
+    _textureext = new QOpenGLTexture(_textureextimage);
 
     // Only enable this when needed (ie, when using solid color textures)
     // TODO - disable this when application loses focus
     _timer = new QTimer(this);
     connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
-    _timer->setInterval(100);
+    _timer->setInterval(75);
     _timer->start();
+}
+
+void TopView::setDrawType(DrawType type) {
+    _drawtype = type;
+}
+
+void TopView::setTexture(QString path) {
+    QImage image = QImage(QString(path)).mirrored();
+    if (!image.isNull()) {
+        //TODO cropping is only required for scrolling textures
+        _textureimage = image.copy(QRect(0, 0, 1008, 256));
+        _texture->setData(_textureimage);
+    }
+}
+
+float TopView::scrollpos() {
+    return float(_scrollpos);
+}
+
+void TopView::setScrollPos(float value) {
+    _scrollpos = GLfloat(value);
 }
 
 void TopView::resizeGL(int width, int height) {
@@ -143,20 +207,42 @@ void TopView::paintGL() {
 
     QOpenGLVertexArrayObject::Binder vaoBinder(&_vao);
 
-    _shader->bind();
+    if (_drawtype == DrawType::TEXTURE) {
+        _textureshader->bind();
 
-    _shader->setUniformValue("mvpMatrix", _pMatrix * vMatrix * mMatrix);
+        _textureshader->setUniformValue("mvpMatrix", _pMatrix *vMatrix * mMatrix);
 
-    _shader->setUniformValue(_colorid, _color);
+        _texture->bind();
 
-    QDateTime date = QDateTime::currentDateTime();
-    GLfloat timeDelta = ((date.time().minute() % 4) * 60 + date.time().second()) * 1000 + date.time().msec();
-    _shader->setUniformValue(_timeid, timeDelta);
+        _textureshader->setUniformValue(_texturetimeid, _scrollpos);
 
-    _texture->bind();
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        _textureshader->release();
+    } else {
+        _tileshader->bind();
 
-    _shader->release();
+        _tileshader->setUniformValue("mvpMatrix", _pMatrix * vMatrix * mMatrix);
+
+        _tileshader->setUniformValue(_colorid, _color);
+
+        QDateTime date = QDateTime::currentDateTime();
+        GLfloat timeDelta = ((date.time().minute() % 4) * 60 + date.time().second()) * 1000 + date.time().msec();
+        _tileshader->setUniformValue(_timeid, timeDelta);
+
+        glActiveTexture(GL_TEXTURE0);
+        _texture->bind();
+        _tileshader->setUniformValue("image", 0);
+
+        glActiveTexture(GL_TEXTURE1);
+        _textureext->bind();
+        _tileshader->setUniformValue("ext", 1);
+
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        _tileshader->release();
+        
+        glActiveTexture(GL_TEXTURE0);
+    }
 
     glDisable(GL_CULL_FACE);
     glDisable(GL_DEPTH_TEST);
@@ -391,7 +477,7 @@ void TopView::drawText(QPainter *p) {
     if (scrollWidth > Preview::TOP_SCREEN_WIDTH) {
         scrollWidth += DEMO_OFFSET;
         if (_scrollenabled)
-            _demoscrollpos -= 5;
+            _demoscrollpos -= 3;
         _demoscrollpos = _demoscrollpos % scrollWidth;
         p->drawText(QRect(scrollWidth + _demoscrollpos, Preview::TOP_SCREEN_HEIGHT - 20, scrollWidth, 20), Qt::AlignVCenter, _text);
     } else {
@@ -426,13 +512,24 @@ void TopView::onIconChange(QWidget *icon) {
     }
 }
 
+//TODO - determine if we are slow or fast scrolling
+void TopView::onScrollPositionChange(int pos) {
+    _scrollpos = GLfloat(pos); //* SLOWSCROLL_DAMPING);
+}
+
+void TopView::onPageScroll(QPointF start, QPointF end) {
+    _scrollanimation->setStartValue(start.x());// * SLOWSCROLL_DAMPING);
+    _scrollanimation->setEndValue(end.x());// * SLOWSCROLL_DAMPING);
+    _scrollanimation->start();
+}
+
 void TopView::enableScrolling() {
     _demotimer->stop();
     _scrollenabled = true;
 }
 
 void TopView::cleanup() {
-    if (_shader == nullptr) {
+    if (_tileshader == nullptr || _textureshader == nullptr) {
         return;
     }
 
@@ -440,10 +537,11 @@ void TopView::cleanup() {
     _vbo.destroy();
     _tvbo.destroy();
     delete _timer;
-    delete _demotimer;
-    delete _battery;
     delete _texture;
-    delete _shader;
-    _shader = 0;
+    delete _textureext;
+    delete _tileshader;
+    delete _textureshader;
+    _tileshader = 0;
+    _textureshader = 0;
     doneCurrent();
 }

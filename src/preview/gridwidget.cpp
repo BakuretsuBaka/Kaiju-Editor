@@ -20,6 +20,7 @@ QPointF GridWidget::INNER_ICON_POS[6] = {QPointF(11, 10), QPointF(11, 10), QPoin
 QPointF GridWidget::ICON_RADIUS[6] = {QPointF(12, 4), QPointF(12, 4), QPointF(7, 3), QPointF(5, 2), QPointF(3, 2), QPointF(3, 2)};
 
 GridWidget::GridWidget(QWidget *parent) : QFrame(parent) {
+    _mouseallowed = true;
     _zoomlevel = 0;
     _screenIndex = 0;
 
@@ -101,6 +102,7 @@ void GridWidget::updateZoomLevel() {
     displayArrows();
 
     emit zoomLevelChanged(_zoomlevel, layout()->contentsMargins());
+    emit scrollPositionChanged(_scrollpos);
 }
 
 void GridWidget::zoomOut() {
@@ -187,6 +189,8 @@ void GridWidget::scroll(int direction) {
 
         updateIconSelection();
         displayArrows();        
+
+        emit pageScroll(_animation->startValue().value<QPointF>(), _animation->endValue().value<QPointF>());
     }
 }
 
@@ -199,35 +203,49 @@ void GridWidget::scrollRight() {
 }
 
 void GridWidget::mousePressEvent(QMouseEvent *event) {
-    _mousestart = event->pos().x();
-    _globalmousex = event->globalPos().x();
-    emit updateArrows(false, false);
+    if (_animation->state() != QAbstractAnimation::Running) {
+        _mousestart = event->pos().x();
+        _globalmousex = event->globalPos().x();
+        emit updateArrows(false, false);
+    } else {
+        _mouseallowed = false;
+    }
 }
 
 void GridWidget::mouseMoveEvent(QMouseEvent *event) {
-    move(std::min(0.0f, std::max(float(pos().x() + event->pos().x() - _mousestart), getMaxScroll())), pos().y());
+    if (_mouseallowed) {
+        float posX = std::min(0.0f, std::max(float(pos().x() + event->pos().x() - _mousestart), getMaxScroll()));
+        move(posX, pos().y());
+
+        emit scrollPositionChanged(posX);
+    }
 }
 
 void GridWidget::mouseReleaseEvent(QMouseEvent *event) {
-    int posx = pos().x() + event->pos().x() - _mousestart;
-    _scrollpos = snapPosX(posx);
-    move(_scrollpos, pos().y());
-    displayArrows();
+    if (_mouseallowed) {
+        int posx = pos().x() + event->pos().x() - _mousestart;
+        _scrollpos = snapPosX(posx);
+        move(_scrollpos, pos().y());
+        displayArrows();
 
-    if (_globalmousex == event->globalPos().x() && childAt(event->pos()) != nullptr) {
-        QWidget *icon = childAt(event->pos());
+        emit scrollPositionChanged(_scrollpos);
 
-        QPointF pos = icon->pos();
-        bool inRange = pos.x() >= std::abs(_scrollpos) && pos.x() <= abs(_scrollpos) + GridWidget::VISIBLE_ITEMS[_zoomlevel] * (GridWidget::ICON_SIZE[_zoomlevel].x() + GridWidget::SPACING[_zoomlevel]);
+        if (_globalmousex == event->globalPos().x() && childAt(event->pos()) != nullptr) {
+            QWidget *icon = childAt(event->pos());
 
-        if (inRange) {
-            int offset = -_scrollpos / (ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel]);
-            _screenIndex = std::max(0, layout()->indexOf(icon) - offset * (_zoomlevel + 1));
+            QPointF pos = icon->pos();
+            bool inRange = pos.x() >= std::abs(_scrollpos) && pos.x() <= abs(_scrollpos) + GridWidget::VISIBLE_ITEMS[_zoomlevel] * (GridWidget::ICON_SIZE[_zoomlevel].x() + GridWidget::SPACING[_zoomlevel]);
 
-            emit iconClicked(pos, _scrollpos);
-            emit iconChanged(icon);
+            if (inRange) {
+                int offset = -_scrollpos / (ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel]);
+                _screenIndex = std::max(0, layout()->indexOf(icon) - offset * (_zoomlevel + 1));
+
+                emit iconClicked(pos, _scrollpos);
+                emit iconChanged(icon);
+            }
+        } else {
+            updateIconSelection();
         }
-    } else {
-        updateIconSelection();
     }
+    _mouseallowed = true;
 }
