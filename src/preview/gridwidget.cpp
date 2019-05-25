@@ -216,13 +216,14 @@ void GridWidget::mouseReleaseEvent(QMouseEvent *event) {
 
     if (_globalmousex == event->globalPos().x() && childAt(event->pos()) != nullptr) {
         QWidget *icon = childAt(event->pos());
-        int offset = -_scrollpos / (ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel]);
-        _screenIndex = layout()->indexOf(icon) - offset * (_zoomlevel + 1);
 
         QPointF pos = icon->pos();
         bool inRange = pos.x() >= std::abs(_scrollpos) && pos.x() <= abs(_scrollpos) + GridWidget::VISIBLE_ITEMS[_zoomlevel] * (GridWidget::ICON_SIZE[_zoomlevel].x() + GridWidget::SPACING[_zoomlevel]);
 
         if (inRange) {
+            int offset = -_scrollpos / (ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel]);
+            _screenIndex = std::max(0, layout()->indexOf(icon) - offset * (_zoomlevel + 1));
+
             emit iconClicked(pos, _scrollpos);
             emit iconChanged(icon);
         }
