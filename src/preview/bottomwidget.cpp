@@ -41,6 +41,7 @@ BottomWidget::BottomWidget(QWidget *parent) : QFrame(parent) {
     connect(_gridwidget, &GridWidget::zoomLevelChanged, _zoomwidget, &ZoomWidget::updateZoomLevel);
     connect(_gridwidget, &GridWidget::zoomLevelChanged, _gridcursor, &CursorOverlay::changeZoom);
     connect(_gridwidget, &GridWidget::iconClicked, _gridcursor, &CursorOverlay::updatePosition);
+    connect(_gridwidget, &GridWidget::iconChanged, _openclosewidget, &OpenCloseWidget::onCursorChange);
 }
 
 BottomWidget::~BottomWidget() {

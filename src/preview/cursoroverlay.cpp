@@ -24,12 +24,16 @@ void CursorOverlay::changeZoom(int zoom, QMargins bounds) {
     int indexX = round(float(_cursor->origin().x() - _grid.left()) / gridunit.width());
     indexX = indexX % GridWidget::VISIBLE_ITEMS[zoom];
     int indexY = round(float(_cursor->origin().y() - _grid.top()) / gridunit.height());
+    int col = zoom == 0 ? std::max(0, indexY - 1) : indexY;
 
     int nearestX = _grid.left() + (GridWidget::SPACING[zoom] / 2.0) + indexX * gridunit.width();
     int nearestY = zoom == 0 ? _grid.top() + GridWidget::ICON_1X_HEIGHT - GridWidget::ICON_SIZE[zoom].y() : _grid.top() + (GridWidget::SPACING[zoom] / 2.0) + indexY * gridunit.height();
 
     _cursor->setZoom(zoom);
     _cursor->setOrigin(QPointF(nearestX, nearestY));
+
+    GridWidget *grid = dynamic_cast<GridWidget*>(QObject::sender());
+    grid->setScreenIndex(indexX * (zoom + 1) + col);
 }
 
 void CursorOverlay::updatePosition(QPointF pos, int scrollpos) {

@@ -21,6 +21,7 @@ QPointF GridWidget::ICON_RADIUS[6] = {QPointF(12, 4), QPointF(12, 4), QPointF(7,
 
 GridWidget::GridWidget(QWidget *parent) : QFrame(parent) {
     _zoomlevel = 0;
+    _screenIndex = 0;
 
     QGridLayout *layout = new QGridLayout;
     layout->setContentsMargins(0, 0, 0, 0);
@@ -108,6 +109,19 @@ int GridWidget::zoomLevel() {
     return _zoomlevel;
 }
 
+void GridWidget::setScreenIndex(int value) {
+    _screenIndex = value;
+
+    updateIconSelection();
+}
+
+void GridWidget::updateIconSelection() {
+    int gridunit = ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel];
+    int offset = -_scrollpos / gridunit;
+
+    emit iconChanged(static_cast<QWidget*>(children()[offset * (_zoomlevel + 1) + _screenIndex]));
+}
+
 float GridWidget::getOffset() {
     return OFFSET[_zoomlevel].x() + SPACING[_zoomlevel] / 2.0;
 }
@@ -155,6 +169,7 @@ void GridWidget::scroll(int direction) {
         _animation->setEndValue(QPointF(_scrollpos, pos().y()));
         _animation->start();
 
+        updateIconSelection();
         displayArrows();        
     }
 }
@@ -184,11 +199,18 @@ void GridWidget::mouseReleaseEvent(QMouseEvent *event) {
     displayArrows();
 
     if (_globalmousex == event->globalPos().x() && childAt(event->pos()) != nullptr) {
-        QPointF pos = childAt(event->pos())->pos();
+        QWidget *icon = childAt(event->pos());
+        int offset = -_scrollpos / (ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel]);
+        _screenIndex = layout()->indexOf(icon) - offset * (_zoomlevel + 1);
+
+        QPointF pos = icon->pos();
         bool inRange = pos.x() >= std::abs(_scrollpos) && pos.x() <= abs(_scrollpos) + GridWidget::VISIBLE_ITEMS[_zoomlevel] * (GridWidget::ICON_SIZE[_zoomlevel].x() + GridWidget::SPACING[_zoomlevel]);
 
         if (inRange) {
             emit iconClicked(pos, _scrollpos);
+            emit iconChanged(icon);
         }
+    } else {
+        updateIconSelection();
     }
 }

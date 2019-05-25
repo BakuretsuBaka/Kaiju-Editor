@@ -30,10 +30,13 @@ class GridWidget : public QFrame {
         void setZoomLevel(int zoom);
         int zoomLevel();
 
+        void setScreenIndex(int value);
+
     signals:
         void updateArrows(bool showLeft, bool showRight);
         void zoomLevelChanged(int zoom, QMargins bounds);
         void iconClicked(QPointF pos, int scrollpos);
+        void iconChanged(QWidget* icon);
 
     public slots:
         void scrollLeft();
@@ -47,6 +50,7 @@ class GridWidget : public QFrame {
         virtual void mouseReleaseEvent(QMouseEvent *event);
         void paintEvent(QPaintEvent *event);
         void displayArrows();
+        void updateIconSelection();
         int snapPosX(int x);
 
     private:
@@ -55,6 +59,7 @@ class GridWidget : public QFrame {
         int _scrollpos;
         int _mousestart;
         int _globalmousex;
+        int _screenIndex;
         // 0 = largest - 5 = smallest
         int _zoomlevel;
         float getOffset();
