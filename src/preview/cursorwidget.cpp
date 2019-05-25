@@ -5,6 +5,9 @@
 #include "cursorwidget.h"
 #include "gridwidget.h"
 
+float CursorWidget::MAX_SCALE = 1.1;
+int CursorWidget::DURATION = 800;
+
 CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
     shadow->setColor(QColor("#48F7C0"));
@@ -16,14 +19,14 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
 
     QPropertyAnimation *scale = new QPropertyAnimation(this, "size");
     scale->setEasingCurve(QEasingCurve::InQuad);
-    scale->setDuration(1000);
+    scale->setDuration(DURATION);
     scale->setLoopCount(-1);
     scale->setStartValue(QSize(80, 80));
-    scale->setKeyValueAt(0.5, QSize(80 * 1.05, 80 * 1.05));
+    scale->setKeyValueAt(0.5, QSize(80 * MAX_SCALE, 80 * MAX_SCALE));
     scale->setEndValue(QSize(80, 80));
 
     QPropertyAnimation *color = new QPropertyAnimation(this, "color");
-    color->setDuration(1000);
+    color->setDuration(DURATION);
     color->setLoopCount(-1);
 
     color->setStartValue(QColor("#4AF8C2"));
@@ -32,17 +35,17 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
 
     QPropertyAnimation *position = new QPropertyAnimation(this, "pos");
     position->setEasingCurve(QEasingCurve::InQuad);
-    position->setDuration(1000);
+    position->setDuration(DURATION);
     position->setLoopCount(-1);
 
-    float offset = (80 * 1.05 - 80) / 2;
+    float offset = (80 * MAX_SCALE - 80) / 2;
 
     position->setStartValue(QPointF(_origin.x() - 4.0, _origin.y() - 4.0));
     position->setKeyValueAt(0.5, QPointF(_origin.x() - 4.0 - offset, _origin.y() - 4.0 - offset));
     position->setEndValue(QPointF(_origin.x() - 4.0, _origin.y() - 4.0));
 
     QPropertyAnimation *outlinecolor = new QPropertyAnimation(this, "outline");
-    outlinecolor->setDuration(1000);
+    outlinecolor->setDuration(DURATION);
     outlinecolor->setLoopCount(-1);
 
     outlinecolor->setStartValue(QColor("#4AF8C2"));
@@ -102,7 +105,7 @@ QPointF CursorWidget::origin() {
 void CursorWidget::updateAnimationPosition() {
     float zoomsize = 80 * float(GridWidget::ICON_SIZE[_zoom].x()) / GridWidget::ICON_SIZE[0].x();
     float zoomscale = float(GridWidget::ICON_SIZE[_zoom].x()) / GridWidget::ICON_SIZE[0].x();
-    float offset = (zoomsize * 1.05 - zoomsize) / 2;
+    float offset = (zoomsize * MAX_SCALE - zoomsize) / 2;
 
     QPropertyAnimation *position = static_cast<QPropertyAnimation*>(_animation->animationAt(2));
     position->setStartValue(QPointF(_origin.x() - 4.0 * zoomscale, _origin.y() - 4.0 * zoomscale));
@@ -119,7 +122,7 @@ void CursorWidget::setZoom(int zoom) {
 
     QPropertyAnimation *scale = static_cast<QPropertyAnimation*>(_animation->animationAt(0));
     scale->setStartValue(QSize(zoomscale * 80, zoomscale * 80));
-    scale->setKeyValueAt(0.5, QSize(zoomscale * 80 * 1.05, zoomscale * 80 * 1.05));
+    scale->setKeyValueAt(0.5, QSize(zoomscale * 80 * MAX_SCALE, zoomscale * 80 * MAX_SCALE));
     scale->setEndValue(QSize(zoomscale * 80, zoomscale * 80));
 }
 

@@ -35,6 +35,8 @@ class CursorWidget : public QAbstractButton {
         QPointF _origin;
         QColor _color;
         QColor _outline;
+        static float MAX_SCALE;
+        static int DURATION;
 };
 
 #endif // CURSORWIDGET_H
