@@ -18,6 +18,8 @@ class BottomWidget : public QFrame {
         explicit BottomWidget(QWidget *parent = 0);
         ~BottomWidget();
 
+        GridWidget *gridwidget();
+
     protected:
         virtual void mousePressEvent(QMouseEvent *event);
         virtual void mouseMoveEvent(QMouseEvent *event);

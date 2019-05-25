@@ -48,8 +48,6 @@ BottomWidget::BottomWidget(QWidget *parent) : QFrame(parent) {
     connect(_gridwidget, &GridWidget::iconClicked, _gridcursor, &CursorOverlay::updatePosition);
     connect(_gridwidget, &GridWidget::iconChanged, _openclosewidget, &OpenCloseWidget::onCursorChange);
     connect(_gridwidget, &GridWidget::iconChanged, _gametext, &GameTextWidget::onIconChanged);
-
-    _gridwidget->setScreenIndex(0);
 }
 
 BottomWidget::~BottomWidget() {
@@ -61,6 +59,10 @@ BottomWidget::~BottomWidget() {
     delete _gridwidget;
     delete _gridcursor;
     delete _gametext;
+}
+
+GridWidget * BottomWidget::gridwidget() {
+    return _gridwidget;
 }
 
 void BottomWidget::mousePressEvent(QMouseEvent *event) {

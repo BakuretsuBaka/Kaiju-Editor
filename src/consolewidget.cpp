@@ -29,6 +29,10 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _bottomwidget = new BottomWidget(_widget);
     _bottomwidget->setGeometry(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
+    connect(_bottomwidget->gridwidget(), &GridWidget::iconChanged, _topview, &TopView::onIconChange);
+
+    _bottomwidget->gridwidget()->setScreenIndex(0);
+
     QSizeGrip *sizeGrip = new QSizeGrip(_widget);
 
     sizeGrip->setGeometry(_pixmap.size().width() - 20, _pixmap.size().height() - 20, 20, 20);

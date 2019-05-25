@@ -18,6 +18,12 @@ class TopView : public QOpenGLWidget {
         ~TopView();
         QSize sizeHint() const;
 
+        static const int DEMO_OFFSET = 10;
+
+    public slots:
+        void onIconChange(QWidget *icon);
+        void enableScrolling();
+
     protected:
         void initializeGL();
         void resizeGL(int width, int height);
@@ -26,8 +32,9 @@ class TopView : public QOpenGLWidget {
         void drawForeground(QPainter *p);
 
     private:
-        void drawButtons(QPainter *p, int offsetY);
+        void drawButtons(QPainter *p);
         void drawStatus(QPainter *p);
+        void drawText(QPainter *p);
         QMatrix4x4 _pMatrix;
         QOpenGLShaderProgram *_shader;
         QOpenGLVertexArrayObject _vao;
@@ -40,8 +47,12 @@ class TopView : public QOpenGLWidget {
         QColor _color;
         QColor _textcolor;
         QTimer *_timer;
+        QTimer *_demotimer;
         int _colorid;
         int _timeid;
+        QString _text;
+        bool _scrollenabled;
+        int _demoscrollpos;
 };
 
 #endif // TOPVIEW_H

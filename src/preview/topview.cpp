@@ -7,6 +7,7 @@
 #include <QDebug>
 
 #include "topview.h"
+#include "gridicon.h"
 #include "preview.h"
 
 // 410 / 64
@@ -15,6 +16,8 @@ const GLfloat TopView::TILE_X = 6.40625;
 const GLfloat TopView::TILE_Y = 3.75;
 
 TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
+    _demoscrollpos = DEMO_OFFSET;
+    _scrollenabled = false;
     QSurfaceFormat fmt;
     fmt.setDepthBufferSize(24);
 
@@ -24,6 +27,10 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     fmt.setProfile(QSurfaceFormat::CoreProfile);
     fmt.setAlphaBufferSize(8);
     setFormat(fmt);
+
+    _demotimer = new QTimer(this);
+    connect(_demotimer, SIGNAL(timeout()), this, SLOT(enableScrolling()));
+    _demotimer->setInterval(2000);
 }
 
 TopView::~TopView() {
@@ -161,10 +168,10 @@ void TopView::paintGL() {
     doneCurrent();
 }
 
-void TopView::drawButtons(QPainter *p, int offsetY) {
+void TopView::drawButtons(QPainter *p) {
     QPainterPath path;
 
-    int buttonOffset = offsetY - 23;
+    int buttonOffset = Preview::TOP_SCREEN_HEIGHT - 23;
 
     // Draw button faces
     path.moveTo(0, 23 + buttonOffset);
@@ -365,12 +372,63 @@ void TopView::drawStatus(QPainter *p) {
     p->fillPath(path, brush);
 }
 
+void TopView::drawText(QPainter *p) {
+    QLinearGradient gradient = QLinearGradient(QPointF(0, Preview::TOP_SCREEN_HEIGHT - 20), QPointF(0, Preview::TOP_SCREEN_HEIGHT));
+
+    gradient.setColorAt(0, QColor("#00F4F4F4"));
+    gradient.setColorAt(1, QColor("#F4F4F4"));
+
+    p->fillRect(0, Preview::TOP_SCREEN_HEIGHT - 20, Preview::TOP_SCREEN_WIDTH, 20, QBrush(gradient));
+
+    QFont font = QFont("Nimbus Sans", 12);
+    QFontMetrics metrics(font);
+
+    int scrollWidth = metrics.width(_text);
+
+    p->setFont(font);
+
+    p->setPen(QColor("#4D4D4D"));
+    if (scrollWidth > Preview::TOP_SCREEN_WIDTH) {
+        scrollWidth += DEMO_OFFSET;
+        if (_scrollenabled)
+            _demoscrollpos -= 5;
+        _demoscrollpos = _demoscrollpos % scrollWidth;
+        p->drawText(QRect(scrollWidth + _demoscrollpos, Preview::TOP_SCREEN_HEIGHT - 20, scrollWidth, 20), Qt::AlignVCenter, _text);
+    } else {
+        _demoscrollpos = 0;
+    }
+
+    p->drawText(QRect(_demoscrollpos, Preview::TOP_SCREEN_HEIGHT - 20, scrollWidth, 20), Qt::AlignVCenter, _text);
+}
+
 void TopView::drawForeground(QPainter *p) {
     p->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
 
-    int offsetY = Preview::TOP_SCREEN_HEIGHT;
-    drawButtons(p, offsetY);
+    if (_text.isEmpty()) {
+        drawButtons(p);
+    } else {
+        drawText(p);
+    }
     drawStatus(p);
+}
+
+void TopView::onIconChange(QWidget *icon) {
+    GridIcon *gridIcon = dynamic_cast<GridIcon*>(icon);
+    _demoscrollpos = DEMO_OFFSET;
+    _scrollenabled = false;
+
+    if (gridIcon != nullptr) {
+        _demotimer->start();
+        _text = gridIcon->demotext();
+        update();
+    } else {
+        _text = "";
+    }
+}
+
+void TopView::enableScrolling() {
+    _demotimer->stop();
+    _scrollenabled = true;
 }
 
 void TopView::cleanup() {
@@ -382,6 +440,7 @@ void TopView::cleanup() {
     _vbo.destroy();
     _tvbo.destroy();
     delete _timer;
+    delete _demotimer;
     delete _battery;
     delete _texture;
     delete _shader;
