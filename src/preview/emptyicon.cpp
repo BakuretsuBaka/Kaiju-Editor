@@ -46,6 +46,16 @@ void EmptyIcon::paintEvent(QPaintEvent *) {
     path.addRoundedRect(spacing + posx, offsety + posy, emptyIconSize, emptyIconSize, 4 * ratio, 4 * ratio);
 
     p.setPen(QColor("#33FFFFFF"));
-    p.setBrush(QColor("#10000000"));
+
+    QLinearGradient gradient = QLinearGradient(QPointF(0, offsety + posy), QPointF(0, offsety + posy + emptyIconSize));
+
+    QColor color1 = QColor("#03000000");
+
+    gradient.setColorAt(0, QColor("#20000000"));
+    gradient.setColorAt(0.2, color1);
+    gradient.setColorAt(0.8, color1);
+    gradient.setColorAt(1, QColor("#20FFFFFF"));
+
+    p.setBrush(gradient);
     p.drawPath(path);
 }
