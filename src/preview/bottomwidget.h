@@ -2,6 +2,7 @@
 #define BOTTOMWIDGET_H
 
 #include <QFrame>
+#include <QMouseEvent>
 
 #include "fakebutton.h"
 #include "zoomwidget.h"

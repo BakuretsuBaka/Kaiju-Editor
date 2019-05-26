@@ -1,5 +1,4 @@
 #include <QPainter>
-#include <QGraphicsDropShadowEffect>
 
 #include "gridicon.h"
 #include "gridwidget.h"

@@ -5,7 +5,9 @@
 #include <QGraphicsDropShadowEffect>
 
 #include "gridwidget.h"
+#include "emptyicon.h"
 #include "gridicon.h"
+#include "foldericon.h"
 #include "preview.h"
 
 QPointF GridWidget::OFFSET[6] = {QPointF(27, 11), QPointF(27, 3), QPointF(22, 6), QPointF(17, 6), QPointF(14, 6), QPointF(18, 2.5)};
@@ -42,15 +44,25 @@ GridWidget::GridWidget(QWidget *parent) : QFrame(parent) {
     gridicon3->setGameText("Another Game");
     gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment this may cause."));
 
+    FolderIcon *foldericon = new FolderIcon(this);
+
+    FolderIcon *foldericon2 = new FolderIcon(this);
+    foldericon2->setIndex(2);
+    foldericon2->setState(FolderIcon::State::OPEN);
+
     _items.append(gridicon);
     _items.append(gridicon2);
     _items.append(gridicon3);
+    _items.append(foldericon);
+    _items.append(foldericon2);
 
-    layout->addWidget(gridicon3, 0, 2);
-    layout->addWidget(gridicon2, 0, 1);
     layout->addWidget(gridicon, 0, 0);
+    layout->addWidget(gridicon2, 0, 1);
+    layout->addWidget(gridicon3, 0, 2);
+    layout->addWidget(foldericon, 0, 3);
+    layout->addWidget(foldericon2, 0, 4);
 
-    for(int i = 0; i < 237; i++) {
+    for(int i = 0; i < 235; i++) {
         EmptyIcon *emptyicon = new EmptyIcon(this);
         _items.append(emptyicon);
 

@@ -4,8 +4,6 @@
 #include <QFrame>
 #include <QPropertyAnimation>
 
-#include "emptyicon.h"
-
 class GridWidget : public QFrame {
     Q_OBJECT
 
