@@ -184,7 +184,6 @@ void TopView::setTexture(QString path) {
         if (_frametype != FrameType::SINGLE) {
             _textureimage = image.copy(QRect(0, 0, 1008, 256));
         }
-        _texture->setData(_textureimage);
     }
 }
 
@@ -196,7 +195,7 @@ void TopView::setScrollPos(float value) {
     _scrollpos = GLfloat(value);
 }
 
-void TopView::resizeGL(int width, int height) {
+void TopView::resizeGL(int, int height) {
     if (height == 0) {
         height = 1;
     }

@@ -34,7 +34,7 @@ void GameTextWidget::setPosition(Position value) {
     _position = value;
 }
 
-void GameTextWidget::onZoomLevelChanged(int zoom, QMargins margins) {
+void GameTextWidget::onZoomLevelChanged(int zoom, QMargins) {
     _showGameText = zoom == 0;
     if (_showGameText && !_text.isEmpty()) {
         update();
@@ -92,6 +92,8 @@ void GameTextWidget::paintEvent(QPaintEvent *) {
     int tailX = 75;
 
     switch(_position) {
+        case Position::LEFT:
+            break;
         case Position::MIDDLE:
             offsetX = 32;
             tailX += GridWidget::ICON_SIZE[0].x() + GridWidget::SPACING[0];

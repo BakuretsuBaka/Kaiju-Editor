@@ -105,7 +105,7 @@ void BottomView::onPageScroll(QPointF start, QPointF end) {
     _animation->start();
 }
 
-void BottomView::onZoomLevelChanged(int zoom, QMargins bounds) {
+void BottomView::onZoomLevelChanged(int zoom, QMargins) {
     _zoomlevel = zoom;
 }
 
@@ -113,7 +113,7 @@ void BottomView::setTexture(QPixmap image) {
     _texture = image.copy(0, 0, 1008, 256);
 }
 
-void BottomView::drawBackground(QPainter *p, const QRectF &rect) {
+void BottomView::drawBackground(QPainter *p, const QRectF &) {
     if (_drawtype == DrawType::TEXTURE) {
         int posX = _scrollpos % 1008;
         if (_frametype == FrameType::PAGESCROLL || _frametype == FrameType::BOUNCESCROLL)
