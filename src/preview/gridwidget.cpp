@@ -11,6 +11,7 @@
 #include "preview.h"
 
 QPointF GridWidget::OFFSET[6] = {QPointF(27, 11), QPointF(27, 3), QPointF(22, 6), QPointF(17, 6), QPointF(14, 6), QPointF(18, 2.5)};
+float GridWidget::FOLDER_OFFSET[6] = {38, 38, 20, 13, 7, 2};
 int GridWidget::SPACING[6] = {14, 14, 6, 6, 4, 4};
 int GridWidget::VISIBLE_ITEMS[6] = {3, 3, 5, 7, 9, 10};
 
@@ -21,52 +22,61 @@ QPointF GridWidget::INNER_ICON_POS[6] = {QPointF(11, 10), QPointF(11, 10), QPoin
 // outer inner
 QPointF GridWidget::ICON_RADIUS[6] = {QPointF(12, 4), QPointF(12, 4), QPointF(7, 3), QPointF(5, 2), QPointF(3, 2), QPointF(3, 2)};
 
-GridWidget::GridWidget(QWidget *parent) : QFrame(parent) {
+GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
+    _isFolder = isFolder;
     _mouseallowed = true;
-    _zoomlevel = 0;
+    _zoomlevel = _isFolder ? 1 : 0;
     _screenIndex = 0;
 
     QGridLayout *layout = new QGridLayout;
     layout->setContentsMargins(0, 0, 0, 0);
 
     GridIcon *gridicon = new GridIcon(this);
-
-    gridicon->setGameText("Kame Editor");
-    gridicon->setDemoText(tr("Try interacting with this preview. Use the mouse to click and drag on various elements."));
-
     GridIcon *gridicon2 = new GridIcon(this);
-
-    gridicon2->setGameText("Turtle Game");
-    gridicon2->setDemoText(tr("Some buttons in this preview don't do anything, but you can still click on them to see their pressed states."));
-
     GridIcon *gridicon3 = new GridIcon(this);
 
-    gridicon3->setGameText("Another Game");
-    gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment this may cause."));
+    if (!_isFolder) {
+        gridicon->setGameText("Kame Editor");
+        gridicon->setDemoText(tr("Try interacting with this preview. Use the mouse to click and drag on various elements."));
 
-    FolderIcon *foldericon = new FolderIcon(this);
+        gridicon2->setGameText("Turtle Game");
+        gridicon2->setDemoText(tr("Some buttons in this preview don't do anything, but you can still click on them to see their pressed states."));
 
-    FolderIcon *foldericon2 = new FolderIcon(this);
-    foldericon2->setIndex(2);
-    foldericon2->setState(FolderIcon::State::OPEN);
+        gridicon3->setGameText("Another Game");
+        gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment this may cause."));
+    }
 
     _items.append(gridicon);
     _items.append(gridicon2);
     _items.append(gridicon3);
-    _items.append(foldericon);
-    _items.append(foldericon2);
 
     layout->addWidget(gridicon, 0, 0);
     layout->addWidget(gridicon2, 0, 1);
     layout->addWidget(gridicon3, 0, 2);
-    layout->addWidget(foldericon, 0, 3);
-    layout->addWidget(foldericon2, 0, 4);
 
-    for(int i = 0; i < 235; i++) {
+    int itemCount = 237;
+
+    if (!_isFolder) {
+        FolderIcon *foldericon = new FolderIcon(this);
+
+        FolderIcon *foldericon2 = new FolderIcon(this);
+        foldericon2->setIndex(2);
+        foldericon2->setState(FolderIcon::State::OPEN);
+
+        _items.append(foldericon);
+        _items.append(foldericon2);
+
+        layout->addWidget(foldericon, 0, 3);
+        layout->addWidget(foldericon2, 0, 4);
+
+        itemCount = 235;
+    }
+
+    for(int i = 0; i < itemCount; i++) {
         EmptyIcon *emptyicon = new EmptyIcon(this);
         _items.append(emptyicon);
 
-        layout->addWidget(emptyicon, 0, i + 3);
+        layout->addWidget(emptyicon, 0, i + ITEM_COUNT - itemCount);
     }
 
     _scrollpos = 0;
@@ -86,17 +96,21 @@ GridWidget::~GridWidget() {
 }
 
 void GridWidget::updateZoomLevel() {
-    int rows = _zoomlevel + 1;
+    int rows = _isFolder ? _zoomlevel : _zoomlevel + 1;
     int cols = ITEM_COUNT / (rows);
 
     float progress = float(_scrollpos) / width();
 
-    float newheight = _zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : (_zoomlevel + 1) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].y());
-    float newwidth = (ITEM_COUNT / (_zoomlevel + 1)) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x()) + 2 * getOffset() + SPACING[_zoomlevel];
+    float newheight = _zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : (rows) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].y());
+    float newwidth = (ITEM_COUNT / rows) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x()) + 2 * getOffset() + SPACING[_zoomlevel];
 
-    setGeometry(_scrollpos, 32, newwidth, BG_HEIGHT + 12);
+    int offsetY = _isFolder ? 8 : 33;
+    int shadowHeight = _isFolder ? 12 : 6;
+    int bgheight = _isFolder ? BG_FOLDER_HEIGHT : BG_HEIGHT;
+    int marginY = _isFolder ? FOLDER_OFFSET[_zoomlevel] - SPACING[_zoomlevel] / 2.0 : OFFSET[_zoomlevel].y();
+    setGeometry(_scrollpos, offsetY, newwidth, bgheight + shadowHeight * 2);
 
-    layout()->setContentsMargins(getOffset(), OFFSET[_zoomlevel].y() + 6, getOffset(), BG_HEIGHT + 6 - newheight - OFFSET[_zoomlevel].y());
+    layout()->setContentsMargins(getOffset(), marginY + shadowHeight, getOffset(), bgheight + shadowHeight - newheight - marginY);
     layout()->setSpacing(0);
 
     for (int i = 0; i < cols; i++) {
@@ -118,7 +132,8 @@ void GridWidget::updateZoomLevel() {
 }
 
 void GridWidget::zoomOut() {
-    setZoomLevel(std::max(0, _zoomlevel - 1));
+    int minZoomLevel = _isFolder ? 1: 0;
+    setZoomLevel(std::max(minZoomLevel, _zoomlevel - 1));
 }
 
 void GridWidget::zoomIn() {
@@ -148,8 +163,9 @@ void GridWidget::setScreenIndex(int value) {
 void GridWidget::updateIconSelection() {
     int gridunit = ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel];
     int offset = -_scrollpos / gridunit;
+    int rows = _isFolder ? _zoomlevel : _zoomlevel + 1;
 
-    emit iconChanged(static_cast<QWidget*>(children()[offset * (_zoomlevel + 1) + _screenIndex]));
+    emit iconChanged(static_cast<QWidget*>(children()[offset * rows + _screenIndex]));
 }
 
 float GridWidget::getOffset() {
@@ -157,7 +173,8 @@ float GridWidget::getOffset() {
 }
 
 float GridWidget::getMaxScroll() {
-    return -(ITEM_COUNT / (_zoomlevel + 1) - VISIBLE_ITEMS[_zoomlevel]) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x());
+    int rows = _isFolder ? _zoomlevel : _zoomlevel + 1;
+    return -(ITEM_COUNT / rows - VISIBLE_ITEMS[_zoomlevel]) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x());
 }
 
 void GridWidget::displayArrows() {
@@ -171,16 +188,20 @@ void GridWidget::displayArrows() {
 }
 
 void GridWidget::paintEvent(QPaintEvent *) {
-    //TODO only draw this if drawtype is color or colortexture
+    //TODO only draw this if drawtype is color or colortexture or the widget is a folder
     QPainter p(this);
     p.setRenderHints(QPainter::Antialiasing);
 
-    QRectF rect = QRectF(11, 6, width() - 22 - SPACING[_zoomlevel], BG_HEIGHT);
+    int posX = _isFolder ? 12 : 6;
+    int bgheight = _isFolder ? BG_FOLDER_HEIGHT : BG_HEIGHT;
+    QRectF rect = QRectF(11, posX, width() - 22 - SPACING[_zoomlevel], bgheight);
 
-    Preview::drawRoundedRectGlow(p, QColor("#33000000"), rect, 8.0f, 4.0f);
+    float blurradius = _isFolder ? 12.0f : 4.0f;
+    float radius = _isFolder ? 8.0f : 10.0f;
+    Preview::drawRoundedRectGlow(p, QColor("#33000000"), rect, radius, blurradius);
 
     QPainterPath path;
-    path.addRoundedRect(rect, 8, 8);
+    path.addRoundedRect(rect, radius, radius);
 
     p.setPen(QColor("#ECEAE6"));
     p.setBrush(QColor("#DFDBD7"));
@@ -250,8 +271,9 @@ void GridWidget::mouseReleaseEvent(QMouseEvent *event) {
             bool inRange = pos.x() >= std::abs(_scrollpos) && pos.x() <= abs(_scrollpos) + GridWidget::VISIBLE_ITEMS[_zoomlevel] * (GridWidget::ICON_SIZE[_zoomlevel].x() + GridWidget::SPACING[_zoomlevel]);
 
             if (inRange) {
+                int rows = _isFolder ? _zoomlevel : _zoomlevel + 1;
                 int offset = -_scrollpos / (ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel]);
-                _screenIndex = std::max(0, layout()->indexOf(icon) - offset * (_zoomlevel + 1));
+                _screenIndex = std::max(0, layout()->indexOf(icon) - offset * rows);
 
                 emit iconClicked(pos, _scrollpos);
                 emit iconChanged(icon);
