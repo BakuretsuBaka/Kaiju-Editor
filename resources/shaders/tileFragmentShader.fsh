@@ -18,9 +18,9 @@ void main() {
     vec4 bottom = vec4(208.0/255, 208.0/255, 220.0/255, 1) * color;
     vec4 top = vec4(236.0/255, 236.0/255, 241.0/255, 1) * color;
     vec4 gradient = bottom * (1 - (newuv.y / 3.75)) + top * newuv.y / 3.75;
-    vec4 fixed = texture(ext, newuv);
-    vec4 opaque = mix(c, fixed, 0.5);
+    vec4 fixedTexture = texture(ext, newuv);
+    vec4 opaque = mix(c, fixedTexture, 0.5);
     opaque.a = opaque.r;
     opaque.rgb = vec3(color);
     fragColor = vec4(mix(gradient.rgb, opaque.rgb, opaque.a), gradient.a + opaque.a);
-}
+};
