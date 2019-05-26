@@ -11,6 +11,7 @@ class FolderIcon : public QWidget {
 
         static int FOLDER_SIZE[6];
         static int FOLDER_OFFSET[6];
+        static int FOLDER_FONTSIZE[6];
 
         enum class State {
             CLOSE,

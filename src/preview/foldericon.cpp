@@ -1,3 +1,4 @@
+#include <math.h>
 #include <QPainter>
 #include <QDebug>
 
@@ -7,6 +8,7 @@
 
 int FolderIcon::FOLDER_SIZE[6] = {72, 72, 50, 38, 30, 26};
 int FolderIcon::FOLDER_OFFSET[6] = {6, 6, 3, 1, 2, 0};
+int FolderIcon::FOLDER_FONTSIZE[6] = {20, 20, 15, 12, 10, 10};
 
 FolderIcon::FolderIcon(QWidget *parent) : QWidget(parent) {
     _index = 1;
@@ -55,12 +57,10 @@ void FolderIcon::paintEvent(QPaintEvent *) {
 
     int folderopen = 0;
     int folderOffsetX = 1;
-    float targetOffsetX = spacing / 2.0;
     QPixmap foldertexture = _state == State::OPEN ? _opentexture : _closetexture;
     if (_state == State::OPEN) {
         folderopen = 1;
         folderOffsetX = 4;
-        targetOffsetX = 4 * scale;
     }
     int offsety = (GridWidget::SPACING[zoomlevel] / 2.0) + FOLDER_OFFSET[zoomlevel] + folderopen;
 
@@ -134,4 +134,27 @@ void FolderIcon::paintEvent(QPaintEvent *) {
         p.setClipPath(path);
         p.drawPixmap(QRectF(spacing, 8 * scale + offsety, 72 * scale, 54 * scale), _closetexture, QRectF(1, 9, 72, 54));
     }
+
+    QFont font = QFont("Nimbus Sans", FOLDER_FONTSIZE[zoomlevel]);
+    QFontMetrics metrics = QFontMetrics(font);
+
+    QPen pen(QColor("#FBFBFB"));
+    pen.setWidth(std::max(2.0f, ceil(4 * scale)));
+    QBrush brush(QColor("#5D676A"));
+
+    QString letter = QString::number(_index);
+
+    path = QPainterPath();
+    if (_state == State::CLOSE) {
+        path.addText(spacing + (72 * scale - metrics.width(letter)) / 2.0, 8 * scale + offsety + (54 * scale + metrics.height() / 2.0) / 2.0, font, letter);
+    } else {
+        pen.setColor(QColor("#C0C3C7"));
+        brush.setColor(QColor("#535D66"));
+        path.addText(-4 * scale + spacing + (80 * scale - metrics.width(letter)) / 2.0, (1 / 0.75) * (19 * scale + offsety + (43 * scale + metrics.height() / 2.0) / 2.0), font, letter);
+        p.scale(1.0, 0.75);
+        p.fillRect(20, 0, 3, 1 / 0.75 * offsety + 1.25, QBrush(QColor(Qt::red)));
+    }
+
+    p.strokePath(path, pen);
+    p.fillPath(path, brush);
 }
