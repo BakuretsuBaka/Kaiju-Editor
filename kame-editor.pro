@@ -38,6 +38,8 @@ HEADERS += src/kamewidget.h \
            src/preview/gridicon.h \
            src/preview/foldericon.h \
            src/preview/gridwidget.h \
+           src/preview/folderwidget.h \
+           src/preview/folderbackbutton.h \
            src/preview/cursoroverlay.h \
            src/preview/cursorwidget.h \
            src/preview/gametextwidget.h
@@ -59,6 +61,8 @@ SOURCES += src/main.cpp \
            src/preview/gridicon.cpp \
            src/preview/foldericon.cpp \
            src/preview/gridwidget.cpp \
+           src/preview/folderwidget.cpp \
+           src/preview/folderbackbutton.cpp \
            src/preview/cursoroverlay.cpp \
            src/preview/cursorwidget.cpp \
            src/preview/gametextwidget.cpp

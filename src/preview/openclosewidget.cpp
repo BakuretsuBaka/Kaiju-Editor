@@ -4,6 +4,7 @@
 #include "preview.h"
 
 OpenCloseWidget::OpenCloseWidget(QWidget *parent) : QFrame(parent) {
+    _isFolder = false;
     _flexbutton = new OpenCloseButton(this);
     _leftbutton = new OpenCloseButton(this);
     _closebutton = new OpenCloseButton(this);
@@ -17,9 +18,18 @@ OpenCloseWidget::OpenCloseWidget(QWidget *parent) : QFrame(parent) {
     _closebutton->setMode(OpenCloseButton::Mode::LEFT);
 
     showGrid();
+
+    connect(_flexbutton, &QAbstractButton::clicked, this, &OpenCloseWidget::flexButtonClicked);
+}
+
+void OpenCloseWidget::flexButtonClicked() {
+    if (_isFolder) {
+        emit openFolder();
+    }
 }
 
 void OpenCloseWidget::showFolder() {
+    _isFolder = true;
     _flexbutton->setGeometry(106, 0, Preview::BOTTOM_SCREEN_WIDTH, 26);
     _flexbutton->setText(tr("Open"));
     _flexbutton->setMode(OpenCloseButton::Mode::RIGHT);
@@ -52,6 +62,7 @@ void OpenCloseWidget::reset() {
 }
 
 void OpenCloseWidget::onCursorChange(QWidget *icon) {
+    _isFolder = false;
     if (dynamic_cast<EmptyIcon*>(icon) != nullptr)
         reset();
     else if (dynamic_cast<GridIcon*>(icon) != nullptr)

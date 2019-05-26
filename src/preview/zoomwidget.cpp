@@ -4,6 +4,7 @@
 #include "zoomwidget.h"
 
 ZoomWidget::ZoomWidget(QWidget *parent) : QWidget(parent) {
+    _minzoomlevel = 0;
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
     shadow->setColor(QColor("#33000000"));
     shadow->setBlurRadius(6);
@@ -25,6 +26,10 @@ ZoomWidget::~ZoomWidget() {
     delete _zoomoutbutton;
 }
 
+void ZoomWidget::setMinZoomLevel(int value) {
+    _minzoomlevel = value;
+}
+
 void ZoomWidget::slot_zoomInClicked() {
     emit zoomInClicked();
 }
@@ -36,7 +41,7 @@ void ZoomWidget::slot_zoomOutClicked() {
 void ZoomWidget::updateZoomLevel(int zoom) {
     _zoominbutton->setEnabled(true);
     _zoomoutbutton->setEnabled(true);
-    if (zoom == 0) {
+    if (zoom == _minzoomlevel) {
         _zoomoutbutton->setEnabled(false);
     } else if (zoom == 5) {
         _zoominbutton->setEnabled(false);

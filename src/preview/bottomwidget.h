@@ -9,6 +9,7 @@
 #include "openclosewidget.h"
 #include "arrowbutton.h"
 #include "gridwidget.h"
+#include "folderwidget.h"
 #include "cursoroverlay.h"
 #include "gametextwidget.h"
 
@@ -21,9 +22,18 @@ class BottomWidget : public QFrame {
 
         GridWidget *gridwidget();
 
+    public slots:
+        void onFolderOpen();
+        void onFolderClose();
+
     protected:
         virtual void mousePressEvent(QMouseEvent *event);
         virtual void mouseMoveEvent(QMouseEvent *event);
+
+        void connectGrid();
+        void disconnectGrid();
+        void connectFolder();
+        void disconnectFolder();
 
     private:
         FakeButton *_fakebutton;
@@ -32,6 +42,7 @@ class BottomWidget : public QFrame {
         ArrowButton *_leftarrow;
         ArrowButton *_rightarrow;
         GridWidget *_gridwidget;
+        FolderWidget *_folderwidget;
         CursorOverlay *_gridcursor;
         GameTextWidget *_gametext;
 };

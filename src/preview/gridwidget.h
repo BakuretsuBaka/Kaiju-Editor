@@ -8,12 +8,14 @@ class GridWidget : public QFrame {
     Q_OBJECT
 
     public:
-        explicit GridWidget(QWidget *parent = 0);
+        explicit GridWidget(QWidget *parent = 0, bool isFolder = false);
         ~GridWidget();
 
         static const int BG_HEIGHT = 172;
+        static const int BG_FOLDER_HEIGHT = 142;
 
         static QPointF OFFSET[6];
+        static float FOLDER_OFFSET[6];
         static int SPACING[6];
         static int VISIBLE_ITEMS[6];
         static const int ITEM_COUNT = 240;
@@ -30,6 +32,9 @@ class GridWidget : public QFrame {
 
         int screenIndex();
         void setScreenIndex(int value);
+
+        void updateZoomLevel();
+        void updateIconSelection();
 
     signals:
         void updateArrows(bool showLeft, bool showRight);
@@ -51,7 +56,6 @@ class GridWidget : public QFrame {
         virtual void mouseReleaseEvent(QMouseEvent *event);
         void paintEvent(QPaintEvent *event);
         void displayArrows();
-        void updateIconSelection();
         int snapPosX(int x);
 
     private:
@@ -66,8 +70,8 @@ class GridWidget : public QFrame {
         float getOffset();
         float getMaxScroll();
         void scroll(int direction);
-        void updateZoomLevel();
         bool _mouseallowed;
+        bool _isFolder;
 };
 
 #endif // GRIDWIDGET_H

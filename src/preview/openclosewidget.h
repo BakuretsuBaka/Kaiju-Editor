@@ -16,13 +16,18 @@ class OpenCloseWidget : public QFrame {
         void showGrid();
         void reset();
 
+    signals:
+        void openFolder();
+
     public slots:
         void onCursorChange(QWidget *icon);
+        void flexButtonClicked();
 
     private:
         OpenCloseButton *_flexbutton;
         OpenCloseButton *_leftbutton;
         OpenCloseButton *_closebutton;
+        bool _isFolder;
 };
 
 #endif // OPENCLOSEWIDGET_H

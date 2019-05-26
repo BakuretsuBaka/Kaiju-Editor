@@ -12,6 +12,10 @@ class CursorOverlay : public QFrame {
         explicit CursorOverlay(QWidget *parent = 0);
         ~CursorOverlay();
 
+        void setFolderMode(bool value);
+        void resetCursorPosition();
+        void restoreCursorPosition();
+
     public slots:
         void changeZoom(int zoom, QMargins bounds);
         void updatePosition(QPointF pos, int scrollpos);
@@ -20,6 +24,8 @@ class CursorOverlay : public QFrame {
         CursorWidget *_cursor;
         QMargins _grid;
         int _zoomlevel;
+        bool _isFolder;
+        QPointF _gridPos;
 };
 
 #endif // CURSOROVERLAY_H

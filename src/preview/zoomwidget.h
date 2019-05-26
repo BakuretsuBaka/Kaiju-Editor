@@ -13,6 +13,8 @@ class ZoomWidget : public QWidget {
         explicit ZoomWidget(QWidget *parent = 0);
         ~ZoomWidget();
 
+        void setMinZoomLevel(int value);
+
     signals:
         void zoomInClicked();
         void zoomOutClicked();
@@ -30,6 +32,7 @@ class ZoomWidget : public QWidget {
     private:
         ZoomInButton *_zoominbutton;
         ZoomOutButton *_zoomoutbutton;
+        int _minzoomlevel;
 };
 
 #endif // ZOOMWIDGET_H
