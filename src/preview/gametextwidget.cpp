@@ -4,6 +4,7 @@
 #include "gametextwidget.h"
 #include "gridwidget.h"
 #include "gridicon.h"
+#include "foldericon.h"
 #include "preview.h"
 
 GameTextWidget::GameTextWidget(QWidget *parent) : QFrame(parent) {
@@ -46,7 +47,10 @@ void GameTextWidget::onZoomLevelChanged(int zoom, QMargins margins) {
 void GameTextWidget::onIconChanged(QWidget *icon) {
     GridWidget *grid = static_cast<GridWidget*>(QObject::sender());
 
-    if (dynamic_cast<GridIcon*>(icon) != nullptr) {
+    bool isGridIcon = dynamic_cast<GridIcon*>(icon) != nullptr;
+    bool isFolderIcon = dynamic_cast<FolderIcon*>(icon) != nullptr;
+
+    if (isGridIcon || isFolderIcon) {
 
         switch(grid->screenIndex()) {
             case 0:
@@ -62,7 +66,11 @@ void GameTextWidget::onIconChanged(QWidget *icon) {
                 break;
         }
 
-        _text = dynamic_cast<GridIcon*>(icon)->gametext();
+        if (isGridIcon) {
+            _text = dynamic_cast<GridIcon*>(icon)->gametext();
+        } else {
+            _text = QString::number(dynamic_cast<FolderIcon*>(icon)->index()) + " " + tr("(New)");
+        }
         update();
         if (_showGameText) {
             show();
