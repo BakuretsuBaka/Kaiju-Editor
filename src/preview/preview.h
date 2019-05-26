@@ -10,6 +10,7 @@ class Preview {
         static const int TOP_SCREEN_HEIGHT = 240;
         static const int BOTTOM_SCREEN_WIDTH = 320;
         static const int BOTTOM_SCREEN_HEIGHT = 240;
+        static constexpr float SLOWSCROLL_DAMPING = 0.8;
 
         // Use this for better shadow performance
         static void drawRoundedRectGlow(QPainter &p, QColor color, QRectF rect, float radius, float blurradius) {

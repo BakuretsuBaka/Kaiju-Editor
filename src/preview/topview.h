@@ -18,7 +18,6 @@ class TopView : public QOpenGLWidget {
     static const GLfloat TEXTURE_X;
     static const GLfloat TEXTURE_Y;
 
-    static const float SLOWSCROLL_DAMPING;
     static const QString DEFAULT_TEXTURE;
 
     public:
@@ -35,8 +34,17 @@ class TopView : public QOpenGLWidget {
             TEXTURE
         };
 
+        enum class FrameType {
+            SINGLE,
+            FASTSCROLL,
+            SLOWSCROLL
+        };
+
         void setDrawType(DrawType type);
         void setTexture(QString path);
+
+        void setFrameType(FrameType type);
+        FrameType frametype();
 
         float scrollpos();
         void setScrollPos(float value);
@@ -69,6 +77,8 @@ class TopView : public QOpenGLWidget {
         QImage *_battery;
         QImage _textureimage;
         QImage _textureextimage;
+        QString _texturepath;
+        QString _textureextpath;
         QVector<GLfloat> _vertices;
         QVector<QVector2D> _uv;
         QColor _color;
@@ -84,6 +94,7 @@ class TopView : public QOpenGLWidget {
         QPropertyAnimation *_scrollanimation;
         int _demoscrollpos;
         DrawType _drawtype;
+        FrameType _frametype;
 };
 
 #endif // TOPVIEW_H

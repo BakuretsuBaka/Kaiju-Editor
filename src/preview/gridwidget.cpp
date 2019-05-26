@@ -40,7 +40,7 @@ GridWidget::GridWidget(QWidget *parent) : QFrame(parent) {
     GridIcon *gridicon3 = new GridIcon(this);
 
     gridicon3->setGameText("Another Game");
-    gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment that results from this."));
+    gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment this may cause."));
 
     _items.append(gridicon);
     _items.append(gridicon2);
@@ -159,6 +159,7 @@ void GridWidget::displayArrows() {
 }
 
 void GridWidget::paintEvent(QPaintEvent *) {
+    //TODO only draw this if drawtype is color or colortexture
     QPainter p(this);
     p.setRenderHints(QPainter::Antialiasing);
 

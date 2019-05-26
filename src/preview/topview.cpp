@@ -18,7 +18,6 @@ const GLfloat TopView::TILE_Y = 3.75;
 const GLfloat TopView::TEXTURE_X = 0.78125;
 // 240 / 256
 const GLfloat TopView::TEXTURE_Y = 0.9375;
-const float TopView::SLOWSCROLL_DAMPING = 0.8;
 const QString TopView::DEFAULT_TEXTURE = ":/resources/defaults/topExt.png";
 
 TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
@@ -26,6 +25,7 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _scrollpos = 0;
     _scrollenabled = false;
     _drawtype = DrawType::NONE;
+    _frametype = FrameType::SINGLE;
     QSurfaceFormat fmt;
     fmt.setDepthBufferSize(24);
 
@@ -35,6 +35,9 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     fmt.setProfile(QSurfaceFormat::CoreProfile);
     fmt.setAlphaBufferSize(8);
     setFormat(fmt);
+
+    _texturepath = DEFAULT_TEXTURE;
+    _textureextpath = _texturepath;
 
     _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
     _textureextimage = QImage(DEFAULT_TEXTURE).mirrored();
@@ -161,11 +164,26 @@ void TopView::setDrawType(DrawType type) {
     _drawtype = type;
 }
 
+void TopView::setFrameType(FrameType type) {
+    _frametype = type;
+    if (_frametype == FrameType::SINGLE) {
+        _textureimage = QImage(_texturepath).mirrored();
+    } else {
+        _textureimage = QImage(_texturepath).mirrored();
+        _textureimage = _textureimage.copy(QRect(0, 0, 1008, 256));
+    }
+}
+
+TopView::FrameType TopView::frametype() {
+    return _frametype;
+}
+
 void TopView::setTexture(QString path) {
     QImage image = QImage(QString(path)).mirrored();
     if (!image.isNull()) {
-        //TODO cropping is only required for scrolling textures
-        _textureimage = image.copy(QRect(0, 0, 1008, 256));
+        if (_frametype != FrameType::SINGLE) {
+            _textureimage = image.copy(QRect(0, 0, 1008, 256));
+        }
         _texture->setData(_textureimage);
     }
 }
@@ -214,7 +232,11 @@ void TopView::paintGL() {
 
         _texture->bind();
 
-        _textureshader->setUniformValue(_texturetimeid, _scrollpos);
+        GLfloat posX = _scrollpos;
+        if (_frametype == FrameType::SINGLE) {
+            posX = 0;
+        }
+        _textureshader->setUniformValue(_texturetimeid, posX);
 
         glDrawArrays(GL_TRIANGLES, 0, 6);
         _textureshader->release();
@@ -512,14 +534,20 @@ void TopView::onIconChange(QWidget *icon) {
     }
 }
 
-//TODO - determine if we are slow or fast scrolling
 void TopView::onScrollPositionChange(int pos) {
-    _scrollpos = GLfloat(pos); //* SLOWSCROLL_DAMPING);
+    _scrollpos = _frametype == FrameType::SLOWSCROLL ? GLfloat(pos) * Preview::SLOWSCROLL_DAMPING : GLfloat(pos);
 }
 
 void TopView::onPageScroll(QPointF start, QPointF end) {
-    _scrollanimation->setStartValue(start.x());// * SLOWSCROLL_DAMPING);
-    _scrollanimation->setEndValue(end.x());// * SLOWSCROLL_DAMPING);
+    float startX = start.x();
+    float endX = end.x();
+
+    if (_frametype != FrameType::SINGLE) {
+        startX *= Preview::SLOWSCROLL_DAMPING;
+        endX *= Preview::SLOWSCROLL_DAMPING;
+    }
+    _scrollanimation->setStartValue(startX);
+    _scrollanimation->setEndValue(endX);
     _scrollanimation->start();
 }
 
