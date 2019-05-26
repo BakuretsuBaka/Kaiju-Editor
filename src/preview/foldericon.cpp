@@ -152,7 +152,6 @@ void FolderIcon::paintEvent(QPaintEvent *) {
         brush.setColor(QColor("#535D66"));
         path.addText(-4 * scale + spacing + (80 * scale - metrics.width(letter)) / 2.0, (1 / 0.75) * (19 * scale + offsety + (43 * scale + metrics.height() / 2.0) / 2.0), font, letter);
         p.scale(1.0, 0.75);
-        p.fillRect(20, 0, 3, 1 / 0.75 * offsety + 1.25, QBrush(QColor(Qt::red)));
     }
 
     p.strokePath(path, pen);
