@@ -23,6 +23,10 @@ DEFINES += QT_DEPRECATED_WARNINGS
 HEADERS += src/kamewidget.h \
            src/consolewidget.h \
            src/dock/kamedockwidget.h \
+           src/dock/kameaccordion/arrow.h \
+           src/dock/kameaccordion/clickableframe.h \
+           src/dock/kameaccordion/contentpane.h \
+           src/dock/kameaccordion/kameaccordion.h \
            src/preview/preview.h \
            src/preview/topview.h \
            src/preview/bottomview.h \
@@ -47,6 +51,9 @@ SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
            src/dock/kamedockwidget.cpp \
+           src/dock/kameaccordion/clickableframe.cpp \
+           src/dock/kameaccordion/contentpane.cpp \
+           src/dock/kameaccordion/kameaccordion.cpp \
            src/preview/topview.cpp \
            src/preview/bottomview.cpp \
            src/preview/bottomwidget.cpp \
