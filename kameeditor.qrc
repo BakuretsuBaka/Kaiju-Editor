@@ -13,6 +13,13 @@
     <file>resources/preview/battery.png</file>
     <file>resources/preview/bottom-icons.png</file>
 
+    <file>resources/dock/closebutton.png</file>
+    <file>resources/dock/floatbutton.png</file>
+    <file>resources/dock/arrowdown.png</file>
+    <file>resources/dock/arrowup.png</file>
+    <file>resources/dock/arrowright.png</file>
+    <file>resources/dock/arrowleft.png</file>
+
     <file>resources/fonts/NimbusSans-Regular.otf</file>
 </qresource>
 </RCC>
