@@ -123,7 +123,7 @@ QPixmap ContentPane::getHeaderIconInActive() { return this->headerIconInActive; 
 
 void ContentPane::setHeaderTooltip(const QString &tooltip)
 {
-    this->header->setToolTip(tooltip);
+    this->header->info()->setToolTip(tooltip);
 }
 
 QString ContentPane::getHeaderTooltip() { return this->header->toolTip(); }

@@ -14,8 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-#include <QPushButton>
-
 #include "clickableframe.h"
 #include "arrow.h"
 
@@ -81,6 +79,10 @@ void ClickableFrame::setHoverStylesheet(QString stylesheet)
 
 QString ClickableFrame::getHoverStylesheet() { return this->hoverStylesheet; }
 
+QPushButton* ClickableFrame::info() {
+    return infoIcon;
+}
+
 void ClickableFrame::initFrame()
 {
     this->setSizePolicy(QSizePolicy::Policy::Preferred,
@@ -95,8 +97,8 @@ void ClickableFrame::initFrame()
     this->nameLabel = new QLabel();
     nameLabel->setText(this->header);
     this->layout()->addWidget(nameLabel);
-    QPushButton *button = new QPushButton("i");
-    this->layout()->addWidget(button);
+    infoIcon = new QPushButton("i");
+    this->layout()->addWidget(infoIcon);
 
     dynamic_cast<QHBoxLayout *>(this->layout())->addStretch();
 

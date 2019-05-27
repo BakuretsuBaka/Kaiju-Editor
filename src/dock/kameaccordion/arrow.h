@@ -20,7 +20,7 @@ class Arrow : public QObject {
             path.lineTo(5, 7);
             path.lineTo(9, 3);
 
-            QPen pen = QPen(QColor(Qt::black));
+            QPen pen = QPen(QColor("#C2DDE2"));
             pen.setWidth(2);
 
             p->setPen(pen);

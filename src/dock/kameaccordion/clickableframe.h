@@ -23,6 +23,7 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QString>
+#include <QPushButton>
 
 /**
  * @brief The ClickableFrame class
@@ -100,6 +101,8 @@ public:
      */
     QString getHoverStylesheet();
 
+    QPushButton *info();
+
 signals:
     /**
      * @brief Signal that is emitted when the header is triggered
@@ -127,6 +130,7 @@ public slots:
 private:
     QLabel *iconLabel;
     QLabel *nameLabel;
+    QPushButton *infoIcon;
 
     QString hoverStylesheet;
     QString normalStylesheet;
