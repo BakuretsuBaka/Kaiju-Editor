@@ -63,30 +63,21 @@ void KameWidget::paintEvent(QPaintEvent *) {
     // Draw the dockable areas
     QPainter p(this);
     QPen pen;
-    pen.setColor(Qt::white);
+    pen.setColor(QColor("#4A9A5A"));
     QVector<qreal> dashes;
     qreal space = 2;
     dashes << 4 << space;
     pen.setDashPattern(dashes);
     p.setPen(pen);
-    p.fillRect(0, 0, width() - 1, height() - 1, QColor(0, 0, 0, 128));
+    p.setBrush(QColor(Qt::transparent));
+    p.fillRect(0, 0, width() - 1, height() - 1, QColor("#C01C2023"));
     p.drawRect(0, 0, width() - 1, height() - 1);
-
-    QPainterPath path;
-
-    path.addRect(1, 1, width() - 2, height() - 2);
-    path.addRect(80, 80, width() - 1 - 160, height() - 1 - 160);
-
-    p.setBrush(QColor("#C0000000"));
-    p.setPen(QColor(Qt::transparent));
-    p.drawPath(path);
 
     dashes = QVector<qreal>();
 
     dashes << 1 << 3;
     pen.setDashPattern(dashes);
-    pen.setColor(QColor("#40FFFFFF"));
-    p.setBrush(QColor(Qt::transparent));
+    pen.setColor(QColor("#F04A9A5A"));
     p.setPen(pen);
     p.drawRect(80, 80, width() - 1 - 160, height() - 1 - 160);
 }

@@ -8,7 +8,7 @@ int main(int argc, char *argv[]) {
     QPalette pal = QPalette();
     pal.setColor(QPalette::Window, QColor("#292F33"));
     pal.setColor(QPalette::Light, QColor("#292F33"));
-    pal.setColor(QPalette::WindowText, QColor("#C2DDE2"));
+    pal.setColor(QPalette::WindowText, QColor("#4A9A5A"));
 
     a.setPalette(pal);
 
@@ -21,10 +21,10 @@ int main(int argc, char *argv[]) {
             "QScrollBar {background: #1C2023; border-radius: 7px;}"
             "QScrollBar:vertical {margin: 14px 0 14px 0;}"
             "QScrollBar:horizontal {margin: 0 14px 0 14px;}"
-            "QScrollBar::handle {background: #292F33; border: 1px solid #1C2023; border-radius: 7px;}"
+            "QScrollBar::handle {background: #292F33; border: 1px solid #4A9A5A; border-radius: 7px;}"
             "QScrollBar::handle:vertical {min-height: 14px;}"
             "QScrollBar::handle:horizontal {min-width: 14px;}"
-            "QScrollBar::add-line, QScrollBar::sub-line {background: #292F33; border-radius: 7px; border: 1px solid #1C2023;}"
+            "QScrollBar::add-line, QScrollBar::sub-line {background: #292F33; border-radius: 7px; border: 1px solid #4A9A5A;}"
             "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {height: 14px;}"
             "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {width: 14px;}"
             "QScrollBar::add-line:vertical {subcontrol-position: bottom; subcontrol-origin: margin;}"
@@ -42,7 +42,7 @@ int main(int argc, char *argv[]) {
             "KameDockWidget::title {background: #1C2023;}"
             "KameDockWidget::close-button {background: transparent; border: none;}"
             "KameDockWidget::close-button:hover, KameDockWidget::float-button:hover {"
-            "background: #384546; border: 1px solid #C2DDE2; border-radius: 3px;}"
+            "background: transparent; border: 1px solid #4A9A5A; border-radius: 3px;}"
             "ClickableFrame:hover {background-color: #1C2023;}"
             );
 
