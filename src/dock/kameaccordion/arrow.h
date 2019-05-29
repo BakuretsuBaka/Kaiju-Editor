@@ -9,19 +9,22 @@ class Arrow : public QObject {
     Q_OBJECT
     public:
         Arrow() : QObject() {
-            _icon = new QPixmap(10, 10);
+            _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);
 
             p->setRenderHints(QPainter::Antialiasing);
 
             QPainterPath path;
-            path.moveTo(1, 3);
-            path.lineTo(5, 7);
-            path.lineTo(9, 3);
+            path.moveTo(4, 6);
+            path.lineTo(8, 10);
+            path.lineTo(12, 6);
 
-            QPen pen = QPen(QColor("#C2DDE2"));
+            QPen pen = QPen(QColor("#DAF8E0"));
             pen.setWidth(2);
+            pen.setJoinStyle(Qt::MiterJoin);
+            pen.setCapStyle(Qt::FlatCap);
+            pen.setCosmetic(true);
 
             p->setPen(pen);
             p->drawPath(path);

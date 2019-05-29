@@ -23,7 +23,8 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QString>
-#include <QPushButton>
+#include "infoicon.h"
+#include "eyeicon.h"
 
 /**
  * @brief The ClickableFrame class
@@ -101,7 +102,8 @@ public:
      */
     QString getHoverStylesheet();
 
-    QPushButton *info();
+    InfoIcon *info();
+    EyeIcon *visibleIcon();
 
 signals:
     /**
@@ -130,7 +132,8 @@ public slots:
 private:
     QLabel *iconLabel;
     QLabel *nameLabel;
-    QPushButton *infoIcon;
+    InfoIcon *infoIcon;
+    EyeIcon *eyeIcon;
 
     QString hoverStylesheet;
     QString normalStylesheet;

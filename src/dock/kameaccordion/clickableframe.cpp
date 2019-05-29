@@ -27,7 +27,7 @@ ClickableFrame::ClickableFrame(QString header, QWidget *parent,
     this->setAttribute(Qt::WA_Hover, true);
     this->headerTrigger = TRIGGER::SINGLECLICK;
     this->setCursor(Qt::PointingHandCursor);
-    QColor background = this->palette().color(QPalette::ColorRole::Background);
+    QColor background = QColor("#4A9A5A");
     QColor lighter = background.lighter(110);
     this->normalStylesheet = "";
     this->hoverStylesheet = "background-color: " + lighter.name() + ";";
@@ -79,8 +79,12 @@ void ClickableFrame::setHoverStylesheet(QString stylesheet)
 
 QString ClickableFrame::getHoverStylesheet() { return this->hoverStylesheet; }
 
-QPushButton* ClickableFrame::info() {
+InfoIcon* ClickableFrame::info() {
     return infoIcon;
+}
+
+EyeIcon* ClickableFrame::visibleIcon() {
+    return eyeIcon;
 }
 
 void ClickableFrame::initFrame()
@@ -97,10 +101,15 @@ void ClickableFrame::initFrame()
     this->nameLabel = new QLabel();
     nameLabel->setText(this->header);
     this->layout()->addWidget(nameLabel);
-    infoIcon = new QPushButton("i");
-    this->layout()->addWidget(infoIcon);
+    infoIcon = new InfoIcon();
+    eyeIcon = new EyeIcon();
 
     dynamic_cast<QHBoxLayout *>(this->layout())->addStretch();
+
+    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(eyeIcon, 0, Qt::AlignRight);
+    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(infoIcon, 0, Qt::AlignRight);
+
+    eyeIcon->hide();
 
     this->setStyleSheet(this->normalStylesheet);
 }

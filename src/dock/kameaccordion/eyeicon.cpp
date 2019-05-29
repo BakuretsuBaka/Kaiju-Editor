@@ -1,0 +1,34 @@
+#include <math.h>
+#include <QPainter>
+
+#include "eyeicon.h"
+
+EyeIcon::EyeIcon(QWidget *parent) : QAbstractButton(parent) {
+    setFixedSize(16, 16);
+}
+
+void EyeIcon::paintEvent(QPaintEvent *) {
+    QPainter p(this);
+
+    p.setRenderHints(QPainter::Antialiasing);
+    //p.fillRect(0, 0, 56, 56, QBrush(QColor(Qt::black)));
+
+    QPainterPath path;
+    path.moveTo(1, 8);
+    path.cubicTo(QPointF(6, 2), QPointF(10, 2), QPointF(15, 8));
+    path.cubicTo(QPointF(10, 14), QPointF(6, 14), QPointF(1, 8));
+
+    QPen pen = QPen(QColor("#DAF8E0"));
+    pen.setWidth(1.5);
+    pen.setCosmetic(true);
+    p.setPen(pen);
+    p.setBrush(QColor(Qt::transparent));
+    p.drawPath(path);
+
+    path = QPainterPath();
+    path.addEllipse(5.5, 5.5, 5, 5);
+
+    pen.setWidth(2);
+    p.setPen(pen);
+    p.drawPath(path);
+}

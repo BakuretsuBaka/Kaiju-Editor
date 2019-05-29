@@ -25,6 +25,8 @@ HEADERS += src/kamewidget.h \
            src/dock/kamedockwidget.h \
            src/dock/overlaywidget.h \
            src/dock/kameaccordion/arrow.h \
+           src/dock/kameaccordion/infoicon.h \
+           src/dock/kameaccordion/eyeicon.h \
            src/dock/kameaccordion/clickableframe.h \
            src/dock/kameaccordion/contentpane.h \
            src/dock/kameaccordion/kameaccordion.h \
@@ -53,6 +55,8 @@ SOURCES += src/main.cpp \
            src/consolewidget.cpp \
            src/dock/kamedockwidget.cpp \
            src/dock/overlaywidget.cpp \
+           src/dock/kameaccordion/infoicon.cpp \
+           src/dock/kameaccordion/eyeicon.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
            src/dock/kameaccordion/contentpane.cpp \
            src/dock/kameaccordion/kameaccordion.cpp \
