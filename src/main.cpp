@@ -9,13 +9,21 @@ int main(int argc, char *argv[]) {
     pal.setColor(QPalette::Window, QColor("#292F33"));
     pal.setColor(QPalette::Light, QColor("#292F33"));
     pal.setColor(QPalette::WindowText, QColor("#4A9A5A"));
+    pal.setColor(QPalette::Base, QColor("#1C2023"));
+    pal.setColor(QPalette::Text, QColor("#DAF8E0"));
+    pal.setColor(QPalette::PlaceholderText, QColor("#4A9A5A"));
+    pal.setColor(QPalette::Button, QColor("#292F33"));
+    pal.setColor(QPalette::ButtonText, QColor("#4A9A5A"));
+    pal.setColor(QPalette::BrightText, QColor("#DAF8E0"));
     pal.setColor(QPalette::Highlight, QColor("#00A800"));
     pal.setColor(QPalette::Link, QColor("#4A9A5A"));
 
     a.setPalette(pal);
-
     KameWidget k(NULL);
     k.show();
+
+    QFont font = QFont("Nimbus Sans", 10);
+    a.setFont(font);
 
     a.setStyleSheet("QScrollArea {background-color: transparent;}"
             "QScrollArea > QWidget > QWidget {background-color: transparent;}"
@@ -54,6 +62,12 @@ int main(int argc, char *argv[]) {
             "QTabBar::tab:hover {border: 1px solid #DAF8E0; border-bottom: #292F33; color: #DAF8E0;}"
             "QTabBar::tab:selected {background-color: #4A9A5A; color: #DAF8E0; border: 1px solid #4A9A5A;}"
             "QTabBar::tab:!selected {margin-top: 3px;}"
+            "KameSlider > QSlider::groove {border: none; background: transparent; height: 2px; color: #4A9A5A;}"
+            "KameSlider > QSlider::sub-page, KameSlider > QSlider::add-page {"
+            "margin-left: 7px; margin-right: 7px; background: #4A9A5A; height: 3px;"
+            "}"
+            "KameSlider > QSlider::handle {background: #292F33; margin-top: -7px; margin-bottom: -7px; width: 14px; height: 16px; border-radius: 8px; border: 1px solid #4A9A5A;}"
+            "KameSlider > QSlider::handle:hover {border: 1px solid #DAF8E0;}"
             );
 
     return a.exec();

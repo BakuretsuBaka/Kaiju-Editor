@@ -1,0 +1,101 @@
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QPainter>
+
+#include "kameslider.h"
+
+KameSlider::KameSlider(QWidget *parent) : QWidget(parent) {
+    _units = "";
+    _shift = 0;
+    _scaleFactor = 1;
+    QVBoxLayout *vlayout = new QVBoxLayout();
+    QHBoxLayout *hlayout = new QHBoxLayout();
+    QHBoxLayout *titlelayout = new QHBoxLayout();
+
+    _slider = new QSlider(Qt::Horizontal); 
+    _slider->setMaximum(10000);
+    _slider->setTickInterval(1000);
+    _slider->setTickPosition(QSlider::TicksBelow);
+
+    QFont small = QFont("Nimbus Sans", 6);
+    QFont font = QFont("Nimbus Sans", 10);
+    _maxlabel = new QLabel("10000");
+    _maxlabel->setFont(small);
+    _minlabel = new QLabel("0");
+    _minlabel->setFont(small);
+    _currentlabel = new QLabel("0");
+    _currentlabel->setFont(font);
+    _titlelabel = new QLabel(":");
+    _titlelabel->setFont(font);
+
+    hlayout->setContentsMargins(7, 0, 7, 0);
+    hlayout->addWidget(_minlabel, 1);
+    hlayout->addWidget(_maxlabel, 1, Qt::AlignRight);
+
+    titlelayout->addWidget(_titlelabel, 0);
+    titlelayout->addWidget(_currentlabel, 0, Qt::AlignLeft);
+    titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding));
+
+    vlayout->setContentsMargins(7, 0, 7, 0);
+    vlayout->addLayout(titlelayout, 0);
+    vlayout->addWidget(_slider);
+    vlayout->addLayout(hlayout, 1);
+
+    setLayout(vlayout);
+
+    updateSlider();
+    connect(_slider, &QAbstractSlider::valueChanged, this, &KameSlider::onValueChanged);
+
+    setMinimumHeight(55);
+}
+
+KameSlider::~KameSlider() {
+    delete _titlelabel;
+    delete _minlabel;
+    delete _currentlabel;
+    delete _maxlabel;
+}
+
+void KameSlider::setTitle(QString value) {
+    _titlelabel->setText(value + ":");
+}
+
+void KameSlider::setUnits(QString units) {
+    _units = units;
+    updateSlider();
+}
+
+void KameSlider::setRange(float min, float max) {
+    float range = max - min;
+    _scaleFactor = range / 10000;
+    _shift = min;
+
+    _minlabel->setText(QString::number(min));
+    _maxlabel->setText(QString::number(max));
+}
+
+void KameSlider::onValueChanged(int) {
+    updateSlider();
+}
+
+void KameSlider::updateSlider() {
+    _currentlabel->setText(QString::number(_slider->value() * _scaleFactor + _shift) + _units);
+}
+
+void KameSlider::paintEvent(QPaintEvent *) {
+    QPainter p(this);
+
+    p.setRenderHints(QPainter::Antialiasing);
+
+    p.setBrush(QColor("#4A9A5A"));
+    p.setPen(QColor(Qt::transparent));
+    float scale = _slider->geometry().height() / 20.0;
+    p.drawRect(14, _slider->geometry().y() + _slider->geometry().height() - 9 * scale, 1, 8);
+    float range = _slider->geometry().x() + _slider->geometry().width() - 8 - 14;
+
+    for (int i = 1; i < 10; i++) {
+        p.drawRect(14 + range * i / 10.0, _slider->geometry().y() + _slider->geometry().height() - 9 * scale, 1, 4);
+    }
+
+    p.drawRect(_slider->geometry().x() + _slider->geometry().width() - 8, _slider->geometry().y() + _slider->geometry().height() - 9 * scale, 1, 8);
+}
