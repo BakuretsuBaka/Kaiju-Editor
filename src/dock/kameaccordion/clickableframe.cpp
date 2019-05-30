@@ -34,6 +34,21 @@ ClickableFrame::ClickableFrame(QString header, QWidget *parent,
     this->initFrame();
 }
 
+void ClickableFrame::toggleVisibility(bool visible) {
+    QColor background = QColor("#4A9A5A");
+    QColor lighter = background.lighter(110);
+
+    if (visible) {
+        this->normalStylesheet = "";
+    } else {
+        background = QColor("#3A7C54");
+        lighter = background.lighter(110);
+        this->normalStylesheet = "background-color: " + background.name() + ";";
+    }
+    this->hoverStylesheet = "background-color: " + lighter.name() + ";";
+    update();
+}
+
 void ClickableFrame::setTrigger(ClickableFrame::TRIGGER tr)
 {
     this->headerTrigger = tr;
@@ -112,6 +127,8 @@ void ClickableFrame::initFrame()
     eyeIcon->hide();
 
     this->setStyleSheet(this->normalStylesheet);
+
+    connect(eyeIcon, &QAbstractButton::toggled, this, &ClickableFrame::toggleVisibility);
 }
 
 void ClickableFrame::mousePressEvent(QMouseEvent *event)

@@ -13,7 +13,6 @@ void EyeIcon::paintEvent(QPaintEvent *) {
     QPainter p(this);
 
     p.setRenderHints(QPainter::Antialiasing);
-    //p.fillRect(0, 0, 56, 56, QBrush(QColor(Qt::black)));
 
     QPainterPath path;
     path.moveTo(1, 8);
