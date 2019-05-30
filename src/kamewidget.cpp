@@ -5,6 +5,9 @@
 #include <QListWidget>
 
 #include "kamewidget.h"
+#include "dock/kameaccordion/kameaccordion.h"
+#include "dock/colorwidget.h"
+#include "dock/aboutwidget.h"
 
 KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWindowHint|Qt::WindowSystemMenuHint) {
     Q_INIT_RESOURCE(kameeditor);
@@ -31,14 +34,15 @@ KameWidget::~KameWidget() {
 
 void KameWidget::createDockWidgets() {
     //TODO - add dock widgets
-    QListWidget *about = new QListWidget();
-    about->addItems(QStringList()
-            << "Kame Editor 0.2"
-            << "GPL 3+"
-            << "by beelzy");
-
-    _dockWidget = new KameDockWidget(about, tr("Info"), this);
+    AboutWidget *aboutWidget = new AboutWidget();
+    _dockWidget = new KameDockWidget(aboutWidget, tr("About"), this);
     addDockWidget(Qt::RightDockWidgetArea, _dockWidget);
+
+    ColorWidget *colorWidget = new ColorWidget();
+    KameDockWidget *colorDockWidget = new KameDockWidget(colorWidget->contents(), tr("Colors"), this);
+    addDockWidget(Qt::RightDockWidgetArea, colorDockWidget);
+
+    colorWidget->setDockWidget(colorDockWidget);
 }
 
 void KameWidget::resizeEvent(QResizeEvent *) {

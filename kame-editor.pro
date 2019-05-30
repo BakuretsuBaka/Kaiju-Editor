@@ -5,6 +5,9 @@
 TEMPLATE = app
 TARGET = kame-editor
 INCLUDEPATH += .
+GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
+VERSION = 0.4.0
+QMAKE_SUBSTITUTES += src/config.h.in
 
 QT += widgets
 
@@ -28,6 +31,7 @@ HEADERS += src/kamewidget.h \
            src/dock/colorswatch.h \
            src/dock/swatchwidget.h \
            src/dock/kameslider.h \
+           src/dock/aboutwidget.h \
            src/dock/kameaccordion/arrow.h \
            src/dock/kameaccordion/infoicon.h \
            src/dock/kameaccordion/eyeicon.h \
@@ -63,6 +67,7 @@ SOURCES += src/main.cpp \
            src/dock/colorswatch.cpp \
            src/dock/swatchwidget.cpp \
            src/dock/kameslider.cpp \
+           src/dock/aboutwidget.cpp \
            src/dock/kameaccordion/infoicon.cpp \
            src/dock/kameaccordion/eyeicon.cpp \
            src/dock/kameaccordion/clickableframe.cpp \

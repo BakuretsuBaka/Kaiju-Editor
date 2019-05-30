@@ -125,6 +125,7 @@ void ClickableFrame::initFrame()
     dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(eyeIcon, 0, Qt::AlignRight);
 
     eyeIcon->hide();
+    infoIcon->hide();
 
     this->setStyleSheet(this->normalStylesheet);
 

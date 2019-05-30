@@ -5,3 +5,4 @@ moc_*
 qrc_*
 **/*~
 .qmake.stash
+src/config.h
