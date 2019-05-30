@@ -19,6 +19,7 @@ class KameDockWidget : public QDockWidget {
 
     protected:
         void resizeEvent(QResizeEvent *event) override;
+        void mouseMoveEvent(QMouseEvent *event) override;
 
     protected slots:
         void onDockLocationChanged(Qt::DockWidgetArea area);

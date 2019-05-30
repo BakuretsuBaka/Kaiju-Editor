@@ -1,6 +1,7 @@
 #include <QVBoxLayout>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QMouseEvent>
 
 #include "kamedockwidget.h"
 
@@ -76,10 +77,16 @@ void KameDockWidget::resizeEvent(QResizeEvent *) {
 
 void KameDockWidget::updateSizeGrip() {
     QScrollArea *scrollarea = static_cast<QScrollArea*>(widget());
-    if (scrollarea->horizontalScrollBar()->isVisible() || scrollarea->verticalScrollBar()->isVisible()) {
-        _sizegrip->setStyleSheet("width: 1px; height: 1px;");
+    int rangex = scrollarea->horizontalScrollBar()->maximum() - scrollarea->horizontalScrollBar()->minimum();
+    int rangey = scrollarea->verticalScrollBar()->maximum() - scrollarea->verticalScrollBar()->minimum();
+
+    if (rangex > 0 || rangey > 0) {
+        _sizegrip->setStyleSheet("background-color: transparent;");
     } else {
         _sizegrip->setStyleSheet("width: 16px; height: 16px;");
     }
-    scrollarea->cornerWidget()->show();
+}
+
+void KameDockWidget::mouseMoveEvent(QMouseEvent *event) {
+    event->accept();
 }
