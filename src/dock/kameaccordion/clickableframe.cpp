@@ -95,19 +95,19 @@ void ClickableFrame::initFrame()
 
     this->iconLabel = new QLabel();
     Arrow *arrow = new Arrow();
-    this->iconLabel->setPixmap(arrow->down());
+    this->iconLabel->setPixmap(arrow->right());
     this->layout()->addWidget(this->iconLabel);
 
     this->nameLabel = new QLabel();
     nameLabel->setText(this->header);
     this->layout()->addWidget(nameLabel);
-    infoIcon = new InfoIcon();
     eyeIcon = new EyeIcon();
+    infoIcon = new InfoIcon();
 
     dynamic_cast<QHBoxLayout *>(this->layout())->addStretch();
 
-    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(eyeIcon, 0, Qt::AlignRight);
     dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(infoIcon, 0, Qt::AlignRight);
+    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(eyeIcon, 0, Qt::AlignRight);
 
     eyeIcon->hide();
 

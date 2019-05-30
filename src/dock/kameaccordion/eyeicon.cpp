@@ -5,6 +5,8 @@
 
 EyeIcon::EyeIcon(QWidget *parent) : QAbstractButton(parent) {
     setFixedSize(16, 16);
+    setCheckable(true);
+    setChecked(true);
 }
 
 void EyeIcon::paintEvent(QPaintEvent *) {
@@ -15,20 +17,28 @@ void EyeIcon::paintEvent(QPaintEvent *) {
 
     QPainterPath path;
     path.moveTo(1, 8);
-    path.cubicTo(QPointF(6, 2), QPointF(10, 2), QPointF(15, 8));
-    path.cubicTo(QPointF(10, 14), QPointF(6, 14), QPointF(1, 8));
 
     QPen pen = QPen(QColor("#DAF8E0"));
     pen.setWidth(1.5);
     pen.setCosmetic(true);
-    p.setPen(pen);
-    p.setBrush(QColor(Qt::transparent));
-    p.drawPath(path);
 
-    path = QPainterPath();
-    path.addEllipse(5.5, 5.5, 5, 5);
+    if (!isChecked()) {
+        path.cubicTo(QPointF(4, 10), QPointF(12, 10), QPointF(15, 8));
+    } else {
 
-    pen.setWidth(2);
+        path.cubicTo(QPointF(6, 2), QPointF(10, 2), QPointF(15, 8));
+        path.cubicTo(QPointF(10, 14), QPointF(6, 14), QPointF(1, 8));
+
+        p.setPen(pen);
+        p.setBrush(QColor(Qt::transparent));
+        p.drawPath(path);
+
+        path = QPainterPath();
+        path.addEllipse(5.5, 5.5, 5, 5);
+
+        pen.setWidth(2);
+    }
+
     p.setPen(pen);
     p.drawPath(path);
 }

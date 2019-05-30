@@ -128,6 +128,14 @@ void ContentPane::setHeaderTooltip(const QString &tooltip)
 
 QString ContentPane::getHeaderTooltip() { return this->header->toolTip(); }
 
+void ContentPane::setVisibleIconVisibility(bool value) {
+    if (value) {
+        this->header->visibleIcon()->show();
+    } else {
+        this->header->visibleIcon()->hide();
+    }
+}
+
 void ContentPane::setHeaderStylesheet(QString stylesheet)
 {
     this->header->setNormalStylesheet(std::move(stylesheet));
@@ -214,8 +222,8 @@ void ContentPane::initHeaderFrame(QString header)
     // init the icons
 
     Arrow *arrow = new Arrow();
-    this->setHeaderIconActive(arrow->up());
-    this->setHeaderIconInActive(arrow->down());
+    this->setHeaderIconActive(arrow->down());
+    this->setHeaderIconInActive(arrow->right());
     this->layout()->addWidget(this->header);
 
     QObject::connect(this->header, &ClickableFrame::triggered, this,

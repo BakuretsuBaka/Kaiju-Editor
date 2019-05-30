@@ -202,6 +202,9 @@ public:
      * Get the header tooltip as QString.
      */
     QString getHeaderTooltip();
+
+    void setVisibleIconVisibility(bool value);
+
     /**
      * @brief Set a stylesheet for the header frame
      * @param stylesheet CSS Style Sheet as string

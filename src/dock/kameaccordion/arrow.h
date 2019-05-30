@@ -37,8 +37,8 @@ class Arrow : public QObject {
             return *_icon;
         }
 
-        QPixmap up() {
-            return _icon->transformed(QTransform().scale(1, -1));
+        QPixmap right() {
+            return _icon->transformed(QTransform().rotate(-90));
         }
 
     private:

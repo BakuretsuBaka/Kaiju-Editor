@@ -9,6 +9,8 @@ int main(int argc, char *argv[]) {
     pal.setColor(QPalette::Window, QColor("#292F33"));
     pal.setColor(QPalette::Light, QColor("#292F33"));
     pal.setColor(QPalette::WindowText, QColor("#4A9A5A"));
+    pal.setColor(QPalette::Highlight, QColor("#00A800"));
+    pal.setColor(QPalette::Link, QColor("#4A9A5A"));
 
     a.setPalette(pal);
 
@@ -48,6 +50,10 @@ int main(int argc, char *argv[]) {
             "KameDockWidget::close-button:hover, KameDockWidget::float-button:hover {"
             "background: transparent; border: 1px solid #4A9A5A; border-radius: 3px;}"
             "ClickableFrame:hover {background-color: #1C2023;}"
+            "QTabBar::tab {background-color: #292F33; border: 1px solid #4A9A5A; border-bottom: #292F33; outline: none; padding: 5px 10px; border-top-left-radius: 6px; border-top-right-radius: 6px;}"
+            "QTabBar::tab:hover {border: 1px solid #DAF8E0; border-bottom: #292F33; color: #DAF8E0;}"
+            "QTabBar::tab:selected {background-color: #4A9A5A; color: #DAF8E0; border: 1px solid #4A9A5A;}"
+            "QTabBar::tab:!selected {margin-top: 3px;}"
             );
 
     return a.exec();

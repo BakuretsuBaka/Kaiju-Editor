@@ -19,6 +19,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     setCentralWidget(_consoleWidget);
 
     setDockNestingEnabled(true);
+    setTabPosition(Qt::AllDockWidgetAreas, QTabWidget::North);
 
     createDockWidgets();
 }
@@ -41,7 +42,7 @@ void KameWidget::createDockWidgets() {
 }
 
 void KameWidget::resizeEvent(QResizeEvent *) {
-    setMinimumSize(726, 737);
+    setMinimumSize(0, 0);
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
 }
 
