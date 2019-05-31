@@ -15,6 +15,10 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _widget->resize(_pixmap.size());
     _widget->setFixedSize(_pixmap.size());
 
+    _colorsbutton = new ConsoleButton(this);
+    _colorsbutton->setGeometry(649, 484, _colorsbutton->width(), _colorsbutton->height());
+    _colorsbutton->setIcon(":/resources/skins/icons/colors.png");
+
     // TODO - add consolewidget contents
     _topview = new TopView(_widget);
     _topview->setGeometry(161, 84, Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
@@ -36,7 +40,6 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     connect(_bottomwidget->gridwidget(), &GridWidget::pageScroll, _bottomview, &BottomView::onPageScroll);
     connect(_bottomwidget->gridwidget(), &GridWidget::zoomLevelChanged, _bottomview, &BottomView::onZoomLevelChanged);
 
-
     _bottomwidget->gridwidget()->setScreenIndex(0);
 
     QSizeGrip *sizeGrip = new QSizeGrip(_widget);
@@ -48,6 +51,10 @@ ConsoleWidget::~ConsoleWidget() {
     delete _topview;
     delete _bottomview;
     delete _widget;
+}
+
+ConsoleButton *ConsoleWidget::colorsButton() {
+    return _colorsbutton;
 }
 
 void ConsoleWidget::paintEvent(QPaintEvent *) {

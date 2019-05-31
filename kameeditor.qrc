@@ -1,6 +1,10 @@
 <!DOCTYPE RCC><RCC version="1.0">
 <qresource prefix="/">
     <file>resources/skins/3ds/frame.png</file>
+    <file>resources/skins/3ds/buttonbase.png</file>
+    <file>resources/skins/3ds/buttonbase-down.png</file>
+
+    <file>resources/skins/icons/colors.png</file>
 
     <file>resources/shaders/tileFragmentShader.fsh</file>
     <file>resources/shaders/textureFragmentShader.fsh</file>

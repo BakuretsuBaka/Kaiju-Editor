@@ -25,24 +25,28 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     setTabPosition(Qt::AllDockWidgetAreas, QTabWidget::North);
 
     createDockWidgets();
+
+    connect(_consoleWidget->colorsButton(), &QAbstractButton::toggled, _colorDockWidget, &QWidget::setVisible);
+    connect(_colorDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->colorsButton(), &QAbstractButton::setChecked);
 }
 
 KameWidget::~KameWidget() {
     delete _consoleWidget;
-    delete _dockWidget;
+    delete _aboutDockWidget;
+    delete _colorDockWidget;
 }
 
 void KameWidget::createDockWidgets() {
     //TODO - add dock widgets
     AboutWidget *aboutWidget = new AboutWidget();
-    _dockWidget = new KameDockWidget(aboutWidget, tr("About"), this);
-    addDockWidget(Qt::RightDockWidgetArea, _dockWidget);
+    _aboutDockWidget = new KameDockWidget(aboutWidget, tr("About"), this);
+    addDockWidget(Qt::RightDockWidgetArea, _aboutDockWidget);
 
     ColorWidget *colorWidget = new ColorWidget();
-    KameDockWidget *colorDockWidget = new KameDockWidget(colorWidget->contents(), tr("Colors"), this);
-    addDockWidget(Qt::RightDockWidgetArea, colorDockWidget);
+    _colorDockWidget = new KameDockWidget(colorWidget->contents(), tr("Colors"), this);
+    addDockWidget(Qt::RightDockWidgetArea, _colorDockWidget);
 
-    colorWidget->setDockWidget(colorDockWidget);
+    colorWidget->setDockWidget(_colorDockWidget);
 }
 
 void KameWidget::resizeEvent(QResizeEvent *) {

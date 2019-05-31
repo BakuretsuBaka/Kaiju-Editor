@@ -113,12 +113,14 @@ void BottomView::setTexture(QPixmap image) {
     _texture = image.copy(0, 0, 1008, 256);
 }
 
-void BottomView::drawBackground(QPainter *p, const QRectF &) {
+void BottomView::drawBackground(QPainter *p, const QRectF &rect) {
     if (_drawtype == DrawType::TEXTURE) {
         int posX = _scrollpos % 1008;
         if (_frametype == FrameType::PAGESCROLL || _frametype == FrameType::BOUNCESCROLL)
             posX = calculatePageScroll();
         p->drawTiledPixmap(posX, 0, 1008 * 2, 240, _texture);
+    } else {
+        QGraphicsView::drawBackground(p, rect);
     }
 }
 

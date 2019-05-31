@@ -5,6 +5,7 @@
 #include <QFrame>
 #include <QPixmap>
 
+#include "consolebutton.h"
 #include "preview/topview.h"
 #include "preview/bottomview.h"
 #include "preview/bottomwidget.h"
@@ -16,6 +17,8 @@ class ConsoleWidget : public QFrame {
         explicit ConsoleWidget(QWidget *parent = 0);
         ~ConsoleWidget();
 
+        ConsoleButton *colorsButton();
+
     protected:
         void paintEvent(QPaintEvent *event);
 
@@ -24,6 +27,7 @@ class ConsoleWidget : public QFrame {
         TopView *_topview;
         BottomView *_bottomview;
         BottomWidget *_bottomwidget;
+        ConsoleButton *_colorsbutton;
         QPixmap _pixmap;
 };
 
