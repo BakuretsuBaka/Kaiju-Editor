@@ -1,5 +1,6 @@
 #include <QLabel>
 #include <QVBoxLayout>
+#include <QDebug>
 
 #include "aboutwidget.h"
 #include "kameaccordion/kameaccordion.h"
@@ -10,6 +11,8 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     QFont titleFont = QFont("Nimbus Sans", 36);
     QFont small = QFont("Nimbus Sans", 8);
 
+    QFontMetrics titlemetrics = QFontMetrics(titleFont);
+    QFontMetrics metrics = QFontMetrics(QFont());
     QLabel *title = new QLabel("Kame Editor");
     title->setFont(titleFont);
 
@@ -19,12 +22,12 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     QLabel *hash = new QLabel("git hash: " + QString(GIT_VERSION));
     hash->setFont(small);
 
-    QLabel *creditsContent = new QLabel(
-            "Programming and graphics: beelzy\n"
+    QString creditsString = "Programming and graphics: beelzy\n"
             "Made with Qt5.\n"
             "Special Thanks:\n"
-            "Steveice10, usagirei, exelix11, libertyernie, jackoalan, Theme Plaza, Nintendo Homebrew Discord"
-            );
+            "Steveice10, usagirei, exelix11, libertyernie, jackoalan, Theme Plaza, Nintendo Homebrew Discord";
+
+    creditsContent = new QLabel(creditsString);
     creditsContent->setWordWrap(true); 
 
     KameAccordion *credits = new KameAccordion(this);
@@ -34,7 +37,10 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
 
     if (index != -1) {
         QFrame *contentFrame = credits->getContentPane(index)->getContentFrame();
+        credits->getContentPane(index)->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
+        contentFrame->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
         contentFrame->setLayout(new QVBoxLayout());
+        contentFrame->layout()->setSizeConstraint(QLayout::SetMinimumSize);
         contentFrame->layout()->addWidget(creditsContent);
     }
 
@@ -47,4 +53,10 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     vlayout->addWidget(credits);
 
     setLayout(vlayout);
+}
+
+void AboutWidget::resizeEvent(QResizeEvent *) {
+    QFontMetrics metrics = QFontMetrics(QFont());
+    QRect creditsRect = metrics.boundingRect(QRect(0, 0, creditsContent->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, creditsContent->text());
+    creditsContent->setMinimumHeight(creditsRect.height());
 }
