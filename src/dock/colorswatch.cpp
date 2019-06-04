@@ -29,9 +29,9 @@ void ColorSwatch::setShowAlpha(bool value) {
     _showAlpha = value;
 }
 
-void ColorSwatch::setColorWidget(ColorWidget *value) {
-    _colorWidget = value;
-    connect(this, &ColorSwatch::stateChanged, _colorWidget, &ColorWidget::onSwatchChanged);
+void ColorSwatch::setAccordionWidget(AccordionWidget *value) {
+    _accordionwidget = value;
+    connect(this, &ColorSwatch::stateChanged, _accordionwidget, &AccordionWidget::onAvailabilityChanged);
 }
 
 void ColorSwatch::selectColor() {

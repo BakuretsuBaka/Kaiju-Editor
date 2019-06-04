@@ -26,6 +26,7 @@ class KameWidget : public QMainWindow {
         QPoint _dragPosition;
         KameDockWidget *_aboutDockWidget;
         KameDockWidget *_colorDockWidget;
+        KameDockWidget *_textureDockWidget;
 };
 
 #endif // KAMEWIDGET_H

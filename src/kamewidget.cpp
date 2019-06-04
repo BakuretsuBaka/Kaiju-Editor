@@ -8,6 +8,7 @@
 #include "dock/kameaccordion/kameaccordion.h"
 #include "dock/colorwidget.h"
 #include "dock/aboutwidget.h"
+#include "dock/texturewidget.h"
 
 KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWindowHint|Qt::WindowSystemMenuHint) {
     Q_INIT_RESOURCE(kameeditor);
@@ -27,7 +28,9 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     createDockWidgets();
 
     connect(_consoleWidget->colorsButton(), &QAbstractButton::toggled, _colorDockWidget, &QWidget::setVisible);
-    connect(_colorDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->colorsButton(), &QAbstractButton::setChecked);
+    connect(_colorDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->colorsButton(), &ConsoleButton::updateChecked);
+    connect(_consoleWidget->texturesButton(), &QAbstractButton::toggled, _textureDockWidget, &QWidget::setVisible);
+    connect(_textureDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->texturesButton(), &ConsoleButton::updateChecked);
 }
 
 KameWidget::~KameWidget() {
@@ -40,7 +43,13 @@ void KameWidget::createDockWidgets() {
     //TODO - add dock widgets
     AboutWidget *aboutWidget = new AboutWidget();
     _aboutDockWidget = new KameDockWidget(aboutWidget, tr("About"), this);
-    addDockWidget(Qt::RightDockWidgetArea, _aboutDockWidget);
+    addDockWidget(Qt::LeftDockWidgetArea, _aboutDockWidget);
+
+    TextureWidget *textureWidget = new TextureWidget();
+    _textureDockWidget = new KameDockWidget(textureWidget->contents(), tr("Textures and Screen Appearance"), this);
+    addDockWidget(Qt::RightDockWidgetArea, _textureDockWidget);
+
+    textureWidget->setDockWidget(_textureDockWidget);
 
     ColorWidget *colorWidget = new ColorWidget();
     _colorDockWidget = new KameDockWidget(colorWidget->contents(), tr("Colors"), this);

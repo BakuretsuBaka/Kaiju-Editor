@@ -15,7 +15,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include "contentpane.h"
-#include "arrow.h"
+#include "../icons/arrow.h"
 
 ContentPane::ContentPane(QString header, QWidget *parent) : QWidget(parent)
 {

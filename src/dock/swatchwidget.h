@@ -5,7 +5,7 @@
 #include <QLabel>
 
 #include "colorswatch.h"
-#include "colorwidget.h"
+#include "accordionwidget.h"
 
 class SwatchWidget : public QWidget {
     Q_OBJECT
@@ -17,7 +17,7 @@ class SwatchWidget : public QWidget {
         QColor color();
 
         void setShowAlpha(bool value);
-        void setColorWidget(ColorWidget *value);
+        void setAccordionWidget(AccordionWidget *value);
 
     private:
         ColorSwatch *_swatch;

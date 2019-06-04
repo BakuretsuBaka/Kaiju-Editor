@@ -1,0 +1,108 @@
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QFileDialog>
+
+#include "imagepicker.h"
+#include "icons/folder.h"
+
+ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
+    _title = new QLabel();
+    _infoicon = new InfoIcon();
+    _select = new QPushButton();
+    Folder *folder = new Folder();
+    QIcon icon(folder->icon());
+    _select->setIcon(icon);
+    _select->setIconSize(folder->icon().rect().size());
+
+    QColor lighter = QColor("#4A9A5A").lighter(110);
+    _select->setObjectName("select");
+    _select->setStyleSheet(
+            "QPushButton#select {background-color: #4A9A5A; border: none; border-radius: 3px; padding: 5px; outline: none;}"
+            "QPushButton#select:hover {background-color: " + lighter.name() + ";}"
+            );
+
+    _fileinput = new QLabel(tr("(No file selected)"));
+    _thumbnail = new ThumbnailWidget();
+    _caption = new QLabel("");
+    QFont font = QFont("Nimbus Sans", 6);
+    _caption->setFont(font);
+
+    QHBoxLayout *titlelayout = new QHBoxLayout();
+    titlelayout->addWidget(_title);
+    titlelayout->addWidget(_infoicon);
+    titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
+
+    QHBoxLayout *hlayout = new QHBoxLayout();
+
+    QVBoxLayout *thumblayout = new QVBoxLayout();
+    thumblayout->addWidget(_thumbnail);
+    thumblayout->addWidget(_caption, 1, Qt::AlignCenter);
+
+    hlayout->addLayout(thumblayout);
+    hlayout->addWidget(_fileinput, 1);
+    hlayout->addWidget(_select);
+
+    QVBoxLayout *vlayout = new QVBoxLayout();
+    vlayout->setContentsMargins(0, 0, 0, 0);
+    vlayout->addLayout(titlelayout);
+    vlayout->addLayout(hlayout, 1);
+
+    setLayout(vlayout);
+
+    connect(_select, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
+    connect(_thumbnail, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
+}
+
+ImagePicker::~ImagePicker() {
+    delete _thumbnail;
+    delete _select;
+    delete _fileinput;
+    delete _title;
+    delete _infoicon;
+    delete _caption;
+}
+
+void ImagePicker::setAccordionWidget(AccordionWidget *widget) {
+    connect(this, &ImagePicker::stateChanged, widget, &AccordionWidget::onAvailabilityChanged);
+}
+
+void ImagePicker::setTitle(QString value) {
+    _title->setText(value);
+}
+
+void ImagePicker::setTooltip(QString value) {
+    _infoicon->setToolTip(value);
+}
+
+void ImagePicker::setDimensions(QSize size) {
+    _caption->setText(QString::number(size.width()) + "x" + QString::number(size.height()));
+    _thumbnail->setDimensions(size);
+    if (_thumbnail->image().isNull()) {
+        _fileinput->setText(tr("(No file selected)"));
+        _filepath = "";
+    }
+}
+
+void ImagePicker::onSelectClicked() {
+    emit stateChanged(false);
+
+    QString selectedFilter;
+    QString fileName = QFileDialog::getOpenFileName(this, tr("Texture Image Selection"), QDir::homePath(), tr("Image Files (*.png *.jpg *.gif *.bmp)"), &selectedFilter, QFileDialog::DontUseNativeDialog);
+
+    setImage(fileName);
+    _filepath = fileName;
+
+    emit stateChanged(true);
+}
+
+void ImagePicker::setImage(QString path) {
+if (!path.isEmpty()) {
+        if (_thumbnail->setImage(path)) {
+            _fileinput->setText(path);
+        }
+    }
+}
+
+QString ImagePicker::filepath() {
+    return _filepath;
+}

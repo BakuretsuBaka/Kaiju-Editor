@@ -28,13 +28,18 @@ HEADERS += src/kamewidget.h \
            src/consolebutton.h \
            src/dock/kamedockwidget.h \
            src/dock/overlaywidget.h \
+           src/dock/accordionwidget.h \
            src/dock/colorwidget.h \
            src/dock/colorswatch.h \
            src/dock/swatchwidget.h \
            src/dock/kameslider.h \
            src/dock/aboutwidget.h \
-           src/dock/kameaccordion/arrow.h \
-           src/dock/kameaccordion/infoicon.h \
+           src/dock/texturewidget.h \
+           src/dock/thumbnailwidget.h \
+           src/dock/imagepicker.h \
+           src/dock/infoicon.h \
+           src/dock/icons/folder.h \
+           src/dock/icons/arrow.h \
            src/dock/kameaccordion/eyeicon.h \
            src/dock/kameaccordion/clickableframe.h \
            src/dock/kameaccordion/contentpane.h \
@@ -65,12 +70,16 @@ SOURCES += src/main.cpp \
            src/consolebutton.cpp \
            src/dock/kamedockwidget.cpp \
            src/dock/overlaywidget.cpp \
+           src/dock/accordionwidget.cpp \
            src/dock/colorwidget.cpp \
            src/dock/colorswatch.cpp \
            src/dock/swatchwidget.cpp \
            src/dock/kameslider.cpp \
            src/dock/aboutwidget.cpp \
-           src/dock/kameaccordion/infoicon.cpp \
+           src/dock/texturewidget.cpp \
+           src/dock/thumbnailwidget.cpp \
+           src/dock/imagepicker.cpp \
+           src/dock/infoicon.cpp \
            src/dock/kameaccordion/eyeicon.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
            src/dock/kameaccordion/contentpane.cpp \

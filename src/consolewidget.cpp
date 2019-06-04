@@ -57,6 +57,10 @@ ConsoleButton *ConsoleWidget::colorsButton() {
     return _colorsbutton;
 }
 
+ConsoleButton *ConsoleWidget::texturesButton() {
+    return _texturesbutton;
+}
+
 void ConsoleWidget::paintEvent(QPaintEvent *) {
     QPainter p(this);
     p.drawPixmap(0, 0, width(), height(), _pixmap);

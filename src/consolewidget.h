@@ -18,6 +18,7 @@ class ConsoleWidget : public QFrame {
         ~ConsoleWidget();
 
         ConsoleButton *colorsButton();
+        ConsoleButton *texturesButton();
 
     protected:
         void paintEvent(QPaintEvent *event);
@@ -28,6 +29,7 @@ class ConsoleWidget : public QFrame {
         BottomView *_bottomview;
         BottomWidget *_bottomwidget;
         ConsoleButton *_colorsbutton;
+        ConsoleButton *_texturesbutton;
         QPixmap _pixmap;
 };
 

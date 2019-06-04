@@ -35,6 +35,6 @@ void SwatchWidget::setShowAlpha(bool value) {
     _swatch->setShowAlpha(value);
 }
 
-void SwatchWidget::setColorWidget(ColorWidget *obj) {
-    _swatch->setColorWidget(obj);
+void SwatchWidget::setAccordionWidget(AccordionWidget *obj) {
+    _swatch->setAccordionWidget(obj);
 }

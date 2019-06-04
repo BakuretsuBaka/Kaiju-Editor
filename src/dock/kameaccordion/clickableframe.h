@@ -23,7 +23,7 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QString>
-#include "infoicon.h"
+#include "../infoicon.h"
 #include "eyeicon.h"
 
 /**

@@ -12,8 +12,12 @@ class ConsoleButton : public QAbstractButton {
 
         void setIcon(QString path);
 
+    public slots:
+        void updateChecked(bool isVisible);
+
     protected:
         void paintEvent(QPaintEvent *event);
+        void mouseMoveEvent(QMouseEvent *event);
 
     private:
         QPixmap _normal;

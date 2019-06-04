@@ -3,7 +3,7 @@
 
 #include <QAbstractButton>
 
-#include "colorwidget.h"
+#include "accordionwidget.h"
 
 class ColorSwatch : public QAbstractButton {
     Q_OBJECT
@@ -14,7 +14,7 @@ class ColorSwatch : public QAbstractButton {
         void setColor(QColor value);
         QColor color();
         void setShowAlpha(bool value);
-        void setColorWidget(ColorWidget *value);
+        void setAccordionWidget(AccordionWidget *value);
 
     signals:
         void stateChanged(bool isEnabled);
@@ -28,7 +28,7 @@ class ColorSwatch : public QAbstractButton {
     private:
         QColor _color;
         bool _showAlpha;
-        ColorWidget *_colorWidget;
+        AccordionWidget *_accordionwidget;
 };
 
 #endif // COLORSWATCH_H
