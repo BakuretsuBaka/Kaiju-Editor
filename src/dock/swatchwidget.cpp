@@ -38,3 +38,7 @@ void SwatchWidget::setShowAlpha(bool value) {
 void SwatchWidget::setAccordionWidget(AccordionWidget *obj) {
     _swatch->setAccordionWidget(obj);
 }
+
+ColorSwatch *SwatchWidget::swatch() {
+    return _swatch;
+}

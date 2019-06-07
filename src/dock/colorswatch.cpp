@@ -1,6 +1,5 @@
 #include <QPainter>
 #include <QFontMetrics>
-#include <QColorDialog>
 
 #include "colorswatch.h"
 
@@ -10,11 +9,16 @@ ColorSwatch::ColorSwatch(QWidget *parent) : QAbstractButton(parent) {
     QFontMetrics metrics = QFontMetrics(QFont());
     setMinimumSize(QSize(metrics.height(), metrics.height()));
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    _dialog = new ColorDialog();
+    _dialog->setAlphaEnabled(_showAlpha);
 
     connect(this, &QAbstractButton::clicked, this, &ColorSwatch::selectColor);
+    connect(_dialog, &ColorDialog::colorSelected, this, &ColorSwatch::colorSelected);
+    connect(_dialog, &QDialog::finished, this, &ColorSwatch::dialogCleanup);
 }
 
 ColorSwatch::~ColorSwatch() {
+    delete _dialog;
 }
 
 void ColorSwatch::setColor(QColor value) {
@@ -27,6 +31,15 @@ QColor ColorSwatch::color() {
 
 void ColorSwatch::setShowAlpha(bool value) {
     _showAlpha = value;
+    _dialog->setAlphaEnabled(value);
+}
+
+void ColorSwatch::colorSelected(QColor color) {
+    setColor(color);
+}
+
+void ColorSwatch::dialogCleanup(int result) {
+    emit stateChanged(true);
 }
 
 void ColorSwatch::setAccordionWidget(AccordionWidget *value) {
@@ -34,15 +47,13 @@ void ColorSwatch::setAccordionWidget(AccordionWidget *value) {
     connect(this, &ColorSwatch::stateChanged, _accordionwidget, &AccordionWidget::onAvailabilityChanged);
 }
 
+ColorDialog *ColorSwatch::dialog() {
+    return _dialog;
+}
+
 void ColorSwatch::selectColor() {
     emit stateChanged(false);
-    const QColorDialog::ColorDialogOptions options = QFlag(_showAlpha ? QColorDialog::ShowAlphaChannel : 0 |QColorDialog::DontUseNativeDialog);
-    const QColor color = QColorDialog::getColor(_color, this, tr("Color Picker"), options);
-
-    if (color.isValid()) {
-        _color = color;
-    }
-    emit stateChanged(true);
+    _dialog->showColor(_color);
 }
 
 void ColorSwatch::paintEvent(QPaintEvent *) {

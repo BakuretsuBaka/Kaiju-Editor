@@ -18,6 +18,7 @@ class SwatchWidget : public QWidget {
 
         void setShowAlpha(bool value);
         void setAccordionWidget(AccordionWidget *value);
+        ColorSwatch *swatch();
 
     private:
         ColorSwatch *_swatch;

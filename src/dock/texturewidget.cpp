@@ -19,6 +19,7 @@ TextureWidget::~TextureWidget() {
     delete _bottomdrawtype;
     delete _bottomframetype;
 
+    delete _topscreenbg;
     delete _topcolorgroup;
     delete _bottomcolorgroup;
 
@@ -59,7 +60,17 @@ void TextureWidget::onTopDrawTypeChanged(const QString &selection) {
         _toptextureext->hide();
         _topcolorgroup->hide();
         _topframegroup->hide();
+
+void TextureWidget::onTopColorChanged(bool value) {
+    if (_topdrawtype->currentText() == "Color") {
+        emit topDrawTypeChanged(createTopColorData());
+    } else {
+        emit topDrawTypeChanged(createTopColorTextureData());
     }
+}
+
+void TextureWidget::updateTopColor(QColor color) {
+    _topscreenbg->swatch()->setColor(color);
 }
 
 void TextureWidget::onTopFrameTypeChanged(const QString &) {
@@ -97,6 +108,10 @@ int TextureWidget::getTopFrameType() {
 
 int TextureWidget::getBottomFrameType() {
     return std::min(std::max(_bottomframetype->currentIndex(), 0), 1);
+}
+
+ColorDialog *TextureWidget::topColorDialog() {
+    return _topscreenbg->swatch()->dialog();
 }
 
 void TextureWidget::setTopTextureDimensions() {
@@ -205,12 +220,13 @@ void TextureWidget::addTopScreenTextures() {
     connect(_topdrawtype, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopDrawTypeChanged);
     connect(_topframetype, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopFrameTypeChanged);
     connect(_toptexture, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureChanged);
+    connect(_topscreenbg->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onTopColorChanged);
 }
 
 void TextureWidget::addTopScreenColors() {
-    SwatchWidget *topscreenbg = new SwatchWidget();
-    topscreenbg->setTitle("Background Color");
-    topscreenbg->setAccordionWidget(this);
+    _topscreenbg = new SwatchWidget();
+    _topscreenbg->setTitle("Background Color");
+    _topscreenbg->setAccordionWidget(this);
 
     QFont font = QFont("Nimbus Sans", 10);
 
@@ -237,11 +253,7 @@ void TextureWidget::addTopScreenColors() {
     _topcolorgroup = new QWidget();
     QVBoxLayout *layout = new QVBoxLayout();
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->addWidget(topscreenbg);
-    layout->addWidget(gradientslider);
-    layout->addWidget(opacityslider);
-    layout->addWidget(altopacityslider);
-    layout->addWidget(gradientcolorslider);
+    layout->addWidget(_topscreenbg);
     _topcolorgroup->setLayout(layout);
 }
 

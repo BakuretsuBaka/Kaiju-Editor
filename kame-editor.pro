@@ -44,6 +44,15 @@ HEADERS += src/kamewidget.h \
            src/dock/kameaccordion/clickableframe.h \
            src/dock/kameaccordion/contentpane.h \
            src/dock/kameaccordion/kameaccordion.h \
+           src/dock/QtColorWidgets/colorwidgets_global.hpp \
+           src/dock/QtColorWidgets/gradient_slider.hpp \
+           src/dock/QtColorWidgets/hue_slider.hpp \
+           src/dock/QtColorWidgets/color_line_edit.hpp \
+           src/dock/QtColorWidgets/color_names.hpp \
+           src/dock/QtColorWidgets/color_utils.hpp \
+           src/dock/QtColorWidgets/color_preview.hpp \
+           src/dock/QtColorWidgets/color_wheel.hpp \
+           src/dock/QtColorWidgets/color_dialog.hpp \
            src/preview/preview.h \
            src/preview/topview.h \
            src/preview/bottomview.h \
@@ -84,6 +93,14 @@ SOURCES += src/main.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
            src/dock/kameaccordion/contentpane.cpp \
            src/dock/kameaccordion/kameaccordion.cpp \
+           src/dock/QtColorWidgets/gradient_slider.cpp \
+           src/dock/QtColorWidgets/hue_slider.cpp \
+           src/dock/QtColorWidgets/color_line_edit.cpp \
+           src/dock/QtColorWidgets/color_names.cpp \
+           src/dock/QtColorWidgets/color_preview.cpp \
+           src/dock/QtColorWidgets/color_utils.cpp \
+           src/dock/QtColorWidgets/color_wheel.cpp \
+           src/dock/QtColorWidgets/color_dialog.cpp \
            src/preview/topview.cpp \
            src/preview/bottomview.cpp \
            src/preview/bottomwidget.cpp \
@@ -103,4 +120,7 @@ SOURCES += src/main.cpp \
            src/preview/cursoroverlay.cpp \
            src/preview/cursorwidget.cpp \
            src/preview/gametextwidget.cpp
-RESOURCES += kameeditor.qrc
+RESOURCES += kameeditor.qrc \
+           color_widgets.qrc
+
+FORMS += src/dock/QtColorWidgets/color_dialog.ui

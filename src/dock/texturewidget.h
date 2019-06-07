@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <QComboBox>
+#include "QtColorWidgets/color_dialog.hpp"
 
 #include "accordionwidget.h"
 #include "imagepicker.h"
@@ -21,6 +22,10 @@ class TextureWidget : public AccordionWidget {
 
         int getTopFrameType();
         int getBottomFrameType();
+        ColorDialog *topColorDialog();
+
+    signals:
+        void topColorChanged(QColor color);
 
     protected:
         void addTopScreenTextures();
@@ -39,6 +44,8 @@ class TextureWidget : public AccordionWidget {
         void onBottomFrameTypeChanged(const QString &selection);
         void onTopTextureChanged(bool value);
         void onBottomTextureChanged(bool value);
+        void onTopColorChanged(bool value);
+        void updateTopColor(QColor color);
 
     private:
         QComboBox *_topdrawtype;
@@ -62,6 +69,8 @@ class TextureWidget : public AccordionWidget {
         ImagePicker *_filesmall;
 
         QStringList _imagepaths;
+
+        SwatchWidget *_topscreenbg;
 };
 
 #endif // TEXTUREWIDGET_H

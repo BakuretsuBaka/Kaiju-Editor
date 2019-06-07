@@ -56,6 +56,8 @@ void KameWidget::createDockWidgets() {
     addDockWidget(Qt::RightDockWidgetArea, _colorDockWidget);
 
     colorWidget->setDockWidget(_colorDockWidget);
+
+    connect(textureWidget->topColorDialog(), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setColor);
 }
 
 void KameWidget::resizeEvent(QResizeEvent *) {
