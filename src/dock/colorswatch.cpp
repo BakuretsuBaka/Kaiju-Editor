@@ -38,7 +38,7 @@ void ColorSwatch::colorSelected(QColor color) {
     setColor(color);
 }
 
-void ColorSwatch::dialogCleanup(int result) {
+void ColorSwatch::dialogCleanup(int) {
     emit stateChanged(true);
 }
 

@@ -90,7 +90,6 @@ void ImagePicker::onSelectClicked() {
     QString fileName = QFileDialog::getOpenFileName(this, tr("Texture Image Selection"), QDir::homePath(), tr("Image Files (*.png *.jpg *.gif *.bmp)"), &selectedFilter, QFileDialog::DontUseNativeDialog);
 
     setImage(fileName);
-    _filepath = fileName;
 
     emit stateChanged(true);
 }
@@ -99,6 +98,7 @@ void ImagePicker::setImage(QString path) {
 if (!path.isEmpty()) {
         if (_thumbnail->setImage(path)) {
             _fileinput->setText(path);
+            _filepath = path;
         }
     }
 }

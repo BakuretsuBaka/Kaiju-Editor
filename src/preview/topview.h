@@ -18,7 +18,7 @@ class TopView : public QOpenGLWidget {
     static const GLfloat TEXTURE_X;
     static const GLfloat TEXTURE_Y;
 
-    static const QString DEFAULT_TEXTURE;
+    static const QColor DEFAULT_COLOR;
 
     public:
         TopView(QWidget *parent = 0);
@@ -26,6 +26,7 @@ class TopView : public QOpenGLWidget {
         QSize sizeHint() const;
 
         static const int DEMO_OFFSET = 10;
+        static const QString DEFAULT_TEXTURE;
 
         enum class DrawType {
             NONE,
@@ -42,6 +43,11 @@ class TopView : public QOpenGLWidget {
 
         void setDrawType(DrawType type);
         void setTexture(QString path);
+        void setTextureExt(QString path);
+        void setAlpha(float value);
+        void setGradientAlpha(float value);
+        void setGradientBrightness(float value);
+        void setAlphaExt(float value);
 
         void setFrameType(FrameType type);
         FrameType frametype();
@@ -54,6 +60,7 @@ class TopView : public QOpenGLWidget {
         void onScrollPositionChange(int pos);
         void onPageScroll(QPointF start, QPointF end);
         void enableScrolling();
+        void setColor(QColor color);
 
     protected:
         void initializeGL();
@@ -61,6 +68,7 @@ class TopView : public QOpenGLWidget {
         void paintGL();
         void cleanup();
         void drawForeground(QPainter *p);
+        void updateDrawType();
 
     private:
         void drawButtons(QPainter *p);
@@ -91,6 +99,10 @@ class TopView : public QOpenGLWidget {
         QString _text;
         bool _scrollenabled;
         GLfloat _scrollpos;
+        GLfloat _gradientbrightness;
+        GLfloat _gradientalpha;
+        GLfloat _alpha;
+        GLfloat _alphaext;
         QPropertyAnimation *_scrollanimation;
         int _demoscrollpos;
         DrawType _drawtype;

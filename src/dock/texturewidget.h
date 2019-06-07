@@ -3,10 +3,13 @@
 
 #include <QWidget>
 #include <QComboBox>
+#include <QMap>
 #include "QtColorWidgets/color_dialog.hpp"
 
 #include "accordionwidget.h"
 #include "imagepicker.h"
+#include "swatchwidget.h"
+#include "kameslider.h"
 
 class TextureWidget : public AccordionWidget {
     Q_OBJECT
@@ -25,7 +28,9 @@ class TextureWidget : public AccordionWidget {
         ColorDialog *topColorDialog();
 
     signals:
+        void topDrawTypeChanged(QMap<QString, QVariant> values);
         void topColorChanged(QColor color);
+        void bottomDrawTypeChanged(QMap<QString, QVariant> values);
 
     protected:
         void addTopScreenTextures();
@@ -43,9 +48,16 @@ class TextureWidget : public AccordionWidget {
         void onTopFrameTypeChanged(const QString &selection);
         void onBottomFrameTypeChanged(const QString &selection);
         void onTopTextureChanged(bool value);
+        void onTopTextureExtChanged(bool value);
         void onBottomTextureChanged(bool value);
         void onTopColorChanged(bool value);
         void updateTopColor(QColor color);
+        void onTopValuesChanged(int value);
+
+        QMap<QString, QVariant> createTopEmptyData();
+        QMap<QString, QVariant> createTopColorData();
+        QMap<QString, QVariant> createTopColorTextureData();
+        QMap<QString, QVariant> createTopTextureData();
 
     private:
         QComboBox *_topdrawtype;
@@ -71,6 +83,10 @@ class TextureWidget : public AccordionWidget {
         QStringList _imagepaths;
 
         SwatchWidget *_topscreenbg;
+        KameSlider *_gradientslider;
+        KameSlider *_opacityslider;
+        KameSlider *_altopacityslider;
+        KameSlider *_gradientcolorslider;
 };
 
 #endif // TEXTUREWIDGET_H

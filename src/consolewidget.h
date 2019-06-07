@@ -20,6 +20,13 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *colorsButton();
         ConsoleButton *texturesButton();
 
+        TopView *topview();
+        BottomView *bottomview();
+
+    public slots:
+        void onTopDrawTypeChanged(QMap<QString, QVariant> data);
+        void onBottomDrawTypeChanged(QMap<QString, QVariant> data);
+
     protected:
         void paintEvent(QPaintEvent *event);
 

@@ -2,15 +2,14 @@
 #include <QVBoxLayout>
 
 #include "texturewidget.h"
-#include "swatchwidget.h"
-#include "kameslider.h"
 
 TextureWidget::TextureWidget(QWidget * parent) : AccordionWidget(parent) {
     addTopScreenTextures();
     addBottomScreenTextures();
     addFolderTextures();
     addFileTextures();
-    _imagepaths << "" << "" << "" << "" << "";
+    // top texture frames, top color textures, bottom textures
+    _imagepaths << "" << "" << "" << "" << "" << "";
 }
 
 TextureWidget::~TextureWidget() {
@@ -20,6 +19,10 @@ TextureWidget::~TextureWidget() {
     delete _bottomframetype;
 
     delete _topscreenbg;
+    delete _gradientslider;
+    delete _opacityslider;
+    delete _altopacityslider;
+    delete _gradientcolorslider;
     delete _topcolorgroup;
     delete _bottomcolorgroup;
 
@@ -37,31 +40,80 @@ TextureWidget::~TextureWidget() {
     delete _filesmall;
 }
 
+QMap<QString, QVariant> TextureWidget::createTopEmptyData() {
+    QMap<QString, QVariant> data;
+    data["type"] = _topdrawtype->currentIndex();
+    return data;
+}
+
+QMap<QString, QVariant> TextureWidget::createTopColorData() {
+    QMap<QString, QVariant> data;
+    data["type"] = _topdrawtype->currentIndex();
+    data["color"] = _topscreenbg->color();
+    data["alpha"] = _opacityslider->value();
+    data["gradientalpha"] = _gradientslider->value();
+    data["gradientbrightness"] = _gradientcolorslider->value();
+    data["alphaext"] = _altopacityslider->value();
+    return data;
+}
+
+QMap<QString, QVariant> TextureWidget::createTopColorTextureData() {
+    QMap<QString, QVariant> data = createTopColorData();
+    data["texture"] = _imagepaths[3];
+    data["textureext"] = _toptextureext->filepath();
+    return data;
+}
+
+QMap<QString, QVariant> TextureWidget::createTopTextureData() {
+    QMap<QString, QVariant> data;
+    data["type"] = _topdrawtype->currentIndex();
+    data["texture"] = _imagepaths[_topframetype->currentIndex()];
+    data["frame"] = _topframetype->currentIndex();
+    return data;
+}
+
 void TextureWidget::onTopDrawTypeChanged(const QString &selection) {
+    QMap<QString, QVariant> data;
     if (selection == "Color") {
         _toptexture->hide();
         _toptextureext->hide();
         _topcolorgroup->show();
         _topframegroup->hide();
+        data = createTopColorData();
     } else if (selection == "Color Texture") {
         _toptexture->show();
         setTopTextureDimensions();
         _toptextureext->show();
         _topcolorgroup->show();
         _topframegroup->hide();
+        data = createTopColorTextureData();
     } else if (selection == "Texture") {
         _toptexture->show();
         setTopTextureDimensions();
         _toptextureext->hide();
         _topcolorgroup->hide();
         _topframegroup->show();
+        data = createTopTextureData();
     } else {
         _toptexture->hide();
         _toptextureext->hide();
         _topcolorgroup->hide();
         _topframegroup->hide();
+        data = createTopEmptyData();
+    }
 
-void TextureWidget::onTopColorChanged(bool value) {
+    emit topDrawTypeChanged(data);
+}
+
+void TextureWidget::onTopColorChanged(bool) {
+    if (_topdrawtype->currentText() == "Color") {
+        emit topDrawTypeChanged(createTopColorData());
+    } else {
+        emit topDrawTypeChanged(createTopColorTextureData());
+    }
+}
+
+void TextureWidget::onTopValuesChanged(int) {
     if (_topdrawtype->currentText() == "Color") {
         emit topDrawTypeChanged(createTopColorData());
     } else {
@@ -75,6 +127,7 @@ void TextureWidget::updateTopColor(QColor color) {
 
 void TextureWidget::onTopFrameTypeChanged(const QString &) {
     setTopTextureDimensions();
+    emit topDrawTypeChanged(createTopTextureData());
 }
 
 void TextureWidget::onBottomDrawTypeChanged(const QString &selection) {
@@ -142,19 +195,26 @@ void TextureWidget::setBottomTextureDimensions() {
             _bottomtexture->setDimensions(QSize(1024, 256));
             break;
     }
-    _bottomtexture->setImage(_imagepaths[index + 3]);
+    _bottomtexture->setImage(_imagepaths[index + 4]);
 }
 
 void TextureWidget::onTopTextureChanged(bool) {
     int index = getTopFrameType();
     _imagepaths[index] = _toptexture->filepath();
-    qDebug() << "top texture changed" << index << _imagepaths;
+    if (_topdrawtype->currentText() == "Texture") {
+        emit topDrawTypeChanged(createTopTextureData());
+    } else {
+        emit topDrawTypeChanged(createTopColorTextureData());
+    }
+}
+
+void TextureWidget::onTopTextureExtChanged(bool) {
+    emit topDrawTypeChanged(createTopColorTextureData());
 }
 
 void TextureWidget::onBottomTextureChanged(bool) {
     int index = getBottomFrameType() + 3;
     _imagepaths[index] = _bottomtexture->filepath();
-    qDebug() << "bottom texture changed" << index << _imagepaths;
 }
 
 void TextureWidget::addTopScreenTextures() {
@@ -220,7 +280,13 @@ void TextureWidget::addTopScreenTextures() {
     connect(_topdrawtype, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopDrawTypeChanged);
     connect(_topframetype, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopFrameTypeChanged);
     connect(_toptexture, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureChanged);
+    connect(_toptextureext, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureExtChanged);
     connect(_topscreenbg->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onTopColorChanged);
+    connect(topColorDialog(), &ColorDialog::colorChanged, this, &TextureWidget::updateTopColor);
+    connect(_gradientslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
+    connect(_opacityslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
+    connect(_altopacityslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
+    connect(_gradientcolorslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
 }
 
 void TextureWidget::addTopScreenColors() {
@@ -230,30 +296,37 @@ void TextureWidget::addTopScreenColors() {
 
     QFont font = QFont("Nimbus Sans", 10);
 
-    KameSlider *gradientslider = new KameSlider();
-    gradientslider->setTitle("Gradient");
-    gradientslider->setUnits("%");
-    gradientslider->setRange(0, 100);
+    _gradientslider = new KameSlider();
+    _gradientslider->setTitle("Gradient");
+    _gradientslider->setUnits("%");
+    _gradientslider->setRange(0, 100);
 
-    KameSlider *opacityslider = new KameSlider();
-    opacityslider->setTitle("Opacity");
-    opacityslider->setUnits("%");
-    opacityslider->setRange(0, 100);
+    _opacityslider = new KameSlider();
+    _opacityslider->setTitle("Opacity");
+    _opacityslider->setUnits("%");
+    _opacityslider->setRange(0, 100);
+    _opacityslider->setValue(1.0);
 
-    KameSlider *altopacityslider = new KameSlider();
-    altopacityslider->setTitle("Static Texture Opacity");
-    altopacityslider->setUnits("%");
-    altopacityslider->setRange(0, 100);
+    _altopacityslider = new KameSlider();
+    _altopacityslider->setTitle("Static Texture Opacity");
+    _altopacityslider->setUnits("%");
+    _altopacityslider->setRange(0, 100);
+    _altopacityslider->setValue(1.0);
 
-    KameSlider *gradientcolorslider = new KameSlider();
-    gradientcolorslider->setTitle("Gradient Brightness");
-    gradientcolorslider->setUnits("%");
-    gradientcolorslider->setRange(0, 100);
+    _gradientcolorslider = new KameSlider();
+    _gradientcolorslider->setTitle("Gradient Brightness");
+    _gradientcolorslider->setUnits("%");
+    _gradientcolorslider->setRange(0, 100);
+    _gradientcolorslider->setValue(1.0);
 
     _topcolorgroup = new QWidget();
     QVBoxLayout *layout = new QVBoxLayout();
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(_topscreenbg);
+    layout->addWidget(_gradientslider);
+    layout->addWidget(_opacityslider);
+    layout->addWidget(_altopacityslider);
+    layout->addWidget(_gradientcolorslider);
     _topcolorgroup->setLayout(layout);
 }
 

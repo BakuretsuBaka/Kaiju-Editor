@@ -14,7 +14,12 @@ class KameSlider : public QWidget {
         void setTitle(QString value);
         void setUnits(QString value);
         void setRange(float min, float max);
+        void setValue(float value);
+        float value();
         void updateSlider();
+
+    signals:
+        void valueChanged(int value);
 
     public slots:
         void onValueChanged(int value);

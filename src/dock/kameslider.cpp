@@ -74,8 +74,17 @@ void KameSlider::setRange(float min, float max) {
     _maxlabel->setText(QString::number(max));
 }
 
-void KameSlider::onValueChanged(int) {
+float KameSlider::value() {
+    return _slider->value() / 10000.0;
+}
+
+void KameSlider::onValueChanged(int value) {
     updateSlider();
+    emit valueChanged(value);
+}
+
+void KameSlider::setValue(float value) {
+    _slider->setValue(value * 10000.0);
 }
 
 void KameSlider::updateSlider() {

@@ -57,6 +57,7 @@ void KameWidget::createDockWidgets() {
 
     colorWidget->setDockWidget(_colorDockWidget);
 
+    connect(textureWidget, &TextureWidget::topDrawTypeChanged, _consoleWidget, &ConsoleWidget::onTopDrawTypeChanged);
     connect(textureWidget->topColorDialog(), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setColor);
 }
 

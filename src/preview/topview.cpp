@@ -19,11 +19,18 @@ const GLfloat TopView::TEXTURE_X = 0.78125;
 // 240 / 256
 const GLfloat TopView::TEXTURE_Y = 0.9375;
 const QString TopView::DEFAULT_TEXTURE = ":/resources/defaults/topExt.png";
+const QColor TopView::DEFAULT_COLOR = QColor("#D0D0DC");
 
 TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _demoscrollpos = DEMO_OFFSET;
     _scrollpos = 0;
     _scrollenabled = false;
+
+    _alpha = 1.0;
+    _gradientalpha = 1.0;
+    _gradientbrightness = 1.0;
+    _alphaext = 1.0;
+
     _drawtype = DrawType::NONE;
     _frametype = FrameType::SINGLE;
     QSurfaceFormat fmt;
@@ -77,7 +84,7 @@ void TopView::initializeGL() {
 
     glClearColor(235.0 / 255.0, 235.0 / 255.0, 240.0 / 255.0, 1);
 
-    _color = QColor(Qt::white);
+    _color = DEFAULT_COLOR;
     _textcolor = QColor("#484C4F");
 
     _tileshader = new QOpenGLShaderProgram;
@@ -91,7 +98,6 @@ void TopView::initializeGL() {
     _textureshader->addShaderFromSourceFile(QOpenGLShader::Fragment, ":/resources/shaders/textureFragmentShader.fsh");
     _textureshader->link();
 
-
     GLfloat w = 1.0f;
     GLfloat h = GLfloat(Preview::TOP_SCREEN_HEIGHT) / GLfloat(Preview::TOP_SCREEN_WIDTH);
 
@@ -101,17 +107,6 @@ void TopView::initializeGL() {
         << 0.5 * w << -0.5 * h << -2
         << 0.5 * w << 0.5 * h << -2
         << -0.5 * w << 0.5 * h << -2;
-
-    GLfloat offsetX = TopView::TILE_X;
-    GLfloat offsetY = TopView::TILE_Y;
-
-    if (_drawtype == DrawType::TEXTURE) {
-        //TODO check frame type as well; single can stay 512, scrolling requires 1008 pixels.
-        offsetX = 400.0/1008;
-        offsetY = TopView::TEXTURE_Y;
-    }
-
-    _uv << QVector2D(0, offsetY) << QVector2D(0, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, offsetY) << QVector2D(0, offsetY);
 
     _tileshader->bind();
 
@@ -127,26 +122,10 @@ void TopView::initializeGL() {
     _textureshader->release();
 
     _vbo.create();
-    _vbo.bind();
-    _vbo.allocate(_vertices.constData(), 18 * sizeof(GLfloat));
-
     _tvbo.create();
-    _tvbo.bind();
-    _tvbo.allocate(_uv.constData(), 12 * sizeof(GLfloat));
-
     _vao.create();
-    QOpenGLVertexArrayObject::Binder vaoBinder(&_vao);
 
-    QOpenGLFunctions *f = QOpenGLContext::currentContext()->functions();
-    f->glEnableVertexAttribArray(0);
-    f->glBindBuffer(GL_ARRAY_BUFFER, _vbo.bufferId());
-    f->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
-    f->glEnableVertexAttribArray(1);
-    f->glBindBuffer(GL_ARRAY_BUFFER, _tvbo.bufferId());
-    f->glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, NULL);
-
-    _vbo.release();
-    _tvbo.release();
+    updateDrawType();
 
     // Tiling animation and texture
     _texture = new QOpenGLTexture(_textureimage);
@@ -162,6 +141,53 @@ void TopView::initializeGL() {
 
 void TopView::setDrawType(DrawType type) {
     _drawtype = type;
+    if (_drawtype == DrawType::NONE) {
+        setTexture(DEFAULT_TEXTURE);
+        setTextureExt(DEFAULT_TEXTURE);
+        _color = DEFAULT_COLOR;
+        _alpha = 1.0;
+        _gradientbrightness = 1.0;
+        _alphaext = 1.0;
+        _gradientalpha = 1.0;
+    }
+
+    updateDrawType();
+}
+
+void TopView::updateDrawType() {
+    GLfloat offsetX = TopView::TILE_X;
+    GLfloat offsetY = TopView::TILE_Y;
+
+    if (_drawtype == DrawType::TEXTURE) {
+        if (_frametype == FrameType::SINGLE) {
+            offsetX = 410.0/512;
+        } else {
+            offsetX = 400.0/1008;
+        }
+        offsetY = TopView::TEXTURE_Y;
+    }
+
+    _uv = QVector<QVector2D>();
+    _uv << QVector2D(0, offsetY) << QVector2D(0, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, offsetY) << QVector2D(0, offsetY);
+
+    _vbo.bind();
+    _vbo.allocate(_vertices.constData(), 18 * sizeof(GLfloat));
+
+    _tvbo.bind();
+    _tvbo.allocate(_uv.constData(), 12 * sizeof(GLfloat));
+
+    QOpenGLVertexArrayObject::Binder vaoBinder(&_vao);
+
+    QOpenGLFunctions *f = QOpenGLContext::currentContext()->functions();
+    f->glEnableVertexAttribArray(0);
+    f->glBindBuffer(GL_ARRAY_BUFFER, _vbo.bufferId());
+    f->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+    f->glEnableVertexAttribArray(1);
+    f->glBindBuffer(GL_ARRAY_BUFFER, _tvbo.bufferId());
+    f->glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+
+    _vbo.release();
+    _tvbo.release();
 }
 
 void TopView::setFrameType(FrameType type) {
@@ -172,6 +198,7 @@ void TopView::setFrameType(FrameType type) {
         _textureimage = QImage(_texturepath).mirrored();
         _textureimage = _textureimage.copy(QRect(0, 0, 1008, 256));
     }
+    _texture = new QOpenGLTexture(_textureimage);
 }
 
 TopView::FrameType TopView::frametype() {
@@ -180,11 +207,49 @@ TopView::FrameType TopView::frametype() {
 
 void TopView::setTexture(QString path) {
     QImage image = QImage(QString(path)).mirrored();
-    if (!image.isNull()) {
-        if (_frametype != FrameType::SINGLE) {
+    if (!image.isNull() && !path.isEmpty()) {
+        if (_frametype != FrameType::SINGLE && _drawtype == DrawType::TEXTURE) {
             _textureimage = image.copy(QRect(0, 0, 1008, 256));
+        } else {
+            _textureimage = image;
         }
+        _texture = new QOpenGLTexture(_textureimage);
+    } else if (_drawtype != DrawType::TEXTURE) {
+        _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
+        _texture = new QOpenGLTexture(_textureimage);
     }
+}
+
+void TopView::setTextureExt(QString path) {
+    QImage image = QImage(QString(path)).mirrored();
+    if (!image.isNull() && !path.isEmpty()) {
+        _textureextimage = image;
+        _textureext = new QOpenGLTexture(_textureextimage);
+    } else if (_drawtype != DrawType::TEXTURE) {
+        _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
+        _textureext = new QOpenGLTexture(_textureextimage);
+    }
+}
+
+void TopView::setColor(QColor color) {
+    qDebug() << "set color" << color;
+    _color = color;
+}
+
+void TopView::setAlpha(float value) {
+    _alpha = value;
+}
+
+void TopView::setGradientAlpha(float value) {
+    _gradientalpha = value;
+}
+
+void TopView::setGradientBrightness(float value) {
+    _gradientbrightness = value;
+}
+
+void TopView::setAlphaExt(float value) {
+    _alphaext = value;
 }
 
 float TopView::scrollpos() {
@@ -245,6 +310,10 @@ void TopView::paintGL() {
         _tileshader->setUniformValue("mvpMatrix", _pMatrix * vMatrix * mMatrix);
 
         _tileshader->setUniformValue(_colorid, _color);
+        _tileshader->setUniformValue("gradientbrightness", _gradientbrightness);
+        _tileshader->setUniformValue("gradientalpha", _gradientalpha);
+        _tileshader->setUniformValue("alpha", _alpha);
+        _tileshader->setUniformValue("alphaext", _alphaext);
 
         QDateTime date = QDateTime::currentDateTime();
         GLfloat timeDelta = ((date.time().minute() % 4) * 60 + date.time().second()) * 1000 + date.time().msec();
