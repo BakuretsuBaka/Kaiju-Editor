@@ -11,6 +11,9 @@ class GridWidget : public QFrame {
         explicit GridWidget(QWidget *parent = 0, bool isFolder = false);
         ~GridWidget();
 
+        static const QColor DEFAULT_MAIN;
+        static const QColor DEFAULT_SHADOW;
+
         static const int BG_HEIGHT = 172;
         static const int BG_FOLDER_HEIGHT = 142;
 
@@ -36,8 +39,12 @@ class GridWidget : public QFrame {
         void updateZoomLevel();
         void updateIconSelection();
 
+        bool isFolder();
+        void setTextureMode(bool value);
+
     signals:
         void updateArrows(bool showLeft, bool showRight);
+        void updateOpenClose(bool show);
         void zoomLevelChanged(int zoom, QMargins bounds);
         void scrollPositionChanged(int pos);
         void pageScroll(QPointF start, QPointF end);
@@ -49,6 +56,10 @@ class GridWidget : public QFrame {
         void scrollRight();
         void zoomIn();
         void zoomOut();
+        void setMainColor(QColor color);
+        void setShadowColor(QColor color);
+        void setIconLightColor(QColor color);
+        void setIconDarkColor(QColor color);
 
     protected:
         virtual void mousePressEvent(QMouseEvent *event);
@@ -72,6 +83,10 @@ class GridWidget : public QFrame {
         void scroll(int direction);
         bool _mouseallowed;
         bool _isFolder;
+        bool _isTexture;
+
+        QColor _maincolor;
+        QColor _shadowcolor;
 };
 
 #endif // GRIDWIDGET_H

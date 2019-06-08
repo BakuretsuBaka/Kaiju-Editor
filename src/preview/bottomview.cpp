@@ -17,12 +17,16 @@ public:
 };
 
 int BottomView::PAGE_SIZE[6] = {1, 1, 2, 3, 3, 3};
+const QColor BottomView::DEFAULT_MAIN = QColor("#DFDFE7");
+const QColor BottomView::DEFAULT_DARK = QColor("#D0D0D9");
 
 BottomView::BottomView(QWidget *parent) : QGraphicsView(parent) {
     _scrollpos = 0;
     _zoomlevel = 0;
     _drawtype = DrawType::NONE;
     _frametype = FrameType::SINGLE;
+    _maincolor = DEFAULT_MAIN;
+    _darkcolor = DEFAULT_DARK;
     _scene = new QGraphicsScene(parent);
     _scene->setSceneRect(0, 0, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
@@ -31,7 +35,7 @@ BottomView::BottomView(QWidget *parent) : QGraphicsView(parent) {
     setStyleSheet("border: 0");
 
     // set plain color
-    setBackgroundBrush(QBrush(QColor("#DFDFE7"), Qt::SolidPattern));
+    setBackgroundBrush(QBrush(_maincolor, Qt::SolidPattern));
 
     QPixmap iconimage(":/resources/preview/bottom-icons.png");
     Texture *icontexture = new Texture(iconimage);
@@ -53,6 +57,11 @@ BottomView::DrawType BottomView::drawtype() {
 
 void BottomView::setDrawType(DrawType type) {
     _drawtype = type;
+    if (_drawtype == DrawType::NONE) {
+        setMainColor(DEFAULT_MAIN);
+        setDarkColor(DEFAULT_DARK);
+    }
+    update();
 }
 
 BottomView::FrameType BottomView::frametype() {
@@ -61,6 +70,18 @@ BottomView::FrameType BottomView::frametype() {
 
 void BottomView::setFrameType(FrameType type) {
     _frametype = type;
+    onScrollPositionChange(_scrollpos);
+}
+
+void BottomView::setMainColor(QColor color) {
+    _maincolor = color;
+    _maincolor.setAlpha(255);
+    setBackgroundBrush(QBrush(_maincolor, Qt::SolidPattern));
+}
+
+void BottomView::setDarkColor(QColor color) {
+    _darkcolor = color;
+    update();
 }
 
 int BottomView::scrollpos() {
@@ -118,9 +139,19 @@ void BottomView::drawBackground(QPainter *p, const QRectF &rect) {
         int posX = _scrollpos % 1008;
         if (_frametype == FrameType::PAGESCROLL || _frametype == FrameType::BOUNCESCROLL)
             posX = calculatePageScroll();
+        if (_frametype == FrameType::SINGLE) {
+            posX = 0;
+        }
         p->drawTiledPixmap(posX, 0, 1008 * 2, 240, _texture);
     } else {
         QGraphicsView::drawBackground(p, rect);
+        QColor color = _darkcolor;
+        float step = 40;
+        p->fillRect(0, 237, Preview::BOTTOM_SCREEN_WIDTH, 1, color);
+        for (int i = 0; i < 6; i++) {
+            color.setAlpha(255 - i * step);
+            p->fillRect(0, 237 - i * 4, Preview::BOTTOM_SCREEN_WIDTH, 1, color);
+        }
     }
 }
 

@@ -9,6 +9,9 @@ class BottomView : public QGraphicsView {
     Q_OBJECT
     Q_PROPERTY(int scrollpos READ scrollpos WRITE setScrollPos);
 
+    static const QColor DEFAULT_MAIN;
+    static const QColor DEFAULT_DARK;
+
     public:
         explicit BottomView(QWidget *parent = 0);
         ~BottomView();
@@ -44,6 +47,8 @@ class BottomView : public QGraphicsView {
         void onScrollPositionChange(int pos);
         void onPageScroll(QPointF start, QPointF end);
         void onZoomLevelChanged(int zoom, QMargins bounds);
+        void setMainColor(QColor color);
+        void setDarkColor(QColor color);
 
     protected:
         void drawBackground(QPainter *p, const QRectF &rect);
@@ -57,6 +62,8 @@ class BottomView : public QGraphicsView {
         int _zoomlevel;
         DrawType _drawtype;
         FrameType _frametype;
+        QColor _maincolor;
+        QColor _darkcolor;
 };
 
 #endif // BOTTOMVIEW_H

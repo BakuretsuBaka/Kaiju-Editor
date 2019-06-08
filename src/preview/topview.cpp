@@ -232,7 +232,6 @@ void TopView::setTextureExt(QString path) {
 }
 
 void TopView::setColor(QColor color) {
-    qDebug() << "set color" << color;
     _color = color;
 }
 

@@ -4,14 +4,32 @@
 #include "emptyicon.h"
 #include "gridwidget.h"
 
+const QColor EmptyIcon::DEFAULT_LIGHT_COLOR = QColor(Qt::white);
+const QColor EmptyIcon::DEFAULT_DARK_COLOR = QColor(Qt::black);
+
 EmptyIcon::EmptyIcon(QWidget *parent) : QWidget(parent) {
+    _isTexture = false;
     int zoomlevel = static_cast<GridWidget*>(parent)->zoomLevel();
     int iconheight = zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[zoomlevel].y();
     setFixedSize(GridWidget::SPACING[zoomlevel] + GridWidget::ICON_SIZE[zoomlevel].x(), iconheight + GridWidget::SPACING[zoomlevel]);
+    _lightcolor = DEFAULT_LIGHT_COLOR;
+    _darkcolor = DEFAULT_DARK_COLOR;
 }
 
 EmptyIcon::~EmptyIcon() {
 
+}
+
+void EmptyIcon::setLightColor(QColor color) {
+    _lightcolor = color;
+}
+
+void EmptyIcon::setDarkColor(QColor color) {
+    _darkcolor = color;
+}
+
+void EmptyIcon::setTextureMode(bool value) {
+    _isTexture = value;
 }
 
 void EmptyIcon::mousePressEvent(QMouseEvent *event) {
@@ -43,19 +61,31 @@ void EmptyIcon::paintEvent(QPaintEvent *) {
     int posx = (GridWidget::ICON_SIZE[zoomlevel].x() - emptyIconSize) / 2;
     int posy = (GridWidget::ICON_SIZE[zoomlevel].y() - emptyIconSize) / 2;
     float ratio = GridWidget::SPACING[zoomlevel] / GridWidget::SPACING[0];
-    path.addRoundedRect(spacing + posx, offsety + posy, emptyIconSize, emptyIconSize, 4 * ratio, 4 * ratio);
+    path.addRoundedRect(spacing + posx, offsety + posy, emptyIconSize, emptyIconSize, std::max(4 * ratio, 2.0f), std::max(4 * ratio, 2.0f));
 
-    p.setPen(QColor("#33FFFFFF"));
 
-    QLinearGradient gradient = QLinearGradient(QPointF(0, offsety + posy), QPointF(0, offsety + posy + emptyIconSize));
+    if (_isTexture) {
+        p.setBrush(QColor("#20FFFFFF"));
+        p.setPen(QColor(Qt::transparent));
+    } else {
+        QLinearGradient gradient = QLinearGradient(QPointF(0, offsety + posy), QPointF(0, offsety + posy + emptyIconSize));
 
-    QColor color1 = QColor("#03000000");
+        QColor color1 = QColor(_darkcolor);
+        color1.setAlpha(3);
+        QColor color2 = color1;
+        color2.setAlpha(32);
+        QColor color3 = _lightcolor;
+        color3.setAlpha(32);
+        QColor color4 = _lightcolor;
+        color4.setAlpha(56);
 
-    gradient.setColorAt(0, QColor("#20000000"));
-    gradient.setColorAt(0.2, color1);
-    gradient.setColorAt(0.8, color1);
-    gradient.setColorAt(1, QColor("#20FFFFFF"));
+        gradient.setColorAt(0, color2);
+        gradient.setColorAt(0.2, color1);
+        gradient.setColorAt(0.8, color1);
+        gradient.setColorAt(1, color3);
 
-    p.setBrush(gradient);
+        p.setBrush(gradient);
+        p.setPen(color4);
+    }
     p.drawPath(path);
 }

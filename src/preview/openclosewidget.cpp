@@ -1,5 +1,6 @@
 #include "openclosewidget.h"
 #include "emptyicon.h"
+#include "gridwidget.h"
 #include "gridicon.h"
 #include "preview.h"
 
@@ -63,9 +64,14 @@ void OpenCloseWidget::reset() {
 
 void OpenCloseWidget::onCursorChange(QWidget *icon) {
     _isFolder = false;
-    if (dynamic_cast<EmptyIcon*>(icon) != nullptr)
+    show();
+    GridWidget *grid = dynamic_cast<GridWidget*>(QObject::sender());
+    if (dynamic_cast<EmptyIcon*>(icon) != nullptr) {
         reset();
-    else if (dynamic_cast<GridIcon*>(icon) != nullptr)
+        if (grid->isFolder()) {
+            hide();
+        }
+    } else if (dynamic_cast<GridIcon*>(icon) != nullptr)
         showGrid();
     else
         showFolder();

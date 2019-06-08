@@ -101,6 +101,7 @@ void BottomWidget::connectGrid() {
     connect(_rightarrow, &ArrowButton::pressedTimer, _gridwidget, &GridWidget::scrollRight);
     connect(_gridwidget, &GridWidget::updateArrows, _leftarrow, &ArrowButton::updateVisibility);
     connect(_gridwidget, &GridWidget::updateArrows, _rightarrow, &ArrowButton::updateVisibility);
+    connect(_gridwidget, &GridWidget::updateOpenClose, _openclosewidget, &QWidget::setVisible);
 
     connect(_zoomwidget, &ZoomWidget::zoomInClicked, _gridwidget, &GridWidget::zoomIn);
     connect(_zoomwidget, &ZoomWidget::zoomOutClicked, _gridwidget, &GridWidget::zoomOut);
@@ -117,6 +118,7 @@ void BottomWidget::disconnectGrid() {
     disconnect(_rightarrow, &ArrowButton::pressedTimer, _gridwidget, &GridWidget::scrollRight);
     disconnect(_gridwidget, &GridWidget::updateArrows, _leftarrow, &ArrowButton::updateVisibility);
     disconnect(_gridwidget, &GridWidget::updateArrows, _rightarrow, &ArrowButton::updateVisibility);
+    disconnect(_gridwidget, &GridWidget::updateOpenClose, _openclosewidget, &QWidget::setVisible);
 
     disconnect(_zoomwidget, &ZoomWidget::zoomInClicked, _gridwidget, &GridWidget::zoomIn);
     disconnect(_zoomwidget, &ZoomWidget::zoomOutClicked, _gridwidget, &GridWidget::zoomOut);
@@ -133,6 +135,7 @@ void BottomWidget::connectFolder() {
     connect(_rightarrow, &ArrowButton::pressedTimer, _folderwidget->grid(), &GridWidget::scrollRight);
     connect(_folderwidget->grid(), &GridWidget::updateArrows, _leftarrow, &ArrowButton::updateVisibility);
     connect(_folderwidget->grid(), &GridWidget::updateArrows, _rightarrow, &ArrowButton::updateVisibility);
+    connect(_folderwidget->grid(), &GridWidget::updateOpenClose, _openclosewidget, &QWidget::setVisible);
 
     connect(_zoomwidget, &ZoomWidget::zoomInClicked, _folderwidget->grid(), &GridWidget::zoomIn);
     connect(_zoomwidget, &ZoomWidget::zoomOutClicked, _folderwidget->grid(), &GridWidget::zoomOut);
@@ -149,6 +152,7 @@ void BottomWidget::disconnectFolder() {
     disconnect(_rightarrow, &ArrowButton::pressedTimer, _folderwidget->grid(), &GridWidget::scrollRight);
     disconnect(_folderwidget->grid(), &GridWidget::updateArrows, _leftarrow, &ArrowButton::updateVisibility);
     disconnect(_folderwidget->grid(), &GridWidget::updateArrows, _rightarrow, &ArrowButton::updateVisibility);
+    disconnect(_folderwidget->grid(), &GridWidget::updateOpenClose, _openclosewidget, &QWidget::setVisible);
 
     disconnect(_zoomwidget, &ZoomWidget::zoomInClicked, _folderwidget->grid(), &GridWidget::zoomIn);
     disconnect(_zoomwidget, &ZoomWidget::zoomOutClicked, _folderwidget->grid(), &GridWidget::zoomOut);

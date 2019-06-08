@@ -10,6 +10,9 @@
 #include "foldericon.h"
 #include "preview.h"
 
+const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
+const QColor GridWidget::DEFAULT_SHADOW = QColor("#000000");
+
 QPointF GridWidget::OFFSET[6] = {QPointF(27, 11), QPointF(27, 3), QPointF(22, 6), QPointF(17, 6), QPointF(14, 6), QPointF(18, 2.5)};
 float GridWidget::FOLDER_OFFSET[6] = {38, 38, 20, 13, 7, 2};
 int GridWidget::SPACING[6] = {14, 14, 6, 6, 4, 4};
@@ -27,6 +30,10 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
     _mouseallowed = true;
     _zoomlevel = _isFolder ? 1 : 0;
     _screenIndex = 0;
+    _isTexture = false;
+    _maincolor = DEFAULT_MAIN;
+    _shadowcolor = DEFAULT_SHADOW;
+    _shadowcolor.setAlpha(51);
 
     QGridLayout *layout = new QGridLayout;
     layout->setContentsMargins(0, 0, 0, 0);
@@ -150,6 +157,37 @@ int GridWidget::zoomLevel() {
     return _zoomlevel;
 }
 
+void GridWidget::setMainColor(QColor color) {
+    _maincolor = color;
+    update();
+}
+
+void GridWidget::setShadowColor(QColor color) {
+    _shadowcolor = color;
+    _shadowcolor.setAlpha(color.alpha() * 51 / 255.0);
+    update();
+}
+
+void GridWidget::setIconLightColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        EmptyIcon *item = dynamic_cast<EmptyIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setLightColor(color);
+        }
+    }
+    update();
+}
+
+void GridWidget::setIconDarkColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        EmptyIcon *item = dynamic_cast<EmptyIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setDarkColor(color);
+        }
+    }
+    update();
+}
+
 int GridWidget::screenIndex() {
     return _screenIndex;
 }
@@ -166,6 +204,21 @@ void GridWidget::updateIconSelection() {
     int rows = _isFolder ? _zoomlevel : _zoomlevel + 1;
 
     emit iconChanged(static_cast<QWidget*>(children()[offset * rows + _screenIndex]));
+}
+
+bool GridWidget::isFolder() {
+    return _isFolder;
+}
+
+void GridWidget::setTextureMode(bool value) {
+    _isTexture = value;
+
+    for (int i = 0; i < _items.size(); i++) {
+        EmptyIcon *item = dynamic_cast<EmptyIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setTextureMode(value);
+        }
+    }
 }
 
 float GridWidget::getOffset() {
@@ -185,27 +238,29 @@ void GridWidget::displayArrows() {
     } else {
         emit updateArrows(true, true);
     }
+    emit updateOpenClose(true);
 }
 
 void GridWidget::paintEvent(QPaintEvent *) {
-    //TODO only draw this if drawtype is color or colortexture or the widget is a folder
-    QPainter p(this);
-    p.setRenderHints(QPainter::Antialiasing);
+    if (!_isTexture) {
+        QPainter p(this);
+        p.setRenderHints(QPainter::Antialiasing);
 
-    int posX = _isFolder ? 12 : 6;
-    int bgheight = _isFolder ? BG_FOLDER_HEIGHT : BG_HEIGHT;
-    QRectF rect = QRectF(11, posX, width() - 22 - SPACING[_zoomlevel], bgheight);
+        int posX = _isFolder ? 12 : 6;
+        int bgheight = _isFolder ? BG_FOLDER_HEIGHT : BG_HEIGHT;
+        QRectF rect = QRectF(11, posX, width() - 22 - SPACING[_zoomlevel], bgheight);
 
-    float blurradius = _isFolder ? 12.0f : 4.0f;
-    float radius = _isFolder ? 8.0f : 10.0f;
-    Preview::drawRoundedRectGlow(p, QColor("#33000000"), rect, radius, blurradius);
+        float blurradius = _isFolder ? 12.0f : 4.0f;
+        float radius = _isFolder ? 8.0f : 10.0f;
+        Preview::drawRoundedRectGlow(p, _shadowcolor, rect, radius, blurradius);
 
-    QPainterPath path;
-    path.addRoundedRect(rect, radius, radius);
+        QPainterPath path;
+        path.addRoundedRect(rect, radius, radius);
 
-    p.setPen(QColor("#ECEAE6"));
-    p.setBrush(QColor("#DFDBD7"));
-    p.drawPath(path);
+        p.setPen(_maincolor.lighter(110));
+        p.setBrush(_maincolor);
+        p.drawPath(path);
+    }
 }
 
 int GridWidget::snapPosX(int x) {
@@ -241,6 +296,7 @@ void GridWidget::mousePressEvent(QMouseEvent *event) {
         _mousestart = event->pos().x();
         _globalmousex = event->globalPos().x();
         emit updateArrows(false, false);
+        emit updateOpenClose(false);
     } else {
         _mouseallowed = false;
     }
