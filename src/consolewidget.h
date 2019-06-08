@@ -22,6 +22,7 @@ class ConsoleWidget : public QFrame {
 
         TopView *topview();
         BottomView *bottomview();
+        BottomWidget *bottomwidget();
 
     public slots:
         void onTopDrawTypeChanged(QMap<QString, QVariant> data);

@@ -4,6 +4,7 @@
 
 #include "consolewidget.h"
 #include "preview/preview.h"
+#include "preview/emptyicon.h"
 
 ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _pixmap.load(":/resources/skins/3ds/frame.png");
@@ -65,6 +66,10 @@ BottomView *ConsoleWidget::bottomview() {
     return _bottomview;
 }
 
+BottomWidget *ConsoleWidget::bottomwidget() {
+    return _bottomwidget;
+}
+
 void ConsoleWidget::onTopDrawTypeChanged(QMap<QString, QVariant> data) {
 
     int type = data["type"].toInt();
@@ -107,18 +112,52 @@ void ConsoleWidget::onTopDrawTypeChanged(QMap<QString, QVariant> data) {
 void ConsoleWidget::onBottomDrawTypeChanged(QMap<QString, QVariant> data) {
 
     int type = data["type"].toInt();
+    QColor color;
 
     switch(type) {
         case 0:
         default:
+            _bottomview->setDrawType(static_cast<BottomView::DrawType>(type));
+            _bottomwidget->gridwidget()->setMainColor(GridWidget::DEFAULT_MAIN);
+            _bottomwidget->gridwidget()->setShadowColor(GridWidget::DEFAULT_SHADOW);
+            _bottomwidget->gridwidget()->setIconDarkColor(EmptyIcon::DEFAULT_DARK_COLOR);
+            _bottomwidget->gridwidget()->setIconLightColor(EmptyIcon::DEFAULT_LIGHT_COLOR);
+            _bottomwidget->gridwidget()->setTextureMode(false);
             break;
         case 1:
+            _bottomview->setDrawType(static_cast<BottomView::DrawType>(type));
+            color = qvariant_cast<QColor>(data["outer"].toMap()["main"]);
+            if (color.isValid()) {
+                _bottomview->setMainColor(color);
+            }
+            color = qvariant_cast<QColor>(data["outer"].toMap()["dark"]);
+            if (color.isValid()) {
+                _bottomview->setDarkColor(color);
+            }
+            color = qvariant_cast<QColor>(data["inner"].toMap()["main"]);
+            if (color.isValid()) {
+                _bottomwidget->gridwidget()->setMainColor(color);
+            }
+            color = qvariant_cast<QColor>(data["inner"].toMap()["shadow"]);
+            if (color.isValid()) {
+                _bottomwidget->gridwidget()->setShadowColor(color);
+            }
+            color = qvariant_cast<QColor>(data["inner"].toMap()["dark"]);
+            if (color.isValid()) {
+                _bottomwidget->gridwidget()->setIconDarkColor(color);
+            }
+            color = qvariant_cast<QColor>(data["inner"].toMap()["light"]);
+            if (color.isValid()) {
+                _bottomwidget->gridwidget()->setIconLightColor(color);
+            }
+            _bottomwidget->gridwidget()->setTextureMode(false);
             break;
         case 2:
             if (!data["texture"].toString().isEmpty()) {
-                _topview->setFrameType(static_cast<TopView::FrameType>(data["frame"].toInt()));
-                _topview->setTexture(data["texture"].toString());
-                _topview->setDrawType(static_cast<TopView::DrawType>(type));
+                _bottomview->setDrawType(static_cast<BottomView::DrawType>(type));
+                _bottomview->setFrameType(static_cast<BottomView::FrameType>(data["frame"].toInt()));
+                _bottomview->setTexture(QPixmap(data["texture"].toString()));
+                _bottomwidget->gridwidget()->setTextureMode(true);
             }
             break;
     }

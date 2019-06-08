@@ -59,6 +59,14 @@ void KameWidget::createDockWidgets() {
 
     connect(textureWidget, &TextureWidget::topDrawTypeChanged, _consoleWidget, &ConsoleWidget::onTopDrawTypeChanged);
     connect(textureWidget->topColorDialog(), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setColor);
+    connect(textureWidget, &TextureWidget::bottomDrawTypeChanged, _consoleWidget, &ConsoleWidget::onBottomDrawTypeChanged);
+
+    connect(textureWidget->bottomColorDialog("outer", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomview(), &BottomView::setDarkColor);
+    connect(textureWidget->bottomColorDialog("outer", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomview(), &BottomView::setMainColor);
+    connect(textureWidget->bottomColorDialog("inner", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setMainColor);
+    connect(textureWidget->bottomColorDialog("inner", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setShadowColor);
+    connect(textureWidget->bottomColorDialog("inner", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setIconDarkColor);
+    connect(textureWidget->bottomColorDialog("inner", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setIconLightColor);
 }
 
 void KameWidget::resizeEvent(QResizeEvent *) {

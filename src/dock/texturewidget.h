@@ -26,6 +26,7 @@ class TextureWidget : public AccordionWidget {
         int getTopFrameType();
         int getBottomFrameType();
         ColorDialog *topColorDialog();
+        ColorDialog *bottomColorDialog(QString layer, QString name);
 
     signals:
         void topDrawTypeChanged(QMap<QString, QVariant> values);
@@ -51,13 +52,17 @@ class TextureWidget : public AccordionWidget {
         void onTopTextureExtChanged(bool value);
         void onBottomTextureChanged(bool value);
         void onTopColorChanged(bool value);
-        void updateTopColor(QColor color);
+        void onBottomColorChanged(bool value);
         void onTopValuesChanged(int value);
 
         QMap<QString, QVariant> createTopEmptyData();
         QMap<QString, QVariant> createTopColorData();
         QMap<QString, QVariant> createTopColorTextureData();
         QMap<QString, QVariant> createTopTextureData();
+
+        QMap<QString, QVariant> createBottomEmptyData();
+        QMap<QString, QVariant> createBottomColorData();
+        QMap<QString, QVariant> createBottomTextureData();
 
     private:
         QComboBox *_topdrawtype;
@@ -87,6 +92,8 @@ class TextureWidget : public AccordionWidget {
         KameSlider *_opacityslider;
         KameSlider *_altopacityslider;
         KameSlider *_gradientcolorslider;
+
+        QMap<QString, QMap<QString, SwatchWidget*>> _bottomswatches;
 };
 
 #endif // TEXTUREWIDGET_H

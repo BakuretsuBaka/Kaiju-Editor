@@ -38,6 +38,11 @@ TextureWidget::~TextureWidget() {
 
     delete _filelarge;
     delete _filesmall;
+
+    for(auto map : _bottomswatches.keys()) {
+        qDeleteAll(_bottomswatches[map]);
+    }
+    _bottomswatches.clear();
 }
 
 QMap<QString, QVariant> TextureWidget::createTopEmptyData() {
@@ -113,6 +118,10 @@ void TextureWidget::onTopColorChanged(bool) {
     }
 }
 
+void TextureWidget::onBottomColorChanged(bool) {
+    emit bottomDrawTypeChanged(createBottomColorData());
+}
+
 void TextureWidget::onTopValuesChanged(int) {
     if (_topdrawtype->currentText() == "Color") {
         emit topDrawTypeChanged(createTopColorData());
@@ -121,34 +130,63 @@ void TextureWidget::onTopValuesChanged(int) {
     }
 }
 
-void TextureWidget::updateTopColor(QColor color) {
-    _topscreenbg->swatch()->setColor(color);
-}
-
 void TextureWidget::onTopFrameTypeChanged(const QString &) {
     setTopTextureDimensions();
     emit topDrawTypeChanged(createTopTextureData());
 }
 
+QMap <QString, QVariant> TextureWidget::createBottomEmptyData() {
+    QMap <QString, QVariant> data;
+    data["type"] = _bottomdrawtype->currentIndex();
+    return data;
+}
+
+QMap <QString, QVariant> TextureWidget::createBottomColorData() {
+    QMap <QString, QVariant> data;
+    data["type"] = _bottomdrawtype->currentIndex();
+    for (auto layer : _bottomswatches.keys()) {
+        QMap<QString, QVariant> colors;
+        for (auto swatch : _bottomswatches[layer].keys()) {
+            colors[swatch] = _bottomswatches[layer][swatch]->color();
+        }
+        data[layer] = colors;
+    }
+    return data;
+}
+
+QMap <QString, QVariant> TextureWidget::createBottomTextureData() {
+    QMap <QString, QVariant> data;
+    data["type"] = _bottomdrawtype->currentIndex();
+    data["frame"] = _bottomframetype->currentIndex();
+    data["texture"] = _imagepaths[getBottomFrameType() + 4];
+    return data;
+}
+
 void TextureWidget::onBottomDrawTypeChanged(const QString &selection) {
+    QMap<QString, QVariant> data;
     if (selection == "Color") {
         _bottomcolorgroup->show();
         _bottomtexture->hide();
         _bottomframegroup->hide();
+        data = createBottomColorData();
     } else if (selection == "Texture") {
         _bottomcolorgroup->hide();
         setBottomTextureDimensions();
         _bottomtexture->show();
         _bottomframegroup->show();
+        data = createBottomTextureData();
     } else {
         _bottomcolorgroup->hide();
         _bottomtexture->hide();
         _bottomframegroup->hide();
+        data = createBottomEmptyData();
     }
+    emit bottomDrawTypeChanged(data);
 }
 
 void TextureWidget::onBottomFrameTypeChanged(const QString &) {
     setBottomTextureDimensions();
+    emit bottomDrawTypeChanged(createBottomTextureData());
 }
 
 int TextureWidget::getTopFrameType() {
@@ -165,6 +203,10 @@ int TextureWidget::getBottomFrameType() {
 
 ColorDialog *TextureWidget::topColorDialog() {
     return _topscreenbg->swatch()->dialog();
+}
+
+ColorDialog *TextureWidget::bottomColorDialog(QString layer, QString name) {
+    return _bottomswatches[layer][name]->swatch()->dialog();
 }
 
 void TextureWidget::setTopTextureDimensions() {
@@ -213,8 +255,9 @@ void TextureWidget::onTopTextureExtChanged(bool) {
 }
 
 void TextureWidget::onBottomTextureChanged(bool) {
-    int index = getBottomFrameType() + 3;
+    int index = getBottomFrameType() + 4;
     _imagepaths[index] = _bottomtexture->filepath();
+    emit bottomDrawTypeChanged(createBottomTextureData());
 }
 
 void TextureWidget::addTopScreenTextures() {
@@ -282,7 +325,6 @@ void TextureWidget::addTopScreenTextures() {
     connect(_toptexture, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureChanged);
     connect(_toptextureext, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureExtChanged);
     connect(_topscreenbg->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onTopColorChanged);
-    connect(topColorDialog(), &ColorDialog::colorChanged, this, &TextureWidget::updateTopColor);
     connect(_gradientslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
     connect(_opacityslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
     connect(_altopacityslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
@@ -433,6 +475,30 @@ void TextureWidget::addBottomScreenColors() {
 
     _bottomcolorgroup = new QWidget();
     _bottomcolorgroup->setLayout(layout);
+
+    QMap<QString, SwatchWidget*> innerMap;
+    QMap<QString, SwatchWidget*> outerMap;
+
+    connect(dark->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onBottomColorChanged);
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onBottomColorChanged);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onBottomColorChanged);
+    connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onBottomColorChanged);
+
+    connect(darkouter->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onBottomColorChanged);
+    connect(mainouter->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onBottomColorChanged);
+    connect(lightouter->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onBottomColorChanged);
+
+    innerMap["dark"] = dark;
+    innerMap["main"] = main;
+    innerMap["light"] = light;
+    innerMap["shadow"] = shadow;
+
+    outerMap["dark"] = darkouter;
+    outerMap["main"] = mainouter;
+    outerMap["light"] = lightouter;
+
+    _bottomswatches["inner"] = innerMap;
+    _bottomswatches["outer"] = outerMap;
 }
 
 void TextureWidget::addFolderTextures() {
