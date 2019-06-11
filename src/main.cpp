@@ -72,6 +72,7 @@ int main(int argc, char *argv[]) {
             "}"
             "KameSlider > QSlider::handle {background: #292F33; margin-top: -7px; margin-bottom: -7px; width: 14px; height: 16px; border-radius: 8px; border: 1px solid #4A9A5A;}"
             "KameSlider > QSlider::handle:hover {border: 1px solid #DAF8E0;}"
+            "ConsoleMenu > QPushButton {border: none; outline: none;}"
             );
 
     return a.exec();

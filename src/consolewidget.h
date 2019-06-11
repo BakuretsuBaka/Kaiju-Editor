@@ -6,6 +6,7 @@
 #include <QPixmap>
 
 #include "consolebutton.h"
+#include "consolemenu.h"
 #include "preview/topview.h"
 #include "preview/bottomview.h"
 #include "preview/bottomwidget.h"
@@ -38,6 +39,7 @@ class ConsoleWidget : public QFrame {
         BottomWidget *_bottomwidget;
         ConsoleButton *_colorsbutton;
         ConsoleButton *_texturesbutton;
+        ConsoleMenu *_consolemenu;
         QPixmap _pixmap;
 };
 

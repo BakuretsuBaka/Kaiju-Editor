@@ -10,6 +10,10 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _infoicon = new InfoIcon();
     _select = new QPushButton();
     Folder *folder = new Folder();
+    _filedialog = new QFileDialog();
+    _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
+    _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.gif *.bmp)"));
+    _filedialog->setWindowTitle(tr("Texture Image Selection"));
     QIcon icon(folder->icon());
     _select->setIcon(icon);
     _select->setIconSize(folder->icon().rect().size());
@@ -60,6 +64,7 @@ ImagePicker::~ImagePicker() {
     delete _title;
     delete _infoicon;
     delete _caption;
+    delete _filedialog;
 }
 
 void ImagePicker::setAccordionWidget(AccordionWidget *widget) {
@@ -87,7 +92,8 @@ void ImagePicker::onSelectClicked() {
     emit stateChanged(false);
 
     QString selectedFilter;
-    QString fileName = QFileDialog::getOpenFileName(this, tr("Texture Image Selection"), QDir::homePath(), tr("Image Files (*.png *.jpg *.gif *.bmp)"), &selectedFilter, QFileDialog::DontUseNativeDialog);
+    _filedialog->exec();
+    QString fileName = _filedialog->selectedFiles().first();
 
     setImage(fileName);
 

@@ -1,5 +1,7 @@
 #include <QPainter>
 #include <QSizeGrip>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QDebug>
 
 #include "consolewidget.h"
@@ -23,6 +25,10 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _texturesbutton = new ConsoleButton(this);
     _texturesbutton->setGeometry(609, 523, _texturesbutton->width(), _texturesbutton->height());
     _texturesbutton->setIcon(":/resources/skins/icons/textures.png");
+
+    _consolemenu = new ConsoleMenu(this);
+
+    _consolemenu->setGeometry(176, 697, 371, 20);
 
     // TODO - add consolewidget contents
     _topview = new TopView(_widget);

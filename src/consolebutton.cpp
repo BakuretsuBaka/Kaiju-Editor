@@ -12,6 +12,7 @@ ConsoleButton::ConsoleButton(QWidget * parent) : QAbstractButton(parent) {
     setFixedSize(_normal.size());
     setCheckable(true);
     setChecked(true);
+    setCursor(Qt::PointingHandCursor);
 }
 
 void ConsoleButton::setIcon(QString path) {

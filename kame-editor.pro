@@ -26,6 +26,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 HEADERS += src/kamewidget.h \
            src/consolewidget.h \
            src/consolebutton.h \
+           src/consolemenu.h \
            src/dock/kamedockwidget.h \
            src/dock/overlaywidget.h \
            src/dock/accordionwidget.h \
@@ -77,6 +78,7 @@ SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
            src/consolebutton.cpp \
+           src/consolemenu.cpp \
            src/dock/kamedockwidget.cpp \
            src/dock/overlaywidget.cpp \
            src/dock/accordionwidget.cpp \

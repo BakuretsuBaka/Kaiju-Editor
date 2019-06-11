@@ -3,6 +3,12 @@
     <file>resources/skins/3ds/frame.png</file>
     <file>resources/skins/3ds/buttonbase.png</file>
     <file>resources/skins/3ds/buttonbase-down.png</file>
+    <file>resources/skins/3ds/button-source.png</file>
+    <file>resources/skins/3ds/button-deploy.png</file>
+    <file>resources/skins/3ds/button-new.png</file>
+    <file>resources/skins/3ds/button-load.png</file>
+    <file>resources/skins/3ds/button-save.png</file>
+    <file>resources/skins/3ds/button-saveas.png</file>
 
     <file>resources/skins/icons/colors.png</file>
     <file>resources/skins/icons/textures.png</file>

@@ -4,6 +4,7 @@
 #include <QWidget>
 #include <QLabel>
 #include <QPushButton>
+#include <QFileDialog>
 
 #include "thumbnailwidget.h"
 #include "accordionwidget.h"
@@ -35,6 +36,7 @@ class ImagePicker : public QWidget {
         QLabel *_fileinput;
         InfoIcon *_infoicon;
         QString _filepath;
+        QFileDialog *_filedialog;
 };
 
 #endif // IMAGEPICKER_H
