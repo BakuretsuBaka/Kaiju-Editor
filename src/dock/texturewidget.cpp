@@ -11,6 +11,7 @@ TextureWidget::TextureWidget(QWidget * parent) : AccordionWidget(parent) {
     // top texture frames, top color textures, bottom textures
     _imagepaths << "" << "" << "" << "" << "" << "";
     _folderEnabled = true;
+    _fileEnabled = true;
 }
 
 TextureWidget::~TextureWidget() {
@@ -283,6 +284,31 @@ void TextureWidget::folderVisibilityChanged(bool value) {
     } else {
         emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(FolderIcon::DEFAULT_OPEN_ICON));
         emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(FolderIcon::DEFAULT_CLOSE_ICON));
+    }
+}
+
+void TextureWidget::onFileLargeTextureChanged(bool value) {
+    if (value && _fileEnabled) {
+        QString path = _filelarge->filepath();
+        emit fileImageChanged(GridIcon::Size::LARGE, QPixmap(path));
+    }
+}
+
+void TextureWidget::onFileSmallTextureChanged(bool value) {
+    if (value && _fileEnabled) {
+        QString path = _filesmall->filepath();
+        emit fileImageChanged(GridIcon::Size::SMALL, QPixmap(path));
+    }
+}
+
+void TextureWidget::fileVisibilityChanged(bool value) {
+    _fileEnabled = value;
+    if (value) {
+        onFileLargeTextureChanged(true);
+        onFileSmallTextureChanged(true);
+    } else {
+        emit fileImageChanged(GridIcon::Size::LARGE, QPixmap());
+        emit fileImageChanged(GridIcon::Size::SMALL, QPixmap());
     }
 }
 
@@ -569,4 +595,8 @@ void TextureWidget::addFileTextures() {
     file->layout()->addWidget(_filelarge);
     file->layout()->addWidget(_filesmall);
     _accordion->getContentPane(index)->setMaximumHeight(file->sizeHint().height());
+
+    connect(_filelarge, &ImagePicker::stateChanged, this, &TextureWidget::onFileLargeTextureChanged);
+    connect(_filesmall, &ImagePicker::stateChanged, this, &TextureWidget::onFileSmallTextureChanged);
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &TextureWidget::fileVisibilityChanged);
 }

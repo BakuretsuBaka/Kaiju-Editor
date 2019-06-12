@@ -31,6 +31,41 @@ void GridIcon::setDemoText(QString value) {
     _demotext = value;
 }
 
+void GridIcon::setTexture(Size size, QPixmap pixmap) {
+    QPainter p;
+    switch(size) {
+        case Size::LARGE:
+            if (!pixmap.isNull()) {
+                _largetexture = QPixmap(72, 72);
+                _largetexture.fill(Qt::transparent);
+                p.begin(&_largetexture);
+                p.drawPixmap(QRectF(36, 0, 36, 72), pixmap, QRectF(0, 0, 36, 72));
+                p.translate(36, 0);
+                p.scale(-1, 1);
+                p.drawPixmap(QRectF(0, 0, 36, 72), pixmap, QRectF(0, 0, 36, 72));
+                p.end();
+            } else {
+                _largetexture = pixmap;
+            }
+            break;
+        case Size::SMALL:
+            if (!pixmap.isNull()) {
+                _smalltexture = QPixmap(50, 50);
+                _smalltexture.fill(Qt::transparent);
+                p.begin(&_smalltexture);
+                p.drawPixmap(QRectF(25, 0, 25, 50), pixmap, QRectF(0, 0, 25, 50));
+                p.translate(25, 0);
+                p.scale(-1, 1);
+                p.drawPixmap(QRectF(0, 0, 25, 50), pixmap, QRectF(0, 0, 25, 50));
+                p.end();
+            } else {
+                _smalltexture = pixmap;
+            }
+            break;
+    }
+    update();
+}
+
 void GridIcon::mousePressEvent(QMouseEvent *event) {
     event->ignore();
 }
@@ -54,16 +89,31 @@ void GridIcon::paintEvent(QPaintEvent *) {
 
     path.addRoundedRect(spacing, offsety, GridWidget::ICON_SIZE[zoomlevel].x(), GridWidget::ICON_SIZE[zoomlevel].y(), GridWidget::ICON_RADIUS[zoomlevel].x(), GridWidget::ICON_RADIUS[zoomlevel].x());
 
-    QLinearGradient gradient = QLinearGradient(QPointF(0, offsety), QPointF(0, offsety + GridWidget::ICON_SIZE[zoomlevel].y()));
-    gradient.setColorAt(1, QColor("#DADADA"));
-    gradient.setColorAt(3.0 / 16, QColor("#F6F6F6"));
-    gradient.setColorAt(13.0 / 16, QColor("#F6F6F6"));
-    gradient.setColorAt(0, QColor("#F8F8F8"));
+    if ((_largetexture.isNull() && zoomlevel < 2) || (_smalltexture.isNull() && zoomlevel > 1)) {
+        QLinearGradient gradient = QLinearGradient(QPointF(0, offsety), QPointF(0, offsety + GridWidget::ICON_SIZE[zoomlevel].y()));
+        gradient.setColorAt(1, QColor("#DADADA"));
+        gradient.setColorAt(3.0 / 16, QColor("#F6F6F6"));
+        gradient.setColorAt(13.0 / 16, QColor("#F6F6F6"));
+        gradient.setColorAt(0, QColor("#F8F8F8"));
 
-    p.setPen(QColor("#A6A6A6"));
-    p.setBrush(gradient);
+        p.setPen(QColor("#A6A6A6"));
+        p.setBrush(gradient);
 
-    p.drawPath(path);
+        p.drawPath(path);
+    } else {
+        p.setClipPath(path);
+
+        float scale = 1;
+        if (zoomlevel > 1) {
+            scale = GridWidget::ICON_SIZE[zoomlevel].x() / 50.0;
+            p.drawPixmap(QRectF(spacing, offsety, 50 * scale, 50 * scale), _smalltexture, QRectF(0, 0, 50, 50));
+        } else {
+            scale = GridWidget::ICON_SIZE[zoomlevel].x() / 72.0;
+            p.drawPixmap(QRectF(spacing, offsety, 72 * scale, 72 * scale), _largetexture, QRectF(0, 0, 72, 72));
+        }
+
+        p.setClipping(false);
+    }
 
     path = QPainterPath();
 

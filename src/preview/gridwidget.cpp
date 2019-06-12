@@ -6,7 +6,6 @@
 
 #include "gridwidget.h"
 #include "emptyicon.h"
-#include "gridicon.h"
 #include "preview.h"
 
 const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
@@ -199,6 +198,15 @@ void GridWidget::onFolderTextureChanged(FolderIcon::State state, QPixmap image) 
                     item->setFolderClose(image);
                     break;
             }
+        }
+    }
+}
+
+void GridWidget::onFileTextureChanged(GridIcon::Size size, QPixmap image) {
+    for (int i = 0; i < _items.size(); i++) {
+        GridIcon *item = dynamic_cast<GridIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setTexture(size, image);
         }
     }
 }

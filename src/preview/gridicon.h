@@ -15,11 +15,20 @@ class GridIcon : public QWidget {
         QString demotext();
         void setDemoText(QString value);
 
+        enum class Size {
+            LARGE,
+            SMALL
+        };
+
+        void setTexture(GridIcon::Size size, QPixmap pixmap);
+
     protected:
         void paintEvent(QPaintEvent *event);
         virtual void mousePressEvent(QMouseEvent *event);
         QString _gametext;
         QString _demotext;
+        QPixmap _largetexture;
+        QPixmap _smalltexture;
 };
 
 #endif // GRIDICON_H

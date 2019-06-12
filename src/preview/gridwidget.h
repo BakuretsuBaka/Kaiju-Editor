@@ -5,6 +5,7 @@
 #include <QPropertyAnimation>
 
 #include "foldericon.h"
+#include "gridicon.h"
 
 class GridWidget : public QFrame {
     Q_OBJECT
@@ -63,6 +64,7 @@ class GridWidget : public QFrame {
         void setIconLightColor(QColor color);
         void setIconDarkColor(QColor color);
         void onFolderTextureChanged(FolderIcon::State state, QPixmap image);
+        void onFileTextureChanged(GridIcon::Size size, QPixmap image);
 
     protected:
         virtual void mousePressEvent(QMouseEvent *event);

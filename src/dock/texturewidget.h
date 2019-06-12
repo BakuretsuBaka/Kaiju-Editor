@@ -11,6 +11,7 @@
 #include "swatchwidget.h"
 #include "kameslider.h"
 #include "../preview/foldericon.h"
+#include "../preview/gridicon.h"
 
 class TextureWidget : public AccordionWidget {
     Q_OBJECT
@@ -34,6 +35,7 @@ class TextureWidget : public AccordionWidget {
         void topColorChanged(QColor color);
         void bottomDrawTypeChanged(QMap<QString, QVariant> values);
         void folderImageChanged(FolderIcon::State state, QPixmap image);
+        void fileImageChanged(GridIcon::Size, QPixmap image);
 
     protected:
         void addTopScreenTextures();
@@ -59,6 +61,9 @@ class TextureWidget : public AccordionWidget {
         void onFolderOpenTextureChanged(bool value);
         void onFolderCloseTextureChanged(bool value);
         void folderVisibilityChanged(bool value);
+        void onFileLargeTextureChanged(bool value);
+        void onFileSmallTextureChanged(bool value);
+        void fileVisibilityChanged(bool value);
 
         QMap<QString, QVariant> createTopEmptyData();
         QMap<QString, QVariant> createTopColorData();
@@ -100,6 +105,7 @@ class TextureWidget : public AccordionWidget {
 
         QMap<QString, QMap<QString, SwatchWidget*>> _bottomswatches;
         bool _folderEnabled;
+        bool _fileEnabled;
 };
 
 #endif // TEXTUREWIDGET_H
