@@ -46,7 +46,7 @@ int main(int argc, char *argv[]) {
             "QScrollBar::up-arrow {image: url(:resources/dock/arrowup.png);}"
             "QScrollBar::left-arrow {image: url(:resources/dock/arrowleft.png);}"
             "QScrollBar::right-arrow {image: url(:resources/dock/arrowright.png);}"
-            "QComboBox {margin-top: 3px; color: #4A9A5A; border: 1px solid #4A9A5A; border-radius: 3px; background-color: #292F33; padding: 1px 3px; selection-background-color: #4A9A5A; selection-color: #DAF8E0;}"
+            "QComboBox {margin-top: 0; color: #4A9A5A; border: 1px solid #4A9A5A; border-radius: 3px; background-color: #292F33; padding: 1px 3px; selection-background-color: #4A9A5A; selection-color: #DAF8E0;}"
             "QComboBox::down-arrow {image: url(:/resources/dock/arrowdown.png);}"
             "QComboBox::drop-down:button {border-left: 1px solid #4A9A5A; outline: none;}"
             "QComboBox QAbstractItemView {border: 1px solid #4A9A5A; background-color: #292F33; outline: none;}"

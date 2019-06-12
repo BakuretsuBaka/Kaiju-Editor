@@ -92,10 +92,11 @@ void ImagePicker::onSelectClicked() {
     emit stateChanged(false);
 
     QString selectedFilter;
-    _filedialog->exec();
-    QString fileName = _filedialog->selectedFiles().first();
+    if (_filedialog->exec()) {
+        QString fileName = _filedialog->selectedFiles().first();
 
-    setImage(fileName);
+        setImage(fileName);
+    }
 
     emit stateChanged(true);
 }

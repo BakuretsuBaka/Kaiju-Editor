@@ -13,6 +13,9 @@ class FolderIcon : public QWidget {
         static int FOLDER_OFFSET[6];
         static int FOLDER_FONTSIZE[6];
 
+        static const QString DEFAULT_OPEN_ICON;
+        static const QString DEFAULT_CLOSE_ICON;
+
         enum class State {
             CLOSE,
             OPEN
@@ -23,6 +26,9 @@ class FolderIcon : public QWidget {
 
         int index();
         void setIndex(int value);
+
+        void setFolderOpen(QPixmap image);
+        void setFolderClose(QPixmap image);
 
     protected:
         void paintEvent(QPaintEvent *event);

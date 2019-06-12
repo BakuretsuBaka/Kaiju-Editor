@@ -10,6 +10,7 @@ TextureWidget::TextureWidget(QWidget * parent) : AccordionWidget(parent) {
     addFileTextures();
     // top texture frames, top color textures, bottom textures
     _imagepaths << "" << "" << "" << "" << "" << "";
+    _folderEnabled = true;
 }
 
 TextureWidget::~TextureWidget() {
@@ -258,6 +259,31 @@ void TextureWidget::onBottomTextureChanged(bool) {
     int index = getBottomFrameType() + 4;
     _imagepaths[index] = _bottomtexture->filepath();
     emit bottomDrawTypeChanged(createBottomTextureData());
+}
+
+void TextureWidget::onFolderOpenTextureChanged(bool value) {
+    if (value && _folderEnabled) {
+        QString path = _folderopen->filepath().isEmpty() ? FolderIcon::DEFAULT_OPEN_ICON : _folderopen->filepath();
+        emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(path));
+    }
+}
+
+void TextureWidget::onFolderCloseTextureChanged(bool value) {
+    if (value && _folderEnabled) {
+        QString path = _folderclose->filepath().isEmpty() ? FolderIcon::DEFAULT_CLOSE_ICON : _folderclose->filepath();
+        emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(path));
+    }
+}
+
+void TextureWidget::folderVisibilityChanged(bool value) {
+    _folderEnabled = value;
+    if (value) {
+        onFolderOpenTextureChanged(true);
+        onFolderCloseTextureChanged(true);
+    } else {
+        emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(FolderIcon::DEFAULT_OPEN_ICON));
+        emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(FolderIcon::DEFAULT_CLOSE_ICON));
+    }
 }
 
 void TextureWidget::addTopScreenTextures() {
@@ -519,6 +545,10 @@ void TextureWidget::addFolderTextures() {
     folder->layout()->addWidget(_folderclose);
     folder->layout()->addWidget(_folderopen);
     _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
+
+    connect(_folderopen, &ImagePicker::stateChanged, this, &TextureWidget::onFolderOpenTextureChanged);
+    connect(_folderclose, &ImagePicker::stateChanged, this, &TextureWidget::onFolderCloseTextureChanged);
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &TextureWidget::folderVisibilityChanged);
 }
 
 void TextureWidget::addFileTextures() {

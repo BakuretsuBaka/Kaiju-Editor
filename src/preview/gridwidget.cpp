@@ -7,7 +7,6 @@
 #include "gridwidget.h"
 #include "emptyicon.h"
 #include "gridicon.h"
-#include "foldericon.h"
 #include "preview.h"
 
 const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
@@ -186,6 +185,22 @@ void GridWidget::setIconDarkColor(QColor color) {
         }
     }
     update();
+}
+
+void GridWidget::onFolderTextureChanged(FolderIcon::State state, QPixmap image) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        if (item != nullptr) {
+            switch(state) {
+                case FolderIcon::State::OPEN:
+                    item->setFolderOpen(image);
+                    break;
+                case FolderIcon::State::CLOSE:
+                    item->setFolderClose(image);
+                    break;
+            }
+        }
+    }
 }
 
 int GridWidget::screenIndex() {

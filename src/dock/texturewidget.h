@@ -10,6 +10,7 @@
 #include "imagepicker.h"
 #include "swatchwidget.h"
 #include "kameslider.h"
+#include "../preview/foldericon.h"
 
 class TextureWidget : public AccordionWidget {
     Q_OBJECT
@@ -32,6 +33,7 @@ class TextureWidget : public AccordionWidget {
         void topDrawTypeChanged(QMap<QString, QVariant> values);
         void topColorChanged(QColor color);
         void bottomDrawTypeChanged(QMap<QString, QVariant> values);
+        void folderImageChanged(FolderIcon::State state, QPixmap image);
 
     protected:
         void addTopScreenTextures();
@@ -54,6 +56,9 @@ class TextureWidget : public AccordionWidget {
         void onTopColorChanged(bool value);
         void onBottomColorChanged(bool value);
         void onTopValuesChanged(int value);
+        void onFolderOpenTextureChanged(bool value);
+        void onFolderCloseTextureChanged(bool value);
+        void folderVisibilityChanged(bool value);
 
         QMap<QString, QVariant> createTopEmptyData();
         QMap<QString, QVariant> createTopColorData();
@@ -94,6 +99,7 @@ class TextureWidget : public AccordionWidget {
         KameSlider *_gradientcolorslider;
 
         QMap<QString, QMap<QString, SwatchWidget*>> _bottomswatches;
+        bool _folderEnabled;
 };
 
 #endif // TEXTUREWIDGET_H

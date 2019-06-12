@@ -304,6 +304,8 @@ signals:
      */
     void isInactive();
 
+    void visibilityToggled(bool value);
+
 public slots:
 
     /**

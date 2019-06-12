@@ -10,6 +10,9 @@ int FolderIcon::FOLDER_SIZE[6] = {72, 72, 50, 38, 30, 26};
 int FolderIcon::FOLDER_OFFSET[6] = {6, 6, 3, 1, 2, 0};
 int FolderIcon::FOLDER_FONTSIZE[6] = {20, 20, 15, 12, 10, 10};
 
+const QString FolderIcon::DEFAULT_OPEN_ICON = ":/resources/defaults/folderopen.png";
+const QString FolderIcon::DEFAULT_CLOSE_ICON = ":/resources/defaults/folderclose.png";
+
 FolderIcon::FolderIcon(QWidget *parent) : QWidget(parent) {
     _index = 1;
     _state = State::CLOSE;
@@ -18,8 +21,8 @@ FolderIcon::FolderIcon(QWidget *parent) : QWidget(parent) {
     int iconheight = zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[zoomlevel].y();
     setFixedSize(GridWidget::SPACING[zoomlevel] + GridWidget::ICON_SIZE[zoomlevel].x(), iconheight + GridWidget::SPACING[zoomlevel]);
 
-    _closetexture = QPixmap(":/resources/defaults/folderclose.png");
-    _opentexture = QPixmap(":/resources/defaults/folderopen.png");
+    _closetexture = QPixmap(DEFAULT_CLOSE_ICON);
+    _opentexture = QPixmap(DEFAULT_OPEN_ICON);
 }
 
 FolderIcon::~FolderIcon() {
@@ -40,6 +43,16 @@ int FolderIcon::index() {
 
 void FolderIcon::setIndex(int value) {
     _index = value;
+}
+
+void FolderIcon::setFolderOpen(QPixmap image) {
+    _opentexture = image;
+    update();
+}
+
+void FolderIcon::setFolderClose(QPixmap image) {
+    _closetexture = image;
+    update();
 }
 
 void FolderIcon::mousePressEvent(QMouseEvent *event) {

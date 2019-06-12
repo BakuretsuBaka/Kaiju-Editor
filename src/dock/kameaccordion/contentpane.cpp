@@ -229,6 +229,7 @@ void ContentPane::initHeaderFrame(QString header)
 
     QObject::connect(this->header, &ClickableFrame::triggered, this,
                      &ContentPane::headerTriggered);
+    QObject::connect(this->header->visibleIcon(), &QAbstractButton::toggled, this, &ContentPane::visibilityToggled);
 }
 
 void ContentPane::initContainerContentFrame()

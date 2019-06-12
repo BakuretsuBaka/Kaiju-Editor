@@ -67,6 +67,8 @@ void KameWidget::createDockWidgets() {
     connect(textureWidget->bottomColorDialog("inner", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setShadowColor);
     connect(textureWidget->bottomColorDialog("inner", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setIconDarkColor);
     connect(textureWidget->bottomColorDialog("inner", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setIconLightColor);
+
+    connect(textureWidget, &TextureWidget::folderImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderTextureChanged);
 }
 
 void KameWidget::resizeEvent(QResizeEvent *) {
