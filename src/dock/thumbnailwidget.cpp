@@ -13,7 +13,8 @@ void ThumbnailWidget::setDimensions(QSize size) {
     QSize oldsize = _dimensions;
     _dimensions = size;
     float ratio = float(size.width()) / size.height();
-    setMinimumSize(64 * ratio, 64);
+    int minsize = std::min(size.height(), 64);
+    setMinimumSize(minsize * ratio, minsize);
     if (oldsize != _dimensions) {
         _image = QImage();
     }
@@ -46,8 +47,8 @@ void ThumbnailWidget::paintEvent(QPaintEvent *) {
     int htiles = ceil(width() / (tilesize * 2));
     int vtiles = ceil(height() / tilesize);
 
-    for (int i = 0; i < htiles; i++) {
-        for (int j = 0; j < vtiles; j++) {
+    for (int i = 0; i < htiles + 1; i++) {
+        for (int j = 0; j < vtiles + 1; j++) {
             p.fillRect(i * tilesize * 2 - (j % 2) * tilesize, j * tilesize, tilesize, tilesize, QColor("#404040"));
         }
     }

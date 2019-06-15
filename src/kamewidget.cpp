@@ -6,6 +6,7 @@
 
 #include "kamewidget.h"
 #include "dock/kameaccordion/kameaccordion.h"
+#include "dock/smdhwidget.h"
 #include "dock/colorwidget.h"
 #include "dock/aboutwidget.h"
 #include "dock/texturewidget.h"
@@ -19,7 +20,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
     setWindowTitle(tr("Kame Editor"));
 
-    _consoleWidget = new ConsoleWidget;
+    _consoleWidget = new ConsoleWidget();
     setCentralWidget(_consoleWidget);
 
     setDockNestingEnabled(true);
@@ -27,6 +28,8 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
     createDockWidgets();
 
+    connect(_consoleWidget->smdhButton(), &QAbstractButton::toggled, _smdhDockWidget, &QWidget::setVisible);
+    connect(_smdhDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->smdhButton(), &ConsoleButton::updateChecked);
     connect(_consoleWidget->colorsButton(), &QAbstractButton::toggled, _colorDockWidget, &QWidget::setVisible);
     connect(_colorDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->colorsButton(), &ConsoleButton::updateChecked);
     connect(_consoleWidget->texturesButton(), &QAbstractButton::toggled, _textureDockWidget, &QWidget::setVisible);
@@ -37,6 +40,7 @@ KameWidget::~KameWidget() {
     delete _consoleWidget;
     delete _aboutDockWidget;
     delete _colorDockWidget;
+    delete _smdhDockWidget;
 }
 
 void KameWidget::createDockWidgets() {
@@ -44,6 +48,13 @@ void KameWidget::createDockWidgets() {
     AboutWidget *aboutWidget = new AboutWidget();
     _aboutDockWidget = new KameDockWidget(aboutWidget, tr("About"), this);
     addDockWidget(Qt::LeftDockWidgetArea, _aboutDockWidget);
+
+    SMDHWidget *smdhWidget = new SMDHWidget();
+    _smdhDockWidget = new KameDockWidget(smdhWidget->contents(), tr("Theme Info"), this);
+
+    addDockWidget(Qt::LeftDockWidgetArea, _smdhDockWidget);
+
+    smdhWidget->setDockWidget(_smdhDockWidget);
 
     TextureWidget *textureWidget = new TextureWidget();
     _textureDockWidget = new KameDockWidget(textureWidget->contents(), tr("Textures and Screen Appearance"), this);

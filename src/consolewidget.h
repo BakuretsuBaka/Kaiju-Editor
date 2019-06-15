@@ -18,6 +18,7 @@ class ConsoleWidget : public QFrame {
         explicit ConsoleWidget(QWidget *parent = 0);
         ~ConsoleWidget();
 
+        ConsoleButton *smdhButton();
         ConsoleButton *colorsButton();
         ConsoleButton *texturesButton();
 
@@ -37,6 +38,7 @@ class ConsoleWidget : public QFrame {
         TopView *_topview;
         BottomView *_bottomview;
         BottomWidget *_bottomwidget;
+        ConsoleButton *_smdhbutton;
         ConsoleButton *_colorsbutton;
         ConsoleButton *_texturesbutton;
         ConsoleMenu *_consolemenu;

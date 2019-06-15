@@ -5,6 +5,8 @@
 #include "kameslider.h"
 
 KameSlider::KameSlider(QWidget *parent) : QWidget(parent) {
+    _totalrange = 10000;
+    _stepsize = 10;
     _units = "";
     _shift = 0;
     _scaleFactor = 1;
@@ -13,8 +15,8 @@ KameSlider::KameSlider(QWidget *parent) : QWidget(parent) {
     QHBoxLayout *titlelayout = new QHBoxLayout();
 
     _slider = new QSlider(Qt::Horizontal); 
-    _slider->setMaximum(10000);
-    _slider->setTickInterval(1000);
+    _slider->setMaximum(_totalrange);
+    _slider->setTickInterval(_totalrange / _stepsize);
     _slider->setTickPosition(QSlider::TicksBelow);
 
     QFont small = QFont("Nimbus Sans", 6);
@@ -67,15 +69,23 @@ void KameSlider::setUnits(QString units) {
 
 void KameSlider::setRange(float min, float max) {
     float range = max - min;
-    _scaleFactor = range / 10000;
+    _scaleFactor = range / _totalrange;
     _shift = min;
 
     _minlabel->setText(QString::number(min));
     _maxlabel->setText(QString::number(max));
 }
 
+void KameSlider::setStep(float value) {
+    float range = _scaleFactor * _totalrange;
+    _totalrange = value * range;
+    _scaleFactor = range / _totalrange;
+    _stepsize = _totalrange / value;
+    _slider->setMaximum(_totalrange);
+}
+
 float KameSlider::value() {
-    return _slider->value() / 10000.0;
+    return _slider->value() / float(_totalrange);
 }
 
 void KameSlider::onValueChanged(int value) {
@@ -84,7 +94,7 @@ void KameSlider::onValueChanged(int value) {
 }
 
 void KameSlider::setValue(float value) {
-    _slider->setValue(value * 10000.0);
+    _slider->setValue(value * float(_totalrange));
 }
 
 void KameSlider::updateSlider() {
@@ -102,8 +112,8 @@ void KameSlider::paintEvent(QPaintEvent *) {
     p.drawRect(14, _slider->geometry().y() + _slider->geometry().height() - 9 * scale, 1, 8);
     float range = _slider->geometry().x() + _slider->geometry().width() - 8 - 14;
 
-    for (int i = 1; i < 10; i++) {
-        p.drawRect(14 + range * i / 10.0, _slider->geometry().y() + _slider->geometry().height() - 9 * scale, 1, 4);
+    for (int i = 1; i < _stepsize; i++) {
+        p.drawRect(14 + range * i / _stepsize, _slider->geometry().y() + _slider->geometry().height() - 9 * scale, 1, 4);
     }
 
     p.drawRect(_slider->geometry().x() + _slider->geometry().width() - 8, _slider->geometry().y() + _slider->geometry().height() - 9 * scale, 1, 8);

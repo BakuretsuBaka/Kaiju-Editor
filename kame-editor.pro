@@ -6,7 +6,7 @@ TEMPLATE = app
 TARGET = kame-editor
 INCLUDEPATH += .
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 0.4.0
+VERSION = 0.5.0
 QMAKE_SUBSTITUTES += src/config.h.in
 
 QT += widgets
@@ -27,6 +27,7 @@ HEADERS += src/kamewidget.h \
            src/consolewidget.h \
            src/consolebutton.h \
            src/consolemenu.h \
+           src/sourcefile.h \
            src/dock/kamedockwidget.h \
            src/dock/overlaywidget.h \
            src/dock/accordionwidget.h \
@@ -39,6 +40,7 @@ HEADERS += src/kamewidget.h \
            src/dock/thumbnailwidget.h \
            src/dock/imagepicker.h \
            src/dock/infoicon.h \
+           src/dock/smdhwidget.h \
            src/dock/icons/folder.h \
            src/dock/icons/arrow.h \
            src/dock/kameaccordion/eyeicon.h \
@@ -79,6 +81,7 @@ SOURCES += src/main.cpp \
            src/consolewidget.cpp \
            src/consolebutton.cpp \
            src/consolemenu.cpp \
+           src/sourcefile.cpp \
            src/dock/kamedockwidget.cpp \
            src/dock/overlaywidget.cpp \
            src/dock/accordionwidget.cpp \
@@ -91,6 +94,7 @@ SOURCES += src/main.cpp \
            src/dock/thumbnailwidget.cpp \
            src/dock/imagepicker.cpp \
            src/dock/infoicon.cpp \
+           src/dock/smdhwidget.cpp \
            src/dock/kameaccordion/eyeicon.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
            src/dock/kameaccordion/contentpane.cpp \

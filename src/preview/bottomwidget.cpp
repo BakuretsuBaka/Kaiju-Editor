@@ -86,6 +86,10 @@ GridWidget * BottomWidget::gridwidget() {
     return _gridwidget;
 }
 
+GridWidget * BottomWidget::foldergrid() {
+    return _folderwidget->grid();
+}
+
 void BottomWidget::mousePressEvent(QMouseEvent *event) {
     event->accept();
 }

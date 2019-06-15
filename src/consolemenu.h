@@ -23,6 +23,8 @@ class ConsoleMenu : public QWidget {
         void onMiddleButtonClicked();
         void onRightButtonClicked();
 
+        QPixmap disabledTexture(QString path);
+
     private:
         QPushButton *_leftButton;
         QPushButton *_middleButton;

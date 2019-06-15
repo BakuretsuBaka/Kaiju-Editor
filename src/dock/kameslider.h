@@ -15,6 +15,7 @@ class KameSlider : public QWidget {
         void setUnits(QString value);
         void setRange(float min, float max);
         void setValue(float value);
+        void setStep(float value);
         float value();
         void updateSlider();
 
@@ -36,6 +37,8 @@ class KameSlider : public QWidget {
         QString _units;
         float _scaleFactor;
         float _shift;
+        float _totalrange;
+        float _stepsize;
 };
 
 #endif // KAMESLIDER_H

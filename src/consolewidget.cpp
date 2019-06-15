@@ -18,6 +18,10 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _widget->resize(_pixmap.size());
     _widget->setFixedSize(_pixmap.size());
 
+    _smdhbutton = new ConsoleButton(this);
+    _smdhbutton->setGeometry(609, 443, _smdhbutton->width(), _smdhbutton->height());
+    _smdhbutton->setIcon(":/resources/skins/icons/smdh.png");
+
     _colorsbutton = new ConsoleButton(this);
     _colorsbutton->setGeometry(649, 484, _colorsbutton->width(), _colorsbutton->height());
     _colorsbutton->setIcon(":/resources/skins/icons/colors.png");
@@ -167,6 +171,10 @@ void ConsoleWidget::onBottomDrawTypeChanged(QMap<QString, QVariant> data) {
             }
             break;
     }
+}
+
+ConsoleButton *ConsoleWidget::smdhButton() {
+    return _smdhbutton;
 }
 
 ConsoleButton *ConsoleWidget::colorsButton() {
