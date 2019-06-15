@@ -24,6 +24,7 @@ class ConsoleMenu : public QWidget {
         void onRightButtonClicked();
 
         QPixmap disabledTexture(QString path);
+        void saveSourceFile();
 
     private:
         QPushButton *_leftButton;

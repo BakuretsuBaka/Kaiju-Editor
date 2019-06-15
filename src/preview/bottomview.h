@@ -31,10 +31,9 @@ class BottomView : public QGraphicsView {
         };
 
         DrawType drawtype();
-        void setDrawType(DrawType type);
+        void updateDrawType();
 
-        FrameType frametype();
-        void setFrameType(FrameType type);
+        void updateFrameType();
 
         int scrollpos();
         void setScrollPos(int value);
@@ -47,6 +46,8 @@ class BottomView : public QGraphicsView {
         void onScrollPositionChange(int pos);
         void onPageScroll(QPointF start, QPointF end);
         void onZoomLevelChanged(int zoom, QMargins bounds);
+        void updateMainColor();
+        void updateDarkColor();
         void setMainColor(QColor color);
         void setDarkColor(QColor color);
 
@@ -60,8 +61,6 @@ class BottomView : public QGraphicsView {
         int calculatePageScroll();
         int _scrollpos;
         int _zoomlevel;
-        DrawType _drawtype;
-        FrameType _frametype;
         QColor _maincolor;
         QColor _darkcolor;
 };

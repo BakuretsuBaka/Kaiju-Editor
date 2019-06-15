@@ -27,8 +27,8 @@ class ConsoleWidget : public QFrame {
         BottomWidget *bottomwidget();
 
     public slots:
-        void onTopDrawTypeChanged(QMap<QString, QVariant> data);
-        void onBottomDrawTypeChanged(QMap<QString, QVariant> data);
+        void onTopDrawTypeChanged(QString path);
+        void onBottomDrawTypeChanged(QString path);
 
     protected:
         void paintEvent(QPaintEvent *event);

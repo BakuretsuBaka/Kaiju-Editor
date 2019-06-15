@@ -8,6 +8,10 @@ namespace SourceFile {
     extern const QStringList RATINGS;
     extern const QStringList REGION;
     extern const QStringList FLAGS;
+    extern const QStringList TOPDRAW;
+    extern const QStringList TOPFRAME;
+    extern const QStringList BOTTOMDRAW;
+    extern const QStringList BOTTOMFRAME;
 
     extern QString shorttitle[13];
     extern QString longtitle[13];
@@ -28,6 +32,22 @@ namespace SourceFile {
 
     extern float optimalbannerframe;
     extern QString streetpassid;
+
+    extern int topdraw;
+    extern int topframe;
+    extern int bottomdraw;
+    extern int bottomframe;
+
+    extern QStringList toptexture;
+    extern QString topexttexture;
+    extern QMap<QString, QVariant> topcolors;
+
+    extern QStringList bottomtexture;
+    extern QMap<QString, QColor> bottomoutercolors;
+    extern QMap<QString, QColor> bottominnercolors;
+
+    extern QStringList foldericons;
+    extern QStringList fileicons;
 }
 
 #endif //SOURCEFILE_H

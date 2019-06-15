@@ -31,9 +31,9 @@ class TextureWidget : public AccordionWidget {
         ColorDialog *bottomColorDialog(QString layer, QString name);
 
     signals:
-        void topDrawTypeChanged(QMap<QString, QVariant> values);
+        void topDrawTypeChanged(QString path);
         void topColorChanged(QColor color);
-        void bottomDrawTypeChanged(QMap<QString, QVariant> values);
+        void bottomDrawTypeChanged(QString path);
         void folderImageChanged(FolderIcon::State state, QPixmap image);
         void fileImageChanged(GridIcon::Size, QPixmap image);
 
@@ -65,14 +65,14 @@ class TextureWidget : public AccordionWidget {
         void onFileSmallTextureChanged(bool value);
         void fileVisibilityChanged(bool value);
 
-        QMap<QString, QVariant> createTopEmptyData();
-        QMap<QString, QVariant> createTopColorData();
-        QMap<QString, QVariant> createTopColorTextureData();
-        QMap<QString, QVariant> createTopTextureData();
+        void setTopEmptyData();
+        void setTopColorData();
+        QString setTopColorTextureData();
+        QString setTopTextureData();
 
-        QMap<QString, QVariant> createBottomEmptyData();
-        QMap<QString, QVariant> createBottomColorData();
-        QMap<QString, QVariant> createBottomTextureData();
+        void setBottomEmptyData();
+        void setBottomColorData();
+        QString setBottomTextureData();
 
     private:
         QComboBox *_topdrawtype;
@@ -94,8 +94,6 @@ class TextureWidget : public AccordionWidget {
         ImagePicker *_folderclose;
         ImagePicker *_filelarge;
         ImagePicker *_filesmall;
-
-        QStringList _imagepaths;
 
         SwatchWidget *_topscreenbg;
         KameSlider *_gradientslider;

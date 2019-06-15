@@ -6,6 +6,7 @@
 #include "bottomview.h"
 #include "gridwidget.h"
 #include "preview.h"
+#include "../sourcefile.h"
 
 class Texture : public QObject, public QGraphicsPixmapItem {
     Q_OBJECT
@@ -23,8 +24,6 @@ const QColor BottomView::DEFAULT_DARK = QColor("#D0D0D9");
 BottomView::BottomView(QWidget *parent) : QGraphicsView(parent) {
     _scrollpos = 0;
     _zoomlevel = 0;
-    _drawtype = DrawType::NONE;
-    _frametype = FrameType::SINGLE;
     _maincolor = DEFAULT_MAIN;
     _darkcolor = DEFAULT_DARK;
     _scene = new QGraphicsScene(parent);
@@ -52,36 +51,41 @@ BottomView::BottomView(QWidget *parent) : QGraphicsView(parent) {
 }
 
 BottomView::DrawType BottomView::drawtype() {
-    return _drawtype;
+    return static_cast<DrawType>(SourceFile::bottomdraw);
 }
 
-void BottomView::setDrawType(DrawType type) {
-    _drawtype = type;
-    if (_drawtype == DrawType::NONE) {
-        setMainColor(DEFAULT_MAIN);
-        setDarkColor(DEFAULT_DARK);
+void BottomView::updateDrawType() {
+    DrawType drawtype = static_cast<DrawType>(SourceFile::bottomdraw);
+    if (drawtype == DrawType::NONE) {
+        updateMainColor();
+        updateDarkColor();
     }
     update();
 }
 
-BottomView::FrameType BottomView::frametype() {
-    return _frametype;
-}
-
-void BottomView::setFrameType(FrameType type) {
-    _frametype = type;
+void BottomView::updateFrameType() {
     onScrollPositionChange(_scrollpos);
 }
 
-void BottomView::setMainColor(QColor color) {
-    _maincolor = color;
+void BottomView::updateMainColor() {
+    _maincolor = static_cast<DrawType>(SourceFile::bottomdraw) == DrawType::NONE ? DEFAULT_MAIN : SourceFile::bottomoutercolors["main"];
     _maincolor.setAlpha(255);
     setBackgroundBrush(QBrush(_maincolor, Qt::SolidPattern));
 }
 
-void BottomView::setDarkColor(QColor color) {
-    _darkcolor = color;
+void BottomView::setMainColor(QColor color) {
+    SourceFile::bottomoutercolors["main"] = color;
+    updateMainColor();
+}
+
+void BottomView::updateDarkColor() {
+    _darkcolor = static_cast<DrawType>(SourceFile::bottomdraw) == DrawType::NONE ? DEFAULT_DARK : SourceFile::bottomoutercolors["dark"];
     update();
+}
+
+void BottomView::setDarkColor(QColor color) {
+    SourceFile::bottomoutercolors["dark"] = color;
+    updateDarkColor();
 }
 
 int BottomView::scrollpos() {
@@ -96,11 +100,12 @@ void BottomView::setScrollPos(int value) {
 int BottomView::calculatePageScroll() {
     int gridsize = PAGE_SIZE[_zoomlevel] * (GridWidget::ICON_SIZE[_zoomlevel].x() + GridWidget::SPACING[_zoomlevel]);
      int index = int(floor(float(_scrollpos + gridsize / 2.0) / gridsize));
-     if (_frametype == FrameType::PAGESCROLL) {
+     FrameType frametype = static_cast<FrameType>(SourceFile::bottomframe);
+     if (frametype == FrameType::PAGESCROLL) {
          return (index % 3) * Preview::BOTTOM_SCREEN_WIDTH;
      }
 
-     if (_frametype == FrameType::BOUNCESCROLL) {
+     if (frametype == FrameType::BOUNCESCROLL) {
          int bounceIndex = index % 4;
          bounceIndex = bounceIndex < -2 ? -1 : bounceIndex;
          return bounceIndex * Preview::BOTTOM_SCREEN_WIDTH;
@@ -110,15 +115,16 @@ int BottomView::calculatePageScroll() {
 }
 
 void BottomView::onScrollPositionChange(int pos) {
-    if (_drawtype == DrawType::TEXTURE) {
-        _scrollpos = _frametype == FrameType::SLOWSCROLL ? pos * Preview::SLOWSCROLL_DAMPING : pos;
+    if (static_cast<DrawType>(SourceFile::bottomdraw) == DrawType::TEXTURE) {
+        _scrollpos = static_cast<FrameType>(SourceFile::bottomframe) == FrameType::SLOWSCROLL ? pos * Preview::SLOWSCROLL_DAMPING : pos;
         _scene->update();
     }
 }
 
 void BottomView::onPageScroll(QPointF start, QPointF end) {
-    int startPos = _frametype == FrameType::SLOWSCROLL ? int(start.x()) * Preview::SLOWSCROLL_DAMPING : int(start.x());
-    int endPos = _frametype == FrameType::SLOWSCROLL ? int(end.x()) * Preview::SLOWSCROLL_DAMPING : int(end.x());
+    FrameType frametype = static_cast<FrameType>(SourceFile::bottomframe);
+    int startPos = frametype == FrameType::SLOWSCROLL ? int(start.x()) * Preview::SLOWSCROLL_DAMPING : int(start.x());
+    int endPos = frametype == FrameType::SLOWSCROLL ? int(end.x()) * Preview::SLOWSCROLL_DAMPING : int(end.x());
 
     _animation->setStartValue(startPos);
     _animation->setEndValue(endPos);
@@ -135,11 +141,12 @@ void BottomView::setTexture(QPixmap image) {
 }
 
 void BottomView::drawBackground(QPainter *p, const QRectF &rect) {
-    if (_drawtype == DrawType::TEXTURE) {
+    if (static_cast<DrawType>(SourceFile::bottomdraw) == DrawType::TEXTURE) {
         int posX = _scrollpos % 1008;
-        if (_frametype == FrameType::PAGESCROLL || _frametype == FrameType::BOUNCESCROLL)
+        FrameType frametype = static_cast<FrameType>(SourceFile::bottomframe);
+        if (frametype == FrameType::PAGESCROLL || frametype == FrameType::BOUNCESCROLL)
             posX = calculatePageScroll();
-        if (_frametype == FrameType::SINGLE) {
+        if (frametype == FrameType::SINGLE) {
             posX = 0;
         }
         p->drawTiledPixmap(posX, 0, 1008 * 2, 240, _texture);

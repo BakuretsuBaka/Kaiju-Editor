@@ -7,6 +7,7 @@
 #include "consolewidget.h"
 #include "preview/preview.h"
 #include "preview/emptyicon.h"
+#include "sourcefile.h"
 
 ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _pixmap.load(":/resources/skins/3ds/frame.png");
@@ -80,54 +81,54 @@ BottomWidget *ConsoleWidget::bottomwidget() {
     return _bottomwidget;
 }
 
-void ConsoleWidget::onTopDrawTypeChanged(QMap<QString, QVariant> data) {
+void ConsoleWidget::onTopDrawTypeChanged(QString path) {
 
-    int type = data["type"].toInt();
+    int type = SourceFile::topdraw;
 
     switch(type) {
         case 0:
         default:
-            _topview->setDrawType(static_cast<TopView::DrawType>(type));
+            _topview->setDrawType();
             break;
         case 1:
-            _topview->setDrawType(static_cast<TopView::DrawType>(type));
-            _topview->setColor(qvariant_cast<QColor>(data["color"]));
-            _topview->setAlpha(data["alpha"].toFloat());
-            _topview->setGradientAlpha(data["gradientalpha"].toFloat());
-            _topview->setGradientBrightness(data["gradientbrightness"].toFloat());
-            _topview->setAlphaExt(data["alphaext"].toFloat());
+            _topview->setDrawType();
+            _topview->setColor(qvariant_cast<QColor>(SourceFile::topcolors["color"]));
+            _topview->setAlpha(SourceFile::topcolors["alpha"].toFloat());
+            _topview->setGradientAlpha(SourceFile::topcolors["gradientalpha"].toFloat());
+            _topview->setGradientBrightness(SourceFile::topcolors["gradientbrightness"].toFloat());
+            _topview->setAlphaExt(SourceFile::topcolors["alphaext"].toFloat());
             _topview->setTexture(TopView::DEFAULT_TEXTURE);
             _topview->setTextureExt(TopView::DEFAULT_TEXTURE);
             break;
         case 2:
-            _topview->setDrawType(static_cast<TopView::DrawType>(type));
-            _topview->setColor(qvariant_cast<QColor>(data["color"]));
-            _topview->setAlpha(data["alpha"].toFloat());
-            _topview->setGradientAlpha(data["gradientalpha"].toFloat());
-            _topview->setGradientBrightness(data["gradientbrightness"].toFloat());
-            _topview->setAlphaExt(data["alphaext"].toFloat());
-            _topview->setTexture(data["texture"].toString());
-            _topview->setTextureExt(data["textureext"].toString());
+            _topview->setDrawType();
+            _topview->setColor(qvariant_cast<QColor>(SourceFile::topcolors["color"]));
+            _topview->setAlpha(SourceFile::topcolors["alpha"].toFloat());
+            _topview->setGradientAlpha(SourceFile::topcolors["gradientalpha"].toFloat());
+            _topview->setGradientBrightness(SourceFile::topcolors["gradientbrightness"].toFloat());
+            _topview->setAlphaExt(SourceFile::topcolors["alphaext"].toFloat());
+            _topview->setTexture(path);
+            _topview->setTextureExt(SourceFile::topexttexture);
             break;
         case 3:
-            if (!data["texture"].toString().isEmpty()) {
-                _topview->setFrameType(static_cast<TopView::FrameType>(data["frame"].toInt()));
-                _topview->setDrawType(static_cast<TopView::DrawType>(type));
-                _topview->setTexture(data["texture"].toString());
+            if (!path.isEmpty()) {
+                _topview->setFrameType();
+                _topview->setDrawType();
+                _topview->setTexture(path);
             }
             break;
     }
 }
 
-void ConsoleWidget::onBottomDrawTypeChanged(QMap<QString, QVariant> data) {
+void ConsoleWidget::onBottomDrawTypeChanged(QString path) {
 
-    int type = data["type"].toInt();
+    int type = SourceFile::bottomdraw;
     QColor color;
 
     switch(type) {
         case 0:
         default:
-            _bottomview->setDrawType(static_cast<BottomView::DrawType>(type));
+            _bottomview->updateDrawType();
             _bottomwidget->gridwidget()->setMainColor(GridWidget::DEFAULT_MAIN);
             _bottomwidget->gridwidget()->setShadowColor(GridWidget::DEFAULT_SHADOW);
             _bottomwidget->gridwidget()->setIconDarkColor(EmptyIcon::DEFAULT_DARK_COLOR);
@@ -135,38 +136,38 @@ void ConsoleWidget::onBottomDrawTypeChanged(QMap<QString, QVariant> data) {
             _bottomwidget->gridwidget()->setTextureMode(false);
             break;
         case 1:
-            _bottomview->setDrawType(static_cast<BottomView::DrawType>(type));
-            color = qvariant_cast<QColor>(data["outer"].toMap()["main"]);
+            _bottomview->updateDrawType();
+            color = SourceFile::bottomoutercolors["main"];
             if (color.isValid()) {
-                _bottomview->setMainColor(color);
+                _bottomview->updateMainColor();
             }
-            color = qvariant_cast<QColor>(data["outer"].toMap()["dark"]);
+            color = SourceFile::bottomoutercolors["dark"];
             if (color.isValid()) {
-                _bottomview->setDarkColor(color);
+                _bottomview->updateDarkColor();
             }
-            color = qvariant_cast<QColor>(data["inner"].toMap()["main"]);
+            color = SourceFile::bottominnercolors["main"];
             if (color.isValid()) {
                 _bottomwidget->gridwidget()->setMainColor(color);
             }
-            color = qvariant_cast<QColor>(data["inner"].toMap()["shadow"]);
+            color = SourceFile::bottominnercolors["shadow"];
             if (color.isValid()) {
                 _bottomwidget->gridwidget()->setShadowColor(color);
             }
-            color = qvariant_cast<QColor>(data["inner"].toMap()["dark"]);
+            color = SourceFile::bottominnercolors["dark"];
             if (color.isValid()) {
                 _bottomwidget->gridwidget()->setIconDarkColor(color);
             }
-            color = qvariant_cast<QColor>(data["inner"].toMap()["light"]);
+            color = SourceFile::bottominnercolors["light"];
             if (color.isValid()) {
                 _bottomwidget->gridwidget()->setIconLightColor(color);
             }
             _bottomwidget->gridwidget()->setTextureMode(false);
             break;
         case 2:
-            if (!data["texture"].toString().isEmpty()) {
-                _bottomview->setDrawType(static_cast<BottomView::DrawType>(type));
-                _bottomview->setFrameType(static_cast<BottomView::FrameType>(data["frame"].toInt()));
-                _bottomview->setTexture(QPixmap(data["texture"].toString()));
+            if (!path.isEmpty()) {
+                _bottomview->updateDrawType();
+                _bottomview->updateFrameType();
+                _bottomview->setTexture(QPixmap(path));
                 _bottomwidget->gridwidget()->setTextureMode(true);
             }
             break;

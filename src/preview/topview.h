@@ -41,7 +41,7 @@ class TopView : public QOpenGLWidget {
             SLOWSCROLL
         };
 
-        void setDrawType(DrawType type);
+        void setDrawType();
         void setTexture(QString path);
         void setTextureExt(QString path);
         void setAlpha(float value);
@@ -49,8 +49,7 @@ class TopView : public QOpenGLWidget {
         void setGradientBrightness(float value);
         void setAlphaExt(float value);
 
-        void setFrameType(FrameType type);
-        FrameType frametype();
+        void setFrameType();
 
         float scrollpos();
         void setScrollPos(float value);
@@ -105,8 +104,8 @@ class TopView : public QOpenGLWidget {
         GLfloat _alphaext;
         QPropertyAnimation *_scrollanimation;
         int _demoscrollpos;
+
         DrawType _drawtype;
-        FrameType _frametype;
 };
 
 #endif // TOPVIEW_H

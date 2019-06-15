@@ -3,6 +3,8 @@
 
 #include "consolemenu.h"
 #include "sourcefile.h"
+#include "preview/topview.h"
+#include "preview/bottomview.h"
 
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     QHBoxLayout *layout = new QHBoxLayout();
@@ -86,77 +88,174 @@ void ConsoleMenu::onMiddleButtonClicked() {
 void ConsoleMenu::onRightButtonClicked() {
     switch(_state) {
         case State::SOURCEMORE:
-            QString selectedFilter;
-            _filedialog->exec();
-            QString fileName = _filedialog->selectedFiles().first();
-            if (!fileName.isEmpty()) {
-                _sourcefile = new QSettings(fileName, QSettings::IniFormat);
-                _sourcefile->beginGroup("info");
-                bool foundShortTitle = false;
-                bool foundLongTitle = false;
-                bool foundPublisher = false;
-                for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
-                    if (!SourceFile::shorttitle[i].isEmpty()) {
-                        _sourcefile->setValue(SourceFile::LANGUAGES[i] + "shorttitle", SourceFile::shorttitle[i]);
-                        foundShortTitle = true;
-                    }
-                    if (!SourceFile::longtitle[i].isEmpty()) {
-                        _sourcefile->setValue(SourceFile::LANGUAGES[i] + "longtitle", SourceFile::longtitle[i]);
-                        foundLongTitle = true;
-                    }
-                    if (!SourceFile::publisher[i].isEmpty()) {
-                        _sourcefile->setValue(SourceFile::LANGUAGES[i] + "publisher", SourceFile::publisher[i]);
-                        foundPublisher = true;
-                    }
-                }
-                if (!SourceFile::smdhIconPath.isEmpty()) {
-                    _sourcefile->setValue("icon", SourceFile::smdhIconPath);
-                }
-                for (int i = 0; i < SourceFile::ratings->size(); i++) {
-                    QMap<QString, QVariant> rating = SourceFile::ratings[i];
-                    if (!rating.isEmpty()) {
-                        int value = rating["age"].toInt()
-                            + (rating["noage"].toBool() ? 0x20 : 0)
-                            + (rating["pending"].toBool() ? 0x40 : 0)
-                            + (rating["active"].toBool() ? 0x80 : 0);
-                        if (value > 0) {
-                            _sourcefile->setValue(SourceFile::RATINGS[i], value);
-                        }
-                    }
-                }
-
-                QString regions = "";
-                if (SourceFile::isRegionFree) {
-                    regions = "regionfree";
-                } else {
-                    regions = SourceFile::regions.join(",");
-                }
-                if (!regions.isEmpty()) {
-                    _sourcefile->setValue("regions", regions);
-                }
-                if (!SourceFile::flags.isEmpty()) {
-                    _sourcefile->setValue("flags", SourceFile::flags.join(","));
-                }
-                if (SourceFile::optimalbannerframe > 0.0) {
-                    _sourcefile->setValue("optimalbannerframe", QString::number(SourceFile::optimalbannerframe));
-                }
-                if (!SourceFile::matchmakerid.isEmpty()) {
-                    _sourcefile->setValue("matchmakerid", SourceFile::matchmakerid);
-                }
-                if (!SourceFile::matchmakerbitid.isEmpty()) {
-                    _sourcefile->setValue("matchmakerbitid", SourceFile::matchmakerbitid);
-                }
-                if (!SourceFile::eulaversion.isEmpty()) {
-                    _sourcefile->setValue("eulaversion", SourceFile::eulaversion);
-                }
-                if (!SourceFile::streetpassid.isEmpty()) {
-                    _sourcefile->setValue("streetpassid", SourceFile::streetpassid);
-                }
-                _sourcefile->endGroup();
-                _sourcefile->sync();
-                // TODO - when doing the actual export, check that all required fields are filled.
-            }
+            saveSourceFile();
             break;
+    }
+}
+
+void ConsoleMenu::saveSourceFile() {
+    QString selectedFilter;
+    _filedialog->exec();
+    QString fileName = _filedialog->selectedFiles().first();
+    if (!fileName.isEmpty()) {
+        _sourcefile = new QSettings(fileName, QSettings::IniFormat);
+        _sourcefile->clear();
+        _sourcefile->setIniCodec("UTF-8");
+        _sourcefile->beginGroup("info");
+        // Save SMDH info
+        bool foundShortTitle = false;
+        bool foundLongTitle = false;
+        bool foundPublisher = false;
+        for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
+            if (!SourceFile::shorttitle[i].isEmpty()) {
+                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "shorttitle", SourceFile::shorttitle[i].trimmed());
+                foundShortTitle = true;
+            }
+            if (!SourceFile::longtitle[i].isEmpty()) {
+                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "longtitle", SourceFile::longtitle[i].trimmed());
+                foundLongTitle = true;
+            }
+            if (!SourceFile::publisher[i].isEmpty()) {
+                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "publisher", SourceFile::publisher[i].trimmed());
+                foundPublisher = true;
+            }
+        }
+        if (!SourceFile::smdhIconPath.isEmpty()) {
+            _sourcefile->setValue("icon", SourceFile::smdhIconPath);
+        }
+
+        // Optional SMDH data
+        for (int i = 0; i < SourceFile::ratings->size(); i++) {
+            QMap<QString, QVariant> rating = SourceFile::ratings[i];
+            if (!rating.isEmpty()) {
+                int value = rating["age"].toInt()
+                    + (rating["noage"].toBool() ? 0x20 : 0)
+                    + (rating["pending"].toBool() ? 0x40 : 0)
+                    + (rating["active"].toBool() ? 0x80 : 0);
+                if (value > 0) {
+                    _sourcefile->setValue(SourceFile::RATINGS[i], value);
+                }
+            }
+        }
+
+        QString regions = "";
+        if (SourceFile::isRegionFree) {
+            regions = "regionfree";
+        } else {
+            regions = SourceFile::regions.join(",");
+        }
+        if (!regions.isEmpty()) {
+            _sourcefile->setValue("regions", regions);
+        }
+        if (!SourceFile::flags.isEmpty()) {
+            _sourcefile->setValue("flags", SourceFile::flags.join(","));
+        }
+        if (SourceFile::optimalbannerframe > 0.0) {
+            _sourcefile->setValue("optimalbannerframe", QString::number(SourceFile::optimalbannerframe));
+        }
+        if (!SourceFile::matchmakerid.isEmpty()) {
+            _sourcefile->setValue("matchmakerid", SourceFile::matchmakerid);
+        }
+        if (!SourceFile::matchmakerbitid.isEmpty()) {
+            _sourcefile->setValue("matchmakerbitid", SourceFile::matchmakerbitid);
+        }
+        if (!SourceFile::eulaversion.isEmpty()) {
+            _sourcefile->setValue("eulaversion", SourceFile::eulaversion);
+        }
+        if (!SourceFile::streetpassid.isEmpty()) {
+            _sourcefile->setValue("streetpassid", SourceFile::streetpassid);
+        }
+        _sourcefile->endGroup();
+
+        // Save frame and texture data
+        _sourcefile->beginGroup("frames");
+        _sourcefile->setValue("top.type", SourceFile::TOPDRAW[SourceFile::topdraw]);
+        _sourcefile->setValue("top.frame", SourceFile::TOPFRAME[SourceFile::topframe]);
+        _sourcefile->setValue("bottom.type", SourceFile::BOTTOMDRAW[SourceFile::bottomdraw]);
+        _sourcefile->setValue("bottom.frame", SourceFile::BOTTOMFRAME[SourceFile::bottomframe]);
+        _sourcefile->endGroup();
+
+        bool invalidTexture = false;
+        int index = 0;
+        TopView::DrawType topdrawtype =static_cast<TopView::DrawType>(SourceFile::topdraw);
+        switch(topdrawtype) {
+            case TopView::DrawType::COLOR:
+            case TopView::DrawType::COLORTEXTURE:
+                if (SourceFile::topcolors["color"].isValid()) {
+                    _sourcefile->setValue("colors/topbgcolor", SourceFile::topcolors["color"].toString());
+                }
+                _sourcefile->setValue("colors/topbgcolor.gradient", QString::number(SourceFile::topcolors["gradientalpha"].toFloat() * 100));
+                _sourcefile->setValue("colors/topbgcolor.opacity", QString::number(SourceFile::topcolors["alpha"].toFloat() * 100));
+                _sourcefile->setValue("colors/topbgcolor.altopacity", QString::number(SourceFile::topcolors["alphaext"].toFloat() * 100));
+                _sourcefile->setValue("colors/topbgcolor.gradientcolor", QString::number(SourceFile::topcolors["gradientbrightness"].toFloat() * 100));
+                if (topdrawtype == TopView::DrawType::COLORTEXTURE) {
+                    invalidTexture = SourceFile::toptexture[2].isEmpty();
+                    _sourcefile->setValue("textures/top.image", SourceFile::toptexture[2]);
+                    if (!SourceFile::topexttexture.isEmpty()) {
+                        _sourcefile->setValue("textures/topext.image", SourceFile::topexttexture);
+                    }
+                }
+                break;
+            case TopView::DrawType::TEXTURE:
+                index = std::min(SourceFile::topframe, 1);
+                invalidTexture = SourceFile::toptexture[index].isEmpty();
+                _sourcefile->setValue("textures/top.image", SourceFile::toptexture[index]);
+                break;
+            case TopView::DrawType::NONE:
+            default:
+                break;
+        }
+
+        BottomView::DrawType bottomdrawtype = static_cast<BottomView::DrawType>(SourceFile::bottomdraw);
+        switch(bottomdrawtype) {
+            case BottomView::DrawType::COLOR:
+                if (SourceFile::bottomoutercolors["dark"].isValid()) {
+                    _sourcefile->setValue("colors/bottombgoutercolor.dark", SourceFile::bottomoutercolors["dark"].name(QColor::HexRgb));
+                }
+                if (SourceFile::bottomoutercolors["main"].isValid()) {
+                    _sourcefile->setValue("colors/bottombgoutercolor.main", SourceFile::bottomoutercolors["main"].name(QColor::HexRgb));
+                }
+                if (SourceFile::bottomoutercolors["light"].isValid()) {
+                    _sourcefile->setValue("colors/bottombgoutercolor.light", SourceFile::bottomoutercolors["light"].name(QColor::HexRgb));
+                }
+                if (SourceFile::bottominnercolors["dark"].isValid()) {
+                    _sourcefile->setValue("colors/bottombginnercolor.dark", SourceFile::bottominnercolors["dark"].name(QColor::HexRgb));
+                }
+                if (SourceFile::bottominnercolors["main"].isValid()) {
+                    _sourcefile->setValue("colors/bottombginnercolor.main", SourceFile::bottominnercolors["main"].name(QColor::HexRgb));
+                }
+                if (SourceFile::bottominnercolors["light"].isValid()) {
+                    _sourcefile->setValue("colors/bottombginnercolor.light", SourceFile::bottominnercolors["light"].name(QColor::HexRgb));
+                }
+                if (SourceFile::bottominnercolors["shadow"].isValid()) {
+                    _sourcefile->setValue("colors/bottombginnercolor.shadow", SourceFile::bottominnercolors["shadow"].name(QColor::HexArgb));
+                }
+                break;
+            case BottomView::DrawType::TEXTURE:
+                index = std::min(SourceFile::bottomframe, 1);
+                invalidTexture = SourceFile::bottomtexture[index].isEmpty();
+                _sourcefile->setValue("textures/bottom.image", SourceFile::bottomtexture[index]);
+                break;
+        }
+
+        _sourcefile->beginGroup("textures");
+        if (!SourceFile::foldericons[0].isEmpty()) {
+            _sourcefile->setValue("folderclose.image", SourceFile::foldericons[0]);
+        }
+        if (!SourceFile::foldericons[1].isEmpty()) {
+            _sourcefile->setValue("folderopen.image", SourceFile::foldericons[1]);
+        }
+
+        if (!SourceFile::fileicons[0].isEmpty()) {
+            _sourcefile->setValue("filelarge.image", SourceFile::fileicons[0]);
+        }
+        if (!SourceFile::fileicons[1].isEmpty()) {
+            _sourcefile->setValue("filesmall.image", SourceFile::fileicons[1]);
+        }
+        _sourcefile->endGroup();
+
+        _sourcefile->sync();
+        // TODO - when doing the actual export, check that all required fields are filled.
     }
 }
 

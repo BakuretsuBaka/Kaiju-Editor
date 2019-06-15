@@ -9,6 +9,7 @@
 #include "topview.h"
 #include "gridicon.h"
 #include "preview.h"
+#include "../sourcefile.h"
 
 // 410 / 64
 const GLfloat TopView::TILE_X = 6.40625;
@@ -30,9 +31,8 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _gradientalpha = 1.0;
     _gradientbrightness = 1.0;
     _alphaext = 1.0;
-
     _drawtype = DrawType::NONE;
-    _frametype = FrameType::SINGLE;
+
     QSurfaceFormat fmt;
     fmt.setDepthBufferSize(24);
 
@@ -139,8 +139,8 @@ void TopView::initializeGL() {
     _timer->start();
 }
 
-void TopView::setDrawType(DrawType type) {
-    _drawtype = type;
+void TopView::setDrawType() {
+    _drawtype = static_cast<DrawType>(SourceFile::topdraw);
     if (_drawtype == DrawType::NONE) {
         setTexture(DEFAULT_TEXTURE);
         setTextureExt(DEFAULT_TEXTURE);
@@ -159,7 +159,7 @@ void TopView::updateDrawType() {
     GLfloat offsetY = TopView::TILE_Y;
 
     if (_drawtype == DrawType::TEXTURE) {
-        if (_frametype == FrameType::SINGLE) {
+        if (static_cast<FrameType>(SourceFile::topframe) == FrameType::SINGLE) {
             offsetX = 410.0/512;
         } else {
             offsetX = 400.0/1008;
@@ -190,9 +190,8 @@ void TopView::updateDrawType() {
     _tvbo.release();
 }
 
-void TopView::setFrameType(FrameType type) {
-    _frametype = type;
-    if (_frametype == FrameType::SINGLE) {
+void TopView::setFrameType() {
+    if (static_cast<FrameType>(SourceFile::topframe) == FrameType::SINGLE) {
         _textureimage = QImage(_texturepath).mirrored();
     } else {
         _textureimage = QImage(_texturepath).mirrored();
@@ -201,14 +200,10 @@ void TopView::setFrameType(FrameType type) {
     _texture = new QOpenGLTexture(_textureimage);
 }
 
-TopView::FrameType TopView::frametype() {
-    return _frametype;
-}
-
 void TopView::setTexture(QString path) {
     QImage image = QImage(QString(path)).mirrored();
     if (!image.isNull() && !path.isEmpty()) {
-        if (_frametype != FrameType::SINGLE && _drawtype == DrawType::TEXTURE) {
+        if (static_cast<FrameType>(SourceFile::topframe) != FrameType::SINGLE && _drawtype == DrawType::TEXTURE) {
             _textureimage = image.copy(QRect(0, 0, 1008, 256));
         } else {
             _textureimage = image;
@@ -296,7 +291,7 @@ void TopView::paintGL() {
         _texture->bind();
 
         GLfloat posX = _scrollpos;
-        if (_frametype == FrameType::SINGLE) {
+        if (static_cast<FrameType>(SourceFile::topframe) == FrameType::SINGLE) {
             posX = 0;
         }
         _textureshader->setUniformValue(_texturetimeid, posX);
@@ -602,14 +597,14 @@ void TopView::onIconChange(QWidget *icon) {
 }
 
 void TopView::onScrollPositionChange(int pos) {
-    _scrollpos = _frametype == FrameType::SLOWSCROLL ? GLfloat(pos) * Preview::SLOWSCROLL_DAMPING : GLfloat(pos);
+    _scrollpos = static_cast<FrameType>(SourceFile::topframe) == FrameType::SLOWSCROLL ? GLfloat(pos) * Preview::SLOWSCROLL_DAMPING : GLfloat(pos);
 }
 
 void TopView::onPageScroll(QPointF start, QPointF end) {
     float startX = start.x();
     float endX = end.x();
 
-    if (_frametype != FrameType::SINGLE) {
+    if (static_cast<FrameType>(SourceFile::topframe) != FrameType::SINGLE) {
         startX *= Preview::SLOWSCROLL_DAMPING;
         endX *= Preview::SLOWSCROLL_DAMPING;
     }

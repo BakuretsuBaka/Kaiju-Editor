@@ -2,14 +2,13 @@
 #include <QVBoxLayout>
 
 #include "texturewidget.h"
+#include "../sourcefile.h"
 
 TextureWidget::TextureWidget(QWidget * parent) : AccordionWidget(parent) {
     addTopScreenTextures();
     addBottomScreenTextures();
     addFolderTextures();
     addFileTextures();
-    // top texture frames, top color textures, bottom textures
-    _imagepaths << "" << "" << "" << "" << "" << "";
     _folderEnabled = true;
     _fileEnabled = true;
 }
@@ -47,148 +46,136 @@ TextureWidget::~TextureWidget() {
     _bottomswatches.clear();
 }
 
-QMap<QString, QVariant> TextureWidget::createTopEmptyData() {
-    QMap<QString, QVariant> data;
-    data["type"] = _topdrawtype->currentIndex();
-    return data;
+void TextureWidget::setTopEmptyData() {
+    SourceFile::topdraw = _topdrawtype->currentIndex();
 }
 
-QMap<QString, QVariant> TextureWidget::createTopColorData() {
-    QMap<QString, QVariant> data;
-    data["type"] = _topdrawtype->currentIndex();
-    data["color"] = _topscreenbg->color();
-    data["alpha"] = _opacityslider->value();
-    data["gradientalpha"] = _gradientslider->value();
-    data["gradientbrightness"] = _gradientcolorslider->value();
-    data["alphaext"] = _altopacityslider->value();
-    return data;
+void TextureWidget::setTopColorData() {
+    SourceFile::topdraw = _topdrawtype->currentIndex();
+    SourceFile::topcolors["color"] = _topscreenbg->color();
+    SourceFile::topcolors["alpha"] = _opacityslider->value();
+    SourceFile::topcolors["gradientalpha"] = _gradientslider->value();
+    SourceFile::topcolors["gradientbrightness"] = _gradientcolorslider->value();
+    SourceFile::topcolors["alphaext"] = _altopacityslider->value();
 }
 
-QMap<QString, QVariant> TextureWidget::createTopColorTextureData() {
-    QMap<QString, QVariant> data = createTopColorData();
-    data["texture"] = _imagepaths[3];
-    data["textureext"] = _toptextureext->filepath();
-    return data;
+QString TextureWidget::setTopColorTextureData() {
+    setTopColorData();
+    SourceFile::topexttexture = _toptextureext->filepath();
+    return SourceFile::toptexture[2];
 }
 
-QMap<QString, QVariant> TextureWidget::createTopTextureData() {
-    QMap<QString, QVariant> data;
-    data["type"] = _topdrawtype->currentIndex();
-    data["texture"] = _imagepaths[_topframetype->currentIndex()];
-    data["frame"] = _topframetype->currentIndex();
-    return data;
+QString TextureWidget::setTopTextureData() {
+    SourceFile::topdraw = _topdrawtype->currentIndex();
+    SourceFile::topframe = _topframetype->currentIndex();
+    return SourceFile::toptexture[getTopFrameType()];
 }
 
 void TextureWidget::onTopDrawTypeChanged(const QString &selection) {
-    QMap<QString, QVariant> data;
+    QString path;
     if (selection == "Color") {
         _toptexture->hide();
         _toptextureext->hide();
         _topcolorgroup->show();
         _topframegroup->hide();
-        data = createTopColorData();
+        setTopColorData();
     } else if (selection == "Color Texture") {
         _toptexture->show();
         setTopTextureDimensions();
         _toptextureext->show();
         _topcolorgroup->show();
         _topframegroup->hide();
-        data = createTopColorTextureData();
+        path = setTopColorTextureData();
     } else if (selection == "Texture") {
         _toptexture->show();
         setTopTextureDimensions();
         _toptextureext->hide();
         _topcolorgroup->hide();
         _topframegroup->show();
-        data = createTopTextureData();
+        path = setTopTextureData();
     } else {
         _toptexture->hide();
         _toptextureext->hide();
         _topcolorgroup->hide();
         _topframegroup->hide();
-        data = createTopEmptyData();
+        setTopEmptyData();
     }
-
-    emit topDrawTypeChanged(data);
+    emit topDrawTypeChanged(path);
 }
 
 void TextureWidget::onTopColorChanged(bool) {
     if (_topdrawtype->currentText() == "Color") {
-        emit topDrawTypeChanged(createTopColorData());
+        setTopColorData();
+        emit topDrawTypeChanged("");
     } else {
-        emit topDrawTypeChanged(createTopColorTextureData());
+        emit topDrawTypeChanged(setTopColorTextureData());
     }
 }
 
 void TextureWidget::onBottomColorChanged(bool) {
-    emit bottomDrawTypeChanged(createBottomColorData());
+    setBottomColorData();
+    emit bottomDrawTypeChanged("");
 }
 
 void TextureWidget::onTopValuesChanged(int) {
     if (_topdrawtype->currentText() == "Color") {
-        emit topDrawTypeChanged(createTopColorData());
+        setTopColorData();
+        emit topDrawTypeChanged("");
     } else {
-        emit topDrawTypeChanged(createTopColorTextureData());
+        emit topDrawTypeChanged(setTopColorTextureData());
     }
 }
 
 void TextureWidget::onTopFrameTypeChanged(const QString &) {
     setTopTextureDimensions();
-    emit topDrawTypeChanged(createTopTextureData());
+    emit topDrawTypeChanged(setTopTextureData());
 }
 
-QMap <QString, QVariant> TextureWidget::createBottomEmptyData() {
-    QMap <QString, QVariant> data;
-    data["type"] = _bottomdrawtype->currentIndex();
-    return data;
+void TextureWidget::setBottomEmptyData() {
+    SourceFile::bottomdraw = _bottomdrawtype->currentIndex();
 }
 
-QMap <QString, QVariant> TextureWidget::createBottomColorData() {
-    QMap <QString, QVariant> data;
-    data["type"] = _bottomdrawtype->currentIndex();
-    for (auto layer : _bottomswatches.keys()) {
-        QMap<QString, QVariant> colors;
-        for (auto swatch : _bottomswatches[layer].keys()) {
-            colors[swatch] = _bottomswatches[layer][swatch]->color();
-        }
-        data[layer] = colors;
+void TextureWidget::setBottomColorData() {
+    SourceFile::bottomdraw = _bottomdrawtype->currentIndex();
+    for (auto swatch : _bottomswatches["outer"].keys()) {
+        SourceFile::bottomoutercolors[swatch] = _bottomswatches["outer"][swatch]->color();
     }
-    return data;
+    for (auto swatch : _bottomswatches["inner"].keys()) {
+        SourceFile::bottominnercolors[swatch] = _bottomswatches["inner"][swatch]->color();
+    }
 }
 
-QMap <QString, QVariant> TextureWidget::createBottomTextureData() {
-    QMap <QString, QVariant> data;
-    data["type"] = _bottomdrawtype->currentIndex();
-    data["frame"] = _bottomframetype->currentIndex();
-    data["texture"] = _imagepaths[getBottomFrameType() + 4];
-    return data;
+QString TextureWidget::setBottomTextureData() {
+    SourceFile::bottomdraw = _bottomdrawtype->currentIndex();
+    SourceFile::bottomframe = _bottomframetype->currentIndex();
+    return SourceFile::bottomtexture[getBottomFrameType()];
 }
 
 void TextureWidget::onBottomDrawTypeChanged(const QString &selection) {
-    QMap<QString, QVariant> data;
+    QString path;
     if (selection == "Color") {
         _bottomcolorgroup->show();
         _bottomtexture->hide();
         _bottomframegroup->hide();
-        data = createBottomColorData();
+        setBottomColorData();
     } else if (selection == "Texture") {
         _bottomcolorgroup->hide();
         setBottomTextureDimensions();
         _bottomtexture->show();
         _bottomframegroup->show();
-        data = createBottomTextureData();
+        path = setBottomTextureData();
     } else {
         _bottomcolorgroup->hide();
         _bottomtexture->hide();
         _bottomframegroup->hide();
-        data = createBottomEmptyData();
+        setBottomEmptyData();
     }
-    emit bottomDrawTypeChanged(data);
+    emit bottomDrawTypeChanged(path);
 }
 
 void TextureWidget::onBottomFrameTypeChanged(const QString &) {
     setBottomTextureDimensions();
-    emit bottomDrawTypeChanged(createBottomTextureData());
+    emit bottomDrawTypeChanged(setBottomTextureData());
 }
 
 int TextureWidget::getTopFrameType() {
@@ -225,7 +212,7 @@ void TextureWidget::setTopTextureDimensions() {
             _toptexture->setDimensions(QSize(64, 64));
             break;
     }
-    _toptexture->setImage(_imagepaths[index]);
+    _toptexture->setImage(SourceFile::toptexture[index]);
 }
 
 void TextureWidget::setBottomTextureDimensions() {
@@ -239,32 +226,32 @@ void TextureWidget::setBottomTextureDimensions() {
             _bottomtexture->setDimensions(QSize(1024, 256));
             break;
     }
-    _bottomtexture->setImage(_imagepaths[index + 4]);
+    _bottomtexture->setImage(SourceFile::bottomtexture[index]);
 }
 
 void TextureWidget::onTopTextureChanged(bool) {
     int index = getTopFrameType();
-    _imagepaths[index] = _toptexture->filepath();
+    SourceFile::toptexture[index] = _toptexture->filepath();
     if (_topdrawtype->currentText() == "Texture") {
-        emit topDrawTypeChanged(createTopTextureData());
+        emit topDrawTypeChanged(setTopTextureData());
     } else {
-        emit topDrawTypeChanged(createTopColorTextureData());
+        emit topDrawTypeChanged(setTopColorTextureData());
     }
 }
 
 void TextureWidget::onTopTextureExtChanged(bool) {
-    emit topDrawTypeChanged(createTopColorTextureData());
+    emit topDrawTypeChanged(setTopColorTextureData());
 }
 
 void TextureWidget::onBottomTextureChanged(bool) {
-    int index = getBottomFrameType() + 4;
-    _imagepaths[index] = _bottomtexture->filepath();
-    emit bottomDrawTypeChanged(createBottomTextureData());
+    SourceFile::bottomtexture[getBottomFrameType()] = _bottomtexture->filepath();
+    emit bottomDrawTypeChanged(setBottomTextureData());
 }
 
 void TextureWidget::onFolderOpenTextureChanged(bool value) {
     if (value && _folderEnabled) {
         QString path = _folderopen->filepath().isEmpty() ? FolderIcon::DEFAULT_OPEN_ICON : _folderopen->filepath();
+        SourceFile::foldericons[1] = path;
         emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(path));
     }
 }
@@ -272,6 +259,7 @@ void TextureWidget::onFolderOpenTextureChanged(bool value) {
 void TextureWidget::onFolderCloseTextureChanged(bool value) {
     if (value && _folderEnabled) {
         QString path = _folderclose->filepath().isEmpty() ? FolderIcon::DEFAULT_CLOSE_ICON : _folderclose->filepath();
+        SourceFile::foldericons[0] = path;
         emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(path));
     }
 }
@@ -282,6 +270,7 @@ void TextureWidget::folderVisibilityChanged(bool value) {
         onFolderOpenTextureChanged(true);
         onFolderCloseTextureChanged(true);
     } else {
+        SourceFile::foldericons = QList<QString>() << "" << "";
         emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(FolderIcon::DEFAULT_OPEN_ICON));
         emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(FolderIcon::DEFAULT_CLOSE_ICON));
     }
@@ -290,6 +279,7 @@ void TextureWidget::folderVisibilityChanged(bool value) {
 void TextureWidget::onFileLargeTextureChanged(bool value) {
     if (value && _fileEnabled) {
         QString path = _filelarge->filepath();
+        SourceFile::fileicons[0] = path;
         emit fileImageChanged(GridIcon::Size::LARGE, QPixmap(path));
     }
 }
@@ -297,6 +287,7 @@ void TextureWidget::onFileLargeTextureChanged(bool value) {
 void TextureWidget::onFileSmallTextureChanged(bool value) {
     if (value && _fileEnabled) {
         QString path = _filesmall->filepath();
+        SourceFile::fileicons[1] = path;
         emit fileImageChanged(GridIcon::Size::SMALL, QPixmap(path));
     }
 }
@@ -307,6 +298,7 @@ void TextureWidget::fileVisibilityChanged(bool value) {
         onFileLargeTextureChanged(true);
         onFileSmallTextureChanged(true);
     } else {
+        SourceFile::fileicons = QList<QString>() << "" << "";
         emit fileImageChanged(GridIcon::Size::LARGE, QPixmap());
         emit fileImageChanged(GridIcon::Size::SMALL, QPixmap());
     }
