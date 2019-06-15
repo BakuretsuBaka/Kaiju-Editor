@@ -33,12 +33,12 @@ void main() {
     // Background color
     vec4 bottom = color;
     bottom.a = 1;
-    vec4 top = mix(bottom, vec4(gradientbrightness), gradientalpha);
+    vec4 top = mix(bottom, vec4(gradientbrightness, gradientbrightness, gradientbrightness, 1), gradientalpha);
     top.a = 1;
-    vec4 gradient = bottom * (1 - (newuv.y / 3.75)) + top * newuv.y / 3.75;
-
+    vec4 gradient = bottom * (1 - mod(uv.y / 3.75, 1.0)) + top * mod(uv.y / 3.75, 1.0);
+    gradient.a = 1;
     vec4 opaque = mix(c, fixedTexture, 0.5);
-    opaque.a = opaque.a * 2;
-    opaque.rgb = vec3(gradientbrightness);
+    opaque.a = min(1, opaque.a * 2);
+    opaque.rgb = vec3(gradientbrightness, gradientbrightness, gradientbrightness);
     fragColor = vec4(mix(gradient.rgb, opaque.rgb, opaque.a), gradient.a + opaque.a);
 };
