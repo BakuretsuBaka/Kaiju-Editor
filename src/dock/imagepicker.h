@@ -20,6 +20,7 @@ class ImagePicker : public QWidget {
         void setTooltip(QString value);
         void setDimensions(QSize size);
         void setImage(QString path);
+        void reset();
         QString filepath();
 
     signals:

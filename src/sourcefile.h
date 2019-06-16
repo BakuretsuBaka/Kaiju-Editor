@@ -48,6 +48,10 @@ namespace SourceFile {
 
     extern QStringList foldericons;
     extern QStringList fileicons;
+
+    extern QColor hexToColor(QString hex);
+    extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
+    extern void reset();
 }
 
 #endif //SOURCEFILE_H

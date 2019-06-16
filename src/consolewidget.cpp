@@ -81,6 +81,10 @@ BottomWidget *ConsoleWidget::bottomwidget() {
     return _bottomwidget;
 }
 
+ConsoleMenu *ConsoleWidget::consoleMenu() {
+    return _consolemenu;
+}
+
 void ConsoleWidget::onTopDrawTypeChanged(QString path) {
 
     int type = SourceFile::topdraw;
@@ -118,6 +122,7 @@ void ConsoleWidget::onTopDrawTypeChanged(QString path) {
             }
             break;
     }
+    _consolemenu->checkSourceFile();
 }
 
 void ConsoleWidget::onBottomDrawTypeChanged(QString path) {
@@ -172,6 +177,7 @@ void ConsoleWidget::onBottomDrawTypeChanged(QString path) {
             }
             break;
     }
+    _consolemenu->checkSourceFile();
 }
 
 ConsoleButton *ConsoleWidget::smdhButton() {

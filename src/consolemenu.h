@@ -19,12 +19,27 @@ class ConsoleMenu : public QWidget {
             DEPLOY
         };
 
+    public slots:
+        void checkSourceFile();
+
+    signals:
+        void resetSource();
+        void sourceLoaded();
+
+    protected:
+        void updateSaveButton();
+        QPixmap disabledTexture(QString path);
+        QPixmap warningTexture(QString path);
+        void saveSourceFile();
+        void loadSourceFile();
+        bool validateSourceFile();
+        void setSaveDialog();
+        void setLoadDialog();
+
     protected slots:
+        void onLeftButtonClicked();
         void onMiddleButtonClicked();
         void onRightButtonClicked();
-
-        QPixmap disabledTexture(QString path);
-        void saveSourceFile();
 
     private:
         QPushButton *_leftButton;
@@ -35,6 +50,11 @@ class ConsoleMenu : public QWidget {
 
         QSettings *_sourcefile;
         QFileDialog *_filedialog;
+        QString _validateMessage;
+
+        QString _filepath;
+
+        bool _isvalid;
 };
 
 #endif // CONSOLEMENU_H

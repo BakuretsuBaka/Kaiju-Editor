@@ -4,6 +4,7 @@
 #include <QVBoxLayout>
 #include <QCheckBox>
 #include <QListView>
+#include <QDoubleSpinBox>
 
 #include "accordionwidget.h"
 #include "kameslider.h"
@@ -18,6 +19,13 @@ class SMDHWidget : public AccordionWidget {
 
         static const QStringList LANGUAGES;
         static const QStringList RATINGS;
+
+    public slots:
+        void resetFields();
+        void loadFields();
+
+    signals:
+        void smdhRequiredFieldsChanged();
 
     protected:
         void addRequiredFields();
@@ -57,7 +65,13 @@ class SMDHWidget : public AccordionWidget {
         QCheckBox *_pending;
         QCheckBox *_noage;
         QListView *_region;
+        QCheckBox *_regionfree;
         QGridLayout *_flagslayout;
+        QLineEdit *_matchmaker;
+        QLineEdit *_matchmakerbit;
+        QLineEdit *_eulaversion;
+        QDoubleSpinBox *_optimalbannerframe;
+        QLineEdit *_streetpass;
 
         ImagePicker *_iconpicker;
 

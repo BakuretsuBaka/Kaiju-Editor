@@ -5,6 +5,7 @@
 #include <QListWidget>
 
 #include "kamewidget.h"
+#include "sourcefile.h"
 #include "dock/kameaccordion/kameaccordion.h"
 #include "dock/smdhwidget.h"
 #include "dock/colorwidget.h"
@@ -25,6 +26,8 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
     setDockNestingEnabled(true);
     setTabPosition(Qt::AllDockWidgetAreas, QTabWidget::North);
+
+    SourceFile::reset();
 
     createDockWidgets();
 
@@ -68,6 +71,11 @@ void KameWidget::createDockWidgets() {
 
     colorWidget->setDockWidget(_colorDockWidget);
 
+    connect(smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, smdhWidget, &SMDHWidget::resetFields);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, textureWidget, &TextureWidget::reset);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, smdhWidget, &SMDHWidget::loadFields);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, textureWidget, &TextureWidget::load);
     connect(textureWidget, &TextureWidget::topDrawTypeChanged, _consoleWidget, &ConsoleWidget::onTopDrawTypeChanged);
     connect(textureWidget->topColorDialog(), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setColor);
     connect(textureWidget, &TextureWidget::bottomDrawTypeChanged, _consoleWidget, &ConsoleWidget::onBottomDrawTypeChanged);

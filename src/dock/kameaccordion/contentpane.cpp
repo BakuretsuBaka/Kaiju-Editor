@@ -282,6 +282,10 @@ void ContentPane::headerTriggered(QPoint pos)
     emit this->clicked();
 }
 
+void ContentPane::setIconVisibility(bool visible) {
+    this->header->visibleIcon()->setChecked(visible);
+}
+
 void ContentPane::paintEvent(QPaintEvent *event)
 {
     QStyleOption o;

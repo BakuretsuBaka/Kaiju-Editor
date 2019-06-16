@@ -1,5 +1,6 @@
 #include <QHBoxLayout>
 #include <QPainter>
+#include <QMessageBox>
 
 #include "consolemenu.h"
 #include "sourcefile.h"
@@ -17,9 +18,7 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
 
     _filedialog = new QFileDialog();
     _filedialog->setDefaultSuffix("rc");
-    _filedialog->setAcceptMode(QFileDialog::AcceptSave);
     _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
-    _filedialog->setWindowTitle(tr("Save Source File..."));
 
     _leftButton = new QPushButton();
     _leftButton->setFlat(true);
@@ -45,8 +44,11 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
 
     setLayout(layout);
 
+    connect(_leftButton, &QAbstractButton::clicked, this, &ConsoleMenu::onLeftButtonClicked);
     connect(_middleButton, &QAbstractButton::clicked, this, &ConsoleMenu::onMiddleButtonClicked);
     connect(_rightButton, &QAbstractButton::clicked, this, &ConsoleMenu::onRightButtonClicked);
+
+    checkSourceFile();
 }
 
 ConsoleMenu::~ConsoleMenu() {
@@ -60,6 +62,23 @@ ConsoleMenu::~ConsoleMenu() {
     delete _filedialog;
 }
 
+void ConsoleMenu::onLeftButtonClicked() {
+    switch(_state) {
+        case State::SOURCE:
+            SourceFile::reset();
+            emit resetSource();
+            _filepath = "";
+            checkSourceFile();
+            break;
+        case State::SOURCEMORE:
+            saveSourceFile();
+            break;
+        case State::DEPLOY:
+        default:
+            break;
+    }
+}
+
 void ConsoleMenu::onMiddleButtonClicked() {
     switch(_state) {
         case State::SOURCE:
@@ -71,7 +90,7 @@ void ConsoleMenu::onMiddleButtonClicked() {
             _leftButton->setIcon(QIcon(disabledTexture(":/resources/skins/3ds/button-load.png")));
             _leftButton->setEnabled(false);
             _middleButton->setIcon(QIcon(":/resources/skins/3ds/button-deploy.png"));
-            _rightButton->setIcon(QIcon(":/resources/skins/3ds/button-save.png"));
+            updateSaveButton();
             break;
         case State::DEPLOY:
         default:
@@ -87,37 +106,175 @@ void ConsoleMenu::onMiddleButtonClicked() {
 
 void ConsoleMenu::onRightButtonClicked() {
     switch(_state) {
+        case State::SOURCE:
+            setLoadDialog();
+            if (_filedialog->exec()) {
+                _filepath = _filedialog->selectedFiles().first();
+                loadSourceFile();
+                emit sourceLoaded();
+            }
+            break;
         case State::SOURCEMORE:
-            saveSourceFile();
+            setSaveDialog();
+            if (_filedialog->exec()) {
+                _filepath = _filedialog->selectedFiles().first();
+                saveSourceFile();
+            }
+            break;
+        case State::DEPLOY:
+            if (_isvalid) {
+                saveSourceFile();
+                //TODO - call kame-tools
+                QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Successfully Deployed"), "Theme deployed successfully.", 0, this);
+                msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+                msgBox.exec();
+            } else {
+                QMessageBox msgBox(QMessageBox::Warning, tr("Theme Required Fields Missing"), _validateMessage, 0, this);
+                msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+                msgBox.exec();
+            }
             break;
     }
 }
 
+void ConsoleMenu::loadSourceFile() {
+    _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
+    _sourcefile->setIniCodec("UTF-8");
+
+    QDir sourceDir = QFileInfo(_filepath).dir();
+
+    SourceFile::reset();
+
+    for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
+        SourceFile::shorttitle[i] = _sourcefile->value("info/" + SourceFile::LANGUAGES[i] + "shorttitle", "").toString();
+        SourceFile::longtitle[i] = _sourcefile->value("info/" + SourceFile::LANGUAGES[i] + "longtitle", "").toString();
+        SourceFile::publisher[i] = _sourcefile->value("info/" + SourceFile::LANGUAGES[i] + "publisher", "").toString();
+    }
+
+    SourceFile::smdhIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("info/icon", "").toString()));
+
+    for (int i = 0; i < SourceFile::RATINGS.size(); i++) {
+        int value = _sourcefile->value("info/" + SourceFile::RATINGS[i], 0).toInt();
+        QMap<QString, QVariant> rating = QMap<QString, QVariant>();
+        if (value >= 0x80) {
+            rating["active"] = true;
+            value -= 0x80;
+        } else {
+            rating["active"] = false;
+        }
+        if (value >= 0x40) {
+            rating["pending"] = true;
+            value -= 0x40;
+        } else {
+            rating["pending"] = false;
+        }
+        if (value >= 0x20) {
+            rating["noage"] = true;
+            value -= 0x20;
+        } else {
+            rating["noage"] = false;
+        }
+        rating["age"] = value;
+        SourceFile::ratings[i] = rating;
+    }
+
+    QStringList regionlist = _sourcefile->value("info/regions", "").toString().split(',', QString::SkipEmptyParts);
+    if (regionlist.contains("regionfree")) {
+        SourceFile::isRegionFree = true;
+    } else {
+        SourceFile::isRegionFree = false;
+        SourceFile::regions = regionlist;
+    }
+
+    SourceFile::matchmakerid = _sourcefile->value("info/matchmakerid", "").toString();
+    SourceFile::matchmakerbitid = _sourcefile->value("info/matchmakerbitid", "").toString();
+
+    SourceFile::flags = _sourcefile->value("info/flags", "").toString().split(",", QString::SkipEmptyParts);
+    SourceFile::eulaversion = _sourcefile->value("info/eulaversion", "").toString();
+    SourceFile::optimalbannerframe = _sourcefile->value("info/optimalbannerframe", "").toFloat();
+    SourceFile::streetpassid = _sourcefile->value("info/streetpassid", "").toString();
+
+    SourceFile::topdraw = std::max(0, SourceFile::TOPDRAW.indexOf(_sourcefile->value("frames/top.type", "none").toString()));
+    SourceFile::topframe = std::max(0, SourceFile::TOPFRAME.indexOf(_sourcefile->value("frames/top.frame", "single").toString()));
+    SourceFile::bottomdraw = std::max(0, SourceFile::BOTTOMDRAW.indexOf(_sourcefile->value("frames/bottom.type", "none").toString()));
+    SourceFile::bottomframe = std::max(0, SourceFile::BOTTOMFRAME.indexOf(_sourcefile->value("frames/bottom.frame", "single").toString()));
+
+    TopView::DrawType topdrawtype = static_cast<TopView::DrawType>(SourceFile::topdraw);
+    int index = 0;
+    switch(topdrawtype) {
+        case TopView::DrawType::COLOR:
+        case TopView::DrawType::COLORTEXTURE:
+            SourceFile::topcolors["color"] = SourceFile::hexToColor(_sourcefile->value("colors/topbgcolor", "0x").toString());
+            SourceFile::topcolors["gradientalpha"] = _sourcefile->value("colors/topbgcolor.gradient", 0).toFloat() / 100.0;
+            SourceFile::topcolors["alpha"] = _sourcefile->value("colors/topbgcolor.opacity", 0).toFloat() / 100.0;
+            SourceFile::topcolors["alphaext"] = _sourcefile->value("colors/topbgcolor.altopacity", 0).toFloat() / 100.0;
+            SourceFile::topcolors["gradientbrightness"] = _sourcefile->value("colors/topbgcolor.gradientcolor", 0).toFloat() / 100.0;
+
+            if (topdrawtype == TopView::DrawType::COLORTEXTURE) {
+                SourceFile::toptexture[2] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/top.image", "").toString()));
+                SourceFile::topexttexture = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/topext.image", "").toString()));
+            }
+            break;
+        case TopView::DrawType::TEXTURE:
+            index = static_cast<TopView::FrameType>(SourceFile::topframe) == TopView::FrameType::SINGLE ? 0 : 1;
+            SourceFile::toptexture[index] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/top.image", "").toString()));
+            break;
+        case TopView::DrawType::NONE:
+        default:
+            break;
+    }
+
+    BottomView::DrawType bottomdrawtype = static_cast<BottomView::DrawType>(SourceFile::bottomdraw);
+    switch(bottomdrawtype) {
+        case BottomView::DrawType::COLOR:
+            SourceFile::bottomoutercolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/bottombgoutercolor.dark", "0x").toString());
+            SourceFile::bottomoutercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/bottombgoutercolor.main", "0x").toString());
+            SourceFile::bottomoutercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/bottombgoutercolor.light", "0x").toString());
+            SourceFile::bottominnercolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/bottombginnercolor.dark", "0x").toString());
+            SourceFile::bottominnercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/bottombginnercolor.main", "0x").toString());
+            SourceFile::bottominnercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/bottombginnercolor.light", "0x").toString());
+            SourceFile::bottominnercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/bottombginnercolor.shadow", "0x").toString());
+            break;
+        case BottomView::DrawType::TEXTURE:
+            index = static_cast<BottomView::FrameType>(SourceFile::bottomframe) == BottomView::FrameType::SINGLE ? 0 : 1;
+            SourceFile::bottomtexture[index] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/bottom.image", "").toString()));
+            break;
+        case BottomView::DrawType::NONE:
+        default:
+            break;
+    }
+
+    SourceFile::foldericons[0] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/folderclose.image", "").toString()));
+    SourceFile::foldericons[1] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/folderopen.image", "").toString()));
+
+    SourceFile::fileicons[0] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/filelarge.image", "").toString()));
+    SourceFile::fileicons[1] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/filesmall.image", "").toString()));
+
+    checkSourceFile();
+}
+
 void ConsoleMenu::saveSourceFile() {
-    QString selectedFilter;
-    _filedialog->exec();
-    QString fileName = _filedialog->selectedFiles().first();
-    if (!fileName.isEmpty()) {
-        _sourcefile = new QSettings(fileName, QSettings::IniFormat);
+    if (_filepath.isEmpty()) {
+        setSaveDialog();
+        if (_filedialog->exec()) {
+            _filepath = _filedialog->selectedFiles().first();
+        }
+    }
+    if (!_filepath.isEmpty()) {
+        _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
         _sourcefile->clear();
         _sourcefile->setIniCodec("UTF-8");
         _sourcefile->beginGroup("info");
         // Save SMDH info
-        bool foundShortTitle = false;
-        bool foundLongTitle = false;
-        bool foundPublisher = false;
         for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
             if (!SourceFile::shorttitle[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "shorttitle", SourceFile::shorttitle[i].trimmed());
-                foundShortTitle = true;
             }
             if (!SourceFile::longtitle[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "longtitle", SourceFile::longtitle[i].trimmed());
-                foundLongTitle = true;
             }
             if (!SourceFile::publisher[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "publisher", SourceFile::publisher[i].trimmed());
-                foundPublisher = true;
             }
         }
         if (!SourceFile::smdhIconPath.isEmpty()) {
@@ -175,21 +332,19 @@ void ConsoleMenu::saveSourceFile() {
         _sourcefile->setValue("bottom.frame", SourceFile::BOTTOMFRAME[SourceFile::bottomframe]);
         _sourcefile->endGroup();
 
-        bool invalidTexture = false;
         int index = 0;
-        TopView::DrawType topdrawtype =static_cast<TopView::DrawType>(SourceFile::topdraw);
+        TopView::DrawType topdrawtype = static_cast<TopView::DrawType>(SourceFile::topdraw);
         switch(topdrawtype) {
             case TopView::DrawType::COLOR:
             case TopView::DrawType::COLORTEXTURE:
                 if (SourceFile::topcolors["color"].isValid()) {
-                    _sourcefile->setValue("colors/topbgcolor", SourceFile::topcolors["color"].toString());
+                    _sourcefile->setValue("colors/topbgcolor", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::topcolors["color"])));
                 }
                 _sourcefile->setValue("colors/topbgcolor.gradient", QString::number(SourceFile::topcolors["gradientalpha"].toFloat() * 100));
                 _sourcefile->setValue("colors/topbgcolor.opacity", QString::number(SourceFile::topcolors["alpha"].toFloat() * 100));
                 _sourcefile->setValue("colors/topbgcolor.altopacity", QString::number(SourceFile::topcolors["alphaext"].toFloat() * 100));
                 _sourcefile->setValue("colors/topbgcolor.gradientcolor", QString::number(SourceFile::topcolors["gradientbrightness"].toFloat() * 100));
                 if (topdrawtype == TopView::DrawType::COLORTEXTURE) {
-                    invalidTexture = SourceFile::toptexture[2].isEmpty();
                     _sourcefile->setValue("textures/top.image", SourceFile::toptexture[2]);
                     if (!SourceFile::topexttexture.isEmpty()) {
                         _sourcefile->setValue("textures/topext.image", SourceFile::topexttexture);
@@ -198,7 +353,6 @@ void ConsoleMenu::saveSourceFile() {
                 break;
             case TopView::DrawType::TEXTURE:
                 index = std::min(SourceFile::topframe, 1);
-                invalidTexture = SourceFile::toptexture[index].isEmpty();
                 _sourcefile->setValue("textures/top.image", SourceFile::toptexture[index]);
                 break;
             case TopView::DrawType::NONE:
@@ -210,31 +364,33 @@ void ConsoleMenu::saveSourceFile() {
         switch(bottomdrawtype) {
             case BottomView::DrawType::COLOR:
                 if (SourceFile::bottomoutercolors["dark"].isValid()) {
-                    _sourcefile->setValue("colors/bottombgoutercolor.dark", SourceFile::bottomoutercolors["dark"].name(QColor::HexRgb));
+                    _sourcefile->setValue("colors/bottombgoutercolor.dark", SourceFile::colorToHex(SourceFile::bottomoutercolors["dark"], QColor::HexRgb));
                 }
                 if (SourceFile::bottomoutercolors["main"].isValid()) {
-                    _sourcefile->setValue("colors/bottombgoutercolor.main", SourceFile::bottomoutercolors["main"].name(QColor::HexRgb));
+                    _sourcefile->setValue("colors/bottombgoutercolor.main", SourceFile::colorToHex(SourceFile::bottomoutercolors["main"], QColor::HexRgb));
                 }
                 if (SourceFile::bottomoutercolors["light"].isValid()) {
-                    _sourcefile->setValue("colors/bottombgoutercolor.light", SourceFile::bottomoutercolors["light"].name(QColor::HexRgb));
+                    _sourcefile->setValue("colors/bottombgoutercolor.light", SourceFile::colorToHex(SourceFile::bottomoutercolors["light"], QColor::HexRgb));
                 }
                 if (SourceFile::bottominnercolors["dark"].isValid()) {
-                    _sourcefile->setValue("colors/bottombginnercolor.dark", SourceFile::bottominnercolors["dark"].name(QColor::HexRgb));
+                    _sourcefile->setValue("colors/bottombginnercolor.dark", SourceFile::colorToHex(SourceFile::bottominnercolors["dark"], QColor::HexRgb));
                 }
                 if (SourceFile::bottominnercolors["main"].isValid()) {
-                    _sourcefile->setValue("colors/bottombginnercolor.main", SourceFile::bottominnercolors["main"].name(QColor::HexRgb));
+                    _sourcefile->setValue("colors/bottombginnercolor.main", SourceFile::colorToHex(SourceFile::bottominnercolors["main"], QColor::HexRgb));
                 }
                 if (SourceFile::bottominnercolors["light"].isValid()) {
-                    _sourcefile->setValue("colors/bottombginnercolor.light", SourceFile::bottominnercolors["light"].name(QColor::HexRgb));
+                    _sourcefile->setValue("colors/bottombginnercolor.light", SourceFile::colorToHex(SourceFile::bottominnercolors["light"], QColor::HexRgb));
                 }
                 if (SourceFile::bottominnercolors["shadow"].isValid()) {
-                    _sourcefile->setValue("colors/bottombginnercolor.shadow", SourceFile::bottominnercolors["shadow"].name(QColor::HexArgb));
+                    _sourcefile->setValue("colors/bottombginnercolor.shadow", SourceFile::colorToHex(SourceFile::bottominnercolors["shadow"], QColor::HexArgb));
                 }
                 break;
             case BottomView::DrawType::TEXTURE:
                 index = std::min(SourceFile::bottomframe, 1);
-                invalidTexture = SourceFile::bottomtexture[index].isEmpty();
                 _sourcefile->setValue("textures/bottom.image", SourceFile::bottomtexture[index]);
+                break;
+            case BottomView::DrawType::NONE:
+            default:
                 break;
         }
 
@@ -255,8 +411,69 @@ void ConsoleMenu::saveSourceFile() {
         _sourcefile->endGroup();
 
         _sourcefile->sync();
-        // TODO - when doing the actual export, check that all required fields are filled.
     }
+}
+
+void ConsoleMenu::checkSourceFile() {
+    _isvalid = validateSourceFile();
+    if (_state == State::DEPLOY) {
+        updateSaveButton();
+    }
+}
+
+void ConsoleMenu::updateSaveButton() {
+    QString path = ":/resources/skins/3ds/button-save.png";
+    if (_isvalid) {
+        _rightButton->setIcon(QIcon(path));
+        _rightButton->setToolTip("");
+    } else {
+        _rightButton->setIcon(QIcon(warningTexture(path)));
+        _rightButton->setToolTip(_validateMessage);
+    }
+}
+
+bool ConsoleMenu::validateSourceFile() {
+    bool foundShortTitle = false;
+    bool foundLongTitle = false;
+    bool foundPublisher = false;
+    for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
+        if (!SourceFile::shorttitle[i].isEmpty()) {
+            foundShortTitle = true;
+        }
+        if (!SourceFile::longtitle[i].isEmpty()) {
+            foundLongTitle = true;
+        }
+        if (!SourceFile::publisher[i].isEmpty()) {
+            foundPublisher = true;
+        }
+    }
+    bool foundIcon = !SourceFile::smdhIconPath.isEmpty();
+
+    bool invalidTopTexture = false;
+    bool invalidBottomTexture = false;
+    int index = 0;
+    TopView::DrawType topdrawtype = static_cast<TopView::DrawType>(SourceFile::topdraw);
+    if (topdrawtype == TopView::DrawType::TEXTURE || topdrawtype == TopView::DrawType::COLORTEXTURE) {
+        index = topdrawtype == TopView::DrawType::COLORTEXTURE ? 2 : std::min(SourceFile::topframe, 1);
+        invalidTopTexture = SourceFile::toptexture[index].isEmpty();
+    }
+
+    if (static_cast<BottomView::DrawType>(SourceFile::bottomdraw) == BottomView::DrawType::TEXTURE) {
+        index = std::min(SourceFile::bottomframe, 1);
+        invalidBottomTexture = SourceFile::bottomtexture[index].isEmpty();
+    }
+
+    _validateMessage = "<html><head/><body><p>The following properties are missing and required to deploy this theme: </p><ul>";
+
+    _validateMessage += foundShortTitle ? "" : "<li>Short Title</li>";
+    _validateMessage += foundLongTitle ? "" : "<li>Long Title</li>";
+    _validateMessage += foundPublisher ? "" : "<li>Publisher</li>";
+    _validateMessage += foundIcon ? "" : "<li>Theme Icon</li>";
+    _validateMessage += invalidTopTexture ? "<li>Top Screen Color Texture/Texture Type Image</li>" : "";
+    _validateMessage += invalidBottomTexture ? "<li>Bottom Screen Texture Type Image</li>" : "";
+    _validateMessage += "</ul></body></html>";
+
+    return (foundShortTitle && foundLongTitle && foundPublisher && foundIcon && !invalidTopTexture && !invalidBottomTexture);
 }
 
 QPixmap ConsoleMenu::disabledTexture(QString path) {
@@ -271,4 +488,41 @@ QPixmap ConsoleMenu::disabledTexture(QString path) {
     painter.end();
 
     return result;
+}
+
+QPixmap ConsoleMenu::warningTexture(QString path) {
+    QPixmap pixmap = QPixmap(path);
+    QPixmap result = QPixmap(pixmap.width() + 20, pixmap.height());
+    result.fill(Qt::transparent);
+    QPainter painter;
+
+    painter.begin(&result);
+    painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+    painter.drawPixmap(0, 0, pixmap);
+
+    QFont font = QFont("Nimbus Sans", 8, QFont::Black);
+    QPainterPath ppath;
+    ppath.addEllipse(pixmap.width() + 4, 2, 12, 12);
+
+    QPainterPath text;
+    text.addText(pixmap.width() + 8, 12, font, "!");
+
+    ppath = ppath.subtracted(text);
+
+    painter.setPen(QColor(Qt::transparent));
+    painter.setBrush(QColor(Qt::white));
+    painter.drawPath(ppath);
+    painter.end();
+
+    return result;
+}
+
+void ConsoleMenu::setSaveDialog() {
+    _filedialog->setAcceptMode(QFileDialog::AcceptSave);
+    _filedialog->setWindowTitle(tr("Save Source File..."));
+}
+
+void ConsoleMenu::setLoadDialog() {
+    _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
+    _filedialog->setWindowTitle(tr("Load Source File..."));
 }

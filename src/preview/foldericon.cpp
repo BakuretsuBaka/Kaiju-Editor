@@ -46,12 +46,12 @@ void FolderIcon::setIndex(int value) {
 }
 
 void FolderIcon::setFolderOpen(QPixmap image) {
-    _opentexture = image;
+    _opentexture = image.isNull() ? QPixmap(DEFAULT_OPEN_ICON) : image;
     update();
 }
 
 void FolderIcon::setFolderClose(QPixmap image) {
-    _closetexture = image;
+    _closetexture = image.isNull() ? QPixmap(DEFAULT_CLOSE_ICON) : image;
     update();
 }
 

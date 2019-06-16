@@ -32,6 +32,10 @@ bool ThumbnailWidget::setImage(QString path) {
     return false;
 }
 
+void ThumbnailWidget::reset() {
+    _image = QImage();
+}
+
 QImage ThumbnailWidget::image() {
     return _image;
 }

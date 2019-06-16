@@ -341,6 +341,8 @@ public slots:
      */
     void closeContentPane();
 
+    void setIconVisibility(bool visible);
+
 private:
     // yeah we are friends. this is important to keep openContentPane and
     // closeContentPane private

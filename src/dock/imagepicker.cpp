@@ -110,6 +110,13 @@ if (!path.isEmpty()) {
     }
 }
 
+void ImagePicker::reset() {
+    _thumbnail->reset();
+    _filepath = "";
+    _fileinput->setText("");
+    update();
+}
+
 QString ImagePicker::filepath() {
     return _filepath;
 }

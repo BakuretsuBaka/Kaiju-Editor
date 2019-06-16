@@ -46,6 +46,117 @@ TextureWidget::~TextureWidget() {
     _bottomswatches.clear();
 }
 
+void TextureWidget::load() {
+    // Prevent signals from overwriting what we intend to load
+    int topdraw = SourceFile::topdraw;
+    int bottomdraw = SourceFile::bottomdraw;
+    int topframe = SourceFile::topframe;
+    int bottomframe = SourceFile::bottomframe;
+    QString topextpath = SourceFile::topexttexture;
+    QString toppath = SourceFile::toptexture[getTopFrameType()];
+    QString bottompath = SourceFile::bottomtexture[getBottomFrameType()];
+
+    _topscreenbg->swatch()->setColor(qvariant_cast<QColor>(SourceFile::topcolors["color"]));
+    _gradientslider->setValue(SourceFile::topcolors["gradientalpha"].toFloat());
+    _opacityslider->setValue(SourceFile::topcolors["alpha"].toFloat());
+    _altopacityslider->setValue(SourceFile::topcolors["alphaext"].toFloat());
+    _gradientcolorslider->setValue(SourceFile::topcolors["gradientbrightness"].toFloat());
+
+    for (auto swatch : _bottomswatches["outer"].keys()) {
+        _bottomswatches["outer"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::bottomoutercolors[swatch]));
+    }
+    for (auto swatch : _bottomswatches["inner"].keys()) {
+        _bottomswatches["inner"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::bottominnercolors[swatch]));
+    }
+
+    _toptexture->setImage(toppath);
+    _toptextureext->setImage(topextpath);
+    _bottomtexture->setImage(bottompath);
+
+    _topdrawtype->setCurrentIndex(topdraw);
+    _topframetype->setCurrentIndex(topframe);
+    _bottomdrawtype->setCurrentIndex(bottomdraw);
+    _bottomframetype->setCurrentIndex(bottomframe);
+
+    QFileInfo fileInfo(SourceFile::foldericons[0]);
+    if (!fileInfo.isDir() && fileInfo.exists()) {
+        _folderclose->setImage(SourceFile::foldericons[0]);
+    } else {
+        _folderclose->reset();
+    }
+    fileInfo = QFileInfo(SourceFile::foldericons[1]);
+    if (!fileInfo.isDir() && fileInfo.exists()) {
+        _folderopen->setImage(SourceFile::foldericons[1]);
+    } else {
+        _folderopen->reset();
+    }
+    fileInfo = QFileInfo(SourceFile::fileicons[0]);
+    if (!fileInfo.isDir() && fileInfo.exists()) {
+        _filelarge->setImage(SourceFile::fileicons[0]);
+    } else {
+        _filelarge->reset();
+    }
+    fileInfo = QFileInfo(SourceFile::fileicons[1]);
+    if (!fileInfo.isDir() && fileInfo.exists()) {
+        _filesmall->setImage(SourceFile::fileicons[1]);
+    } else {
+        _filesmall->reset();
+    }
+
+    // setCurrentIndex doesn't emit anything if it's not different from before...
+    emit topDrawTypeChanged(SourceFile::toptexture[getTopFrameType()]);
+    emit bottomDrawTypeChanged(SourceFile::bottomtexture[getBottomFrameType()]);
+
+    emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(_folderopen->filepath()));
+    emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(_folderclose->filepath()));
+
+    emit fileImageChanged(GridIcon::Size::LARGE, QPixmap(_filelarge->filepath()));
+    emit fileImageChanged(GridIcon::Size::SMALL, QPixmap(_filesmall->filepath()));
+
+    emit setFolderVisibility(true);
+    emit setFileVisibility(true);
+}
+
+void TextureWidget::reset() {
+    _toptexture->reset();
+    _toptextureext->reset();
+    _bottomtexture->reset();
+    _topdrawtype->setCurrentIndex(0);
+    _topframetype->setCurrentIndex(0);
+    _bottomdrawtype->setCurrentIndex(0);
+    _bottomframetype->setCurrentIndex(0);
+
+    _folderopen->reset();
+    _folderclose->reset();
+    _filelarge->reset();
+    _filesmall->reset();
+
+    _topscreenbg->swatch()->setColor(QColor(Qt::transparent));
+    _gradientslider->setValue(0);
+    _opacityslider->setValue(1.0);
+    _altopacityslider->setValue(1.0);
+    _gradientcolorslider->setValue(1.0);
+
+    for (auto swatch : _bottomswatches["outer"].keys()) {
+        _bottomswatches["outer"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+    for (auto swatch : _bottomswatches["inner"].keys()) {
+        _bottomswatches["inner"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    emit topDrawTypeChanged("");
+    emit bottomDrawTypeChanged("");
+
+    emit folderImageChanged(FolderIcon::State::OPEN, QPixmap());
+    emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap());
+
+    emit fileImageChanged(GridIcon::Size::LARGE, QPixmap());
+    emit fileImageChanged(GridIcon::Size::SMALL, QPixmap());
+
+    emit setFolderVisibility(true);
+    emit setFileVisibility(true);
+}
+
 void TextureWidget::setTopEmptyData() {
     SourceFile::topdraw = _topdrawtype->currentIndex();
 }
@@ -567,6 +678,7 @@ void TextureWidget::addFolderTextures() {
     connect(_folderopen, &ImagePicker::stateChanged, this, &TextureWidget::onFolderOpenTextureChanged);
     connect(_folderclose, &ImagePicker::stateChanged, this, &TextureWidget::onFolderCloseTextureChanged);
     connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &TextureWidget::folderVisibilityChanged);
+    connect(this, &TextureWidget::setFolderVisibility, _accordion->getContentPane(index), &ContentPane::setIconVisibility);
 }
 
 void TextureWidget::addFileTextures() {
@@ -591,4 +703,5 @@ void TextureWidget::addFileTextures() {
     connect(_filelarge, &ImagePicker::stateChanged, this, &TextureWidget::onFileLargeTextureChanged);
     connect(_filesmall, &ImagePicker::stateChanged, this, &TextureWidget::onFileSmallTextureChanged);
     connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &TextureWidget::fileVisibilityChanged);
+    connect(this, &TextureWidget::setFileVisibility, _accordion->getContentPane(index), &ContentPane::setIconVisibility);
 }

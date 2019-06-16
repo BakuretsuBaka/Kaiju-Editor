@@ -4,7 +4,6 @@
 #include <QLineEdit>
 #include <QTextEdit>
 #include <QStringListModel>
-#include <QDoubleSpinBox>
 
 #include "smdhwidget.h"
 #include "../sourcefile.h"
@@ -34,15 +33,6 @@ const QStringList SMDHWidget::RATINGS = QList<QString>() << "CERO (Japan)"
         << "CGSRR (Taiwan)";
 
 SMDHWidget::SMDHWidget(QWidget * parent) : AccordionWidget(parent) {
-    for (int i = 0; i < RATINGS.size(); i++) {
-        QMap<QString, QVariant> rating;
-        rating["age"] = 0;
-        rating["active"] = false;
-        rating["pending"] = false;
-        rating["noage"] = false;
-        SourceFile::ratings[i] = rating;
-    }
-
     _shorttitleLocale = 0;
     _longtitleLocale = 0;
     _publisherLocale = 0;
@@ -58,8 +48,77 @@ SMDHWidget::~SMDHWidget() {
     delete _pending;
     delete _noage;
     delete _iconpicker;
+    delete _regionfree;
     delete _region;
+    delete _matchmaker;
+    delete _matchmakerbit;
     delete _flagslayout;
+    delete _eulaversion;
+    delete _optimalbannerframe;
+    delete _streetpass;
+}
+
+void SMDHWidget::loadFields() {
+    _iconpicker->setImage(SourceFile::smdhIconPath);
+    _shorttitle->setText(SourceFile::shorttitle[_shorttitleLocale]);
+    _longtitle->setText(SourceFile::longtitle[_longtitleLocale]);
+    _publisher->setText(SourceFile::publisher[_publisherLocale]);
+
+    disconnectRatings();
+    QMap<QString, QVariant> rating = SourceFile::ratings[_ratingsRegion];
+    _agelimit->setValue(rating["age"].toFloat() / 15.0);
+    _active->setChecked(rating["active"].toBool());
+    _pending->setChecked(rating["pending"].toBool());
+    _noage->setChecked(rating["noage"].toBool());
+
+    _regionfree->setChecked(SourceFile::isRegionFree);
+    if (SourceFile::isRegionFree) {
+        _region->setEnabled(false);
+    } else {
+        _region->setEnabled(true);
+        _region->clearSelection();
+        for(int i = 0; i < SourceFile::REGION.size(); i++) {
+            if (SourceFile::regions.contains(SourceFile::REGION[i])) {
+                _region->selectionModel()->select(_region->model()->index(i, 0), QItemSelectionModel::Select);
+            }
+        }
+    }
+    connectRatings();
+
+    for (int i = 0; i < _flagslayout->count(); i++) {
+        dynamic_cast<QCheckBox*>(_flagslayout->itemAt(i)->widget())->setChecked(SourceFile::flags.contains(SourceFile::FLAGS[i]));
+    }
+
+    _matchmaker->setText(SourceFile::matchmakerid);
+    _matchmakerbit->setText(SourceFile::matchmakerbitid);
+
+    _eulaversion->setText(SourceFile::eulaversion);
+    _optimalbannerframe->setValue(SourceFile::optimalbannerframe);
+    _streetpass->setText(SourceFile::streetpassid);
+}
+
+void SMDHWidget::resetFields() {
+    _iconpicker->reset();
+    _shorttitle->setText("");
+    _longtitle->setText("");
+    _publisher->setText("");
+    disconnectRatings();
+    _agelimit->setValue(0);
+    _active->setChecked(false);
+    _pending->setChecked(false);
+    _noage->setChecked(false);
+    connectRatings();
+    _region->clearSelection();
+    _region->setEnabled(true);
+    _regionfree->setChecked(false);
+    _matchmaker->setText("");
+    _matchmakerbit->setText("");
+    for (int i = 0; i < _flagslayout->count(); i++) {
+        dynamic_cast<QCheckBox*>(_flagslayout->itemAt(i)->widget())->setChecked(false);
+    }
+    _eulaversion->setText("");
+    _optimalbannerframe->setValue(0);
+    _streetpass->setText("");
 }
 
 void SMDHWidget::shorttitleLocaleChanged(int index) {
@@ -70,6 +129,7 @@ void SMDHWidget::shorttitleLocaleChanged(int index) {
 
 void SMDHWidget::shorttitleChanged(const QString &text) {
     SourceFile::shorttitle[_shorttitleLocale] = text;
+    emit smdhRequiredFieldsChanged();
 }
 
 void SMDHWidget::longtitleLocaleChanged(int index) {
@@ -81,6 +141,7 @@ void SMDHWidget::longtitleLocaleChanged(int index) {
 
 void SMDHWidget::longtitleChanged(const QString &text) {
     SourceFile::longtitle[_longtitleLocale] = text;
+    emit smdhRequiredFieldsChanged();
 }
 
 void SMDHWidget::publisherLocaleChanged(int index) {
@@ -92,19 +153,21 @@ void SMDHWidget::publisherLocaleChanged(int index) {
 
 void SMDHWidget::publisherChanged(const QString &text) {
     SourceFile::publisher[_publisherLocale] = text;
+    emit smdhRequiredFieldsChanged();
 }
 
 void SMDHWidget::iconChanged(bool) {
     SourceFile::smdhIconPath = _iconpicker->filepath();
+    emit smdhRequiredFieldsChanged();
 }
 
 void SMDHWidget::ratingsRegionChanged(int region) {
-    SourceFile::ratings[_ratingsRegion]["age"] = _agelimit->value();
+    SourceFile::ratings[_ratingsRegion]["age"] = _agelimit->value() * 15.0;
     SourceFile::ratings[_ratingsRegion]["active"] = _active->isChecked();
     SourceFile::ratings[_ratingsRegion]["pending"] = _pending->isChecked();
     SourceFile::ratings[_ratingsRegion]["noage"] = _noage->isChecked();
     disconnectRatings();
-    _agelimit->setValue(SourceFile::ratings[region]["age"].toFloat());
+    _agelimit->setValue(SourceFile::ratings[region]["age"].toFloat() / 15.0);
     _active->setChecked(SourceFile::ratings[region]["active"].toBool());
     _pending->setChecked(SourceFile::ratings[region]["pending"].toBool());
     _noage->setChecked(SourceFile::ratings[region]["noage"].toBool());
@@ -265,15 +328,15 @@ void SMDHWidget::addOptionalFields() {
 
     QLabel *matchmakerLabel = new QLabel("Match Maker ID");
 
-    QLineEdit *matchmaker = new QLineEdit();
+    _matchmaker = new QLineEdit();
 
     QLabel *matchmakerbitLabel = new QLabel("Match Maker BIT ID");
 
-    QLineEdit *matchmakerbit = new QLineEdit();
+    _matchmakerbit = new QLineEdit();
 
     QLabel *regionLabel = new QLabel("Region");
     regionLabel->setFont(font);
-    QCheckBox *regionfree = new QCheckBox("Region Free");
+    _regionfree = new QCheckBox("Region Free");
     _region = new QListView();
     _region->setModel(new QStringListModel(QStringList()
             << "Japan"
@@ -288,9 +351,9 @@ void SMDHWidget::addOptionalFields() {
     _region->setAlternatingRowColors(true);
 
     QLabel *eulaversionLabel = new QLabel("EULA Version");
-    QLineEdit *eulaversion = new QLineEdit();
+    _eulaversion = new QLineEdit();
     QRegExp regex("^(\\d+\\.)?(\\d+\\.)?(\\*|\\d+)$");
-    eulaversion->setValidator(new QRegExpValidator(regex));
+    _eulaversion->setValidator(new QRegExpValidator(regex));
     
     _flagslayout = new QGridLayout();
     _flagslayout->setContentsMargins(0, 0, 0, 0);
@@ -324,41 +387,40 @@ void SMDHWidget::addOptionalFields() {
 
     QLabel *bnrLabel = new QLabel("Optimal Animation Default Frame (for BNR)");
     bnrLabel->setFont(font);
-    QDoubleSpinBox *bnr = new QDoubleSpinBox();
-    bnr->setMaximum(0xffffffff);
+    _optimalbannerframe = new QDoubleSpinBox();
+    _optimalbannerframe->setMaximum(0xffffffff);
 
     QLabel *streetpassLabel = new QLabel("CEC (StreetPass) ID");
-    QLineEdit *streetpass = new QLineEdit();
+    _streetpass = new QLineEdit();
 
     optional->layout()->addWidget(ratingsLabel);
     optional->layout()->addWidget(ratingregion);
     optional->layout()->addWidget(_agelimit);
     dynamic_cast<QVBoxLayout*>(optional->layout())->addLayout(ratingslayout);
     optional->layout()->addWidget(regionLabel);
-    optional->layout()->addWidget(regionfree);
+    optional->layout()->addWidget(_regionfree);
     optional->layout()->addWidget(_region);
     dynamic_cast<QVBoxLayout*>(optional->layout())->addSpacerItem(new QSpacerItem(0, 15));
     optional->layout()->addWidget(matchmakerLabel);
-    optional->layout()->addWidget(matchmaker);
+    optional->layout()->addWidget(_matchmaker);
     optional->layout()->addWidget(matchmakerbitLabel);
-    optional->layout()->addWidget(matchmakerbit);
+    optional->layout()->addWidget(_matchmakerbit);
     dynamic_cast<QVBoxLayout*>(optional->layout())->addSpacerItem(new QSpacerItem(0, 15));
     optional->layout()->addWidget(flagsLabel);
     dynamic_cast<QVBoxLayout*>(optional->layout())->addLayout(_flagslayout);
-    optional->layout()->addWidget(eulaversion);
     optional->layout()->addWidget(eulaversionLabel);
-    optional->layout()->addWidget(eulaversion);
+    optional->layout()->addWidget(_eulaversion);
     dynamic_cast<QVBoxLayout*>(optional->layout())->addSpacerItem(new QSpacerItem(0, 15));
     optional->layout()->addWidget(bnrLabel);
-    optional->layout()->addWidget(bnr);
+    optional->layout()->addWidget(_optimalbannerframe);
     dynamic_cast<QVBoxLayout*>(optional->layout())->addSpacerItem(new QSpacerItem(0, 15));
     optional->layout()->addWidget(streetpassLabel);
-    optional->layout()->addWidget(streetpass);
+    optional->layout()->addWidget(_streetpass);
     _accordion->getContentPane(index)->setMaximumHeight(optional->sizeHint().height());
 
     connect(ratingregion, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SMDHWidget::ratingsRegionChanged);
     connectRatings();
-    connect(regionfree, &QCheckBox::stateChanged, this, &SMDHWidget::regionFreeChanged);
+    connect(_regionfree, &QCheckBox::stateChanged, this, &SMDHWidget::regionFreeChanged);
     connect(_region, &QAbstractItemView::clicked, this, &SMDHWidget::regionChanged);
     connect(visible, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
     connect(allow3d, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
@@ -370,11 +432,11 @@ void SMDHWidget::addOptionalFields() {
     connect(recordusage, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
     connect(nosavebackups, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
     connect(new3ds, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
-    connect(bnr, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &SMDHWidget::optimalBannerFrameChanged);
-    connect(matchmaker, &QLineEdit::textEdited, this, &SMDHWidget::matchMakerIdChanged);
-    connect(matchmakerbit, &QLineEdit::textEdited, this, &SMDHWidget::matchMakerBitIdChanged);
-    connect(eulaversion, &QLineEdit::textEdited, this, &SMDHWidget::eulaVersionChanged);
-    connect(streetpass, &QLineEdit::textEdited, this, &SMDHWidget::streetpassChanged);
+    connect(_optimalbannerframe, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &SMDHWidget::optimalBannerFrameChanged);
+    connect(_matchmaker, &QLineEdit::textEdited, this, &SMDHWidget::matchMakerIdChanged);
+    connect(_matchmakerbit, &QLineEdit::textEdited, this, &SMDHWidget::matchMakerBitIdChanged);
+    connect(_eulaversion, &QLineEdit::textEdited, this, &SMDHWidget::eulaVersionChanged);
+    connect(_streetpass, &QLineEdit::textEdited, this, &SMDHWidget::streetpassChanged);
 }
 
 void SMDHWidget::connectRatings() {

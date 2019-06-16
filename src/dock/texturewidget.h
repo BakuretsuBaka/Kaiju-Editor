@@ -30,12 +30,19 @@ class TextureWidget : public AccordionWidget {
         ColorDialog *topColorDialog();
         ColorDialog *bottomColorDialog(QString layer, QString name);
 
+    public slots:
+        void reset();
+        void load();
+
     signals:
         void topDrawTypeChanged(QString path);
         void topColorChanged(QColor color);
         void bottomDrawTypeChanged(QString path);
         void folderImageChanged(FolderIcon::State state, QPixmap image);
         void fileImageChanged(GridIcon::Size, QPixmap image);
+
+        void setFolderVisibility(bool visible);
+        void setFileVisibility(bool visible);
 
     protected:
         void addTopScreenTextures();

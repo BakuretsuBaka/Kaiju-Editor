@@ -22,6 +22,8 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *colorsButton();
         ConsoleButton *texturesButton();
 
+        ConsoleMenu *consoleMenu();
+
         TopView *topview();
         BottomView *bottomview();
         BottomWidget *bottomwidget();

@@ -10,6 +10,7 @@ class ThumbnailWidget : public QAbstractButton {
         void setDimensions(QSize size);
         bool setImage(QString path);
         QImage image();
+        void reset();
 
     protected:
         void paintEvent(QPaintEvent *event);
