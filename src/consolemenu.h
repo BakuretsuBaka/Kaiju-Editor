@@ -35,6 +35,8 @@ class ConsoleMenu : public QWidget {
         bool validateSourceFile();
         void setSaveDialog();
         void setLoadDialog();
+        void showLoadDialog();
+        void resetSourceFile();
 
     protected slots:
         void onLeftButtonClicked();

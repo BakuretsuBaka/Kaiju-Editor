@@ -115,6 +115,8 @@ void TextureWidget::load() {
 
     emit setFolderVisibility(true);
     emit setFileVisibility(true);
+
+    SourceFile::recentlyModified = false;
 }
 
 void TextureWidget::reset() {
@@ -155,6 +157,8 @@ void TextureWidget::reset() {
 
     emit setFolderVisibility(true);
     emit setFileVisibility(true);
+
+    SourceFile::recentlyModified = false;
 }
 
 void TextureWidget::setTopEmptyData() {
@@ -211,6 +215,7 @@ void TextureWidget::onTopDrawTypeChanged(const QString &selection) {
         _topframegroup->hide();
         setTopEmptyData();
     }
+    SourceFile::recentlyModified = true;
     emit topDrawTypeChanged(path);
 }
 
@@ -221,10 +226,12 @@ void TextureWidget::onTopColorChanged(bool) {
     } else {
         emit topDrawTypeChanged(setTopColorTextureData());
     }
+    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onBottomColorChanged(bool) {
     setBottomColorData();
+    SourceFile::recentlyModified = true;
     emit bottomDrawTypeChanged("");
 }
 
@@ -235,11 +242,13 @@ void TextureWidget::onTopValuesChanged(int) {
     } else {
         emit topDrawTypeChanged(setTopColorTextureData());
     }
+    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onTopFrameTypeChanged(const QString &) {
     setTopTextureDimensions();
     emit topDrawTypeChanged(setTopTextureData());
+    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::setBottomEmptyData() {
@@ -281,12 +290,14 @@ void TextureWidget::onBottomDrawTypeChanged(const QString &selection) {
         _bottomframegroup->hide();
         setBottomEmptyData();
     }
+    SourceFile::recentlyModified = true;
     emit bottomDrawTypeChanged(path);
 }
 
 void TextureWidget::onBottomFrameTypeChanged(const QString &) {
     setBottomTextureDimensions();
     emit bottomDrawTypeChanged(setBottomTextureData());
+    SourceFile::recentlyModified = true;
 }
 
 int TextureWidget::getTopFrameType() {
@@ -348,15 +359,18 @@ void TextureWidget::onTopTextureChanged(bool) {
     } else {
         emit topDrawTypeChanged(setTopColorTextureData());
     }
+    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onTopTextureExtChanged(bool) {
     emit topDrawTypeChanged(setTopColorTextureData());
+    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onBottomTextureChanged(bool) {
     SourceFile::bottomtexture[getBottomFrameType()] = _bottomtexture->filepath();
     emit bottomDrawTypeChanged(setBottomTextureData());
+    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onFolderOpenTextureChanged(bool value) {
@@ -364,6 +378,7 @@ void TextureWidget::onFolderOpenTextureChanged(bool value) {
         QString path = _folderopen->filepath().isEmpty() ? FolderIcon::DEFAULT_OPEN_ICON : _folderopen->filepath();
         SourceFile::foldericons[1] = path;
         emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(path));
+        SourceFile::recentlyModified = true;
     }
 }
 
@@ -372,6 +387,7 @@ void TextureWidget::onFolderCloseTextureChanged(bool value) {
         QString path = _folderclose->filepath().isEmpty() ? FolderIcon::DEFAULT_CLOSE_ICON : _folderclose->filepath();
         SourceFile::foldericons[0] = path;
         emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(path));
+        SourceFile::recentlyModified = true;
     }
 }
 
@@ -384,6 +400,7 @@ void TextureWidget::folderVisibilityChanged(bool value) {
         SourceFile::foldericons = QList<QString>() << "" << "";
         emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(FolderIcon::DEFAULT_OPEN_ICON));
         emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(FolderIcon::DEFAULT_CLOSE_ICON));
+        SourceFile::recentlyModified = true;
     }
 }
 
@@ -392,6 +409,7 @@ void TextureWidget::onFileLargeTextureChanged(bool value) {
         QString path = _filelarge->filepath();
         SourceFile::fileicons[0] = path;
         emit fileImageChanged(GridIcon::Size::LARGE, QPixmap(path));
+        SourceFile::recentlyModified = true;
     }
 }
 
@@ -400,6 +418,7 @@ void TextureWidget::onFileSmallTextureChanged(bool value) {
         QString path = _filesmall->filepath();
         SourceFile::fileicons[1] = path;
         emit fileImageChanged(GridIcon::Size::SMALL, QPixmap(path));
+        SourceFile::recentlyModified = true;
     }
 }
 
@@ -412,6 +431,7 @@ void TextureWidget::fileVisibilityChanged(bool value) {
         SourceFile::fileicons = QList<QString>() << "" << "";
         emit fileImageChanged(GridIcon::Size::LARGE, QPixmap());
         emit fileImageChanged(GridIcon::Size::SMALL, QPixmap());
+        SourceFile::recentlyModified = true;
     }
 }
 

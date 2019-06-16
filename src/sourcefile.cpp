@@ -68,6 +68,8 @@ namespace SourceFile {
         << "pagescroll"
         << "bouncescroll";
 
+    bool recentlyModified = false;
+
     QString shorttitle[13] = {""};
     QString longtitle[13] = {""};
     QString publisher[13] = {""};

@@ -13,6 +13,8 @@ namespace SourceFile {
     extern const QStringList BOTTOMDRAW;
     extern const QStringList BOTTOMFRAME;
 
+    extern bool recentlyModified;
+
     extern QString shorttitle[13];
     extern QString longtitle[13];
     extern QString publisher[13];

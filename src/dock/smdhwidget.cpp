@@ -59,7 +59,12 @@ SMDHWidget::~SMDHWidget() {
 }
 
 void SMDHWidget::loadFields() {
-    _iconpicker->setImage(SourceFile::smdhIconPath);
+    QFileInfo fileInfo(SourceFile::smdhIconPath);
+    if (!fileInfo.isDir() && fileInfo.exists()) {
+        _iconpicker->setImage(SourceFile::smdhIconPath);
+    } else {
+        _iconpicker->reset();
+    }
     _shorttitle->setText(SourceFile::shorttitle[_shorttitleLocale]);
     _longtitle->setText(SourceFile::longtitle[_longtitleLocale]);
     _publisher->setText(SourceFile::publisher[_publisherLocale]);
@@ -130,6 +135,7 @@ void SMDHWidget::shorttitleLocaleChanged(int index) {
 void SMDHWidget::shorttitleChanged(const QString &text) {
     SourceFile::shorttitle[_shorttitleLocale] = text;
     emit smdhRequiredFieldsChanged();
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::longtitleLocaleChanged(int index) {
@@ -142,6 +148,7 @@ void SMDHWidget::longtitleLocaleChanged(int index) {
 void SMDHWidget::longtitleChanged(const QString &text) {
     SourceFile::longtitle[_longtitleLocale] = text;
     emit smdhRequiredFieldsChanged();
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::publisherLocaleChanged(int index) {
@@ -154,11 +161,13 @@ void SMDHWidget::publisherLocaleChanged(int index) {
 void SMDHWidget::publisherChanged(const QString &text) {
     SourceFile::publisher[_publisherLocale] = text;
     emit smdhRequiredFieldsChanged();
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::iconChanged(bool) {
     SourceFile::smdhIconPath = _iconpicker->filepath();
     emit smdhRequiredFieldsChanged();
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::ratingsRegionChanged(int region) {
@@ -177,23 +186,28 @@ void SMDHWidget::ratingsRegionChanged(int region) {
 
 void SMDHWidget::onAgeLimitChanged(int value) {
     SourceFile::ratings[_ratingsRegion]["age"] = value;
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::onActiveChanged(int) {
     SourceFile::ratings[_ratingsRegion]["active"] = _active->isChecked();
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::onPendingChanged(int) {
     SourceFile::ratings[_ratingsRegion]["pending"] = _pending->isChecked();
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::onNoAgeChanged(int) {
     SourceFile::ratings[_ratingsRegion]["noage"] = _noage->isChecked();
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::regionFreeChanged(bool state) {
     _region->setEnabled(!state);
     SourceFile::isRegionFree = state;
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::regionChanged(const QModelIndex &) {
@@ -203,6 +217,7 @@ void SMDHWidget::regionChanged(const QModelIndex &) {
         QModelIndex select = selection[i];
         SourceFile::regions << SourceFile::REGION[select.row()];
     }
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::flagsChanged(bool state) {
@@ -214,26 +229,32 @@ void SMDHWidget::flagsChanged(bool state) {
         int sourceindex = SourceFile::flags.indexOf(SourceFile::FLAGS[index]);
         SourceFile::flags.removeAt(sourceindex);
     }
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::optimalBannerFrameChanged(double value) {
     SourceFile::optimalbannerframe = float(value);
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::matchMakerIdChanged(const QString &text) {
     SourceFile::matchmakerid = text;
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::matchMakerBitIdChanged(const QString &text) {
     SourceFile::matchmakerbitid = text;
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::eulaVersionChanged(const QString &text) {
     SourceFile::eulaversion = text;
+    SourceFile::recentlyModified = true;
 }
 
 void SMDHWidget::streetpassChanged(const QString &text) {
     SourceFile::streetpassid = text;
+    SourceFile::recentlyModified = true;
 }
 
 QVBoxLayout *SMDHWidget::createTextField(QString title, bool isMultiline) {

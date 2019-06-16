@@ -65,10 +65,20 @@ ConsoleMenu::~ConsoleMenu() {
 void ConsoleMenu::onLeftButtonClicked() {
     switch(_state) {
         case State::SOURCE:
-            SourceFile::reset();
-            emit resetSource();
-            _filepath = "";
-            checkSourceFile();
+            if (SourceFile::recentlyModified) {
+                QMessageBox::StandardButton reply;
+                reply = QMessageBox::question(this, tr("Theme has unsaved changes"),
+                        tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?"),
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+                if(reply == QMessageBox::Save) {
+                    saveSourceFile();
+                }
+                if (reply == QMessageBox::Save || reply == QMessageBox::Discard) {
+                    resetSourceFile();
+                }
+            } else {
+                resetSourceFile();
+            }
             break;
         case State::SOURCEMORE:
             saveSourceFile();
@@ -107,11 +117,19 @@ void ConsoleMenu::onMiddleButtonClicked() {
 void ConsoleMenu::onRightButtonClicked() {
     switch(_state) {
         case State::SOURCE:
-            setLoadDialog();
-            if (_filedialog->exec()) {
-                _filepath = _filedialog->selectedFiles().first();
-                loadSourceFile();
-                emit sourceLoaded();
+            if (SourceFile::recentlyModified) {
+                QMessageBox::StandardButton reply;
+                reply = QMessageBox::question(this, tr("Theme has unsaved changes"),
+                        tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?"),
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+                if(reply == QMessageBox::Save) {
+                        saveSourceFile();
+                }
+                if (reply == QMessageBox::Discard || reply == QMessageBox::Save) {
+                        showLoadDialog();
+                }
+            } else {
+                showLoadDialog();
             }
             break;
         case State::SOURCEMORE:
@@ -135,6 +153,22 @@ void ConsoleMenu::onRightButtonClicked() {
             }
             break;
     }
+}
+
+void ConsoleMenu::showLoadDialog() {
+    setLoadDialog();
+    if (_filedialog->exec()) {
+        _filepath = _filedialog->selectedFiles().first();
+        loadSourceFile();
+        emit sourceLoaded();
+    }
+}
+
+void ConsoleMenu::resetSourceFile() {
+    SourceFile::reset();
+    emit resetSource();
+    _filepath = "";
+    checkSourceFile();
 }
 
 void ConsoleMenu::loadSourceFile() {
@@ -411,6 +445,7 @@ void ConsoleMenu::saveSourceFile() {
         _sourcefile->endGroup();
 
         _sourcefile->sync();
+        SourceFile::recentlyModified = false;
     }
 }
 
