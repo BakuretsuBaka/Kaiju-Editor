@@ -19,6 +19,8 @@ class ConsoleMenu : public QWidget {
             DEPLOY
         };
 
+        void saveSourceFile();
+
     public slots:
         void checkSourceFile();
 
@@ -30,7 +32,6 @@ class ConsoleMenu : public QWidget {
         void updateSaveButton();
         QPixmap disabledTexture(QString path);
         QPixmap warningTexture(QString path);
-        void saveSourceFile();
         void loadSourceFile();
         bool validateSourceFile();
         void setSaveDialog();

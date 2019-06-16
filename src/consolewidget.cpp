@@ -3,6 +3,8 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QDebug>
+#include <QMessageBox>
+#include <QApplication>
 
 #include "consolewidget.h"
 #include "preview/preview.h"
@@ -31,6 +33,12 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _texturesbutton->setGeometry(609, 523, _texturesbutton->width(), _texturesbutton->height());
     _texturesbutton->setIcon(":/resources/skins/icons/textures.png");
 
+    ConsoleButton *powerbutton = new ConsoleButton(this);
+    powerbutton->setBase(":/resources/skins/3ds/powerbutton.png", ":/resources/skins/3ds/powerbutton-down.png");
+    powerbutton->setGeometry(571, 675, powerbutton->width(), powerbutton->height());
+    powerbutton->setIcon(":/resources/skins/icons/power.png");
+    powerbutton->setCheckable(false);
+
     _consolemenu = new ConsoleMenu(this);
 
     _consolemenu->setGeometry(176, 697, 371, 20);
@@ -55,6 +63,8 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     connect(_bottomwidget->gridwidget(), &GridWidget::scrollPositionChanged, _bottomview, &BottomView::onScrollPositionChange);
     connect(_bottomwidget->gridwidget(), &GridWidget::pageScroll, _bottomview, &BottomView::onPageScroll);
     connect(_bottomwidget->gridwidget(), &GridWidget::zoomLevelChanged, _bottomview, &BottomView::onZoomLevelChanged);
+
+    connect(powerbutton, &QAbstractButton::clicked, this, &ConsoleWidget::onPowerButton);
 
     _bottomwidget->gridwidget()->setScreenIndex(0);
 
@@ -195,4 +205,21 @@ ConsoleButton *ConsoleWidget::texturesButton() {
 void ConsoleWidget::paintEvent(QPaintEvent *) {
     QPainter p(this);
     p.drawPixmap(0, 0, width(), height(), _pixmap);
+}
+
+void ConsoleWidget::onPowerButton() {
+    if (SourceFile::recentlyModified) {
+        QMessageBox::StandardButton reply;
+        reply = QMessageBox::question(this, tr("Theme has unsaved changes"),
+                tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?"),
+                QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+        if(reply == QMessageBox::Save) {
+            _consolemenu->saveSourceFile();
+        }
+        if (reply == QMessageBox::Save || reply == QMessageBox::Discard) {
+            QApplication::quit();
+        }
+    } else {
+        QApplication::quit();
+    }
 }

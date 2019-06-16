@@ -35,6 +35,9 @@ class ConsoleWidget : public QFrame {
     protected:
         void paintEvent(QPaintEvent *event);
 
+    protected slots:
+        void onPowerButton();
+
     private:
         QWidget *_widget;
         TopView *_topview;

@@ -9,10 +9,13 @@
     <file>resources/skins/3ds/button-load.png</file>
     <file>resources/skins/3ds/button-save.png</file>
     <file>resources/skins/3ds/button-saveas.png</file>
+    <file>resources/skins/3ds/powerbutton.png</file>
+    <file>resources/skins/3ds/powerbutton-down.png</file>
 
     <file>resources/skins/icons/colors.png</file>
     <file>resources/skins/icons/textures.png</file>
     <file>resources/skins/icons/smdh.png</file>
+    <file>resources/skins/icons/power.png</file>
 
     <file>resources/shaders/tileFragmentShader.fsh</file>
     <file>resources/shaders/textureFragmentShader.fsh</file>

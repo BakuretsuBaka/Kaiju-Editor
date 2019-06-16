@@ -11,6 +11,7 @@ class ConsoleButton : public QAbstractButton {
         explicit ConsoleButton(QWidget *parent = 0);
 
         void setIcon(QString path);
+        void setBase(QString base, QString down);
 
     public slots:
         void updateChecked(bool isVisible);

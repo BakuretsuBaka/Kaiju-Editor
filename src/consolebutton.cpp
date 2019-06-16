@@ -15,6 +15,13 @@ ConsoleButton::ConsoleButton(QWidget * parent) : QAbstractButton(parent) {
     setCursor(Qt::PointingHandCursor);
 }
 
+void ConsoleButton::setBase(QString base, QString down) {
+    _normal.load(base);
+    _pressed.load(down);
+    resize(_normal.size());
+    setFixedSize(_normal.size());
+}
+
 void ConsoleButton::setIcon(QString path) {
     _icon.load(path);
 
@@ -55,7 +62,7 @@ void ConsoleButton::updateChecked(bool isVisible) {
 void ConsoleButton::paintEvent(QPaintEvent *) {
     QPainter p(this);
 
-    QImage icon = isChecked() ? _iconon : _iconoff;
+    QImage icon = isChecked() || !isCheckable() ? _iconon : _iconoff;
 
     float posy = 0;
 
