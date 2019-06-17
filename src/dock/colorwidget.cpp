@@ -89,11 +89,7 @@ void ColorWidget::addFileColors() {
     _accordion->getContentPane(index)->setMaximumHeight(file->sizeHint().height());
 }
 
-void ColorWidget::addArrowButtonColors() {
-    QFont font = QFont("Nimbus Sans", 11);
-    QLabel *button = new QLabel("Button");
-    button->setFont(font);
-
+void ColorWidget::addArrowButtonBaseColors() {
     SwatchWidget *dark = new SwatchWidget();
     dark->setTitle("Dark");
     dark->setAccordionWidget(this);
@@ -107,10 +103,17 @@ void ColorWidget::addArrowButtonColors() {
     shadow->setTitle("Shadow");
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
-
-    QLabel *arrow = new QLabel("Arrow");
-    arrow->setFont(font);
     
+    int index = createGroup(_accordion, "Arrow Buttons (Base)", "Background colors for the arrow buttons in the bottom screen.", true);
+    QFrame *arrowbutton = getContent(_accordion, index);
+    arrowbutton->layout()->addWidget(dark);
+    arrowbutton->layout()->addWidget(main);
+    arrowbutton->layout()->addWidget(light);
+    arrowbutton->layout()->addWidget(shadow);
+    _accordion->getContentPane(index)->setMaximumHeight(arrowbutton->sizeHint().height());
+}
+
+void ColorWidget::addArrowButtonArrowColors() {
     SwatchWidget *border = new SwatchWidget();
     border->setTitle("Border");
     border->setAccordionWidget(this);
@@ -121,112 +124,108 @@ void ColorWidget::addArrowButtonColors() {
     pressed->setTitle("Pressed");
     pressed->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Arrow Buttons", "Colors for the arrow buttons in the bottom screen.", true);
+    int index = createGroup(_accordion, "Arrow Buttons (Arrow)", "Colors for the icon on the arrow buttons in the bottom screen.", true);
     QFrame *arrowbutton = getContent(_accordion, index);
-    arrowbutton->layout()->addWidget(button);
-    arrowbutton->layout()->addWidget(dark);
-    arrowbutton->layout()->addWidget(main);
-    arrowbutton->layout()->addWidget(light);
-    arrowbutton->layout()->addWidget(shadow);
-    arrowbutton->layout()->addWidget(arrow);
     arrowbutton->layout()->addWidget(border);
     arrowbutton->layout()->addWidget(unpressed);
     arrowbutton->layout()->addWidget(pressed);
     _accordion->getContentPane(index)->setMaximumHeight(arrowbutton->sizeHint().height());
 }
 
-void ColorWidget::addOpenColors() {
-    KameSlider *textshadowpos = new KameSlider();
-    textshadowpos->setTitle("Text Shadow Position");
-    textshadowpos->setUnits("px");
-    textshadowpos->setRange(-3, 3);
+void ColorWidget::addOpenCloseColors() {
+    QFont font = QFont("Nimbus Sans", 11);
+    QLabel *openbutton = new QLabel("Open Button");
+    openbutton->setFont(font);
 
-    SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
-    dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
-    main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
-    light->setAccordionWidget(this);
-    SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
-    shadow->setShowAlpha(true);
-    shadow->setAccordionWidget(this);
-    SwatchWidget *glow = new SwatchWidget();
-    glow->setTitle("Glow");
-    glow->setAccordionWidget(this);
-    SwatchWidget *textshadow = new SwatchWidget();
-    textshadow->setTitle("Text Shadow");
-    textshadow->setAccordionWidget(this);
-    SwatchWidget *textmain = new SwatchWidget();
-    textmain->setTitle("Text Main");
-    textmain->setAccordionWidget(this);
-    SwatchWidget *textselected = new SwatchWidget();
-    textselected->setTitle("Text Selected");
-    textselected->setAccordionWidget(this);
+    KameSlider *opentextshadowpos = new KameSlider();
+    opentextshadowpos->setTitle("Text Shadow Position");
+    opentextshadowpos->setUnits("px");
+    opentextshadowpos->setRange(-3, 3);
 
-    int index = createGroup(_accordion, "Launch Buttons", "Colors for the bottom buttons in the bottom screen.", true);
-    QFrame *open = getContent(_accordion, index);
-    open->layout()->addWidget(textshadowpos);
-    open->layout()->addWidget(dark);
-    open->layout()->addWidget(main);
-    open->layout()->addWidget(light);
-    open->layout()->addWidget(shadow);
-    open->layout()->addWidget(glow);
-    open->layout()->addWidget(textshadow);
-    open->layout()->addWidget(textmain);
-    open->layout()->addWidget(textselected);
+    SwatchWidget *opendark = new SwatchWidget();
+    opendark->setTitle("Dark");
+    opendark->setAccordionWidget(this);
+    SwatchWidget *openmain = new SwatchWidget();
+    openmain->setTitle("Main");
+    openmain->setAccordionWidget(this);
+    SwatchWidget *openlight = new SwatchWidget();
+    openlight->setTitle("Light");
+    openlight->setAccordionWidget(this);
+    SwatchWidget *openshadow = new SwatchWidget();
+    openshadow->setTitle("Shadow");
+    openshadow->setShowAlpha(true);
+    openshadow->setAccordionWidget(this);
+    SwatchWidget *openglow = new SwatchWidget();
+    openglow->setTitle("Glow");
+    openglow->setAccordionWidget(this);
+    SwatchWidget *opentextshadow = new SwatchWidget();
+    opentextshadow->setTitle("Text Shadow");
+    opentextshadow->setAccordionWidget(this);
+    SwatchWidget *opentextmain = new SwatchWidget();
+    opentextmain->setTitle("Text Main");
+    opentextmain->setAccordionWidget(this);
+    SwatchWidget *opentextselected = new SwatchWidget();
+    opentextselected->setTitle("Text Selected");
+    opentextselected->setAccordionWidget(this);
 
-    _accordion->getContentPane(index)->setMaximumHeight(open->sizeHint().height());
-}
+    QLabel *closebutton = new QLabel("Close Button");
+    closebutton->setFont(font);
 
-void ColorWidget::addCloseColors() {
-    KameSlider *textshadowpos = new KameSlider();
-    textshadowpos->setTitle("Text Shadow Position");
-    textshadowpos->setUnits("px");
-    textshadowpos->setRange(-3, 3);
+    KameSlider *closetextshadowpos = new KameSlider();
+    closetextshadowpos->setTitle("Text Shadow Position");
+    closetextshadowpos->setUnits("px");
+    closetextshadowpos->setRange(-3, 3);
 
-    SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
-    dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
-    main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
-    light->setAccordionWidget(this);
-    SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
-    shadow->setAccordionWidget(this);
-    shadow->setShowAlpha(true);
-    SwatchWidget *glow = new SwatchWidget();
-    glow->setTitle("Glow");
-    glow->setAccordionWidget(this);
-    SwatchWidget *textshadow = new SwatchWidget();
-    textshadow->setTitle("Text Shadow");
-    textshadow->setAccordionWidget(this);
-    SwatchWidget *textmain = new SwatchWidget();
-    textmain->setTitle("Text Main");
-    textmain->setAccordionWidget(this);
-    SwatchWidget *textselected = new SwatchWidget();
-    textselected->setTitle("Text Selected");
-    textselected->setAccordionWidget(this);
+    SwatchWidget *closedark = new SwatchWidget();
+    closedark->setTitle("Dark");
+    closedark->setAccordionWidget(this);
+    SwatchWidget *closemain = new SwatchWidget();
+    closemain->setTitle("Main");
+    closemain->setAccordionWidget(this);
+    SwatchWidget *closelight = new SwatchWidget();
+    closelight->setTitle("Light");
+    closelight->setAccordionWidget(this);
+    SwatchWidget *closeshadow = new SwatchWidget();
+    closeshadow->setTitle("Shadow");
+    closeshadow->setAccordionWidget(this);
+    closeshadow->setShowAlpha(true);
+    SwatchWidget *closeglow = new SwatchWidget();
+    closeglow->setTitle("Glow");
+    closeglow->setAccordionWidget(this);
+    SwatchWidget *closetextshadow = new SwatchWidget();
+    closetextshadow->setTitle("Text Shadow");
+    closetextshadow->setAccordionWidget(this);
+    SwatchWidget *closetextmain = new SwatchWidget();
+    closetextmain->setTitle("Text Main");
+    closetextmain->setAccordionWidget(this);
+    SwatchWidget *closetextselected = new SwatchWidget();
+    closetextselected->setTitle("Text Selected");
+    closetextselected->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Quit Button", "Colors for the quit button (when an app is running) in the bottom screen.", true);
-    QFrame *close = getContent(_accordion, index);
-    close->layout()->addWidget(textshadowpos);
-    close->layout()->addWidget(dark);
-    close->layout()->addWidget(main);
-    close->layout()->addWidget(light);
-    close->layout()->addWidget(shadow);
-    close->layout()->addWidget(glow);
-    close->layout()->addWidget(textshadow);
-    close->layout()->addWidget(textmain);
-    close->layout()->addWidget(textselected);
+    int index = createGroup(_accordion, "Open/Close Buttons", "Colors for the bottom buttons in the bottom screen.", true);
+    QFrame *openclose = getContent(_accordion, index);
+    openclose->layout()->addWidget(openbutton);
+    openclose->layout()->addWidget(opentextshadowpos);
+    openclose->layout()->addWidget(opendark);
+    openclose->layout()->addWidget(openmain);
+    openclose->layout()->addWidget(openlight);
+    openclose->layout()->addWidget(openshadow);
+    openclose->layout()->addWidget(openglow);
+    openclose->layout()->addWidget(opentextshadow);
+    openclose->layout()->addWidget(opentextmain);
+    openclose->layout()->addWidget(opentextselected);
+    openclose->layout()->addWidget(closebutton);
+    openclose->layout()->addWidget(closetextshadowpos);
+    openclose->layout()->addWidget(closedark);
+    openclose->layout()->addWidget(closemain);
+    openclose->layout()->addWidget(closelight);
+    openclose->layout()->addWidget(closeshadow);
+    openclose->layout()->addWidget(closeglow);
+    openclose->layout()->addWidget(closetextshadow);
+    openclose->layout()->addWidget(closetextmain);
+    openclose->layout()->addWidget(closetextselected);
 
-    _accordion->getContentPane(index)->setMaximumHeight(close->sizeHint().height());
+    _accordion->getContentPane(index)->setMaximumHeight(openclose->sizeHint().height());
 }
 
 void ColorWidget::addGameTextColors() {
@@ -254,10 +253,6 @@ void ColorWidget::addGameTextColors() {
 }
 
 void ColorWidget::addFolderViewColors() {
-    QFont font = QFont("Nimbus Sans", 11);
-    QLabel *bg = new QLabel("Background");
-    bg->setFont(font);
-
     SwatchWidget *bgdark = new SwatchWidget();
     bgdark->setTitle("Dark");
     bgdark->setAccordionWidget(this);
@@ -272,9 +267,16 @@ void ColorWidget::addFolderViewColors() {
     bgshadow->setAccordionWidget(this);
     bgshadow->setShowAlpha(true);
 
-    QLabel *arrow = new QLabel("Back Button");
-    arrow->setFont(font);
+    int index = createGroup(_accordion, "Folder View", "Colors for the bottom screen when you open a folder.", true);
+    QFrame *folder = getContent(_accordion, index);
+    folder->layout()->addWidget(bgdark);
+    folder->layout()->addWidget(bgmain);
+    folder->layout()->addWidget(bglight);
+    folder->layout()->addWidget(bgshadow);
+    _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
+}
 
+void ColorWidget::addFolderBackButtonColors() {
     KameSlider *textshadowpos = new KameSlider();
     textshadowpos->setTitle("Text Shadow Position");
     textshadowpos->setUnits("px");
@@ -306,16 +308,8 @@ void ColorWidget::addFolderViewColors() {
     textselected->setTitle("Text Selected");
     textselected->setAccordionWidget(this);
 
-
-    int index = createGroup(_accordion, "Folder View", "Colors for the bottom screen when you open a folder.", true);
+    int index = createGroup(_accordion, "Folder Back Buttons", "Colors for the folder view back button.", true);
     QFrame *folder = getContent(_accordion, index);
-    folder->layout()->addWidget(bg);
-    folder->layout()->addWidget(bgdark);
-    folder->layout()->addWidget(bgmain);
-    folder->layout()->addWidget(bglight);
-    folder->layout()->addWidget(bgshadow);
-
-    folder->layout()->addWidget(arrow);
     folder->layout()->addWidget(textshadowpos);
     folder->layout()->addWidget(dark);
     folder->layout()->addWidget(main);
@@ -325,7 +319,6 @@ void ColorWidget::addFolderViewColors() {
     folder->layout()->addWidget(textshadow);
     folder->layout()->addWidget(textmain);
     folder->layout()->addWidget(textselected);
-
     _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
 }
 

@@ -14,11 +14,12 @@ class ColorWidget : public AccordionWidget {
         void addCursorColors();
         void addFolderColors();
         void addFileColors();
-        void addArrowButtonColors();
-        void addOpenColors();
-        void addCloseColors();
+        void addArrowButtonBaseColors();
+        void addArrowButtonArrowColors();
+        void addOpenCloseColors();
         void addGameTextColors();
         void addFolderViewColors();
+        void addFolderBackButtonColors();
         void addTopCornerButtonColors();
         void addBottomCornerButtonColors();
         void addDemoTextColors();
