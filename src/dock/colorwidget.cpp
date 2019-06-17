@@ -8,10 +8,11 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     addFileColors();
     addGameTextColors();
     addDemoTextColors();
-    addArrowButtonColors();
-    addOpenColors();
-    addCloseColors();
+    addArrowButtonBaseColors();
+    addArrowButtonArrowColors();
+    addOpenCloseColors();
     addFolderViewColors();
+    addFolderBackButtonColors();
     addTopCornerButtonColors();
     addBottomCornerButtonColors();
 }
