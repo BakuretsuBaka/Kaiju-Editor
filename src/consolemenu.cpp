@@ -284,6 +284,11 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::fileicons[0] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/filelarge.image", "").toString()));
     SourceFile::fileicons[1] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/filesmall.image", "").toString()));
 
+    SourceFile::cursorcolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.dark", "0x").toString());
+    SourceFile::cursorcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.main", "0x").toString());
+    SourceFile::cursorcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.light", "0x").toString());
+    SourceFile::cursorcolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.glow", "0x").toString());
+
     checkSourceFile();
 }
 
@@ -441,6 +446,16 @@ void ConsoleMenu::saveSourceFile() {
         }
         if (!SourceFile::fileicons[1].isEmpty()) {
             _sourcefile->setValue("filesmall.image", SourceFile::fileicons[1]);
+        }
+        _sourcefile->endGroup();
+
+        // Save colors
+        _sourcefile->beginGroup("colors");
+        if (SourceFile::cursorcolorEnabled) {
+            _sourcefile->setValue("cursorcolor.dark", SourceFile::colorToHex(SourceFile::cursorcolors["dark"], QColor::HexRgb));
+            _sourcefile->setValue("cursorcolor.main", SourceFile::colorToHex(SourceFile::cursorcolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("cursorcolor.light", SourceFile::colorToHex(SourceFile::cursorcolors["light"], QColor::HexRgb));
+            _sourcefile->setValue("cursorcolor.glow", SourceFile::colorToHex(SourceFile::cursorcolors["glow"], QColor::HexRgb));
         }
         _sourcefile->endGroup();
 

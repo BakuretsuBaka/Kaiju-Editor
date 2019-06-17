@@ -1,6 +1,6 @@
 #include "colorwidget.h"
-#include "swatchwidget.h"
 #include "kameslider.h"
+#include "../sourcefile.h"
 
 ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     addCursorColors();
@@ -15,9 +15,62 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     addFolderBackButtonColors();
     addTopCornerButtonColors();
     addBottomCornerButtonColors();
+
+    reset();
 }
 
 ColorWidget::~ColorWidget() {
+    for(auto map : _swatches.keys()) {
+        qDeleteAll(_swatches[map]);
+    }
+}
+
+ColorDialog *ColorWidget::colorDialog(QString layer, QString name) {
+    return _swatches[layer][name]->swatch()->dialog();
+}
+
+void ColorWidget::load() {
+    bool showDefault = true;
+    for (auto swatch : _swatches["cursor"].keys()) {
+        if (SourceFile::cursorcolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["cursor"][swatch]->swatch()->setColor(SourceFile::cursorcolors[swatch]);
+        } else {
+            _swatches["cursor"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::cursorcolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["cursor"])->setIconVisibility(!showDefault);
+
+    emit cursorColorChanged(showDefault);
+}
+
+void ColorWidget::reset() {
+    for (auto swatch : _swatches["cursor"].keys()) {
+        _swatches["cursor"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["cursor"])->setIconVisibility(false);
+    emit cursorColorChanged(true);
+}
+
+void ColorWidget::saveCursorColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["cursor"].keys()) {
+            SourceFile::cursorcolors[swatch] = _swatches["cursor"][swatch]->color();
+            //if (swatch != "shadow") { // Keep this for the colors that have valid argb values
+                SourceFile::cursorcolors[swatch].setAlphaF(1);
+            //}
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["cursor"])->setIconVisibility(true);
+    emit cursorColorChanged(false);
+}
+
+void ColorWidget::cursorVisibilityChanged(bool visible) {
+    SourceFile::cursorcolorEnabled = visible;
+    emit cursorColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -35,12 +88,27 @@ void ColorWidget::addCursorColors() {
     glow->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "Cursor", "Colors for the bottom screen cursor.", true);
+    _accordionindex["cursor"] = index;
     QFrame *cursor = getContent(_accordion, index);
     cursor->layout()->addWidget(dark);
     cursor->layout()->addWidget(main);
     cursor->layout()->addWidget(light);
     cursor->layout()->addWidget(glow);
     _accordion->getContentPane(index)->setMaximumHeight(cursor->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> cursormap;
+    cursormap["dark"] = dark;
+    cursormap["main"] = main;
+    cursormap["light"] = light;
+    cursormap["glow"] = glow;
+
+    _swatches["cursor"] = cursormap;
+
+    connect(dark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveCursorColor);
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveCursorColor);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveCursorColor);
+    connect(glow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveCursorColor);
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::cursorVisibilityChanged);
 }
 
 void ColorWidget::addFolderColors() {

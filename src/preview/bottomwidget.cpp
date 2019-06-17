@@ -59,6 +59,10 @@ BottomWidget::~BottomWidget() {
     delete _gametext;
 }
 
+CursorWidget *BottomWidget::cursor() {
+    return _gridcursor->cursor();
+}
+
 void BottomWidget::onFolderOpen() {
     _folderwidget->show();
     _zoomwidget->setMinZoomLevel(1);

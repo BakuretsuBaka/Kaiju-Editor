@@ -15,6 +15,7 @@ class CursorOverlay : public QFrame {
         void setFolderMode(bool value);
         void resetCursorPosition();
         void restoreCursorPosition();
+        CursorWidget *cursor();
 
     public slots:
         void changeZoom(int zoom, QMargins bounds);

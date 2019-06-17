@@ -39,14 +39,14 @@ void ClickableFrame::toggleVisibility(bool visible) {
     QColor lighter = background.lighter(110);
 
     if (visible) {
-        this->normalStylesheet = "";
+        this->normalStylesheet = "background-color: " + background.name() + ";";
     } else {
         background = QColor("#3A7C54");
         lighter = background.lighter(110);
         this->normalStylesheet = "background-color: " + background.name() + ";";
     }
     this->hoverStylesheet = "background-color: " + lighter.name() + ";";
-    update();
+    this->setNormalStylesheet(this->normalStylesheet);
 }
 
 void ClickableFrame::setTrigger(ClickableFrame::TRIGGER tr)

@@ -22,6 +22,7 @@ class BottomWidget : public QFrame {
 
         GridWidget *gridwidget();
         GridWidget *foldergrid();
+        CursorWidget *cursor();
 
     public slots:
         void onFolderOpen();

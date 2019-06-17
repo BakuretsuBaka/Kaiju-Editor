@@ -284,6 +284,7 @@ void ContentPane::headerTriggered(QPoint pos)
 
 void ContentPane::setIconVisibility(bool visible) {
     this->header->visibleIcon()->setChecked(visible);
+    this->header->toggleVisibility(visible);
 }
 
 void ContentPane::paintEvent(QPaintEvent *event)

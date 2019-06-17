@@ -14,6 +14,11 @@ class CursorWidget : public QAbstractButton {
         explicit CursorWidget(QWidget *parent = 0);
         ~CursorWidget();
 
+        static const QColor DEFAULT_COLOR;
+        static const QColor DEFAULT_GLOW;
+        static const QColor DEFAULT_OUTLINE;
+        static const QColor DEFAULT_LIGHT;
+
         float scale();
         void setScale(float value);
         QColor color();
@@ -24,8 +29,16 @@ class CursorWidget : public QAbstractButton {
         QPointF origin();
         void setZoom(int zoom);
 
+    public slots:
+        void setGlowColor(QColor value);
+        void setMainColor(QColor value);
+        void setDarkColor(QColor value);
+        void setLightColor(QColor value);
+        void updateColors(bool defaultvalue);
+
     protected:
         void paintEvent(QPaintEvent *event);
+        void updateAnimation();
 
     private:
         void updateAnimationPosition();
@@ -35,6 +48,10 @@ class CursorWidget : public QAbstractButton {
         QPointF _origin;
         QColor _color;
         QColor _outline;
+        QColor _glow;
+        QColor _main;
+        QColor _light;
+        QColor _dark;
         static float MAX_SCALE;
         static int DURATION;
 };

@@ -74,8 +74,17 @@ void KameWidget::createDockWidgets() {
     connect(smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, smdhWidget, &SMDHWidget::resetFields);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, textureWidget, &TextureWidget::reset);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, colorWidget, &ColorWidget::reset);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, smdhWidget, &SMDHWidget::loadFields);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, textureWidget, &TextureWidget::load);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, colorWidget, &ColorWidget::load);
+
+    connect(colorWidget->colorDialog("cursor", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setDarkColor);
+    connect(colorWidget->colorDialog("cursor", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setMainColor);
+    connect(colorWidget->colorDialog("cursor", "glow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setGlowColor);
+    connect(colorWidget->colorDialog("cursor", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setLightColor);
+    connect(colorWidget, &ColorWidget::cursorColorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::updateColors);
+
     connect(textureWidget, &TextureWidget::topDrawTypeChanged, _consoleWidget, &ConsoleWidget::onTopDrawTypeChanged);
     connect(textureWidget->topColorDialog(), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setColor);
     connect(textureWidget, &TextureWidget::bottomDrawTypeChanged, _consoleWidget, &ConsoleWidget::onBottomDrawTypeChanged);

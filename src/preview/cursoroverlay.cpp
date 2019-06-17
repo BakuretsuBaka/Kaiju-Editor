@@ -16,6 +16,10 @@ CursorOverlay::~CursorOverlay() {
     delete _cursor;
 }
 
+CursorWidget *CursorOverlay::cursor() {
+    return _cursor;
+}
+
 void CursorOverlay::setFolderMode(bool value) {
     _isFolder = value;
 }

@@ -4,13 +4,18 @@
 
 #include "cursorwidget.h"
 #include "gridwidget.h"
+#include "../sourcefile.h"
 
 float CursorWidget::MAX_SCALE = 1.05;
 int CursorWidget::DURATION = 800;
+const QColor CursorWidget::DEFAULT_COLOR = QColor("#32E79D");
+const QColor CursorWidget::DEFAULT_GLOW = QColor("#4AF8C2");
+const QColor CursorWidget::DEFAULT_OUTLINE = QColor("#2DBC7C");
+const QColor CursorWidget::DEFAULT_LIGHT = QColor("#48F7C0");
 
 CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
-    shadow->setColor(QColor("#48F7C0"));
+    shadow->setColor(DEFAULT_GLOW);
     shadow->setBlurRadius(6);
     shadow->setOffset(QPointF(0, 0));
     setGraphicsEffect(shadow);
@@ -29,9 +34,9 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
     color->setDuration(DURATION);
     color->setLoopCount(-1);
 
-    color->setStartValue(QColor("#4AF8C2"));
-    color->setKeyValueAt(0.5, QColor("#32E79D"));
-    color->setEndValue(QColor("#4AF8C2"));
+    color->setStartValue(DEFAULT_GLOW);
+    color->setKeyValueAt(0.5, DEFAULT_COLOR);
+    color->setEndValue(DEFAULT_GLOW);
 
     QPropertyAnimation *position = new QPropertyAnimation(this, "pos");
     position->setEasingCurve(QEasingCurve::InQuad);
@@ -48,9 +53,14 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
     outlinecolor->setDuration(DURATION);
     outlinecolor->setLoopCount(-1);
 
-    outlinecolor->setStartValue(QColor("#4AF8C2"));
-    outlinecolor->setKeyValueAt(0.5, QColor("#2DBC7C"));
-    outlinecolor->setEndValue(QColor("#4AF8C2"));
+    outlinecolor->setStartValue(DEFAULT_GLOW);
+    outlinecolor->setKeyValueAt(0.5, DEFAULT_OUTLINE);
+    outlinecolor->setEndValue(DEFAULT_GLOW);
+
+    _main = DEFAULT_COLOR;
+    _dark = DEFAULT_OUTLINE;
+    _glow = DEFAULT_GLOW;
+    _light = DEFAULT_LIGHT;
 
     _animation = new QParallelAnimationGroup;
     _animation->addAnimation(scale);
@@ -65,6 +75,33 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
 
 CursorWidget::~CursorWidget() {
     delete _animation;
+}
+
+void CursorWidget::updateAnimation() {
+    static_cast<QPropertyAnimation*>(_animation->animationAt(1))->setStartValue(_glow);
+    static_cast<QPropertyAnimation*>(_animation->animationAt(1))->setKeyValueAt(0.5, _main);
+    static_cast<QPropertyAnimation*>(_animation->animationAt(1))->setEndValue(_glow);
+
+    static_cast<QPropertyAnimation*>(_animation->animationAt(3))->setStartValue(_glow);
+    static_cast<QPropertyAnimation*>(_animation->animationAt(3))->setKeyValueAt(0.5, _dark);
+    static_cast<QPropertyAnimation*>(_animation->animationAt(3))->setEndValue(_glow);
+}
+
+void CursorWidget::updateColors(bool defaultvalue) {
+    if (defaultvalue) {
+        _main = DEFAULT_COLOR;
+        _glow = DEFAULT_GLOW;
+        _dark = DEFAULT_OUTLINE;
+        _light = DEFAULT_LIGHT;
+    } else {
+        _main = SourceFile::cursorcolors["main"];
+        _glow = SourceFile::cursorcolors["glow"];
+        _dark = SourceFile::cursorcolors["dark"];
+        _light = SourceFile::cursorcolors["light"];
+    }
+    static_cast<QGraphicsDropShadowEffect*>(graphicsEffect())->setColor(_glow);
+
+    updateAnimation();
 }
 
 void CursorWidget::setScale(float value) {
@@ -89,6 +126,26 @@ void CursorWidget::setOutline(QColor value) {
 
 QColor CursorWidget::outline() {
     return _outline;
+}
+
+void CursorWidget::setGlowColor(QColor value) {
+    _glow = value;
+    static_cast<QGraphicsDropShadowEffect*>(graphicsEffect())->setColor(_glow);
+    updateAnimation();
+}
+
+void CursorWidget::setMainColor(QColor value) {
+    _main = value;
+    updateAnimation();
+}
+
+void CursorWidget::setDarkColor(QColor value) {
+    _dark = value;
+    updateAnimation();
+}
+
+void CursorWidget::setLightColor(QColor value) {
+    _light = value;
 }
 
 void CursorWidget::setOrigin(QPointF origin) {
@@ -152,12 +209,12 @@ void CursorWidget::paintEvent(QPaintEvent *) {
     //p.scale(zoomscale, zoomscale);
     p.setBrush(QColor(Qt::transparent));
     p.setPen(_outline);
-    p.fillPath(path, QBrush(QColor("#4AF8C2")));
+    p.fillPath(path, QBrush(_light));
 
     QColor color1 = _color;
     color1.setAlpha(0);
 
-    QRadialGradient corner = QRadialGradient(QPointF(16 * _scale, 16 * _scale), 16 * _scale, QPointF(16 * _scale, 16 * _scale));
+    QRadialGradient corner = QRadialGradient(QPointF(14 * _scale, 14 * _scale), 16 * _scale, QPointF(14 * _scale, 14 * _scale));
     corner.setColorAt(0, _color);
     corner.setColorAt(0.7, _color);
     corner.setColorAt(0.9, color1);
@@ -165,13 +222,13 @@ void CursorWidget::paintEvent(QPaintEvent *) {
 
     p.fillPath(path, QBrush(corner));
 
-    corner.setCenter(66 * _scale, 16 * _scale);
-    corner.setFocalPoint(66 * _scale, 16 * _scale);
+    corner.setCenter(66 * _scale, 14 * _scale);
+    corner.setFocalPoint(66 * _scale, 14 * _scale);
 
     p.fillPath(path, QBrush(corner));
 
-    corner.setCenter(16 * _scale, 66 * _scale);
-    corner.setFocalPoint(16 * _scale, 66 * _scale);
+    corner.setCenter(14 * _scale, 66 * _scale);
+    corner.setFocalPoint(14 * _scale, 66 * _scale);
 
     p.fillPath(path, QBrush(corner));
 

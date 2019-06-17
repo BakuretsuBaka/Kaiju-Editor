@@ -23,6 +23,8 @@ ColorSwatch::~ColorSwatch() {
 
 void ColorSwatch::setColor(QColor value) {
     _color = value;
+
+    update();
 }
 
 QColor ColorSwatch::color() {

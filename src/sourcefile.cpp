@@ -107,6 +107,10 @@ namespace SourceFile {
     QStringList foldericons = QList<QString>() << "" << "";
     QStringList fileicons = QList<QString>() << "" << "";
 
+    QMap<QString, QColor> cursorcolors = QMap<QString, QColor>();
+
+    bool cursorcolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         return color.name(format).replace(0, 1, "0x");
     }
@@ -161,5 +165,13 @@ namespace SourceFile {
 
         foldericons = QList<QString>() << "" << "";
         fileicons = QList<QString>() << "" << "";
+
+        cursorcolorEnabled = false;
+
+        cursorcolors = QMap<QString, QColor>();
+        cursorcolors["dark"] = QColor();
+        cursorcolors["main"] = QColor();
+        cursorcolors["light"] = QColor();
+        cursorcolors["glow"] = QColor();
     }
 }

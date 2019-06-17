@@ -2,6 +2,7 @@
 #define COLORWIDGET_H
 
 #include "accordionwidget.h"
+#include "swatchwidget.h"
 
 class ColorWidget : public AccordionWidget {
     Q_OBJECT
@@ -9,6 +10,15 @@ class ColorWidget : public AccordionWidget {
     public:
         explicit ColorWidget(QWidget *parent = 0);
         ~ColorWidget();
+
+        ColorDialog *colorDialog(QString layer, QString name);
+
+    public slots:
+        void reset();
+        void load();
+
+    signals:
+        void cursorColorChanged(bool defaultvalue);
 
     protected:
         void addCursorColors();
@@ -23,6 +33,14 @@ class ColorWidget : public AccordionWidget {
         void addTopCornerButtonColors();
         void addBottomCornerButtonColors();
         void addDemoTextColors();
+
+    protected slots:
+        void saveCursorColor(bool value);
+        void cursorVisibilityChanged(bool visible);
+
+    private:
+        QMap<QString, QMap<QString, SwatchWidget*>> _swatches;
+        QMap<QString, int> _accordionindex;
 };
 
 #endif // COLORWIDGET_H
