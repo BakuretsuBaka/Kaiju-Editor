@@ -27,6 +27,7 @@
 
     <file>resources/preview/battery.png</file>
     <file>resources/preview/bottom-icons.png</file>
+    <file>resources/preview/game-icon.png</file>
 
     <file>resources/dock/closebutton.png</file>
     <file>resources/dock/floatbutton.png</file>

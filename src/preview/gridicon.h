@@ -21,6 +21,7 @@ class GridIcon : public QWidget {
         };
 
         void setTexture(GridIcon::Size size, QPixmap pixmap);
+        void setIcon(QPixmap pixmap);
 
     protected:
         void paintEvent(QPaintEvent *event);
@@ -29,6 +30,7 @@ class GridIcon : public QWidget {
         QString _demotext;
         QPixmap _largetexture;
         QPixmap _smalltexture;
+        QPixmap _icontexture;
 };
 
 #endif // GRIDICON_H

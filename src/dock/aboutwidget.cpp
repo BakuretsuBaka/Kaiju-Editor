@@ -5,16 +5,55 @@
 #include "aboutwidget.h"
 #include "kameaccordion/kameaccordion.h"
 #include "../config.h"
+#include "icons/logo.h"
+#include "../preview/preview.h"
 
 AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
-    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+    _logo = new Logo();
+    QWidget *content = new QWidget();
+    content->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+
     QFont titleFont = QFont("Nimbus Sans", 36);
     QFont small = QFont("Nimbus Sans", 8);
 
     QFontMetrics titlemetrics = QFontMetrics(titleFont);
     QFontMetrics metrics = QFontMetrics(QFont());
-    QLabel *title = new QLabel("Kame Editor");
-    title->setFont(titleFont);
+
+    QPixmap logo = QPixmap(titlemetrics.width("Kame Editor") + 120, 70);
+    logo.fill(QColor(Qt::transparent));
+    QPainter p;
+
+    p.begin(&logo);
+
+    p.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+
+    QPen pen = QPen(QColor("#1C2023"));
+    pen.setWidth(10);
+    pen.setJoinStyle(Qt::RoundJoin);
+
+    QPainterPath text;
+    text.addText(4, 52, titleFont, "Kame");
+    text.addText(logo.width() - titlemetrics.width("Editor") - 4, 52, titleFont, "Editor");
+
+    p.strokePath(text, pen);
+    p.fillPath(text, QBrush(QColor("#4A9A5A")));
+
+    p.translate(titlemetrics.width("Kame") + 58, -4);
+    p.rotate(30);
+    pen.setWidth(5);
+    p.setPen(pen);
+    p.setBrush(QColor("#4A9A5A"));
+    p.drawPath(_logo->base(52));
+
+    pen.setWidth(3);
+    p.setPen(pen);
+    p.setBrush(QColor(Qt::transparent));
+    p.drawPath(_logo->lattice(52));
+
+    p.end();
+
+    QLabel *title = new QLabel();
+    title->setPixmap(logo);
 
     QLabel *version = new QLabel("v" + QString(VERSION) + " GPLv3+");
     version->setFont(small);
@@ -27,8 +66,8 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
             "Special Thanks:\n"
             "Steveice10, usagirei, exelix11, libertyernie, jackoalan, Theme Plaza, Nintendo Homebrew Discord";
 
-    creditsContent = new QLabel(creditsString);
-    creditsContent->setWordWrap(true); 
+    _creditsContent = new QLabel(creditsString);
+    _creditsContent->setWordWrap(true);
 
     KameAccordion *credits = new KameAccordion(this);
 
@@ -41,7 +80,7 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
         contentFrame->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
         contentFrame->setLayout(new QVBoxLayout());
         contentFrame->layout()->setSizeConstraint(QLayout::SetMinimumSize);
-        contentFrame->layout()->addWidget(creditsContent);
+        contentFrame->layout()->addWidget(_creditsContent);
     }
 
     QVBoxLayout *vlayout = new QVBoxLayout();
@@ -52,11 +91,46 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     vlayout->addWidget(hash, 1, Qt::AlignHCenter);
     vlayout->addWidget(credits);
 
-    setLayout(vlayout);
+    content->setLayout(vlayout);
+
+    QVBoxLayout *layout = new QVBoxLayout();
+    layout->addWidget(content, 1, Qt::AlignTop);
+    setLayout(layout);
+}
+
+AboutWidget::~AboutWidget() {
+    delete _creditsContent;
+    delete _logo;
 }
 
 void AboutWidget::resizeEvent(QResizeEvent *) {
     QFontMetrics metrics = QFontMetrics(QFont());
-    QRect creditsRect = metrics.boundingRect(QRect(0, 0, creditsContent->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, creditsContent->text());
-    creditsContent->setMinimumHeight(creditsRect.height());
+    QRect creditsRect = metrics.boundingRect(QRect(0, 0, _creditsContent->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _creditsContent->text());
+    _creditsContent->setMinimumHeight(creditsRect.height());
+}
+
+void AboutWidget::paintEvent(QPaintEvent *) {
+    QPainter p(this);
+
+    p.setRenderHints(QPainter::Antialiasing);
+
+    QPen pen = QPen(Preview::colormix(QColor("#292F33"), QColor("#4A9A5A"), 0.1));
+    pen.setWidth(24);
+    pen.setCapStyle(Qt::FlatCap);
+    p.setPen(pen);
+    p.setBrush(QColor(Qt::transparent));
+    p.rotate(30);
+    p.translate(50, -200);
+    p.drawPath(_logo->base(500));
+    pen.setWidth(16);
+    p.setPen(pen);
+    p.drawPath(_logo->lattice(500));
+    p.translate(-50, 200);
+    p.rotate(-30);
+
+    QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, height()));
+    gradient.setColorAt(0, QColor(Qt::transparent));
+    gradient.setColorAt(1, QColor("#292F33"));
+
+    p.fillRect(0, 0, width(), height(), QBrush(gradient));
 }

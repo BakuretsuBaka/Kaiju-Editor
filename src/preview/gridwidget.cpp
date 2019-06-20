@@ -7,6 +7,7 @@
 #include "gridwidget.h"
 #include "emptyicon.h"
 #include "preview.h"
+#include "../dock/icons/logo.h"
 
 const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
 const QColor GridWidget::DEFAULT_SHADOW = QColor("#000000");
@@ -44,11 +45,67 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
         gridicon->setGameText("Kame Editor");
         gridicon->setDemoText(tr("Try interacting with this preview. Use the mouse to click and drag on various elements."));
 
+        QPixmap logo = QPixmap(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0]);
+        logo.fill(QColor(Qt::transparent));
+
+        QPainter p;
+
+        p.begin(&logo);
+        p.setRenderHints(QPainter::Antialiasing);
+        QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, logo.height()));
+        gradient.setColorAt(0, QColor("#292F33"));
+        gradient.setColorAt(1, QColor("#292F33").lighter(180));
+        p.fillRect(0, 0, logo.width(), logo.height(), QBrush(gradient));
+        p.setBrush(QColor("#4A9A5A"));
+        QPen pen = QPen(QColor("#DAF8E0"));
+        pen.setWidth(3);
+        p.setPen(pen);
+        p.translate(19, -1);
+        p.rotate(30);
+        Logo *logopainter = new Logo();
+        p.drawPath(logopainter->base(32));
+        pen.setWidth(1);
+        p.setPen(pen);
+        p.setBrush(QColor(Qt::transparent));
+        p.drawPath(logopainter->lattice(32));
+        p.end();
+
+        gridicon->setIcon(logo);
+
         gridicon2->setGameText("Turtle Game");
+        gridicon2->setIcon(QPixmap(":/resources/preview/game-icon.png"));
         gridicon2->setDemoText(tr("Some buttons in this preview don't do anything, but you can still click on them to see their pressed states."));
 
-        gridicon3->setGameText("Another Game");
+        gridicon3->setGameText("Warning");
         gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment this may cause."));
+
+        QPixmap warning = QPixmap(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0]);
+        warning.fill(QColor(Qt::transparent));
+
+        p.begin(&warning);
+        p.setRenderHints(QPainter::Antialiasing);
+        gradient = QLinearGradient(QPointF(0, 0), QPointF(0, warning.height()));
+        gradient.setColorAt(0, QColor("#4A9A5A"));
+        gradient.setColorAt(1, QColor("#4A9A5A").lighter(150));
+        p.fillRect(0, 0, warning.width(), warning.height(), QBrush(gradient));
+        p.setBrush(QColor("#FFB541"));
+        pen = QPen(QColor("#292F33"));
+        pen.setWidth(3);
+        pen.setJoinStyle(Qt::RoundJoin);
+        p.setPen(pen);
+        QPainterPath triangle;
+        triangle.moveTo(24, (48 - 16 * sqrt(3)) / 2.0);
+        triangle.lineTo(48 - 8, 48 - (48 - 16 * sqrt(3)) / 2.0);
+        triangle.lineTo(8, 48 - (48 - 16 * sqrt(3)) / 2.0);
+        triangle.lineTo(24, (48 - 16 * sqrt(3)) / 2.0);
+        p.drawPath(triangle);
+
+        p.setBrush(QColor("#292F33"));
+        p.setFont(QFont("Nimbus Sans", 14, QFont::Black));
+        p.drawText(20.5, 34, "!");
+        p.end();
+
+        gridicon3->setIcon(warning);
     }
 
     _items.append(gridicon);

@@ -31,6 +31,10 @@ void GridIcon::setDemoText(QString value) {
     _demotext = value;
 }
 
+void GridIcon::setIcon(QPixmap pixmap) {
+    _icontexture = pixmap;
+}
+
 void GridIcon::setTexture(Size size, QPixmap pixmap) {
     QPainter p;
     switch(size) {
@@ -119,8 +123,13 @@ void GridIcon::paintEvent(QPaintEvent *) {
 
     path.addRoundedRect(GridWidget::INNER_ICON_POS[zoomlevel].x() + spacing, GridWidget::INNER_ICON_POS[zoomlevel].y() + offsety, GridWidget::INNER_ICON_SIZE[zoomlevel], GridWidget::INNER_ICON_SIZE[zoomlevel], GridWidget::ICON_RADIUS[zoomlevel].y(), GridWidget::ICON_RADIUS[zoomlevel].y());
 
-    p.setPen(QColor(Qt::transparent));
-    p.setBrush(QColor("#4A9A5A"));
+    if (_icontexture.isNull()) {
+        p.setPen(QColor(Qt::transparent));
+        p.setBrush(QColor("#4A9A5A"));
 
-    p.drawPath(path);
+        p.drawPath(path);
+    } else {
+        p.setClipPath(path);
+        p.drawPixmap(GridWidget::INNER_ICON_POS[zoomlevel].x() + spacing, GridWidget::INNER_ICON_POS[zoomlevel].y() + offsety, _icontexture.scaled(GridWidget::INNER_ICON_SIZE[zoomlevel], GridWidget::INNER_ICON_SIZE[zoomlevel]));
+    }
 }
