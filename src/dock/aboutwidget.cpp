@@ -27,8 +27,8 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
 
     p.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
 
-    QPen pen = QPen(QColor("#1C2023"));
-    pen.setWidth(10);
+    QPen pen = QPen(QColor("#DAF8E0"));
+    pen.setWidth(8);
     pen.setJoinStyle(Qt::RoundJoin);
 
     QPainterPath text;
