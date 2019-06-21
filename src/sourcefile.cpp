@@ -111,12 +111,31 @@ namespace SourceFile {
 
     bool cursorcolorEnabled = false;
 
+    QMap<QString, QColor> foldercolors = QMap<QString, QColor>();
+
+    bool foldercolorEnabled = false;
+
+    QMap<QString, QColor> filecolors = QMap<QString, QColor>();
+
+    bool filecolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
-        return color.name(format).replace(0, 1, "0x");
+        QString output = color.name().replace(0, 1, "0x");
+        return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
     }
 
     QColor hexToColor(QString hex) {
-        return QColor(hex.replace(0, 2, "#"));
+        QColor color = QColor(hex.replace(0, 2, "#"));
+        if (hex.length() > 7) {
+            int value = color.alpha();
+            color.setAlpha(color.blue());
+            int value2 = color.red();
+            color.setRed(value);
+            value = color.green();
+            color.setGreen(value2);
+            color.setBlue(value);
+        }
+        return color;
     }
 
     void reset() {
@@ -173,5 +192,21 @@ namespace SourceFile {
         cursorcolors["main"] = QColor();
         cursorcolors["light"] = QColor();
         cursorcolors["glow"] = QColor();
+
+        foldercolorEnabled = false;
+
+        foldercolors = QMap<QString, QColor>();
+        foldercolors["dark"] = QColor();
+        foldercolors["main"] = QColor();
+        foldercolors["light"] = QColor();
+        foldercolors["shadow"] = QColor();
+
+        filecolorEnabled = false;
+
+        filecolors =QMap<QString, QColor>();
+        filecolors["dark"] = QColor();
+        filecolors["main"] = QColor();
+        filecolors["light"] = QColor();
+        filecolors["shadow"] = QColor();
     }
 }

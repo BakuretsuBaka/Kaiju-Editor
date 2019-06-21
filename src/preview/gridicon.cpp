@@ -1,12 +1,16 @@
+#include <math.h>
 #include <QPainter>
 
 #include "gridicon.h"
 #include "gridwidget.h"
 #include "preview.h"
+#include "../sourcefile.h"
 
 GridIcon::GridIcon(QWidget *parent) : QWidget(parent) {
     int zoomlevel = static_cast<GridWidget*>(parent)->zoomLevel();
     int iconheight = zoomlevel == 0 ? GridWidget::ICON_1X_HEIGHT : GridWidget::ICON_SIZE[zoomlevel].y();
+
+    updateColors(true);
 
     setFixedSize(GridWidget::SPACING[zoomlevel] + GridWidget::ICON_SIZE[zoomlevel].x(), iconheight + GridWidget::SPACING[zoomlevel]);
 }
@@ -33,6 +37,41 @@ void GridIcon::setDemoText(QString value) {
 
 void GridIcon::setIcon(QPixmap pixmap) {
     _icontexture = pixmap;
+}
+
+void GridIcon::setDarkColor(QColor value) {
+    _dark = value;
+    update();
+}
+
+void GridIcon::setMainColor(QColor value) {
+    _main = value;
+    update();
+}
+
+void GridIcon::setLightColor(QColor value) {
+    _light = value;
+    update();
+}
+
+void GridIcon::setShadowColor(QColor value) {
+    _shadow = value;
+    update();
+}
+
+void GridIcon::updateColors(bool defaultValue) {
+    if (defaultValue) {
+        _dark = GridWidget::DEFAULT_FILE_DARK;
+        _main = GridWidget::DEFAULT_FILE_MAIN;
+        _light = GridWidget::DEFAULT_FILE_LIGHT;
+        _shadow = GridWidget::DEFAULT_FILE_SHADOW;
+    } else {
+        _dark = SourceFile::filecolors["dark"];
+        _main = SourceFile::filecolors["main"];
+        _light = SourceFile::filecolors["light"];
+        _shadow = SourceFile::filecolors["shadow"];
+    }
+    update();
 }
 
 void GridIcon::setTexture(Size size, QPixmap pixmap) {
@@ -87,26 +126,40 @@ void GridIcon::paintEvent(QPaintEvent *) {
         offsety = GridWidget::ICON_1X_HEIGHT - GridWidget::ICON_SIZE[zoomlevel].y();
     }
 
-    Preview::drawRoundedRectShadow(p, QColor("#55000000"), QRect(spacing - spacing / 2.0, offsety + 1 - spacing / 2, GridWidget::ICON_SIZE[zoomlevel].x() + spacing, GridWidget::ICON_SIZE[zoomlevel].y() + spacing), GridWidget::ICON_RADIUS[zoomlevel].x(), GridWidget::SPACING[zoomlevel] / 2.0);
+    Preview::drawRoundedRectShadow(p, _shadow, QRect(spacing - spacing / 2.0, offsety + 1 - spacing / 2, GridWidget::ICON_SIZE[zoomlevel].x() + spacing, GridWidget::ICON_SIZE[zoomlevel].y() + spacing), GridWidget::ICON_RADIUS[zoomlevel].x(), GridWidget::SPACING[zoomlevel] / 2.0);
 
     QPainterPath path;
 
     path.addRoundedRect(spacing, offsety, GridWidget::ICON_SIZE[zoomlevel].x(), GridWidget::ICON_SIZE[zoomlevel].y(), GridWidget::ICON_RADIUS[zoomlevel].x(), GridWidget::ICON_RADIUS[zoomlevel].x());
 
+    p.setClipPath(path);
     if ((_largetexture.isNull() && zoomlevel < 2) || (_smalltexture.isNull() && zoomlevel > 1)) {
-        QLinearGradient gradient = QLinearGradient(QPointF(0, offsety), QPointF(0, offsety + GridWidget::ICON_SIZE[zoomlevel].y()));
-        gradient.setColorAt(1, QColor("#DADADA"));
-        gradient.setColorAt(3.0 / 16, QColor("#F6F6F6"));
-        gradient.setColorAt(13.0 / 16, QColor("#F6F6F6"));
-        gradient.setColorAt(0, QColor("#F8F8F8"));
+        float scale = GridWidget::ICON_RADIUS[zoomlevel].x() / float(GridWidget::ICON_RADIUS[0].x());
 
-        p.setPen(QColor("#A6A6A6"));
-        p.setBrush(gradient);
+        p.setPen(_dark);
+        p.setBrush(_dark);
 
         p.drawPath(path);
-    } else {
-        p.setClipPath(path);
 
+        Preview::drawRoundedRectShadow(p, _main, QRect(spacing - std::max(1.0f, 2 * scale), offsety - std::max(1.0f, 4 * scale), floor(GridWidget::ICON_SIZE[zoomlevel].x() + std::max(1.0f, 6 * scale)), floor(GridWidget::ICON_SIZE[zoomlevel].y() + std::max(1.0f, 4 * scale))), GridWidget::ICON_RADIUS[zoomlevel].x(), floor(GridWidget::ICON_RADIUS[zoomlevel].y() + std::max(1.0f, 2 * scale)));
+        Preview::drawRoundedRectShadow(p, _light, QRect(spacing - scale, offsety - 4 * scale, ceil(GridWidget::ICON_SIZE[zoomlevel].x() + 2 * scale), GridWidget::ICON_SIZE[zoomlevel].y()), GridWidget::ICON_RADIUS[zoomlevel].x(), GridWidget::ICON_RADIUS[zoomlevel].x());
+        if (zoomlevel < 3) {
+            Preview::drawRoundedRectShadow(p, _main, QRect(GridWidget::INNER_ICON_POS[zoomlevel].x() + spacing - 10 * scale, GridWidget::INNER_ICON_POS[zoomlevel].y() + offsety - 10 * scale, floor(GridWidget::INNER_ICON_SIZE[zoomlevel] + 20 * scale), floor(GridWidget::INNER_ICON_SIZE[zoomlevel] + 20 * scale)), ceil(std::max(1.0f, 12 * scale)), ceil(std::max(1.0f, 8 * scale)));
+        }
+
+        QColor fade = _main;
+        fade.setAlphaF(0.8);
+        QLinearGradient gradient = QLinearGradient(QPointF(0, offsety + GridWidget::INNER_ICON_POS[zoomlevel].y()), QPointF(0, offsety + GridWidget::ICON_SIZE[zoomlevel].y() - 6 * scale));
+        gradient.setColorAt(0, QColor(Qt::transparent));
+        gradient.setColorAt(0.9, fade);
+        gradient.setColorAt(1, QColor(Qt::transparent));
+
+        p.setClipping(false);
+
+        p.setPen(QColor(Qt::transparent));
+        p.setBrush(gradient);
+        p.drawPath(path);
+    } else {
         float scale = 1;
         if (zoomlevel > 1) {
             scale = GridWidget::ICON_SIZE[zoomlevel].x() / 50.0;

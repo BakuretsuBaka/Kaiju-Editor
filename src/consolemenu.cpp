@@ -179,6 +179,7 @@ void ConsoleMenu::loadSourceFile() {
 
     SourceFile::reset();
 
+    // Load SMDH data
     for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
         SourceFile::shorttitle[i] = _sourcefile->value("info/" + SourceFile::LANGUAGES[i] + "shorttitle", "").toString();
         SourceFile::longtitle[i] = _sourcefile->value("info/" + SourceFile::LANGUAGES[i] + "longtitle", "").toString();
@@ -228,6 +229,7 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::optimalbannerframe = _sourcefile->value("info/optimalbannerframe", "").toFloat();
     SourceFile::streetpassid = _sourcefile->value("info/streetpassid", "").toString();
 
+    // Load textures and frame data
     SourceFile::topdraw = std::max(0, SourceFile::TOPDRAW.indexOf(_sourcefile->value("frames/top.type", "none").toString()));
     SourceFile::topframe = std::max(0, SourceFile::TOPFRAME.indexOf(_sourcefile->value("frames/top.frame", "single").toString()));
     SourceFile::bottomdraw = std::max(0, SourceFile::BOTTOMDRAW.indexOf(_sourcefile->value("frames/bottom.type", "none").toString()));
@@ -284,10 +286,21 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::fileicons[0] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/filelarge.image", "").toString()));
     SourceFile::fileicons[1] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/filesmall.image", "").toString()));
 
+    // Load colors
     SourceFile::cursorcolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.dark", "0x").toString());
     SourceFile::cursorcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.main", "0x").toString());
     SourceFile::cursorcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.light", "0x").toString());
     SourceFile::cursorcolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.glow", "0x").toString());
+
+    SourceFile::foldercolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.dark", "0x").toString());
+    SourceFile::foldercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.main", "0x").toString());
+    SourceFile::foldercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.light", "0x").toString());
+    SourceFile::foldercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.shadow", "0x").toString());
+
+    SourceFile::filecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.dark", "0x").toString());
+    SourceFile::filecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.main", "0x").toString());
+    SourceFile::filecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.light", "0x").toString());
+    SourceFile::filecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.shadow", "0x").toString());
 
     checkSourceFile();
 }
@@ -456,6 +469,20 @@ void ConsoleMenu::saveSourceFile() {
             _sourcefile->setValue("cursorcolor.main", SourceFile::colorToHex(SourceFile::cursorcolors["main"], QColor::HexRgb));
             _sourcefile->setValue("cursorcolor.light", SourceFile::colorToHex(SourceFile::cursorcolors["light"], QColor::HexRgb));
             _sourcefile->setValue("cursorcolor.glow", SourceFile::colorToHex(SourceFile::cursorcolors["glow"], QColor::HexRgb));
+        }
+
+        if (SourceFile::foldercolorEnabled) {
+            _sourcefile->setValue("foldercolor.dark", SourceFile::colorToHex(SourceFile::foldercolors["dark"], QColor::HexRgb));
+            _sourcefile->setValue("foldercolor.main", SourceFile::colorToHex(SourceFile::foldercolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("foldercolor.light", SourceFile::colorToHex(SourceFile::foldercolors["light"], QColor::HexRgb));
+            _sourcefile->setValue("foldercolor.shadow", SourceFile::colorToHex(SourceFile::foldercolors["shadow"], QColor::HexRgb));
+        }
+
+        if (SourceFile::filecolorEnabled) {
+            _sourcefile->setValue("filecolor.dark", SourceFile::colorToHex(SourceFile::filecolors["dark"], QColor::HexRgb));
+            _sourcefile->setValue("filecolor.main", SourceFile::colorToHex(SourceFile::filecolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("filecolor.light", SourceFile::colorToHex(SourceFile::filecolors["light"], QColor::HexRgb));
+            _sourcefile->setValue("filecolor.shadow", SourceFile::colorToHex(SourceFile::filecolors["shadow"], QColor::HexArgb));
         }
         _sourcefile->endGroup();
 

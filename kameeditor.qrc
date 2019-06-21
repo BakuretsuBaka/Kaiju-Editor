@@ -22,8 +22,6 @@
     <file>resources/shaders/topVertexShader.vsh</file>
 
     <file>resources/defaults/topExt.png</file>
-    <file>resources/defaults/folderclose.png</file>
-    <file>resources/defaults/folderopen.png</file>
 
     <file>resources/preview/battery.png</file>
     <file>resources/preview/bottom-icons.png</file>

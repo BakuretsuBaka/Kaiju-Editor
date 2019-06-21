@@ -23,6 +23,12 @@ class GridIcon : public QWidget {
         void setTexture(GridIcon::Size size, QPixmap pixmap);
         void setIcon(QPixmap pixmap);
 
+        void setDarkColor(QColor value);
+        void setMainColor(QColor value);
+        void setLightColor(QColor value);
+        void setShadowColor(QColor value);
+        void updateColors(bool defaultValue);
+
     protected:
         void paintEvent(QPaintEvent *event);
         virtual void mousePressEvent(QMouseEvent *event);
@@ -31,6 +37,11 @@ class GridIcon : public QWidget {
         QPixmap _largetexture;
         QPixmap _smalltexture;
         QPixmap _icontexture;
+
+        QColor _dark;
+        QColor _main;
+        QColor _light;
+        QColor _shadow;
 };
 
 #endif // GRIDICON_H

@@ -12,6 +12,11 @@
 const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
 const QColor GridWidget::DEFAULT_SHADOW = QColor("#000000");
 
+const QColor GridWidget::DEFAULT_FILE_DARK = QColor("#C0BEBA");
+const QColor GridWidget::DEFAULT_FILE_MAIN = QColor("#EEEFF1");
+const QColor GridWidget::DEFAULT_FILE_LIGHT = QColor("#FBFBFB");
+const QColor GridWidget::DEFAULT_FILE_SHADOW = QColor("#55000000");
+
 QPointF GridWidget::OFFSET[6] = {QPointF(27, 11), QPointF(27, 3), QPointF(22, 6), QPointF(17, 6), QPointF(14, 6), QPointF(18, 2.5)};
 float GridWidget::FOLDER_OFFSET[6] = {38, 38, 20, 13, 7, 2};
 int GridWidget::SPACING[6] = {14, 14, 6, 6, 4, 4};
@@ -264,6 +269,111 @@ void GridWidget::onFileTextureChanged(GridIcon::Size size, QPixmap image) {
         GridIcon *item = dynamic_cast<GridIcon*>(_items.at(i));
         if (item != nullptr) {
             item->setTexture(size, image);
+        }
+    }
+}
+
+void GridWidget::setFolderDarkColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setFolderDarkColor(color);
+        }
+    }
+}
+
+void GridWidget::setFolderMainColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setFolderMainColor(color);
+        }
+    }
+}
+
+void GridWidget::setFolderLightColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setFolderLightColor(color);
+        }
+    }
+}
+
+void GridWidget::setFolderShadowColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setFolderShadowColor(color);
+        }
+    }
+}
+
+void GridWidget::setFileDarkColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        GridIcon *griditem = dynamic_cast<GridIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setFileDarkColor(color);
+        } else if (griditem != nullptr) {
+            griditem->setDarkColor(color);
+        }
+    }
+}
+
+void GridWidget::setFileMainColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        GridIcon *griditem = dynamic_cast<GridIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setFileMainColor(color);
+        } else if (griditem != nullptr) {
+            griditem->setMainColor(color);
+        }
+    }
+}
+
+void GridWidget::setFileLightColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        GridIcon *griditem = dynamic_cast<GridIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setFileLightColor(color);
+        } else if (griditem != nullptr) {
+            griditem->setLightColor(color);
+        }
+    }
+}
+
+void GridWidget::setFileShadowColor(QColor color) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        GridIcon *griditem = dynamic_cast<GridIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->setFileShadowColor(color);
+        } else if (griditem != nullptr) {
+            griditem->setShadowColor(color);
+        }
+    }
+}
+
+void GridWidget::updateFolderColors(bool defaultValue) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->updateFolderColors(defaultValue);
+        }
+    }
+}
+
+void GridWidget::updateFileColors(bool defaultValue) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        GridIcon *griditem = dynamic_cast<GridIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->updateFileColors(defaultValue);
+        } else if (griditem != nullptr) {
+            griditem->updateColors(defaultValue);
         }
     }
 }

@@ -17,6 +17,11 @@ class GridWidget : public QFrame {
         static const QColor DEFAULT_MAIN;
         static const QColor DEFAULT_SHADOW;
 
+        static const QColor DEFAULT_FILE_DARK;
+        static const QColor DEFAULT_FILE_MAIN;
+        static const QColor DEFAULT_FILE_LIGHT;
+        static const QColor DEFAULT_FILE_SHADOW;
+
         static const int BG_HEIGHT = 172;
         static const int BG_FOLDER_HEIGHT = 142;
 
@@ -65,6 +70,16 @@ class GridWidget : public QFrame {
         void setIconDarkColor(QColor color);
         void onFolderTextureChanged(FolderIcon::State state, QPixmap image);
         void onFileTextureChanged(GridIcon::Size size, QPixmap image);
+        void setFolderDarkColor(QColor color);
+        void setFolderMainColor(QColor color);
+        void setFolderLightColor(QColor color);
+        void setFolderShadowColor(QColor color);
+        void setFileDarkColor(QColor color);
+        void setFileMainColor(QColor color);
+        void setFileLightColor(QColor color);
+        void setFileShadowColor(QColor color);
+        void updateFolderColors(bool defaultValue);
+        void updateFileColors(bool defaultValue);
 
     protected:
         virtual void mousePressEvent(QMouseEvent *event);

@@ -54,6 +54,12 @@ namespace SourceFile {
     extern bool cursorcolorEnabled;
     extern QMap<QString, QColor> cursorcolors;
 
+    extern bool foldercolorEnabled;
+    extern QMap<QString, QColor> foldercolors;
+
+    extern bool filecolorEnabled;
+    extern QMap<QString, QColor> filecolors;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();

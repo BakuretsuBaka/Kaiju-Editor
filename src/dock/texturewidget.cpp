@@ -375,7 +375,7 @@ void TextureWidget::onBottomTextureChanged(bool) {
 
 void TextureWidget::onFolderOpenTextureChanged(bool value) {
     if (value && _folderEnabled) {
-        QString path = _folderopen->filepath().isEmpty() ? FolderIcon::DEFAULT_OPEN_ICON : _folderopen->filepath();
+        QString path = _folderopen->filepath().isEmpty() ? "" : _folderopen->filepath();
         SourceFile::foldericons[1] = path;
         emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(path));
         SourceFile::recentlyModified = true;
@@ -384,7 +384,7 @@ void TextureWidget::onFolderOpenTextureChanged(bool value) {
 
 void TextureWidget::onFolderCloseTextureChanged(bool value) {
     if (value && _folderEnabled) {
-        QString path = _folderclose->filepath().isEmpty() ? FolderIcon::DEFAULT_CLOSE_ICON : _folderclose->filepath();
+        QString path = _folderclose->filepath().isEmpty() ? "" : _folderclose->filepath();
         SourceFile::foldericons[0] = path;
         emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(path));
         SourceFile::recentlyModified = true;
@@ -398,8 +398,8 @@ void TextureWidget::folderVisibilityChanged(bool value) {
         onFolderCloseTextureChanged(true);
     } else {
         SourceFile::foldericons = QList<QString>() << "" << "";
-        emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(FolderIcon::DEFAULT_OPEN_ICON));
-        emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(FolderIcon::DEFAULT_CLOSE_ICON));
+        emit folderImageChanged(FolderIcon::State::OPEN, QPixmap());
+        emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap());
         SourceFile::recentlyModified = true;
     }
 }

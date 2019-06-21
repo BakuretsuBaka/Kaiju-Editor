@@ -170,8 +170,79 @@ class Preview {
             p.fillRect(rect.x() + rect.width() - maxradius.y(), rect.y() + rect.height() - maxradius.y(), maxradius.y(), maxradius.y(), QBrush(cornergradient));
         }
 
+        // radius: up, down
+        static void drawFolderRect(QPainter &p, QColor color, QRect rect, QPointF radius, float blurradius) {
+
+            QColor color1 = color;
+            color1.setAlpha(0);
+            QColor color2 = color;
+
+            QPointF maxradius = QPointF(
+                    std::max(float(radius.x()), blurradius),
+                    std::max(float(radius.y()), blurradius)
+                    );
+
+            QLinearGradient gradient = QLinearGradient(QPointF(rect.x(), 0), QPointF(rect.x() + rect.width(), 0));
+            gradient.setColorAt(0, color1);
+            gradient.setColorAt(blurradius / rect.width(), color2);
+            gradient.setColorAt((rect.width() - blurradius) / rect.width(), color2);
+            gradient.setColorAt(1, color1);
+
+            p.fillRect(rect.x(), rect.y() + maxradius.x(), rect.width(), rect.height() - maxradius.x() - maxradius.y(), QBrush(gradient));
+
+            gradient = QLinearGradient(QPointF(0, rect.y()), QPointF(0, rect.y() + maxradius.x()));
+            gradient.setColorAt(0, color1);
+            gradient.setColorAt(blurradius / maxradius.x(), color2);
+            gradient.setColorAt(1, color2);
+
+            p.fillRect(rect.x() + maxradius.x(), rect.y(), rect.width() - 2 * maxradius.x(), maxradius.x(), QBrush(gradient));
+
+            gradient = QLinearGradient(QPointF(0, rect.y() + rect.height() - maxradius.y()), QPointF(0, rect.y() + rect.height()));
+            gradient.setColorAt(0, color2);
+            gradient.setColorAt((maxradius.y() - blurradius) / maxradius.y(), color2);
+            gradient.setColorAt(1, color1);
+
+            p.fillRect(rect.x() + maxradius.y(), rect.y() + rect.height() - maxradius.y(), rect.width() - maxradius.y() * 2, maxradius.y(), QBrush(gradient));
+
+            QRadialGradient cornergradient = QRadialGradient(QPointF(rect.x() + maxradius.x(), rect.y() + maxradius.x()), maxradius.x(), QPointF(rect.x() + maxradius.x(), rect.y() + maxradius.x()));
+            cornergradient.setColorAt(0, color2);
+            cornergradient.setColorAt(std::max(float(radius.x() - blurradius), 0.0f) / maxradius.x(), color2);
+            cornergradient.setColorAt(1, color1);
+
+            p.fillRect(rect.x(), rect.y(), maxradius.x(), maxradius.x(), QBrush(cornergradient));
+
+            cornergradient = QRadialGradient(QPointF(rect.x() + rect.width() - maxradius.x(), rect.y() + maxradius.x()), maxradius.x(), QPointF(rect.x() + rect.width() - maxradius.x(), rect.y() + maxradius.x()));
+            cornergradient.setColorAt(0, color2);
+            cornergradient.setColorAt(std::max(float(radius.x() - blurradius), 0.0f) / maxradius.x(), color2);
+            cornergradient.setColorAt(1, color1);
+
+            p.fillRect(rect.x() + rect.width() - maxradius.x(), rect.y(), maxradius.x(), maxradius.x(), QBrush(cornergradient));
+
+            cornergradient = QRadialGradient(QPointF(rect.x() + maxradius.y(), rect.y() + rect.height() - maxradius.y()), maxradius.y(), QPointF(rect.x() + maxradius.y(), rect.y() + rect.height() - maxradius.y()));
+            cornergradient.setColorAt(0, color2);
+            cornergradient.setColorAt(std::max(float(radius.y() - blurradius), 0.0f) / maxradius.y(), color2);
+            cornergradient.setColorAt(1, color1);
+
+            p.fillRect(rect.x(), rect.y() + rect.height() - maxradius.y(), maxradius.y(), maxradius.y(), QBrush(cornergradient));
+
+            cornergradient = QRadialGradient(QPointF(rect.x() + rect.width() - maxradius.y(), rect.y() + rect.height() - maxradius.y()), maxradius.y(), QPointF(rect.x() + rect.width() - maxradius.y(), rect.y() + rect.height() - maxradius.y()));
+            cornergradient.setColorAt(0, color2);
+            cornergradient.setColorAt(std::max(float(radius.y() - blurradius), 0.0f) / maxradius.y(), color2);
+            cornergradient.setColorAt(1, color1);
+
+            p.fillRect(rect.x() + rect.width() - maxradius.y(), rect.y() + rect.height() - maxradius.y(), maxradius.y(), maxradius.y(), QBrush(cornergradient));
+        }
+
         static void drawRoundedRectShadow(QPainter &p, QColor color, QRect rect, float radius, float blurradius) {
             drawRoundedRectShadow(p, color, rect, QPointF(radius, radius), blurradius);
+        }
+
+        static QColor colormix(QColor color1, QColor color2, float fraction = 0.5) {
+            QColor mixed;
+            mixed.setRed((color2.red() - color1.red()) * fraction + color1.red());
+            mixed.setGreen((color2.green() - color1.green()) * fraction + color1.green());
+            mixed.setBlue((color2.blue() - color1.blue()) * fraction + color1.blue());
+            return mixed;
         }
 };
 

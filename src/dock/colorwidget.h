@@ -19,6 +19,8 @@ class ColorWidget : public AccordionWidget {
 
     signals:
         void cursorColorChanged(bool defaultvalue);
+        void folderColorChanged(bool defaultvalue);
+        void fileColorChanged(bool defaultvalue);
 
     protected:
         void addCursorColors();
@@ -37,6 +39,12 @@ class ColorWidget : public AccordionWidget {
     protected slots:
         void saveCursorColor(bool value);
         void cursorVisibilityChanged(bool visible);
+
+        void saveFolderColor(bool value);
+        void folderVisibilityChanged(bool visible);
+
+        void saveFileColor(bool value);
+        void fileVisibilityChanged(bool visible);
 
     private:
         QMap<QString, QMap<QString, SwatchWidget*>> _swatches;

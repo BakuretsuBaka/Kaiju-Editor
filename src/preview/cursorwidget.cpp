@@ -57,11 +57,6 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
     outlinecolor->setKeyValueAt(0.5, DEFAULT_OUTLINE);
     outlinecolor->setEndValue(DEFAULT_GLOW);
 
-    _main = DEFAULT_COLOR;
-    _dark = DEFAULT_OUTLINE;
-    _glow = DEFAULT_GLOW;
-    _light = DEFAULT_LIGHT;
-
     _animation = new QParallelAnimationGroup;
     _animation->addAnimation(scale);
     _animation->addAnimation(color);
@@ -71,6 +66,8 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
     _animation->start();
 
     _zoom = 0;
+
+    updateColors(true);
 }
 
 CursorWidget::~CursorWidget() {

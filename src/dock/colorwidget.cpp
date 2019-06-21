@@ -43,6 +43,34 @@ void ColorWidget::load() {
     _accordion->getContentPane(_accordionindex["cursor"])->setIconVisibility(!showDefault);
 
     emit cursorColorChanged(showDefault);
+
+    showDefault = true;
+    for (auto swatch : _swatches["folder"].keys()) {
+        if (SourceFile::foldercolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["folder"][swatch]->swatch()->setColor(SourceFile::foldercolors[swatch]);
+        } else {
+            _swatches["folder"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::foldercolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["folder"])->setIconVisibility(!showDefault);
+
+    emit folderColorChanged(showDefault);
+
+    showDefault = true;
+    for (auto swatch : _swatches["file"].keys()) {
+        if (SourceFile::filecolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["file"][swatch]->swatch()->setColor(SourceFile::filecolors[swatch]);
+        } else {
+            _swatches["file"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::filecolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["file"])->setIconVisibility(!showDefault);
+
+    emit fileColorChanged(showDefault);
 }
 
 void ColorWidget::reset() {
@@ -52,15 +80,27 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["cursor"])->setIconVisibility(false);
     emit cursorColorChanged(true);
+
+    for (auto swatch : _swatches["folder"].keys()) {
+        _swatches["folder"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["folder"])->setIconVisibility(false);
+    emit folderColorChanged(true);
+
+    for (auto swatch : _swatches["file"].keys()) {
+        _swatches["file"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["file"])->setIconVisibility(false);
+    emit fileColorChanged(true);
 }
 
 void ColorWidget::saveCursorColor(bool value) {
     if (value) {
         for (auto swatch : _swatches["cursor"].keys()) {
             SourceFile::cursorcolors[swatch] = _swatches["cursor"][swatch]->color();
-            //if (swatch != "shadow") { // Keep this for the colors that have valid argb values
-                SourceFile::cursorcolors[swatch].setAlphaF(1);
-            //}
+            SourceFile::cursorcolors[swatch].setAlphaF(1);
         }
         SourceFile::recentlyModified = true;
     }
@@ -68,9 +108,45 @@ void ColorWidget::saveCursorColor(bool value) {
     emit cursorColorChanged(false);
 }
 
+void ColorWidget::saveFolderColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["folder"].keys()) {
+            SourceFile::foldercolors[swatch] = _swatches["folder"][swatch]->color();
+            SourceFile::foldercolors[swatch].setAlphaF(1);
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["folder"])->setIconVisibility(true);
+    emit folderColorChanged(false);
+}
+
+void ColorWidget::saveFileColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["file"].keys()) {
+            SourceFile::filecolors[swatch] = _swatches["file"][swatch]->color();
+            if (swatch != "shadow") {
+                SourceFile::filecolors[swatch].setAlphaF(1);
+            }
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["file"])->setIconVisibility(true);
+    emit fileColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
+}
+
+void ColorWidget::folderVisibilityChanged(bool visible) {
+    SourceFile::foldercolorEnabled = visible;
+    emit folderColorChanged(!visible);
+}
+
+void ColorWidget::fileVisibilityChanged(bool visible) {
+    SourceFile::filecolorEnabled = visible;
+    emit fileColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -126,12 +202,28 @@ void ColorWidget::addFolderColors() {
     shadow->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "3D Folder", "Colors for the 3D folder in the top screen.", true);
+    _accordionindex["folder"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(dark);
     folder->layout()->addWidget(main);
     folder->layout()->addWidget(light);
     folder->layout()->addWidget(shadow);
     _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> foldermap;
+    foldermap["dark"] = dark;
+    foldermap["main"] = main;
+    foldermap["light"] = light;
+    foldermap["shadow"] = shadow;
+
+    _swatches["folder"] = foldermap;
+
+    connect(dark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
+    // unused?
+    //connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::folderVisibilityChanged);
 }
 
 void ColorWidget::addFileColors() {
@@ -150,12 +242,27 @@ void ColorWidget::addFileColors() {
     shadow->setShowAlpha(true);
 
     int index = createGroup(_accordion, "File Frames", "Colors for the frame around the file icons in the bottom screen.", true);
+    _accordionindex["file"] = index;
     QFrame *file = getContent(_accordion, index);
     file->layout()->addWidget(dark);
     file->layout()->addWidget(main);
     file->layout()->addWidget(light);
     file->layout()->addWidget(shadow);
     _accordion->getContentPane(index)->setMaximumHeight(file->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> filemap;
+    filemap["dark"] = dark;
+    filemap["main"] = main;
+    filemap["light"] = light;
+    filemap["shadow"] = shadow;
+
+    _swatches["file"] = filemap;
+
+    connect(dark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFileColor);
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFileColor);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFileColor);
+    connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFileColor);
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::fileVisibilityChanged);
 }
 
 void ColorWidget::addArrowButtonBaseColors() {
