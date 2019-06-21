@@ -18,11 +18,13 @@ class SwatchWidget : public QWidget {
 
         void setShowAlpha(bool value);
         void setAccordionWidget(AccordionWidget *value);
+        void setIndicator(QPixmap pixmap, QString tooltip);
         ColorSwatch *swatch();
 
     private:
         ColorSwatch *_swatch;
         QLabel *_title;
+        QLabel *_indicator;
 };
 
 #endif // SWATCHWIDGET_H

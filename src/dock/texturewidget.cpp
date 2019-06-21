@@ -3,6 +3,9 @@
 
 #include "texturewidget.h"
 #include "../sourcefile.h"
+#include "icons/unknown.h"
+
+const QString TextureWidget::UNKNOWN_MESSAGE = "It is unknown what this color does exactly, so it will not show up in the preview. It may show up on your 3DS or in other editors.";
 
 TextureWidget::TextureWidget(QWidget * parent) : AccordionWidget(parent) {
     addTopScreenTextures();
@@ -634,6 +637,8 @@ void TextureWidget::addBottomScreenColors() {
     mainouter->setAccordionWidget(this);
     SwatchWidget *lightouter = new SwatchWidget();
     lightouter->setTitle("Light");
+    Unknown *unknown = new Unknown();
+    lightouter->setIndicator(unknown->icon(), tr(qPrintable(UNKNOWN_MESSAGE)));
     lightouter->setAccordionWidget(this);
 
     QVBoxLayout *layout = new QVBoxLayout();

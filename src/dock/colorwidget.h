@@ -3,6 +3,7 @@
 
 #include "accordionwidget.h"
 #include "swatchwidget.h"
+#include "icons/warning.h"
 
 class ColorWidget : public AccordionWidget {
     Q_OBJECT
@@ -10,6 +11,8 @@ class ColorWidget : public AccordionWidget {
     public:
         explicit ColorWidget(QWidget *parent = 0);
         ~ColorWidget();
+
+        static const QString WARNING_MESSAGE;
 
         ColorDialog *colorDialog(QString layer, QString name);
 
@@ -49,6 +52,7 @@ class ColorWidget : public AccordionWidget {
     private:
         QMap<QString, QMap<QString, SwatchWidget*>> _swatches;
         QMap<QString, int> _accordionindex;
+        Warning *_warning;
 };
 
 #endif // COLORWIDGET_H

@@ -2,7 +2,11 @@
 #include "kameslider.h"
 #include "../sourcefile.h"
 
+const QString ColorWidget::WARNING_MESSAGE = "This color appears to be unused. You can modify it, and it will be saved into your theme, but it will not appear in the preview and may not show up on your 3DS.";
+
 ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
+    _warning = new Warning();
+
     addCursorColors();
     addFolderColors();
     addFileColors();
@@ -20,6 +24,8 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
 }
 
 ColorWidget::~ColorWidget() {
+    delete _warning;
+
     for(auto map : _swatches.keys()) {
         qDeleteAll(_swatches[map]);
     }
@@ -199,6 +205,7 @@ void ColorWidget::addFolderColors() {
     light->setAccordionWidget(this);
     SwatchWidget *shadow = new SwatchWidget();
     shadow->setTitle("Shadow");
+    shadow->setIndicator(_warning->icon(), tr(qPrintable(WARNING_MESSAGE)));
     shadow->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "3D Folder", "Colors for the 3D folder in the top screen.", true);

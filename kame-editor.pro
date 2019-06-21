@@ -44,6 +44,8 @@ HEADERS += src/kamewidget.h \
            src/dock/icons/folder.h \
            src/dock/icons/arrow.h \
            src/dock/icons/logo.h \
+           src/dock/icons/warning.h \
+           src/dock/icons/unknown.h \
            src/dock/kameaccordion/eyeicon.h \
            src/dock/kameaccordion/clickableframe.h \
            src/dock/kameaccordion/contentpane.h \
