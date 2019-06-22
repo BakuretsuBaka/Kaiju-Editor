@@ -2,8 +2,10 @@
 #define COLORWIDGET_H
 
 #include "accordionwidget.h"
+#include "kameslider.h"
 #include "swatchwidget.h"
 #include "icons/warning.h"
+#include "icons/unknown.h"
 
 class ColorWidget : public AccordionWidget {
     Q_OBJECT
@@ -12,9 +14,8 @@ class ColorWidget : public AccordionWidget {
         explicit ColorWidget(QWidget *parent = 0);
         ~ColorWidget();
 
-        static const QString WARNING_MESSAGE;
-
         ColorDialog *colorDialog(QString layer, QString name);
+        KameSlider *slider(QString name);
 
     public slots:
         void reset();
@@ -24,6 +25,7 @@ class ColorWidget : public AccordionWidget {
         void cursorColorChanged(bool defaultvalue);
         void folderColorChanged(bool defaultvalue);
         void fileColorChanged(bool defaultvalue);
+        void opencloseColorChanged(bool defaultvalue);
 
     protected:
         void addCursorColors();
@@ -49,10 +51,15 @@ class ColorWidget : public AccordionWidget {
         void saveFileColor(bool value);
         void fileVisibilityChanged(bool visible);
 
+        void saveOpenCloseColor(bool value);
+        void opencloseVisibilityChanged(bool visible);
+
     private:
         QMap<QString, QMap<QString, SwatchWidget*>> _swatches;
+        QMap<QString, KameSlider*> _sliders;
         QMap<QString, int> _accordionindex;
         Warning *_warning;
+        Unknown *_unknown;
 };
 
 #endif // COLORWIDGET_H

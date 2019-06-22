@@ -126,7 +126,9 @@ void GridIcon::paintEvent(QPaintEvent *) {
         offsety = GridWidget::ICON_1X_HEIGHT - GridWidget::ICON_SIZE[zoomlevel].y();
     }
 
+    p.setCompositionMode(QPainter::CompositionMode_Darken);
     Preview::drawRoundedRectShadow(p, _shadow, QRect(spacing - spacing / 2.0, offsety + 1 - spacing / 2, GridWidget::ICON_SIZE[zoomlevel].x() + spacing, GridWidget::ICON_SIZE[zoomlevel].y() + spacing), GridWidget::ICON_RADIUS[zoomlevel].x(), GridWidget::SPACING[zoomlevel] / 2.0);
+    p.setCompositionMode(QPainter::CompositionMode_SourceOver);
 
     QPainterPath path;
 

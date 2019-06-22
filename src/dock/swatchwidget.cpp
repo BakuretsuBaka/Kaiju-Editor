@@ -3,6 +3,10 @@
 
 #include "swatchwidget.h"
 
+
+const QString SwatchWidget::WARNING_MESSAGE = "This color appears to be unused. You can modify it, and it will be saved into your theme, but it will not appear in the preview and may not show up on your 3DS.";
+const QString SwatchWidget::UNKNOWN_MESSAGE = "It is unknown what this color does exactly, so it will not show up in the preview. It may show up on your 3DS or in other editors.";
+
 SwatchWidget::SwatchWidget(QWidget *parent) : QWidget(parent) {
 
     QHBoxLayout *layout = new QHBoxLayout();

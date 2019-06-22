@@ -10,6 +10,26 @@ class OpenCloseButton : public QAbstractButton {
         explicit OpenCloseButton(QWidget *parent = 0);
         ~OpenCloseButton();
 
+        static const QColor DEFAULT_DARK_COLOR;
+        static const QColor DEFAULT_MAIN_COLOR;
+        static const QColor DEFAULT_LIGHT_COLOR;
+
+        static const QColor DEFAULT_TEXT_SHADOW;
+        static const QColor DEFAULT_TEXT_MAIN;
+        static const QColor DEFAULT_TEXT_SELECTED;
+
+        static const float DEFAULT_TEXT_SHADOW_POS;
+
+        static const QColor DEFAULT_CLOSE_DARK_COLOR;
+        static const QColor DEFAULT_CLOSE_MAIN_COLOR;
+        static const QColor DEFAULT_CLOSE_LIGHT_COLOR;
+
+        static const QColor DEFAULT_CLOSE_TEXT_SHADOW;
+        static const QColor DEFAULT_CLOSE_TEXT_MAIN;
+        static const QColor DEFAULT_CLOSE_TEXT_SELECTED;
+
+        static const float DEFAULT_CLOSE_TEXT_SHADOW_POS;
+
         enum class Mode {
             SINGLE,
             LEFT,
@@ -25,6 +45,19 @@ class OpenCloseButton : public QAbstractButton {
         bool isClose();
         void setIsClose(bool value);
 
+    public slots:
+        void setDarkColor(QColor value);
+        void setMainColor(QColor value);
+        void setLightColor(QColor value);
+
+        void setTextShadowColor(QColor value);
+        void setTextMainColor(QColor value);
+        void setTextSelectedColor(QColor value);
+
+        void setTextShadowPos(float value);
+
+        void updateColors(bool defaultValue);
+
     protected:
         void paintEvent(QPaintEvent *event);
 
@@ -32,6 +65,16 @@ class OpenCloseButton : public QAbstractButton {
         OpenCloseButton::Mode _mode;
         QString _text;
         bool _isclose;
+
+        QColor _dark;
+        QColor _main;
+        QColor _light;
+
+        QColor _textshadow;
+        QColor _textmain;
+        QColor _textselected;
+
+        float _textshadowpos;
 };
 
 #endif // OPENCLOSEBUTTON_H

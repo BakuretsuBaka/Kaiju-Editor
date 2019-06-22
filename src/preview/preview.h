@@ -242,6 +242,7 @@ class Preview {
             mixed.setRed((color2.red() - color1.red()) * fraction + color1.red());
             mixed.setGreen((color2.green() - color1.green()) * fraction + color1.green());
             mixed.setBlue((color2.blue() - color1.blue()) * fraction + color1.blue());
+            mixed.setAlpha((color2.alpha() - color1.alpha()) * fraction + color1.alpha());
             return mixed;
         }
 };

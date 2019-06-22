@@ -1,11 +1,9 @@
 #include "colorwidget.h"
-#include "kameslider.h"
 #include "../sourcefile.h"
-
-const QString ColorWidget::WARNING_MESSAGE = "This color appears to be unused. You can modify it, and it will be saved into your theme, but it will not appear in the preview and may not show up on your 3DS.";
 
 ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     _warning = new Warning();
+    _unknown = new Unknown();
 
     addCursorColors();
     addFolderColors();
@@ -25,14 +23,21 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
 
 ColorWidget::~ColorWidget() {
     delete _warning;
+    delete _unknown;
 
     for(auto map : _swatches.keys()) {
         qDeleteAll(_swatches[map]);
     }
+
+    qDeleteAll(_sliders);
 }
 
 ColorDialog *ColorWidget::colorDialog(QString layer, QString name) {
     return _swatches[layer][name]->swatch()->dialog();
+}
+
+KameSlider *ColorWidget::slider(QString name) {
+    return _sliders[name];
 }
 
 void ColorWidget::load() {
@@ -77,6 +82,34 @@ void ColorWidget::load() {
     _accordion->getContentPane(_accordionindex["file"])->setIconVisibility(!showDefault);
 
     emit fileColorChanged(showDefault);
+
+    // Prevent signals from overwriting these
+    float openshadowpos = SourceFile::opencolors["textshadowpos"].toFloat();
+    float closeshadowpos = SourceFile::closecolors["textshadowpos"].toFloat();
+    showDefault = true;
+    for (auto swatch : _swatches["open"].keys()) {
+        if (SourceFile::opencolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["open"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::opencolors[swatch]));
+        } else {
+            _swatches["open"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    for (auto swatch : _swatches["close"].keys()) {
+        if (SourceFile::closecolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["close"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::closecolors[swatch]));
+        } else {
+            _swatches["close"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    _sliders["open"]->setValue((openshadowpos + 10) / 20.0);
+    _sliders["close"]->setValue((closeshadowpos + 10) / 20.0);
+
+    SourceFile::openclosecolorEnabled = !showDefault;
+    emit opencloseColorChanged(showDefault);
+
+    SourceFile::recentlyModified = false;
 }
 
 void ColorWidget::reset() {
@@ -100,6 +133,21 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["file"])->setIconVisibility(false);
     emit fileColorChanged(true);
+
+    for (auto swatch : _swatches["open"].keys()) {
+        _swatches["open"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    for (auto swatch : _swatches["close"].keys()) {
+        _swatches["close"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+    _sliders["open"]->setValue(0.5);
+    _sliders["close"]->setValue(0.5);
+
+    _accordion->getContentPane(_accordionindex["openclose"])->setIconVisibility(false);
+    emit opencloseColorChanged(true);
+
+    SourceFile::recentlyModified = false;
 }
 
 void ColorWidget::saveCursorColor(bool value) {
@@ -140,6 +188,30 @@ void ColorWidget::saveFileColor(bool value) {
     emit fileColorChanged(false);
 }
 
+void ColorWidget::saveOpenCloseColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["open"].keys()) {
+            QColor newcolor = _swatches["open"][swatch]->color();
+            if (swatch != "shadow") {
+                newcolor.setAlphaF(1);
+            }
+            SourceFile::opencolors[swatch] = newcolor;
+        }
+        for (auto swatch : _swatches["close"].keys()) {
+            QColor newcolor = _swatches["close"][swatch]->color();
+            if (swatch != "shadow") {
+                newcolor.setAlphaF(1);
+            }
+            SourceFile::closecolors[swatch] = newcolor;
+        }
+        SourceFile::opencolors["textshadowpos"] = _sliders["open"]->value() * 20 - 10;
+        SourceFile::closecolors["textshadowpos"] = _sliders["close"]->value() * 20 - 10;
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["openclose"])->setIconVisibility(true);
+    emit opencloseColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
@@ -153,6 +225,11 @@ void ColorWidget::folderVisibilityChanged(bool visible) {
 void ColorWidget::fileVisibilityChanged(bool visible) {
     SourceFile::filecolorEnabled = visible;
     emit fileColorChanged(!visible);
+}
+
+void ColorWidget::opencloseVisibilityChanged(bool visible) {
+    SourceFile::openclosecolorEnabled = visible;
+    emit opencloseColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -205,7 +282,7 @@ void ColorWidget::addFolderColors() {
     light->setAccordionWidget(this);
     SwatchWidget *shadow = new SwatchWidget();
     shadow->setTitle("Shadow");
-    shadow->setIndicator(_warning->icon(), tr(qPrintable(WARNING_MESSAGE)));
+    shadow->setIndicator(_warning->icon(), tr(qPrintable(SwatchWidget::WARNING_MESSAGE)));
     shadow->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "3D Folder", "Colors for the 3D folder in the top screen.", true);
@@ -323,7 +400,8 @@ void ColorWidget::addOpenCloseColors() {
     KameSlider *opentextshadowpos = new KameSlider();
     opentextshadowpos->setTitle("Text Shadow Position");
     opentextshadowpos->setUnits("px");
-    opentextshadowpos->setRange(-3, 3);
+    opentextshadowpos->setRange(-10, 10);
+    opentextshadowpos->setValue(0.5);
 
     SwatchWidget *opendark = new SwatchWidget();
     opendark->setTitle("Dark");
@@ -338,9 +416,11 @@ void ColorWidget::addOpenCloseColors() {
     openshadow->setTitle("Shadow");
     openshadow->setShowAlpha(true);
     openshadow->setAccordionWidget(this);
+    openshadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *openglow = new SwatchWidget();
     openglow->setTitle("Glow");
     openglow->setAccordionWidget(this);
+    openglow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *opentextshadow = new SwatchWidget();
     opentextshadow->setTitle("Text Shadow");
     opentextshadow->setAccordionWidget(this);
@@ -357,7 +437,8 @@ void ColorWidget::addOpenCloseColors() {
     KameSlider *closetextshadowpos = new KameSlider();
     closetextshadowpos->setTitle("Text Shadow Position");
     closetextshadowpos->setUnits("px");
-    closetextshadowpos->setRange(-3, 3);
+    closetextshadowpos->setRange(-10, 10);
+    closetextshadowpos->setValue(0.5);
 
     SwatchWidget *closedark = new SwatchWidget();
     closedark->setTitle("Dark");
@@ -372,9 +453,11 @@ void ColorWidget::addOpenCloseColors() {
     closeshadow->setTitle("Shadow");
     closeshadow->setAccordionWidget(this);
     closeshadow->setShowAlpha(true);
+    closeshadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *closeglow = new SwatchWidget();
     closeglow->setTitle("Glow");
     closeglow->setAccordionWidget(this);
+    closeglow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *closetextshadow = new SwatchWidget();
     closetextshadow->setTitle("Text Shadow");
     closetextshadow->setAccordionWidget(this);
@@ -386,6 +469,7 @@ void ColorWidget::addOpenCloseColors() {
     closetextselected->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "Open/Close Buttons", "Colors for the bottom buttons in the bottom screen.", true);
+    _accordionindex["openclose"] = index;
     QFrame *openclose = getContent(_accordion, index);
     openclose->layout()->addWidget(openbutton);
     openclose->layout()->addWidget(opentextshadowpos);
@@ -409,6 +493,55 @@ void ColorWidget::addOpenCloseColors() {
     openclose->layout()->addWidget(closetextselected);
 
     _accordion->getContentPane(index)->setMaximumHeight(openclose->sizeHint().height());
+
+    _sliders["open"] = opentextshadowpos;
+    _sliders["close"] = closetextshadowpos;
+
+    QMap<QString, SwatchWidget*> openmap;
+    openmap["dark"] = opendark;
+    openmap["main"] = openmain;
+    openmap["light"] = openlight;
+    openmap["glow"] = openglow;
+    openmap["shadow"] = openshadow;
+    openmap["textshadow"] = opentextshadow;
+    openmap["textmain"] = opentextmain;
+    openmap["textselected"] = opentextselected;
+
+    _swatches["open"] = openmap;
+
+    QMap<QString, SwatchWidget*> closemap;
+    closemap["dark"] = closedark;
+    closemap["main"] = closemain;
+    closemap["light"] = closelight;
+    closemap["glow"] = closeglow;
+    closemap["shadow"] = closeshadow;
+    closemap["textshadow"] = closetextshadow;
+    closemap["textmain"] = closetextmain;
+    closemap["textselected"] = closetextselected;
+
+    _swatches["close"] = closemap;
+
+    connect(opendark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(openmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(openlight->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(openglow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(openshadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(opentextshadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(opentextmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(opentextselected->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(opentextshadowpos, &KameSlider::valueChanged, this, &ColorWidget::saveOpenCloseColor);
+
+    connect(closedark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(closemain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(closelight->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(closeglow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(closeshadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(closetextshadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(closetextmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(closetextselected->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveOpenCloseColor);
+    connect(closetextshadowpos, &KameSlider::valueChanged, this, &ColorWidget::saveOpenCloseColor);
+
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::opencloseVisibilityChanged);
 }
 
 void ColorWidget::addGameTextColors() {

@@ -302,6 +302,32 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::filecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.light", "0x").toString());
     SourceFile::filecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.shadow", "0x").toString());
 
+    SourceFile::opencolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/open.dark", "0x").toString());
+    SourceFile::opencolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/open.main", "0x").toString());
+    SourceFile::opencolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/open.light", "0x").toString());
+    SourceFile::opencolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.glow", "0x").toString());
+    SourceFile::opencolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.shadow", "0x").toString());
+
+    SourceFile::opencolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textshadow", "0x").toString());
+
+    SourceFile::opencolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textmain", "0x").toString());
+    SourceFile::opencolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textselected", "0x").toString());
+
+    SourceFile::opencolors["textshadowpos"] = _sourcefile->value("colors/open.textshadowpos", 0).toFloat();
+
+    SourceFile::closecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/close.dark", "0x").toString());
+    SourceFile::closecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/close.main", "0x").toString());
+    SourceFile::closecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/close.light", "0x").toString());
+    SourceFile::closecolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.glow", "0x").toString());
+    SourceFile::closecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.shadow", "0x").toString());
+
+    SourceFile::closecolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textshadow", "0x").toString());
+
+    SourceFile::closecolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textmain", "0x").toString());
+    SourceFile::closecolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textselected", "0x").toString());
+
+    SourceFile::closecolors["textshadowpos"] = _sourcefile->value("colors/close.textshadowpos", 0).toFloat();
+
     checkSourceFile();
 }
 
@@ -483,6 +509,28 @@ void ConsoleMenu::saveSourceFile() {
             _sourcefile->setValue("filecolor.main", SourceFile::colorToHex(SourceFile::filecolors["main"], QColor::HexRgb));
             _sourcefile->setValue("filecolor.light", SourceFile::colorToHex(SourceFile::filecolors["light"], QColor::HexRgb));
             _sourcefile->setValue("filecolor.shadow", SourceFile::colorToHex(SourceFile::filecolors["shadow"], QColor::HexArgb));
+        }
+
+        if (SourceFile::openclosecolorEnabled) {
+            _sourcefile->setValue("open.textshadowpos", QString::number(SourceFile::opencolors["textshadowpos"].toFloat()));
+            _sourcefile->setValue("open.dark", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["dark"]), QColor::HexRgb));
+            _sourcefile->setValue("open.main", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["main"]), QColor::HexRgb));
+            _sourcefile->setValue("open.light", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["light"]), QColor::HexRgb));
+            _sourcefile->setValue("open.glow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["glow"]), QColor::HexRgb));
+            _sourcefile->setValue("open.shadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["shadow"]), QColor::HexArgb));
+            _sourcefile->setValue("open.textshadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textshadow"]), QColor::HexRgb));
+            _sourcefile->setValue("open.textmain", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textmain"]), QColor::HexRgb));
+            _sourcefile->setValue("open.textselected", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textselected"]), QColor::HexRgb));
+
+            _sourcefile->setValue("close.textshadowpos", QString::number(SourceFile::closecolors["textshadowpos"].toFloat()));
+            _sourcefile->setValue("close.dark", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["dark"]), QColor::HexRgb));
+            _sourcefile->setValue("close.main", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["main"]), QColor::HexRgb));
+            _sourcefile->setValue("close.light", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["light"]), QColor::HexRgb));
+            _sourcefile->setValue("close.glow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["glow"]), QColor::HexRgb));
+            _sourcefile->setValue("close.shadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["shadow"]), QColor::HexArgb));
+            _sourcefile->setValue("close.textshadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textshadow"]), QColor::HexRgb));
+            _sourcefile->setValue("close.textmain", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textmain"]), QColor::HexRgb));
+            _sourcefile->setValue("close.textselected", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textselected"]), QColor::HexRgb));
         }
         _sourcefile->endGroup();
 

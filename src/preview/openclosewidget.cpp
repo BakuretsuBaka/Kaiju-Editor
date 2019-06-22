@@ -62,6 +62,77 @@ void OpenCloseWidget::reset() {
     _closebutton->hide();
 }
 
+void OpenCloseWidget::setDarkColor(QColor value) {
+    _leftbutton->setDarkColor(value);
+    _flexbutton->setDarkColor(value);
+}
+
+void OpenCloseWidget::setMainColor(QColor value) {
+    _leftbutton->setMainColor(value);
+    _flexbutton->setMainColor(value);
+}
+
+void OpenCloseWidget::setLightColor(QColor value) {
+    _leftbutton->setLightColor(value);
+    _flexbutton->setLightColor(value);
+}
+
+void OpenCloseWidget::setTextShadowColor(QColor value) {
+    _leftbutton->setTextShadowColor(value);
+    _flexbutton->setTextShadowColor(value);
+}
+
+void OpenCloseWidget::setTextMainColor(QColor value) {
+    _leftbutton->setTextMainColor(value);
+    _flexbutton->setTextMainColor(value);
+}
+
+void OpenCloseWidget::setTextSelectedColor(QColor value) {
+    _leftbutton->setTextSelectedColor(value);
+    _flexbutton->setTextSelectedColor(value);
+}
+
+void OpenCloseWidget::setTextShadowPos(float value) {
+    float formattedValue = 20 * value / 10000.0 - 10;
+    _leftbutton->setTextShadowPos(formattedValue);
+    _flexbutton->setTextShadowPos(formattedValue);
+}
+
+void OpenCloseWidget::setCloseDarkColor(QColor value) {
+    _closebutton->setDarkColor(value);
+}
+
+void OpenCloseWidget::setCloseMainColor(QColor value) {
+    _closebutton->setMainColor(value);
+}
+
+void OpenCloseWidget::setCloseLightColor(QColor value) {
+    _closebutton->setLightColor(value);
+}
+
+void OpenCloseWidget::setCloseTextShadowColor(QColor value) {
+    _closebutton->setTextShadowColor(value);
+}
+
+void OpenCloseWidget::setCloseTextMainColor(QColor value) {
+    _closebutton->setTextMainColor(value);
+}
+
+void OpenCloseWidget::setCloseTextSelectedColor(QColor value) {
+    _closebutton->setTextSelectedColor(value);
+}
+
+void OpenCloseWidget::setCloseTextShadowPos(float value) {
+    float formattedValue = 20 * value / 10000.0 - 10;
+    _closebutton->setTextShadowPos(formattedValue);
+}
+
+void OpenCloseWidget::updateColors(bool defaultValue) {
+    _leftbutton->updateColors(defaultValue);
+    _flexbutton->updateColors(defaultValue);
+    _closebutton->updateColors(defaultValue);
+}
+
 void OpenCloseWidget::onCursorChange(QWidget *icon) {
     _isFolder = false;
     show();

@@ -22,6 +22,21 @@ class OpenCloseWidget : public QFrame {
     public slots:
         void onCursorChange(QWidget *icon);
         void flexButtonClicked();
+        void setDarkColor(QColor value);
+        void setMainColor(QColor value);
+        void setLightColor(QColor value);
+        void setTextShadowColor(QColor value);
+        void setTextMainColor(QColor value);
+        void setTextSelectedColor(QColor value);
+        void setTextShadowPos(float value);
+        void setCloseDarkColor(QColor value);
+        void setCloseMainColor(QColor value);
+        void setCloseLightColor(QColor value);
+        void setCloseTextShadowColor(QColor value);
+        void setCloseTextMainColor(QColor value);
+        void setCloseTextSelectedColor(QColor value);
+        void setCloseTextShadowPos(float value);
+        void updateColors(bool defaultValue);
 
     private:
         OpenCloseButton *_flexbutton;

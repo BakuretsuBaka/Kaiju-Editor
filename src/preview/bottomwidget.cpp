@@ -94,6 +94,10 @@ GridWidget * BottomWidget::foldergrid() {
     return _folderwidget->grid();
 }
 
+OpenCloseWidget * BottomWidget::openclosewidget() {
+    return _openclosewidget;
+}
+
 void BottomWidget::mousePressEvent(QMouseEvent *event) {
     event->accept();
 }

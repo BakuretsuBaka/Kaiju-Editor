@@ -11,6 +11,7 @@
 #include "dock/colorwidget.h"
 #include "dock/aboutwidget.h"
 #include "dock/texturewidget.h"
+#include "dock/kameslider.h"
 
 KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWindowHint|Qt::WindowSystemMenuHint) {
     Q_INIT_RESOURCE(kameeditor);
@@ -97,6 +98,23 @@ void KameWidget::createDockWidgets() {
     connect(colorWidget->colorDialog("file", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileLightColor);
     connect(colorWidget->colorDialog("file", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileShadowColor);
     connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::updateFileColors);
+
+    connect(colorWidget->colorDialog("open", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setDarkColor);
+    connect(colorWidget->colorDialog("open", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setMainColor);
+    connect(colorWidget->colorDialog("open", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setLightColor);
+    connect(colorWidget->colorDialog("open", "textshadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextShadowColor);
+    connect(colorWidget->colorDialog("open", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextMainColor);
+    connect(colorWidget->colorDialog("open", "textselected"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextSelectedColor);
+    connect(colorWidget->slider("open"), &KameSlider::valueChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextShadowPos);
+
+    connect(colorWidget->colorDialog("close", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseDarkColor);
+    connect(colorWidget->colorDialog("close", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseMainColor);
+    connect(colorWidget->colorDialog("close", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseLightColor);
+    connect(colorWidget->colorDialog("close", "textshadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextShadowColor);
+    connect(colorWidget->colorDialog("close", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextMainColor);
+    connect(colorWidget->colorDialog("close", "textselected"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextSelectedColor);
+    connect(colorWidget->slider("close"), &KameSlider::valueChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextShadowPos);
+    connect(colorWidget, &ColorWidget::opencloseColorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::updateColors);
 
     connect(textureWidget, &TextureWidget::topDrawTypeChanged, _consoleWidget, &ConsoleWidget::onTopDrawTypeChanged);
     connect(textureWidget->topColorDialog(), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setColor);

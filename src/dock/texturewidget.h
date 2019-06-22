@@ -19,8 +19,6 @@ class TextureWidget : public AccordionWidget {
         explicit TextureWidget(QWidget *parent = 0);
         ~TextureWidget();
 
-        static const QString UNKNOWN_MESSAGE;
-
         enum class ImageType {
             SINGLE = 0,
             SCROLL = 1,

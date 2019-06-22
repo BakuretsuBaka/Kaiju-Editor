@@ -119,6 +119,11 @@ namespace SourceFile {
 
     bool filecolorEnabled = false;
 
+    QMap<QString, QVariant> opencolors = QMap<QString, QVariant>();
+    QMap<QString, QVariant> closecolors = QMap<QString, QVariant>();
+
+    bool openclosecolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -203,10 +208,34 @@ namespace SourceFile {
 
         filecolorEnabled = false;
 
-        filecolors =QMap<QString, QColor>();
+        filecolors = QMap<QString, QColor>();
         filecolors["dark"] = QColor();
         filecolors["main"] = QColor();
         filecolors["light"] = QColor();
         filecolors["shadow"] = QColor();
+
+        openclosecolorEnabled = false;
+
+        opencolors = QMap<QString, QVariant>();
+        opencolors["textshadowpos"] = 0;
+        opencolors["dark"] = QColor();
+        opencolors["main"] = QColor();
+        opencolors["light"] = QColor();
+        opencolors["glow"] = QColor();
+        opencolors["shadow"] = QColor();
+        opencolors["textshadow"] = QColor();
+        opencolors["textmain"] = QColor();
+        opencolors["textselected"] = QColor();
+
+        closecolors = QMap<QString, QVariant>();
+        closecolors["textshadowpos"] = 0;
+        closecolors["dark"] = QColor();
+        closecolors["main"] = QColor();
+        closecolors["light"] = QColor();
+        closecolors["glow"] = QColor();
+        closecolors["shadow"] = QColor();
+        closecolors["textshadow"] = QColor();
+        closecolors["textmain"] = QColor();
+        closecolors["textselected"] = QColor();
     }
 }

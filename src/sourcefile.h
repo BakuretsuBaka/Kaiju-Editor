@@ -60,6 +60,10 @@ namespace SourceFile {
     extern bool filecolorEnabled;
     extern QMap<QString, QColor> filecolors;
 
+    extern bool openclosecolorEnabled;
+    extern QMap<QString, QVariant>opencolors;
+    extern QMap<QString, QVariant>closecolors;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();
