@@ -22,6 +22,7 @@ class BottomWidget : public QFrame {
 
         GridWidget *gridwidget();
         GridWidget *foldergrid();
+        FolderBackButton *folderbackbutton();
         CursorWidget *cursor();
         OpenCloseWidget *openclosewidget();
 

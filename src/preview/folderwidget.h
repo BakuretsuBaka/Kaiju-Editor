@@ -14,6 +14,7 @@ class FolderWidget : public QFrame {
         ~FolderWidget();
 
         GridWidget *grid();
+        FolderBackButton *backbutton();
 
     signals:
         void closeFolder();

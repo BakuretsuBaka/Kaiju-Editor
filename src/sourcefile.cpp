@@ -124,6 +124,10 @@ namespace SourceFile {
 
     bool openclosecolorEnabled = false;
 
+    QMap<QString, QVariant> folderbackbuttoncolors = QMap<QString, QVariant>();
+
+    bool folderbackbuttoncolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -237,5 +241,18 @@ namespace SourceFile {
         closecolors["textshadow"] = QColor();
         closecolors["textmain"] = QColor();
         closecolors["textselected"] = QColor();
+
+        folderbackbuttoncolorEnabled = false;
+
+        folderbackbuttoncolors = QMap<QString, QVariant>();
+        folderbackbuttoncolors["textshadowpos"] = 0;
+        folderbackbuttoncolors["dark"] = QColor();
+        folderbackbuttoncolors["main"] = QColor();
+        folderbackbuttoncolors["light"] = QColor();
+        folderbackbuttoncolors["glow"] = QColor();
+        folderbackbuttoncolors["shadow"] = QColor();
+        folderbackbuttoncolors["textshadow"] = QColor();
+        folderbackbuttoncolors["textmain"] = QColor();
+        folderbackbuttoncolors["textselected"] = QColor();
     }
 }

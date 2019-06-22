@@ -64,6 +64,9 @@ namespace SourceFile {
     extern QMap<QString, QVariant>opencolors;
     extern QMap<QString, QVariant>closecolors;
 
+    extern bool folderbackbuttoncolorEnabled;
+    extern QMap<QString, QVariant>folderbackbuttoncolors;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();

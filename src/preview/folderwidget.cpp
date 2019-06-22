@@ -20,6 +20,10 @@ GridWidget *FolderWidget::grid() {
     return _grid;
 }
 
+FolderBackButton *FolderWidget::backbutton() {
+    return _backbutton;
+}
+
 void FolderWidget::onBackPressed() {
     hide();
     emit closeFolder();

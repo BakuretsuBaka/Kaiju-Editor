@@ -94,6 +94,10 @@ GridWidget * BottomWidget::foldergrid() {
     return _folderwidget->grid();
 }
 
+FolderBackButton * BottomWidget::folderbackbutton() {
+    return _folderwidget->backbutton();
+}
+
 OpenCloseWidget * BottomWidget::openclosewidget() {
     return _openclosewidget;
 }

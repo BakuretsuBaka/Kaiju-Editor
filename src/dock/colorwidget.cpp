@@ -88,7 +88,7 @@ void ColorWidget::load() {
     float closeshadowpos = SourceFile::closecolors["textshadowpos"].toFloat();
     showDefault = true;
     for (auto swatch : _swatches["open"].keys()) {
-        if (SourceFile::opencolors[swatch].isValid()) {
+        if (qvariant_cast<QColor>(SourceFile::opencolors[swatch]).isValid()) {
             showDefault = false;
             _swatches["open"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::opencolors[swatch]));
         } else {
@@ -96,7 +96,7 @@ void ColorWidget::load() {
         }
     }
     for (auto swatch : _swatches["close"].keys()) {
-        if (SourceFile::closecolors[swatch].isValid()) {
+        if (qvariant_cast<QColor>(SourceFile::closecolors[swatch]).isValid()) {
             showDefault = false;
             _swatches["close"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::closecolors[swatch]));
         } else {
@@ -108,6 +108,21 @@ void ColorWidget::load() {
 
     SourceFile::openclosecolorEnabled = !showDefault;
     emit opencloseColorChanged(showDefault);
+
+    float shadowpos = SourceFile::folderbackbuttoncolors["textshadowpos"].toFloat();
+    showDefault = true;
+    for (auto swatch : _swatches["folderbackbutton"].keys()) {
+        if (qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors[swatch]).isValid()) {
+            showDefault = false;
+            _swatches["folderbackbutton"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors[swatch]));
+        } else {
+            _swatches["folderbackbutton"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    _sliders["folderbackbutton"]->setValue((shadowpos + 10) / 20.0);
+
+    SourceFile::folderbackbuttoncolorEnabled = !showDefault;
+    emit folderbackbuttonColorChanged(showDefault);
 
     SourceFile::recentlyModified = false;
 }
@@ -146,6 +161,14 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["openclose"])->setIconVisibility(false);
     emit opencloseColorChanged(true);
+
+    for (auto swatch : _swatches["folderbackbutton"].keys()) {
+        _swatches["folderbackbutton"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+    _sliders["folderbackbutton"]->setValue(0.5);
+
+    _accordion->getContentPane(_accordionindex["folderbackbutton"])->setIconVisibility(false);
+    emit folderbackbuttonColorChanged(true);
 
     SourceFile::recentlyModified = false;
 }
@@ -212,6 +235,22 @@ void ColorWidget::saveOpenCloseColor(bool value) {
     emit opencloseColorChanged(false);
 }
 
+void ColorWidget::saveFolderBackButtonColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["folderbackbutton"].keys()) {
+            QColor newcolor = _swatches["folderbackbutton"][swatch]->color();
+            if (swatch != "shadow") {
+                newcolor.setAlphaF(1);
+            }
+            SourceFile::folderbackbuttoncolors[swatch] = newcolor;
+        }
+        SourceFile::folderbackbuttoncolors["textshadowpos"] = _sliders["folderbackbutton"]->value() * 20 - 10;
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["folderbackbutton"])->setIconVisibility(true);
+    emit folderbackbuttonColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
@@ -230,6 +269,11 @@ void ColorWidget::fileVisibilityChanged(bool visible) {
 void ColorWidget::opencloseVisibilityChanged(bool visible) {
     SourceFile::openclosecolorEnabled = visible;
     emit opencloseColorChanged(!visible);
+}
+
+void ColorWidget::folderbackbuttonVisibilityChanged(bool visible) {
+    SourceFile::folderbackbuttoncolorEnabled = visible;
+    emit folderbackbuttonColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -596,7 +640,8 @@ void ColorWidget::addFolderBackButtonColors() {
     KameSlider *textshadowpos = new KameSlider();
     textshadowpos->setTitle("Text Shadow Position");
     textshadowpos->setUnits("px");
-    textshadowpos->setRange(-3, 3);
+    textshadowpos->setRange(-10, 10);
+    textshadowpos->setValue(0.5);
 
     SwatchWidget *dark = new SwatchWidget();
     dark->setTitle("Dark");
@@ -611,9 +656,11 @@ void ColorWidget::addFolderBackButtonColors() {
     shadow->setTitle("Shadow");
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
+    shadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *glow = new SwatchWidget();
     glow->setTitle("Glow");
     glow->setAccordionWidget(this);
+    glow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *textshadow = new SwatchWidget();
     textshadow->setTitle("Text Shadow");
     textshadow->setAccordionWidget(this);
@@ -624,7 +671,8 @@ void ColorWidget::addFolderBackButtonColors() {
     textselected->setTitle("Text Selected");
     textselected->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Folder Back Buttons", "Colors for the folder view back button.", true);
+    int index = createGroup(_accordion, "Folder Back Button", "Colors for the folder view back button.", true);
+    _accordionindex["folderbackbutton"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(textshadowpos);
     folder->layout()->addWidget(dark);
@@ -636,6 +684,32 @@ void ColorWidget::addFolderBackButtonColors() {
     folder->layout()->addWidget(textmain);
     folder->layout()->addWidget(textselected);
     _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> backbuttonmap;
+    backbuttonmap["dark"] = dark;
+    backbuttonmap["main"] = main;
+    backbuttonmap["light"] = light;
+    backbuttonmap["glow"] = glow;
+    backbuttonmap["shadow"] = shadow;
+    backbuttonmap["textshadow"] = textshadow;
+    backbuttonmap["textmain"] = textmain;
+    backbuttonmap["textselected"] = textselected;
+
+    _swatches["folderbackbutton"] = backbuttonmap;
+
+    _sliders["folderbackbutton"] = textshadowpos;
+
+    connect(dark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderBackButtonColor);
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderBackButtonColor);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderBackButtonColor);
+    connect(glow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderBackButtonColor);
+    connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderBackButtonColor);
+    connect(textshadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderBackButtonColor);
+    connect(textmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderBackButtonColor);
+    connect(textselected->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderBackButtonColor);
+    connect(textshadowpos, &KameSlider::valueChanged, this, &ColorWidget::saveFolderBackButtonColor);
+
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::folderbackbuttonVisibilityChanged);
 }
 
 void ColorWidget::addTopCornerButtonColors() {

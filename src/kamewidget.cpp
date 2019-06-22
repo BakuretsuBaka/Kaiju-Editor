@@ -8,9 +8,7 @@
 #include "sourcefile.h"
 #include "dock/kameaccordion/kameaccordion.h"
 #include "dock/smdhwidget.h"
-#include "dock/colorwidget.h"
 #include "dock/aboutwidget.h"
-#include "dock/texturewidget.h"
 #include "dock/kameslider.h"
 
 KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWindowHint|Qt::WindowSystemMenuHint) {
@@ -80,6 +78,12 @@ void KameWidget::createDockWidgets() {
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, textureWidget, &TextureWidget::load);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, colorWidget, &ColorWidget::load);
 
+    connectColorWidget(colorWidget);
+
+    connectTextureWidget(textureWidget);
+}
+
+void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
     connect(colorWidget->colorDialog("cursor", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setDarkColor);
     connect(colorWidget->colorDialog("cursor", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setMainColor);
     connect(colorWidget->colorDialog("cursor", "glow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setGlowColor);
@@ -114,8 +118,21 @@ void KameWidget::createDockWidgets() {
     connect(colorWidget->colorDialog("close", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextMainColor);
     connect(colorWidget->colorDialog("close", "textselected"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextSelectedColor);
     connect(colorWidget->slider("close"), &KameSlider::valueChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextShadowPos);
+
     connect(colorWidget, &ColorWidget::opencloseColorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::updateColors);
 
+    connect(colorWidget->colorDialog("folderbackbutton", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setDarkColor);
+    connect(colorWidget->colorDialog("folderbackbutton", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setMainColor);
+    connect(colorWidget->colorDialog("folderbackbutton", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setLightColor);
+    connect(colorWidget->colorDialog("folderbackbutton", "textshadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextShadowColor);
+    connect(colorWidget->colorDialog("folderbackbutton", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextMainColor);
+    connect(colorWidget->colorDialog("folderbackbutton", "textselected"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextSelectedColor);
+    connect(colorWidget->slider("folderbackbutton"), &KameSlider::valueChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextShadowPos);
+
+    connect(colorWidget, &ColorWidget::folderbackbuttonColorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::updateColors);
+}
+
+void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {
     connect(textureWidget, &TextureWidget::topDrawTypeChanged, _consoleWidget, &ConsoleWidget::onTopDrawTypeChanged);
     connect(textureWidget->topColorDialog(), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setColor);
     connect(textureWidget, &TextureWidget::bottomDrawTypeChanged, _consoleWidget, &ConsoleWidget::onBottomDrawTypeChanged);

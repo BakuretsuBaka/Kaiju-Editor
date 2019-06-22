@@ -26,6 +26,7 @@ class ColorWidget : public AccordionWidget {
         void folderColorChanged(bool defaultvalue);
         void fileColorChanged(bool defaultvalue);
         void opencloseColorChanged(bool defaultvalue);
+        void folderbackbuttonColorChanged(bool defaultvalue);
 
     protected:
         void addCursorColors();
@@ -53,6 +54,9 @@ class ColorWidget : public AccordionWidget {
 
         void saveOpenCloseColor(bool value);
         void opencloseVisibilityChanged(bool visible);
+
+        void saveFolderBackButtonColor(bool value);
+        void folderbackbuttonVisibilityChanged(bool visible);
 
     private:
         QMap<QString, QMap<QString, SwatchWidget*>> _swatches;

@@ -309,7 +309,6 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::opencolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.shadow", "0x").toString());
 
     SourceFile::opencolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textshadow", "0x").toString());
-
     SourceFile::opencolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textmain", "0x").toString());
     SourceFile::opencolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textselected", "0x").toString());
 
@@ -322,11 +321,22 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::closecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.shadow", "0x").toString());
 
     SourceFile::closecolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textshadow", "0x").toString());
-
     SourceFile::closecolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textmain", "0x").toString());
     SourceFile::closecolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textselected", "0x").toString());
 
     SourceFile::closecolors["textshadowpos"] = _sourcefile->value("colors/close.textshadowpos", 0).toFloat();
+
+    SourceFile::folderbackbuttoncolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.dark", "0x").toString());
+    SourceFile::folderbackbuttoncolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.main", "0x").toString());
+    SourceFile::folderbackbuttoncolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.light", "0x").toString());
+    SourceFile::folderbackbuttoncolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.glow", "0x").toString());
+    SourceFile::folderbackbuttoncolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.shadow", "0x").toString());
+
+    SourceFile::folderbackbuttoncolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textshadow", "0x").toString());
+    SourceFile::folderbackbuttoncolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textmain", "0x").toString());
+    SourceFile::folderbackbuttoncolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textselected", "0x").toString());
+
+    SourceFile::folderbackbuttoncolors["textshadowpos"] = _sourcefile->value("colors/folderarrowcolor.textshadowpos", 0).toFloat();
 
     checkSourceFile();
 }
@@ -531,6 +541,18 @@ void ConsoleMenu::saveSourceFile() {
             _sourcefile->setValue("close.textshadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textshadow"]), QColor::HexRgb));
             _sourcefile->setValue("close.textmain", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textmain"]), QColor::HexRgb));
             _sourcefile->setValue("close.textselected", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textselected"]), QColor::HexRgb));
+        }
+
+        if (SourceFile::folderbackbuttoncolorEnabled) {
+            _sourcefile->setValue("folderarrowcolor.textshadowpos", QString::number(SourceFile::folderbackbuttoncolors["textshadowpos"].toFloat()));
+            _sourcefile->setValue("folderarrowcolor.dark", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["dark"]), QColor::HexRgb));
+            _sourcefile->setValue("folderarrowcolor.main", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["main"]), QColor::HexRgb));
+            _sourcefile->setValue("folderarrowcolor.light", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["light"]), QColor::HexRgb));
+            _sourcefile->setValue("folderarrowcolor.glow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["glow"]), QColor::HexRgb));
+            _sourcefile->setValue("folderarrowcolor.shadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["shadow"]), QColor::HexArgb));
+            _sourcefile->setValue("folderarrowcolor.textshadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textshadow"]), QColor::HexRgb));
+            _sourcefile->setValue("folderarrowcolor.textmain", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textmain"]), QColor::HexRgb));
+            _sourcefile->setValue("folderarrowcolor.textselected", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textselected"]), QColor::HexRgb));
         }
         _sourcefile->endGroup();
 

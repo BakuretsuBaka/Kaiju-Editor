@@ -5,6 +5,8 @@
 #include <QPixmap>
 
 #include "consolewidget.h"
+#include "dock/colorwidget.h"
+#include "dock/texturewidget.h"
 #include "dock/kamedockwidget.h"
 
 class KameWidget : public QMainWindow {
@@ -19,6 +21,8 @@ class KameWidget : public QMainWindow {
         void mouseMoveEvent(QMouseEvent *event) override;
         void mousePressEvent(QMouseEvent *event) override;
         void resizeEvent(QResizeEvent *event) override;
+        void connectColorWidget(ColorWidget* colorwidget);
+        void connectTextureWidget(TextureWidget* texturewidget);
 
     private:
         ConsoleWidget *_consoleWidget;
