@@ -67,6 +67,12 @@ namespace SourceFile {
     extern bool folderbackbuttoncolorEnabled;
     extern QMap<QString, QVariant>folderbackbuttoncolors;
 
+    extern bool arrowbuttonbasecolorEnabled;
+    extern QMap<QString, QColor>arrowbuttonbasecolors;
+
+    extern bool arrowbuttonarrowcolorEnabled;
+    extern QMap<QString, QColor>arrowbuttonarrowcolors;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();

@@ -4,6 +4,15 @@
 #include <QRadialGradient>
 
 #include "arrowbutton.h"
+#include "../sourcefile.h"
+
+const QColor ArrowButton::DEFAULT_DARK_COLOR = QColor("#B3B3B3");
+const QColor ArrowButton::DEFAULT_MAIN_COLOR = QColor("#D9D8D8");
+const QColor ArrowButton::DEFAULT_LIGHT_COLOR = QColor("#F4F4F4");
+
+const QColor ArrowButton::DEFAULT_BORDER_COLOR = QColor("#9CB9B4");
+const QColor ArrowButton::DEFAULT_UNPRESSED_COLOR = QColor("#9FC0BA");
+const QColor ArrowButton::DEFAULT_PRESSED_COLOR = QColor("#BEE2DB");
 
 ArrowButton::ArrowButton(QWidget *parent) : QAbstractButton(parent) {
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
@@ -11,6 +20,9 @@ ArrowButton::ArrowButton(QWidget *parent) : QAbstractButton(parent) {
     shadow->setBlurRadius(24);
     shadow->setOffset(QPointF(0, 1));
     setGraphicsEffect(shadow);
+
+    updateBaseColors(true);
+    updateArrowColors(true);
 
     setDirection(ArrowButton::Direction::LEFT);
 
@@ -76,6 +88,62 @@ void ArrowButton::updateVisibility(bool showLeft, bool showRight) {
     }
 }
 
+void ArrowButton::setDarkColor(QColor value) {
+    _dark = value;
+    update();
+}
+
+void ArrowButton::setMainColor(QColor value) {
+    _main = value;
+    update();
+}
+
+void ArrowButton::setLightColor(QColor value) {
+    _light = value;
+    update();
+}
+
+void ArrowButton::setBorderColor(QColor value) {
+    _border = value;
+    update();
+}
+
+void ArrowButton::setUnpressedColor(QColor value) {
+    _unpressed = value;
+    update();
+}
+
+void ArrowButton::setPressedColor(QColor value) {
+    _pressed = value;
+    update();
+}
+
+void ArrowButton::updateBaseColors(bool defaultValue) {
+    if (defaultValue) {
+        _dark = DEFAULT_DARK_COLOR;
+        _main = DEFAULT_MAIN_COLOR;
+        _light = DEFAULT_LIGHT_COLOR;
+    } else {
+        _dark = SourceFile::arrowbuttonbasecolors["dark"];
+        _main = SourceFile::arrowbuttonbasecolors["main"];
+        _light = SourceFile::arrowbuttonbasecolors["light"];
+    }
+    update();
+}
+
+void ArrowButton::updateArrowColors(bool defaultValue) {
+    if (defaultValue) {
+        _border = DEFAULT_BORDER_COLOR;
+        _unpressed = DEFAULT_UNPRESSED_COLOR;
+        _pressed = DEFAULT_PRESSED_COLOR;
+    } else {
+        _border = SourceFile::arrowbuttonarrowcolors["border"];
+        _unpressed = SourceFile::arrowbuttonarrowcolors["unpressed"];
+        _pressed = SourceFile::arrowbuttonarrowcolors["pressed"];
+    }
+    update();
+}
+
 void ArrowButton::paintEvent(QPaintEvent *) {
     QPainter p(this);
 
@@ -90,26 +158,45 @@ void ArrowButton::paintEvent(QPaintEvent *) {
     float radius = 70.0 / sqrt(3);
     float center = radius;
 
+    int focus = 32;
+
     if (_direction == ArrowButton::Direction::LEFT) {
         center = -radius / 2;
+        focus = -28;
     }
 
-    QRadialGradient gradient = QRadialGradient(QPointF(center + offsetX, radius), radius, QPointF(center + offsetX, radius + 10));
-    gradient.setColorAt(0, QColor("#DDD9D8D8"));
-    gradient.setColorAt(0.75, QColor("#DDD9D8D8"));
-    gradient.setColorAt(1, QColor("#DDF4F4F4"));
+    QRadialGradient gradient = QRadialGradient(QPointF(center + offsetX, radius), radius + 10, QPointF(center + offsetX + focus, radius));
+    QColor adjustedMain = _main;
+    adjustedMain.setAlpha(0xDD);
+    QColor adjustedLight = _light;
+    adjustedLight.setAlpha(0xDD);
+    gradient.setColorAt(0, adjustedMain);
+    gradient.setColorAt(0.8, adjustedMain);
+    gradient.setColorAt(0.9, adjustedLight);
 
     p.setPen(QColor(Qt::transparent));
     p.setBrush(gradient);
 
     float posX = 0;
     float startAngle = 120 * 16;
+    focus = 16;
 
     if (_direction == ArrowButton::Direction::LEFT) {
         posX = -radius * 1.5;
         startAngle = -60 * 16;
+        focus = 4;
     }
 
+    p.drawChord(QRect(posX + offsetX, 0, radius * 2, radius * 2), startAngle, 120 * 16);
+
+    gradient = QRadialGradient(QPointF(center + offsetX, radius), radius, QPointF(offsetX + focus, radius + 24));
+    QColor adjustedDark = _dark;
+    adjustedDark.setAlpha(0x50);
+    QColor transparent = _dark;
+    transparent.setAlpha(0);
+    gradient.setColorAt(0, adjustedDark);
+    gradient.setColorAt(0.7, transparent);
+    p.setBrush(gradient);
     p.drawChord(QRect(posX + offsetX, 0, radius * 2, radius * 2), startAngle, 120 * 16);
 
     QPainterPath path;
@@ -131,11 +218,12 @@ void ArrowButton::paintEvent(QPaintEvent *) {
         p.translate(offsetX, 0);
     }
 
-    p.setBrush(QColor("#9FC0BA"));
+    p.setPen(_border);
+    p.setBrush(_unpressed);
 
     if (isDown()) {
-        p.setPen(QColor("#9FC0BA"));
-        p.setBrush(QColor("#BEE2DB"));
+        p.setPen(_border);
+        p.setBrush(_pressed);
     }
     p.drawPath(path);
 }

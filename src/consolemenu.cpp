@@ -338,6 +338,15 @@ void ConsoleMenu::loadSourceFile() {
 
     SourceFile::folderbackbuttoncolors["textshadowpos"] = _sourcefile->value("colors/folderarrowcolor.textshadowpos", 0).toFloat();
 
+    SourceFile::arrowbuttonbasecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.dark", "0x").toString());
+    SourceFile::arrowbuttonbasecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.main", "0x").toString());
+    SourceFile::arrowbuttonbasecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.light", "0x").toString());
+    SourceFile::arrowbuttonbasecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.shadow", "0x").toString());
+
+    SourceFile::arrowbuttonarrowcolors["border"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.border", "0x").toString());
+    SourceFile::arrowbuttonarrowcolors["unpressed"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.unpressed", "0x").toString());
+    SourceFile::arrowbuttonarrowcolors["pressed"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.pressed", "0x").toString());
+
     checkSourceFile();
 }
 
@@ -553,6 +562,19 @@ void ConsoleMenu::saveSourceFile() {
             _sourcefile->setValue("folderarrowcolor.textshadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textshadow"]), QColor::HexRgb));
             _sourcefile->setValue("folderarrowcolor.textmain", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textmain"]), QColor::HexRgb));
             _sourcefile->setValue("folderarrowcolor.textselected", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textselected"]), QColor::HexRgb));
+        }
+
+        if (SourceFile::arrowbuttonbasecolorEnabled) {
+            _sourcefile->setValue("arrowbuttoncolor.dark", SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["dark"], QColor::HexRgb));
+            _sourcefile->setValue("arrowbuttoncolor.main", SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("arrowbuttoncolor.light", SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["light"], QColor::HexRgb));
+            _sourcefile->setValue("arrowbuttoncolor.shadow", SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["shadow"], QColor::HexArgb));
+        }
+
+        if (SourceFile::arrowbuttonarrowcolorEnabled) {
+            _sourcefile->setValue("arrowcolor.border", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["border"], QColor::HexRgb));
+            _sourcefile->setValue("arrowcolor.unpressed", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["unpressed"], QColor::HexRgb));
+            _sourcefile->setValue("arrowcolor.pressed", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["pressed"], QColor::HexRgb));
         }
         _sourcefile->endGroup();
 

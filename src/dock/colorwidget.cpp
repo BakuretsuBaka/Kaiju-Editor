@@ -124,6 +124,34 @@ void ColorWidget::load() {
     SourceFile::folderbackbuttoncolorEnabled = !showDefault;
     emit folderbackbuttonColorChanged(showDefault);
 
+    showDefault = true;
+    for (auto swatch : _swatches["arrowbuttonbase"].keys()) {
+        if (SourceFile::arrowbuttonbasecolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["arrowbuttonbase"][swatch]->swatch()->setColor(SourceFile::arrowbuttonbasecolors[swatch]);
+        } else {
+            _swatches["arrowbuttonbase"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::arrowbuttonbasecolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["arrowbuttonbase"])->setIconVisibility(!showDefault);
+
+    emit arrowbuttonbaseColorChanged(showDefault);
+
+    showDefault = true;
+    for (auto swatch : _swatches["arrowbuttonarrow"].keys()) {
+        if (SourceFile::arrowbuttonarrowcolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["arrowbuttonarrow"][swatch]->swatch()->setColor(SourceFile::arrowbuttonarrowcolors[swatch]);
+        } else {
+            _swatches["arrowbuttonarrow"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::arrowbuttonarrowcolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["arrowbuttonarrow"])->setIconVisibility(!showDefault);
+
+    emit arrowbuttonarrowColorChanged(showDefault);
+
     SourceFile::recentlyModified = false;
 }
 
@@ -169,6 +197,20 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["folderbackbutton"])->setIconVisibility(false);
     emit folderbackbuttonColorChanged(true);
+
+    for (auto swatch : _swatches["arrowbuttonbase"].keys()) {
+        _swatches["arrowbuttonbase"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["arrowbuttonbase"])->setIconVisibility(false);
+    emit arrowbuttonbaseColorChanged(true);
+
+    for (auto swatch : _swatches["arrowbuttonarrow"].keys()) {
+        _swatches["arrowbuttonarrow"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["arrowbuttonarrow"])->setIconVisibility(false);
+    emit arrowbuttonarrowColorChanged(true);
 
     SourceFile::recentlyModified = false;
 }
@@ -251,6 +293,34 @@ void ColorWidget::saveFolderBackButtonColor(bool value) {
     emit folderbackbuttonColorChanged(false);
 }
 
+void ColorWidget::saveArrowButtonBaseColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["arrowbuttonbase"].keys()) {
+            SourceFile::arrowbuttonbasecolors[swatch] = _swatches["arrowbuttonbase"][swatch]->color();
+            if (swatch != "shadow") {
+                SourceFile::arrowbuttonbasecolors[swatch].setAlphaF(1);
+            }
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["arrowbuttonbase"])->setIconVisibility(true);
+    emit arrowbuttonbaseColorChanged(false);
+}
+
+void ColorWidget::saveArrowButtonArrowColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["arrowbuttonarrow"].keys()) {
+            SourceFile::arrowbuttonarrowcolors[swatch] = _swatches["arrowbuttonarrow"][swatch]->color();
+            if (swatch != "shadow") {
+                SourceFile::arrowbuttonarrowcolors[swatch].setAlphaF(1);
+            }
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["arrowbuttonarrow"])->setIconVisibility(true);
+    emit arrowbuttonarrowColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
@@ -274,6 +344,16 @@ void ColorWidget::opencloseVisibilityChanged(bool visible) {
 void ColorWidget::folderbackbuttonVisibilityChanged(bool visible) {
     SourceFile::folderbackbuttoncolorEnabled = visible;
     emit folderbackbuttonColorChanged(!visible);
+}
+
+void ColorWidget::arrowButtonBaseVisibilityChanged(bool visible) {
+    SourceFile::arrowbuttonbasecolorEnabled = visible;
+    emit arrowbuttonbaseColorChanged(!visible);
+}
+
+void ColorWidget::arrowButtonArrowVisibilityChanged(bool visible) {
+    SourceFile::arrowbuttonarrowcolorEnabled = visible;
+    emit arrowbuttonarrowColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -349,8 +429,7 @@ void ColorWidget::addFolderColors() {
     connect(dark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
     connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
     connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
-    // unused?
-    //connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
+    connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderColor);
     connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::folderVisibilityChanged);
 }
 
@@ -407,14 +486,30 @@ void ColorWidget::addArrowButtonBaseColors() {
     shadow->setTitle("Shadow");
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
+    shadow->setIndicator(_warning->icon(), tr(qPrintable(SwatchWidget::WARNING_MESSAGE)));
     
     int index = createGroup(_accordion, "Arrow Buttons (Base)", "Background colors for the arrow buttons in the bottom screen.", true);
+    _accordionindex["arrowbuttonbase"] = index;
     QFrame *arrowbutton = getContent(_accordion, index);
     arrowbutton->layout()->addWidget(dark);
     arrowbutton->layout()->addWidget(main);
     arrowbutton->layout()->addWidget(light);
     arrowbutton->layout()->addWidget(shadow);
     _accordion->getContentPane(index)->setMaximumHeight(arrowbutton->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> arrowbuttonmap;
+    arrowbuttonmap["dark"] = dark;
+    arrowbuttonmap["main"] = main;
+    arrowbuttonmap["light"] = light;
+    arrowbuttonmap["shadow"] = shadow;
+
+    _swatches["arrowbuttonbase"] = arrowbuttonmap;
+
+    connect(dark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveArrowButtonBaseColor);
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveArrowButtonBaseColor);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveArrowButtonBaseColor);
+    connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveArrowButtonBaseColor);
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::arrowButtonBaseVisibilityChanged);
 }
 
 void ColorWidget::addArrowButtonArrowColors() {
@@ -429,11 +524,24 @@ void ColorWidget::addArrowButtonArrowColors() {
     pressed->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "Arrow Buttons (Arrow)", "Colors for the icon on the arrow buttons in the bottom screen.", true);
+    _accordionindex["arrowbuttonarrow"] = index;
     QFrame *arrowbutton = getContent(_accordion, index);
     arrowbutton->layout()->addWidget(border);
     arrowbutton->layout()->addWidget(unpressed);
     arrowbutton->layout()->addWidget(pressed);
     _accordion->getContentPane(index)->setMaximumHeight(arrowbutton->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> arrowbuttonmap;
+    arrowbuttonmap["border"] = border;
+    arrowbuttonmap["unpressed"] = unpressed;
+    arrowbuttonmap["pressed"] = pressed;
+
+    _swatches["arrowbuttonarrow"] = arrowbuttonmap;
+
+    connect(border->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveArrowButtonArrowColor);
+    connect(unpressed->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveArrowButtonArrowColor);
+    connect(pressed->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveArrowButtonArrowColor);
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::arrowButtonArrowVisibilityChanged);
 }
 
 void ColorWidget::addOpenCloseColors() {

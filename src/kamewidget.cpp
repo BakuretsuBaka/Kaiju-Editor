@@ -130,6 +130,16 @@ void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
     connect(colorWidget->slider("folderbackbutton"), &KameSlider::valueChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextShadowPos);
 
     connect(colorWidget, &ColorWidget::folderbackbuttonColorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::updateColors);
+
+    connect(colorWidget->colorDialog("arrowbuttonbase", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowDarkColor);
+    connect(colorWidget->colorDialog("arrowbuttonbase", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowMainColor);
+    connect(colorWidget->colorDialog("arrowbuttonbase", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowLightColor);
+    connect(colorWidget, &ColorWidget::arrowbuttonbaseColorChanged, _consoleWidget->bottomwidget(), &BottomWidget::updateArrowBaseColors);
+
+    connect(colorWidget->colorDialog("arrowbuttonarrow", "border"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowBorderColor);
+    connect(colorWidget->colorDialog("arrowbuttonarrow", "unpressed"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowUnpressedColor);
+    connect(colorWidget->colorDialog("arrowbuttonarrow", "pressed"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowPressedColor);
+    connect(colorWidget, &ColorWidget::arrowbuttonarrowColorChanged, _consoleWidget->bottomwidget(), &BottomWidget::updateArrowColors);
 }
 
 void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {

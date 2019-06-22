@@ -128,6 +128,14 @@ namespace SourceFile {
 
     bool folderbackbuttoncolorEnabled = false;
 
+    QMap<QString, QColor> arrowbuttonbasecolors = QMap<QString, QColor>();
+
+    bool arrowbuttonbasecolorEnabled = false;
+
+    QMap<QString, QColor> arrowbuttonarrowcolors = QMap<QString, QColor>();
+
+    bool arrowbuttonarrowcolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -254,5 +262,20 @@ namespace SourceFile {
         folderbackbuttoncolors["textshadow"] = QColor();
         folderbackbuttoncolors["textmain"] = QColor();
         folderbackbuttoncolors["textselected"] = QColor();
+
+        arrowbuttonbasecolorEnabled = false;
+
+        arrowbuttonbasecolors = QMap<QString, QColor>();
+        arrowbuttonbasecolors["dark"] = QColor();
+        arrowbuttonbasecolors["main"] = QColor();
+        arrowbuttonbasecolors["light"] = QColor();
+        arrowbuttonbasecolors["shadow"] = QColor();
+
+        arrowbuttonarrowcolorEnabled = false;
+
+        arrowbuttonarrowcolors = QMap<QString, QColor>();
+        arrowbuttonarrowcolors["border"] = QColor();
+        arrowbuttonarrowcolors["unpressed"] = QColor();
+        arrowbuttonarrowcolors["pressed"] = QColor();
     }
 }

@@ -10,6 +10,14 @@ class ArrowButton : public QAbstractButton {
         explicit ArrowButton(QWidget *parent = 0);
         ~ArrowButton();
 
+        static const QColor DEFAULT_DARK_COLOR;
+        static const QColor DEFAULT_MAIN_COLOR;
+        static const QColor DEFAULT_LIGHT_COLOR;
+
+        static const QColor DEFAULT_BORDER_COLOR;
+        static const QColor DEFAULT_UNPRESSED_COLOR;
+        static const QColor DEFAULT_PRESSED_COLOR;
+
         enum class Direction {
             LEFT,
             RIGHT
@@ -25,6 +33,14 @@ class ArrowButton : public QAbstractButton {
 
     public slots:
         void updateVisibility(bool showLeft, bool showRight);
+        void setDarkColor(QColor value);
+        void setMainColor(QColor value);
+        void setLightColor(QColor value);
+        void setBorderColor(QColor value);
+        void setUnpressedColor(QColor value);
+        void setPressedColor(QColor value);
+        void updateBaseColors(bool defaultValue);
+        void updateArrowColors(bool defaultValue);
 
     protected:
         void paintEvent(QPaintEvent *event);
@@ -35,6 +51,14 @@ class ArrowButton : public QAbstractButton {
         int _timerid;
         void startDragTimer();
         void stopDragTimer();
+
+        QColor _dark;
+        QColor _main;
+        QColor _light;
+
+        QColor _border;
+        QColor _unpressed;
+        QColor _pressed;
 };
 
 #endif // ARROWBUTTON_H

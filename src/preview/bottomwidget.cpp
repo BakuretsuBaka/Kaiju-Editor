@@ -86,6 +86,46 @@ void BottomWidget::onFolderClose() {
     _gridwidget->updateZoomLevel();
 }
 
+void BottomWidget::setArrowDarkColor(QColor value) {
+    _leftarrow->setDarkColor(value);
+    _rightarrow->setDarkColor(value);
+}
+
+void BottomWidget::setArrowMainColor(QColor value) {
+    _leftarrow->setMainColor(value);
+    _rightarrow->setMainColor(value);
+}
+
+void BottomWidget::setArrowLightColor(QColor value) {
+    _leftarrow->setLightColor(value);
+    _rightarrow->setLightColor(value);
+}
+
+void BottomWidget::setArrowBorderColor(QColor value) {
+    _leftarrow->setBorderColor(value);
+    _rightarrow->setBorderColor(value);
+}
+
+void BottomWidget::setArrowUnpressedColor(QColor value) {
+    _leftarrow->setUnpressedColor(value);
+    _rightarrow->setUnpressedColor(value);
+}
+
+void BottomWidget::setArrowPressedColor(QColor value) {
+    _leftarrow->setPressedColor(value);
+    _rightarrow->setPressedColor(value);
+}
+
+void BottomWidget::updateArrowBaseColors(bool defaultValue) {
+    _leftarrow->updateBaseColors(defaultValue);
+    _rightarrow->updateBaseColors(defaultValue);
+}
+
+void BottomWidget::updateArrowColors(bool defaultValue) {
+    _leftarrow->updateArrowColors(defaultValue);
+    _rightarrow->updateArrowColors(defaultValue);
+}
+
 GridWidget * BottomWidget::gridwidget() {
     return _gridwidget;
 }

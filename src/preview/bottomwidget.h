@@ -30,6 +30,17 @@ class BottomWidget : public QFrame {
         void onFolderOpen();
         void onFolderClose();
 
+        void setArrowDarkColor(QColor value);
+        void setArrowMainColor(QColor value);
+        void setArrowLightColor(QColor value);
+
+        void setArrowBorderColor(QColor value);
+        void setArrowUnpressedColor(QColor value);
+        void setArrowPressedColor(QColor value);
+
+        void updateArrowBaseColors(bool defaultValue);
+        void updateArrowColors(bool defaultValue);
+
     protected:
         virtual void mousePressEvent(QMouseEvent *event);
         virtual void mouseMoveEvent(QMouseEvent *event);
