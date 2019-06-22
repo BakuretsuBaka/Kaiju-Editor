@@ -136,6 +136,10 @@ namespace SourceFile {
 
     bool arrowbuttonarrowcolorEnabled = false;
 
+    QMap<QString, QColor> bottomcornercolors = QMap<QString, QColor>();
+
+    bool bottomcornercolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -277,5 +281,16 @@ namespace SourceFile {
         arrowbuttonarrowcolors["border"] = QColor();
         arrowbuttonarrowcolors["unpressed"] = QColor();
         arrowbuttonarrowcolors["pressed"] = QColor();
+
+        bottomcornercolorEnabled = false;
+
+        bottomcornercolors = QMap<QString, QColor>();
+        bottomcornercolors["dark"] = QColor();
+        bottomcornercolors["main"] = QColor();
+        bottomcornercolors["light"] = QColor();
+        bottomcornercolors["shadow"] = QColor();
+        bottomcornercolors["iconmain"] = QColor();
+        bottomcornercolors["iconlight"] = QColor();
+        bottomcornercolors["icontextmain"] = QColor();
     }
 }

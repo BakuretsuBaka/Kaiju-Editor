@@ -152,6 +152,20 @@ void ColorWidget::load() {
 
     emit arrowbuttonarrowColorChanged(showDefault);
 
+    showDefault = true;
+    for (auto swatch : _swatches["bottomcorner"].keys()) {
+        if (SourceFile::bottomcornercolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["bottomcorner"][swatch]->swatch()->setColor(SourceFile::bottomcornercolors[swatch]);
+        } else {
+            _swatches["bottomcorner"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::bottomcornercolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["bottomcorner"])->setIconVisibility(!showDefault);
+
+    emit bottomcornerColorChanged(showDefault);
+
     SourceFile::recentlyModified = false;
 }
 
@@ -211,6 +225,13 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["arrowbuttonarrow"])->setIconVisibility(false);
     emit arrowbuttonarrowColorChanged(true);
+
+    for (auto swatch : _swatches["bottomcorner"].keys()) {
+        _swatches["bottomcorner"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["bottomcorner"])->setIconVisibility(false);
+    emit bottomcornerColorChanged(true);
 
     SourceFile::recentlyModified = false;
 }
@@ -321,6 +342,18 @@ void ColorWidget::saveArrowButtonArrowColor(bool value) {
     emit arrowbuttonarrowColorChanged(false);
 }
 
+void ColorWidget::saveBottomCornerColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["bottomcorner"].keys()) {
+            SourceFile::bottomcornercolors[swatch] = _swatches["bottomcorner"][swatch]->color();
+            SourceFile::bottomcornercolors[swatch].setAlphaF(1);
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["bottomcorner"])->setIconVisibility(true);
+    emit bottomcornerColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
@@ -354,6 +387,11 @@ void ColorWidget::arrowButtonBaseVisibilityChanged(bool visible) {
 void ColorWidget::arrowButtonArrowVisibilityChanged(bool visible) {
     SourceFile::arrowbuttonarrowcolorEnabled = visible;
     emit arrowbuttonarrowColorChanged(!visible);
+}
+
+void ColorWidget::bottomCornerVisibilityChanged(bool visible) {
+    SourceFile::bottomcornercolorEnabled = visible;
+    emit bottomcornerColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -856,6 +894,7 @@ void ColorWidget::addBottomCornerButtonColors() {
     SwatchWidget *shadow = new SwatchWidget();
     shadow->setTitle("Shadow");
     shadow->setAccordionWidget(this);
+    shadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *iconmain = new SwatchWidget();
     iconmain->setTitle("Icon Main");
     iconmain->setAccordionWidget(this);
@@ -865,8 +904,10 @@ void ColorWidget::addBottomCornerButtonColors() {
     SwatchWidget *icontextmain = new SwatchWidget();
     icontextmain->setTitle("Icon Text Main");
     icontextmain->setAccordionWidget(this);
+    icontextmain->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
 
     int index = createGroup(_accordion, "Bottom Corner Buttons", "Colors for the corner buttons on the bottom screen.", true);
+    _accordionindex["bottomcorner"] = index;
     QFrame *bottomcorner = getContent(_accordion, index);
     bottomcorner->layout()->addWidget(dark);
     bottomcorner->layout()->addWidget(main);
@@ -877,6 +918,27 @@ void ColorWidget::addBottomCornerButtonColors() {
     bottomcorner->layout()->addWidget(icontextmain);
 
     _accordion->getContentPane(index)->setMaximumHeight(bottomcorner->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> bottomcornermap;
+    bottomcornermap["dark"] = dark;
+    bottomcornermap["main"] = main;
+    bottomcornermap["light"] = light;
+    bottomcornermap["shadow"] = shadow;
+    bottomcornermap["iconmain"] = iconmain;
+    bottomcornermap["iconlight"] = iconlight;
+    bottomcornermap["icontextmain"] = icontextmain;
+
+    _swatches["bottomcorner"] = bottomcornermap;
+
+    connect(dark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveBottomCornerColor);
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveBottomCornerColor);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveBottomCornerColor);
+    connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveBottomCornerColor);
+    connect(iconmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveBottomCornerColor);
+    connect(iconlight->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveBottomCornerColor);
+    connect(icontextmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveBottomCornerColor);
+
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::bottomCornerVisibilityChanged);
 }
 
 void ColorWidget::addDemoTextColors() {

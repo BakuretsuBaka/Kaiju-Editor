@@ -2,6 +2,9 @@
 #include <QGraphicsDropShadowEffect>
 
 #include "zoomwidget.h"
+#include "fakebutton.h"
+#include "preview.h"
+#include "../sourcefile.h"
 
 ZoomWidget::ZoomWidget(QWidget *parent) : QWidget(parent) {
     _minzoomlevel = 0;
@@ -16,6 +19,8 @@ ZoomWidget::ZoomWidget(QWidget *parent) : QWidget(parent) {
 
     _zoomoutbutton = new ZoomOutButton(this);
     _zoomoutbutton->setGeometry(0, 0, 24, 32);
+
+    updateColors(true);
 
     connect(_zoominbutton, &QAbstractButton::clicked, this, &ZoomWidget::slot_zoomInClicked);
     connect(_zoomoutbutton, &QAbstractButton::clicked, this, &ZoomWidget::slot_zoomOutClicked);
@@ -48,6 +53,64 @@ void ZoomWidget::updateZoomLevel(int zoom) {
     }
 }
 
+void ZoomWidget::setDarkColor(QColor value) {
+    _dark = value;
+    update();
+}
+
+void ZoomWidget::setMainColor(QColor value) {
+    _main = value;
+    _zoominbutton->setMainColor(value);
+    _zoomoutbutton->setMainColor(value);
+    update();
+}
+
+void ZoomWidget::setLightColor(QColor value) {
+    _light = value;
+    _zoominbutton->setLightColor(value);
+    _zoomoutbutton->setLightColor(value);
+    update();
+}
+
+void ZoomWidget::setIconMainColor(QColor value) {
+    _zoominbutton->setIconMainColor(value);
+    _zoomoutbutton->setIconMainColor(value);
+}
+
+void ZoomWidget::setIconLightColor(QColor value) {
+    _zoominbutton->setIconLightColor(value);
+    _zoomoutbutton->setIconLightColor(value);
+}
+
+void ZoomWidget::updateColors(bool defaultValue) {
+    if (defaultValue) {
+        _dark = FakeButton::DEFAULT_DARK_COLOR;
+        _main = FakeButton::DEFAULT_MAIN_COLOR;
+        _light = FakeButton::DEFAULT_LIGHT_COLOR;
+        _zoominbutton->setMainColor(FakeButton::DEFAULT_MAIN_COLOR);
+        _zoominbutton->setLightColor(FakeButton::DEFAULT_LIGHT_COLOR);
+        _zoominbutton->setIconMainColor(FakeButton::DEFAULT_ICONMAIN_COLOR);
+        _zoominbutton->setIconLightColor(FakeButton::DEFAULT_ICONLIGHT_COLOR);
+        _zoomoutbutton->setMainColor(FakeButton::DEFAULT_MAIN_COLOR);
+        _zoomoutbutton->setLightColor(FakeButton::DEFAULT_LIGHT_COLOR);
+        _zoomoutbutton->setIconMainColor(FakeButton::DEFAULT_ICONMAIN_COLOR);
+        _zoomoutbutton->setIconLightColor(FakeButton::DEFAULT_ICONLIGHT_COLOR);
+    } else {
+        _dark = SourceFile::bottomcornercolors["dark"];
+        _main = SourceFile::bottomcornercolors["main"];
+        _light = SourceFile::bottomcornercolors["light"];
+        _zoominbutton->setMainColor(_main);
+        _zoominbutton->setLightColor(_light);
+        _zoominbutton->setIconMainColor(SourceFile::bottomcornercolors["iconmain"]);
+        _zoominbutton->setIconLightColor(SourceFile::bottomcornercolors["iconlight"]);
+        _zoomoutbutton->setMainColor(_main);
+        _zoomoutbutton->setLightColor(_light);
+        _zoomoutbutton->setIconMainColor(SourceFile::bottomcornercolors["iconmain"]);
+        _zoomoutbutton->setIconLightColor(SourceFile::bottomcornercolors["iconlight"]);
+    }
+    update();
+}
+
 void ZoomWidget::paintEvent(QPaintEvent *) {
     QPainter p(this);
 
@@ -57,31 +120,37 @@ void ZoomWidget::paintEvent(QPaintEvent *) {
 
     path.addRoundedRect(0, -8, 59, 38, 8, 8);
 
+    QColor adjusted = _main;
+    adjusted.setAlphaF(0.8);
     QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 38));
-    gradient.setColorAt(0, QColor("#F0F0F0"));
-    gradient.setColorAt(1, QColor("#E9E9EA"));
+    gradient.setColorAt(0, Preview::colormix(_main, _light));
+    gradient.setColorAt(1, adjusted);
     p.setClipRect(QRect(0, 0, 59, 38));
     p.setBrush(gradient);
 
-    QPen pen = QPen(QColor("#FFFFFF"));
+    QPen pen = QPen(_light);
     pen.setWidthF(2.0);
     pen.setCosmetic(false);
 
     p.setPen(pen);
     p.drawPath(path);
 
+    QColor transparent = _dark;
+    transparent.setAlpha(0);
     gradient = QLinearGradient(QPointF(0, 3), QPointF(0, 27));
-    gradient.setColorAt(0, QColor("#00C4C4C4"));
-    gradient.setColorAt(5.0 / 24, QColor("#FFC4C4C4"));
-    gradient.setColorAt(19.0 / 24, QColor("#FFC4C4C4"));
-    gradient.setColorAt(1, QColor("#00C4C4C4"));
+    gradient.setColorAt(0, transparent);
+    gradient.setColorAt(5.0 / 24, _dark);
+    gradient.setColorAt(19.0 / 24, _dark);
+    gradient.setColorAt(1, transparent);
 
     p.fillRect(24, 3, 1, 24, QBrush(gradient));
 
-    gradient.setColorAt(0, QColor("#00FFFFFF"));
-    gradient.setColorAt(5.0 / 24, QColor("#FFFFFFFF"));
-    gradient.setColorAt(19.0 / 24, QColor("#FFFFFFFF"));
-    gradient.setColorAt(1, QColor("#00FFFFFF"));
+    transparent = _light;
+    transparent.setAlpha(0);
+    gradient.setColorAt(0, transparent);
+    gradient.setColorAt(5.0 / 24, _light);
+    gradient.setColorAt(19.0 / 24, _light);
+    gradient.setColorAt(1, transparent);
 
     p.fillRect(25, 3, 1, 24, QBrush(gradient));
 }

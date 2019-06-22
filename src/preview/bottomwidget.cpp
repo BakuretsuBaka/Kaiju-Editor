@@ -126,6 +126,35 @@ void BottomWidget::updateArrowColors(bool defaultValue) {
     _rightarrow->updateArrowColors(defaultValue);
 }
 
+void BottomWidget::setFakeButtonDarkColor(QColor value) {
+    _zoomwidget->setDarkColor(value);
+}
+
+void BottomWidget::setFakeButtonMainColor(QColor value) {
+    _zoomwidget->setMainColor(value);
+    _fakebutton->setMainColor(value);
+}
+
+void BottomWidget::setFakeButtonLightColor(QColor value) {
+    _zoomwidget->setLightColor(value);
+    _fakebutton->setLightColor(value);
+}
+
+void BottomWidget::setFakeButtonIconMainColor(QColor value) {
+    _zoomwidget->setIconMainColor(value);
+    _fakebutton->setIconMainColor(value);
+}
+
+void BottomWidget::setFakeButtonIconLightColor(QColor value) {
+    _zoomwidget->setIconLightColor(value);
+    _fakebutton->setIconLightColor(value);
+}
+
+void BottomWidget::updateFakeButtonColors(bool defaultValue) {
+    _zoomwidget->updateColors(defaultValue);
+    _fakebutton->updateColors(defaultValue);
+}
+
 GridWidget * BottomWidget::gridwidget() {
     return _gridwidget;
 }

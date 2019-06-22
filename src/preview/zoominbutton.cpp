@@ -2,6 +2,7 @@
 
 #include "zoominbutton.h"
 #include "preview.h"
+#include "fakebutton.h"
 
 ZoomInButton::ZoomInButton(QWidget *parent) : QAbstractButton(parent) {
 
@@ -11,13 +12,33 @@ ZoomInButton::~ZoomInButton() {
 
 }
 
+void ZoomInButton::setMainColor(QColor value) {
+    _main = value;
+    update();
+}
+
+void ZoomInButton::setLightColor(QColor value) {
+    _light = value;
+    update();
+}
+
+void ZoomInButton::setIconMainColor(QColor value) {
+    _iconmain = value;
+    update();
+}
+
+void ZoomInButton::setIconLightColor(QColor value) {
+    _iconlight = value;
+    update();
+}
+
 void ZoomInButton::paintEvent(QPaintEvent *) {
     QPainter p(this);
 
     p.setRenderHints(QPainter::Antialiasing);
 
     if (isDown() && isEnabled()) {
-        Preview::drawRoundedRectShadow(p, QColor("#849EC6"), QRect(0, 2, 26, 28), 4.0, 6.0);
+        Preview::drawRoundedRectShadow(p, _iconlight, QRect(0, 2, 26, 28), 4.0, 6.0);
     }
 
     QPainterPath path;
@@ -29,19 +50,30 @@ void ZoomInButton::paintEvent(QPaintEvent *) {
 
     QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 26));
 
-    if (!isEnabled()) {
-        gradient.setColorAt(0, QColor("#3395B0D3"));
-        gradient.setColorAt(1, QColor("#33849EC6"));
+    QPixmap pixmap = QPixmap(26, 23);
+    pixmap.fill(QColor(Qt::transparent));
 
-        p.setBrush(gradient);
-    } else if (isDown()) {
-        p.setBrush(QColor(Qt::white));
+    QPainter logo;
+    logo.begin(&pixmap);
+    logo.setRenderHints(QPainter::Antialiasing);
+    logo.setPen(QColor(Qt::transparent));
+    if (isEnabled() && isDown()) {
+        logo.setBrush(_main);
     } else {
-        gradient.setColorAt(0, QColor("#95B0D3"));
-        gradient.setColorAt(1, QColor("#849EC6"));
+        logo.translate(0, 1);
+        logo.setBrush(_light);
+        logo.drawPath(path);
+        logo.translate(0, -1);
+        gradient.setColorAt(0, _iconlight);
+        gradient.setColorAt(1, _iconmain);
 
-        p.setBrush(gradient);
+        logo.setBrush(gradient);
     }
-    p.setPen(QColor(Qt::transparent));
-    p.drawPath(path);
+    logo.drawPath(path);
+    logo.end();
+
+    if (!isEnabled()) {
+        p.setOpacity(0x33 / 255.0);
+    }
+    p.drawPixmap(0, 0, pixmap);
 }

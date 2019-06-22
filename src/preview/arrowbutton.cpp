@@ -2,6 +2,7 @@
 #include <QPainter>
 #include <QGraphicsDropShadowEffect>
 #include <QRadialGradient>
+#include <QMap>
 
 #include "arrowbutton.h"
 #include "../sourcefile.h"

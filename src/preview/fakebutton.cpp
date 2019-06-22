@@ -3,6 +3,13 @@
 
 #include "fakebutton.h"
 #include "preview.h"
+#include "../sourcefile.h"
+
+const QColor FakeButton::DEFAULT_DARK_COLOR = QColor("#C4C4C4");
+const QColor FakeButton::DEFAULT_MAIN_COLOR = QColor("#E9E9EA");
+const QColor FakeButton::DEFAULT_LIGHT_COLOR = QColor(Qt::white);
+const QColor FakeButton::DEFAULT_ICONMAIN_COLOR = QColor("#849EC6");
+const QColor FakeButton::DEFAULT_ICONLIGHT_COLOR = QColor("#95B0D3");
 
 FakeButton::FakeButton(QWidget *parent) : QAbstractButton(parent) {
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
@@ -10,10 +17,47 @@ FakeButton::FakeButton(QWidget *parent) : QAbstractButton(parent) {
     shadow->setBlurRadius(6);
     shadow->setOffset(QPointF(0, 1));
     setGraphicsEffect(shadow);
+
+    updateColors(true);
 }
 
 FakeButton::~FakeButton() {
     // TODO - cleanup
+}
+
+void FakeButton::setMainColor(QColor value) {
+    _main = value;
+    update();
+}
+
+void FakeButton::setLightColor(QColor value) {
+    _light = value;
+    update();
+}
+
+void FakeButton::setIconMainColor(QColor value) {
+    _iconmain = value;
+    update();
+}
+
+void FakeButton::setIconLightColor(QColor value) {
+    _iconlight = value;
+    update();
+}
+
+void FakeButton::updateColors(bool defaultValue) {
+    if (defaultValue) {
+        _main = DEFAULT_MAIN_COLOR;
+        _light = DEFAULT_LIGHT_COLOR;
+        _iconmain = DEFAULT_ICONMAIN_COLOR;
+        _iconlight = DEFAULT_ICONLIGHT_COLOR;
+    } else {
+        _main = SourceFile::bottomcornercolors["main"];
+        _light = SourceFile::bottomcornercolors["light"];
+        _iconmain = SourceFile::bottomcornercolors["iconmain"];
+        _iconlight = SourceFile::bottomcornercolors["iconlight"];
+    }
+    update();
 }
 
 void FakeButton::paintEvent(QPaintEvent *) {
@@ -24,22 +68,23 @@ void FakeButton::paintEvent(QPaintEvent *) {
 
     path.addRoundedRect(-8, -8, 59, 38, 8, 8);
 
+    QColor adjusted = _main;
+    adjusted.setAlphaF(0.8);
     QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 38));
-    gradient.setColorAt(0, QColor("#F0F0F0"));
-    gradient.setColorAt(1, QColor("#E9E9EA"));
+    gradient.setColorAt(0, Preview::colormix(_main, _light));
+    gradient.setColorAt(1, adjusted);
     p.setClipRect(QRect(0, 0, 59, 38));
     p.setBrush(gradient);
 
-    QPen pen = QPen(QColor("#FFFFFF"));
+    QPen pen = QPen(_light);
     pen.setWidthF(2.0);
     pen.setCosmetic(false);
 
     p.setPen(pen);
     p.drawPath(path);
 
-    // TODO - replace these colors with the correct ones
     if (isDown()) {
-        Preview::drawRoundedRectShadow(p, QColor("#849EC6"), QRect(2, 2, 49, 28), 4.0, 6.0);
+        Preview::drawRoundedRectShadow(p, _iconlight, QRect(2, 2, 49, 28), 4.0, 6.0);
     }
 
     path = QPainterPath();
@@ -72,11 +117,16 @@ void FakeButton::paintEvent(QPaintEvent *) {
     path.quadTo(28, 26, 28, 24);
 
     if (isDown()) {
-        p.setBrush(QColor(Qt::white));
+        p.setBrush(_main);
     } else {
+        p.translate(0, 1);
+        p.setPen(QColor(Qt::transparent));
+        p.setBrush(_light);
+        p.drawPath(path);
+        p.translate(0, -1);
         gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 26));
-        gradient.setColorAt(0, QColor("#95B0D3"));
-        gradient.setColorAt(1, QColor("#849EC6"));
+        gradient.setColorAt(0, _iconlight);
+        gradient.setColorAt(1, _iconmain);
 
         p.setBrush(gradient);
     }

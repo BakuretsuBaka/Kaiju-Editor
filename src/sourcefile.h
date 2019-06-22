@@ -73,6 +73,9 @@ namespace SourceFile {
     extern bool arrowbuttonarrowcolorEnabled;
     extern QMap<QString, QColor>arrowbuttonarrowcolors;
 
+    extern bool bottomcornercolorEnabled;
+    extern QMap<QString, QColor>bottomcornercolors;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();

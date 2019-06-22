@@ -21,6 +21,12 @@ class ZoomWidget : public QWidget {
 
     public slots:
         void updateZoomLevel(int zoom);
+        void setDarkColor(QColor value);
+        void setMainColor(QColor value);
+        void setLightColor(QColor value);
+        void setIconMainColor(QColor value);
+        void setIconLightColor(QColor value);
+        void updateColors(bool defaultValue);
 
     protected:
         void paintEvent(QPaintEvent *event);
@@ -33,6 +39,10 @@ class ZoomWidget : public QWidget {
         ZoomInButton *_zoominbutton;
         ZoomOutButton *_zoomoutbutton;
         int _minzoomlevel;
+
+        QColor _dark;
+        QColor _main;
+        QColor _light;
 };
 
 #endif // ZOOMWIDGET_H

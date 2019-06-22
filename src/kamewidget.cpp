@@ -140,6 +140,13 @@ void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
     connect(colorWidget->colorDialog("arrowbuttonarrow", "unpressed"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowUnpressedColor);
     connect(colorWidget->colorDialog("arrowbuttonarrow", "pressed"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowPressedColor);
     connect(colorWidget, &ColorWidget::arrowbuttonarrowColorChanged, _consoleWidget->bottomwidget(), &BottomWidget::updateArrowColors);
+
+    connect(colorWidget->colorDialog("bottomcorner", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonDarkColor);
+    connect(colorWidget->colorDialog("bottomcorner", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonMainColor);
+    connect(colorWidget->colorDialog("bottomcorner", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonLightColor);
+    connect(colorWidget->colorDialog("bottomcorner", "iconmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonIconMainColor);
+    connect(colorWidget->colorDialog("bottomcorner", "iconlight"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonIconLightColor);
+    connect(colorWidget, &ColorWidget::bottomcornerColorChanged, _consoleWidget->bottomwidget(), &BottomWidget::updateFakeButtonColors);
 }
 
 void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {

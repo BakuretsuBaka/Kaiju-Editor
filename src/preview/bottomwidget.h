@@ -41,6 +41,13 @@ class BottomWidget : public QFrame {
         void updateArrowBaseColors(bool defaultValue);
         void updateArrowColors(bool defaultValue);
 
+        void setFakeButtonDarkColor(QColor value);
+        void setFakeButtonMainColor(QColor value);
+        void setFakeButtonLightColor(QColor value);
+        void setFakeButtonIconMainColor(QColor value);
+        void setFakeButtonIconLightColor(QColor value);
+        void updateFakeButtonColors(bool defaultValue);
+
     protected:
         virtual void mousePressEvent(QMouseEvent *event);
         virtual void mouseMoveEvent(QMouseEvent *event);

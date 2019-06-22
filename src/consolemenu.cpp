@@ -347,6 +347,14 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::arrowbuttonarrowcolors["unpressed"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.unpressed", "0x").toString());
     SourceFile::arrowbuttonarrowcolors["pressed"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.pressed", "0x").toString());
 
+    SourceFile::bottomcornercolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.dark", "0x").toString());
+    SourceFile::bottomcornercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.main", "0x").toString());
+    SourceFile::bottomcornercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.light", "0x").toString());
+    SourceFile::bottomcornercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.shadow", "0x").toString());
+    SourceFile::bottomcornercolors["iconmain"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.iconmain", "0x").toString());
+    SourceFile::bottomcornercolors["iconlight"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.iconlight", "0x").toString());
+    SourceFile::bottomcornercolors["icontextmain"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.icontextmain", "0x").toString());
+
     checkSourceFile();
 }
 
@@ -575,6 +583,16 @@ void ConsoleMenu::saveSourceFile() {
             _sourcefile->setValue("arrowcolor.border", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["border"], QColor::HexRgb));
             _sourcefile->setValue("arrowcolor.unpressed", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["unpressed"], QColor::HexRgb));
             _sourcefile->setValue("arrowcolor.pressed", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["pressed"], QColor::HexRgb));
+        }
+
+        if (SourceFile::bottomcornercolorEnabled) {
+            _sourcefile->setValue("bottomcornerbuttoncolor.dark", SourceFile::colorToHex(SourceFile::bottomcornercolors["dark"], QColor::HexRgb));
+            _sourcefile->setValue("bottomcornerbuttoncolor.main", SourceFile::colorToHex(SourceFile::bottomcornercolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("bottomcornerbuttoncolor.light", SourceFile::colorToHex(SourceFile::bottomcornercolors["light"], QColor::HexRgb));
+            _sourcefile->setValue("bottomcornerbuttoncolor.shadow", SourceFile::colorToHex(SourceFile::bottomcornercolors["shadow"], QColor::HexRgb));
+            _sourcefile->setValue("bottomcornerbuttoncolor.iconmain", SourceFile::colorToHex(SourceFile::bottomcornercolors["iconmain"], QColor::HexRgb));
+            _sourcefile->setValue("bottomcornerbuttoncolor.iconlight", SourceFile::colorToHex(SourceFile::bottomcornercolors["iconlight"], QColor::HexRgb));
+            _sourcefile->setValue("bottomcornerbuttoncolor.icontextmain", SourceFile::colorToHex(SourceFile::bottomcornercolors["icontextmain"], QColor::HexRgb));
         }
         _sourcefile->endGroup();
 
