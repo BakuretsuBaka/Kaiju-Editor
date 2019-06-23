@@ -144,6 +144,10 @@ namespace SourceFile {
 
     bool topcornercolorEnabled = false;
 
+    QMap<QString, QColor> folderviewcolors = QMap<QString, QColor>();
+
+    bool folderviewcolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -304,5 +308,13 @@ namespace SourceFile {
         topcornercolors["light"] = QColor();
         topcornercolors["shadow"] = QColor();
         topcornercolors["textmain"] = QColor();
+
+        folderviewcolorEnabled = false;
+
+        folderviewcolors = QMap<QString, QColor>();
+        folderviewcolors["dark"] = QColor();
+        folderviewcolors["main"] = QColor();
+        folderviewcolors["light"] = QColor();
+        folderviewcolors["shadow"] = QColor();
     }
 }

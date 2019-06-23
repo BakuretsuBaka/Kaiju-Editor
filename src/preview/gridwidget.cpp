@@ -7,10 +7,11 @@
 #include "gridwidget.h"
 #include "emptyicon.h"
 #include "preview.h"
+#include "../sourcefile.h"
 #include "../dock/icons/logo.h"
 
 const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
-const QColor GridWidget::DEFAULT_SHADOW = QColor("#000000");
+const QColor GridWidget::DEFAULT_SHADOW = QColor("#51000000");
 
 const QColor GridWidget::DEFAULT_FILE_DARK = QColor("#C0BEBA");
 const QColor GridWidget::DEFAULT_FILE_MAIN = QColor("#EEEFF1");
@@ -35,9 +36,6 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
     _zoomlevel = _isFolder ? 1 : 0;
     _screenIndex = 0;
     _isTexture = false;
-    _maincolor = DEFAULT_MAIN;
-    _shadowcolor = DEFAULT_SHADOW;
-    _shadowcolor.setAlpha(51);
 
     QGridLayout *layout = new QGridLayout;
     layout->setContentsMargins(0, 0, 0, 0);
@@ -149,6 +147,9 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
     _scrollpos = 0;
 
     setLayout(layout);
+
+    updateColors(true);
+
     updateZoomLevel();
 
     _animation = new QPropertyAnimation(this, "pos");
@@ -224,7 +225,7 @@ void GridWidget::setMainColor(QColor color) {
 
 void GridWidget::setShadowColor(QColor color) {
     _shadowcolor = color;
-    _shadowcolor.setAlpha(color.alpha() * 51 / 255.0);
+    _shadowcolor.setAlpha(color.alpha() * 0x51 / 255.0);
     update();
 }
 
@@ -376,6 +377,23 @@ void GridWidget::updateFileColors(bool defaultValue) {
             griditem->updateColors(defaultValue);
         }
     }
+}
+
+void GridWidget::updateColors(bool defaultValue) {
+    if (defaultValue) {
+        _maincolor = DEFAULT_MAIN;
+        _shadowcolor = DEFAULT_SHADOW;
+        setIconDarkColor(EmptyIcon::DEFAULT_DARK_COLOR);
+        setIconLightColor(EmptyIcon::DEFAULT_LIGHT_COLOR);
+    } else {
+        _maincolor = SourceFile::folderviewcolors["main"];
+        QColor shadowcolor = SourceFile::folderviewcolors["shadow"];
+        shadowcolor.setAlpha(shadowcolor.alpha() * 0x51 / 255.0);
+        _shadowcolor = shadowcolor;
+        setIconDarkColor(SourceFile::folderviewcolors["dark"]);
+        setIconLightColor(SourceFile::folderviewcolors["light"]);
+    }
+    update();
 }
 
 int GridWidget::screenIndex() {

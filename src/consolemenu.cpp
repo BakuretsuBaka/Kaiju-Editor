@@ -360,6 +360,11 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::topcornercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.shadow", "0x").toString());
     SourceFile::topcornercolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.textmain", "0x").toString());
 
+    SourceFile::folderviewcolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.dark", "0x").toString());
+    SourceFile::folderviewcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.main", "0x").toString());
+    SourceFile::folderviewcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.light", "0x").toString());
+    SourceFile::folderviewcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.shadow", "0x").toString());
+
     checkSourceFile();
 }
 
@@ -605,6 +610,13 @@ void ConsoleMenu::saveSourceFile() {
             _sourcefile->setValue("topcornerbuttoncolor.light", SourceFile::colorToHex(SourceFile::topcornercolors["light"], QColor::HexRgb));
             _sourcefile->setValue("topcornerbuttoncolor.shadow", SourceFile::colorToHex(SourceFile::topcornercolors["shadow"], QColor::HexRgb));
             _sourcefile->setValue("topcornerbuttoncolor.textmain", SourceFile::colorToHex(SourceFile::topcornercolors["textmain"], QColor::HexRgb));
+        }
+
+        if (SourceFile::folderviewcolorEnabled) {
+            _sourcefile->setValue("folderbgcolor.dark", SourceFile::colorToHex(SourceFile::folderviewcolors["dark"], QColor::HexRgb));
+            _sourcefile->setValue("folderbgcolor.main", SourceFile::colorToHex(SourceFile::folderviewcolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("folderbgcolor.light", SourceFile::colorToHex(SourceFile::folderviewcolors["light"], QColor::HexRgb));
+            _sourcefile->setValue("folderbgcolor.shadow", SourceFile::colorToHex(SourceFile::folderviewcolors["shadow"], QColor::HexArgb));
         }
         _sourcefile->endGroup();
 

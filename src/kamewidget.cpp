@@ -152,6 +152,12 @@ void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
     connect(colorWidget->colorDialog("topcorner", "shadow"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setShadowColor);
     connect(colorWidget->colorDialog("topcorner", "textmain"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setTextMainColor);
     connect(colorWidget, &ColorWidget::topcornerColorChanged, _consoleWidget->topview(), &TopView::updateColors);
+
+    connect(colorWidget->colorDialog("folderview", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setIconDarkColor);
+    connect(colorWidget->colorDialog("folderview", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setMainColor);
+    connect(colorWidget->colorDialog("folderview", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setIconLightColor);
+    connect(colorWidget->colorDialog("folderview", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setShadowColor);
+    connect(colorWidget, &ColorWidget::folderviewColorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::updateColors);
 }
 
 void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {

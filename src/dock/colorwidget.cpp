@@ -42,6 +42,7 @@ KameSlider *ColorWidget::slider(QString name) {
 
 void ColorWidget::load() {
     bool showDefault = true;
+
     for (auto swatch : _swatches["cursor"].keys()) {
         if (SourceFile::cursorcolors[swatch].isValid()) {
             showDefault = false;
@@ -180,6 +181,20 @@ void ColorWidget::load() {
 
     emit topcornerColorChanged(showDefault);
 
+    showDefault = true;
+    for (auto swatch : _swatches["folderview"].keys()) {
+        if (SourceFile::folderviewcolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["folderview"][swatch]->swatch()->setColor(SourceFile::folderviewcolors[swatch]);
+        } else {
+            _swatches["folderview"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::folderviewcolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["folderview"])->setIconVisibility(!showDefault);
+
+    emit folderviewColorChanged(showDefault);
+
     SourceFile::recentlyModified = false;
 }
 
@@ -253,6 +268,13 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["topcorner"])->setIconVisibility(false);
     emit topcornerColorChanged(true);
+
+    for (auto swatch : _swatches["folderview"].keys()) {
+        _swatches["folderview"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["folderview"])->setIconVisibility(false);
+    emit folderviewColorChanged(true);
 
     SourceFile::recentlyModified = false;
 }
@@ -387,6 +409,20 @@ void ColorWidget::saveTopCornerColor(bool value) {
     emit topcornerColorChanged(false);
 }
 
+void ColorWidget::saveFolderViewColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["folderview"].keys()) {
+            SourceFile::folderviewcolors[swatch] = _swatches["folderview"][swatch]->color();
+            if (swatch != "shadow") {
+                SourceFile::folderviewcolors[swatch].setAlphaF(1);
+            }
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["folderview"])->setIconVisibility(true);
+    emit folderviewColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
@@ -430,6 +466,11 @@ void ColorWidget::bottomCornerVisibilityChanged(bool visible) {
 void ColorWidget::topCornerVisibilityChanged(bool visible) {
     SourceFile::topcornercolorEnabled = visible;
     emit topcornerColorChanged(!visible);
+}
+
+void ColorWidget::folderViewVisibilityChanged(bool visible) {
+    SourceFile::folderviewcolorEnabled = visible;
+    emit folderviewColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -812,12 +853,28 @@ void ColorWidget::addFolderViewColors() {
     bgshadow->setShowAlpha(true);
 
     int index = createGroup(_accordion, "Folder View", "Colors for the bottom screen when you open a folder.", true);
+    _accordionindex["folderview"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(bgdark);
     folder->layout()->addWidget(bgmain);
     folder->layout()->addWidget(bglight);
     folder->layout()->addWidget(bgshadow);
     _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> folderviewmap;
+    folderviewmap["dark"] = bgdark;
+    folderviewmap["main"] = bgmain;
+    folderviewmap["light"] = bglight;
+    folderviewmap["shadow"] = bgshadow;
+
+    _swatches["folderview"] = folderviewmap;
+
+    connect(bgdark->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderViewColor);
+    connect(bgmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderViewColor);
+    connect(bglight->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderViewColor);
+    connect(bgshadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveFolderViewColor);
+
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::folderViewVisibilityChanged);
 }
 
 void ColorWidget::addFolderBackButtonColors() {

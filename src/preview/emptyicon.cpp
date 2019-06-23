@@ -70,13 +70,13 @@ void EmptyIcon::paintEvent(QPaintEvent *) {
     } else {
         QLinearGradient gradient = QLinearGradient(QPointF(0, offsety + posy), QPointF(0, offsety + posy + emptyIconSize));
 
-        QColor color1 = QColor(_darkcolor);
-        color1.setAlpha(3);
+        QColor color1 = _darkcolor.isValid() ? _darkcolor : QColor(Qt::black);
         QColor color2 = color1;
+        color1.setAlpha(3);
         color2.setAlpha(32);
-        QColor color3 = _lightcolor;
+        QColor color3 = _lightcolor.isValid() ? _lightcolor : QColor(Qt::black);
+        QColor color4 = color3;
         color3.setAlpha(32);
-        QColor color4 = _lightcolor;
         color4.setAlpha(56);
 
         gradient.setColorAt(0, color2);

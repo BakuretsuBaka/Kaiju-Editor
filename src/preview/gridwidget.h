@@ -80,6 +80,7 @@ class GridWidget : public QFrame {
         void setFileShadowColor(QColor color);
         void updateFolderColors(bool defaultValue);
         void updateFileColors(bool defaultValue);
+        void updateColors(bool defaultValue);
 
     protected:
         virtual void mousePressEvent(QMouseEvent *event);
