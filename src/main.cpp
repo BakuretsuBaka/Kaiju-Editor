@@ -1,3 +1,19 @@
+// This file is part of Kame Editor.
+// Copyright (C) 2019 beelzy
+// 
+// Kame Editor is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// 
+// Kame Editor is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+// 
+// You should have received a copy of the GNU General Public License
+// along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
+
 #include <QApplication>
 
 #include "kamewidget.h"
@@ -88,6 +104,7 @@ int main(int argc, char *argv[]) {
             "QListView::item:selected, QListView::item:selected:active, QListView::item:selected:alternate {background: #4A9A5A; color: #DAF8E0;}"
             "QListView::item:alternate {background: #1D2225;}"
             "QListView::item:disabled, QListView::item:disabled:alternate {background:#292F33; color: #33513F;}"
+            "QDialog QWidget {selection-background-color: #4A9A5A;}"
             );
 
     return a.exec();
