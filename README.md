@@ -1,4 +1,4 @@
-# Kame Editor
+# ![](https://gitlab.com/uploads/-/system/project/avatar/12292572/logo.png?width=64 =64x) Kame Editor
 
 A 3DS theme editor made in Qt5
 
