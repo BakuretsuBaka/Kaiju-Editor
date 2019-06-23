@@ -6,7 +6,7 @@ TEMPLATE = app
 TARGET = kame-editor
 INCLUDEPATH += .
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 0.6.0
+VERSION = 0.7.0
 QMAKE_SUBSTITUTES += src/config.h.in
 
 QT += widgets
@@ -138,3 +138,6 @@ RESOURCES += kameeditor.qrc \
            color_widgets.qrc
 
 FORMS += src/dock/QtColorWidgets/color_dialog.ui
+
+target.path = /usr/local/bin/
+INSTALLS += target
