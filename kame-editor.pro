@@ -29,6 +29,7 @@ HEADERS += src/kamewidget.h \
            src/consolejoystick.h \
            src/consolemenu.h \
            src/sourcefile.h \
+           src/miniz.h \
            src/dock/kamedockwidget.h \
            src/dock/overlaywidget.h \
            src/dock/accordionwidget.h \
@@ -88,6 +89,7 @@ SOURCES += src/main.cpp \
            src/consolejoystick.cpp \
            src/consolemenu.cpp \
            src/sourcefile.cpp \
+           src/miniz.c \
            src/dock/kamedockwidget.cpp \
            src/dock/overlaywidget.cpp \
            src/dock/accordionwidget.cpp \

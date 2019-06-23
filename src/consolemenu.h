@@ -5,6 +5,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QFileDialog>
+#include <QProcess>
 
 class ConsoleMenu : public QWidget {
     Q_OBJECT
@@ -36,6 +37,7 @@ class ConsoleMenu : public QWidget {
         bool validateSourceFile();
         void setSaveDialog();
         void setLoadDialog();
+        void setDeployDialog();
         void showLoadDialog();
         void resetSourceFile();
 
@@ -43,6 +45,7 @@ class ConsoleMenu : public QWidget {
         void onLeftButtonClicked();
         void onMiddleButtonClicked();
         void onRightButtonClicked();
+        void handleDeploy(int exitcode, QProcess::ExitStatus exitstatus);
 
     private:
         QPushButton *_leftButton;
@@ -56,6 +59,9 @@ class ConsoleMenu : public QWidget {
         QString _validateMessage;
 
         QString _filepath;
+        QString _deploypath;
+
+        QProcess *_kametools;
 
         bool _isvalid;
 };

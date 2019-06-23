@@ -1,16 +1,20 @@
 #include <QHBoxLayout>
 #include <QPainter>
 #include <QMessageBox>
+#include <QBuffer>
 
 #include "consolemenu.h"
 #include "consolewidget.h"
 #include "sourcefile.h"
 #include "preview/topview.h"
 #include "preview/bottomview.h"
+#include "miniz.h"
 
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     QHBoxLayout *layout = new QHBoxLayout();
     layout->setContentsMargins(0, 0, 0, 0);
+
+    _kametools = new QProcess();
 
     setFixedSize(371, 20);
 
@@ -18,8 +22,6 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _state = State::SOURCE;
 
     _filedialog = new QFileDialog();
-    _filedialog->setDefaultSuffix("rc");
-    _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
 
     _leftButton = new QPushButton();
     _leftButton->setFlat(true);
@@ -61,6 +63,7 @@ ConsoleMenu::~ConsoleMenu() {
         delete _sourcefile;
     }
     delete _filedialog;
+    delete _kametools;
 }
 
 void ConsoleMenu::onLeftButtonClicked() {
@@ -143,13 +146,13 @@ void ConsoleMenu::onRightButtonClicked() {
         case State::DEPLOY:
             if (_isvalid) {
                 saveSourceFile();
-                //TODO - call kame-tools
-                QPixmap preview = dynamic_cast<ConsoleWidget*>(parent())->capturePreview();
-                QDir sourceDir = QFileInfo(_filepath).dir();
-                preview.save(sourceDir.absoluteFilePath("preview.png"), "PNG");
-                QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Successfully Deployed"), "Theme deployed successfully.", 0, this);
-                msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
-                msgBox.exec();
+                setDeployDialog();
+                if (_filedialog->exec()) {
+                    _deploypath = _filedialog->selectedFiles().first();
+                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
+                    _kametools->start("kame-tools", QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath);
+                    _kametools->waitForFinished();
+                }
             } else {
                 QMessageBox msgBox(QMessageBox::Warning, tr("Theme Required Fields Missing"), _validateMessage, 0, this);
                 msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
@@ -166,6 +169,27 @@ void ConsoleMenu::showLoadDialog() {
         loadSourceFile();
         emit sourceLoaded();
     }
+}
+
+void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
+    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
+    QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Deploy Results"), "Theme deployed.", 0, this);
+    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
+        msgBox.setText("Theme failed to deploy.");
+    } else {
+        QPixmap preview = dynamic_cast<ConsoleWidget*>(parent())->capturePreview();
+        QByteArray previewData;
+        QBuffer buffer(&previewData);
+        buffer.open(QIODevice::WriteOnly);
+        preview.save(&buffer, "PNG");
+        buffer.close();
+
+        mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
+    }
+    msgBox.setDetailedText(_kametools->readAllStandardOutput());
+    msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+    msgBox.exec();
+    _kametools->close();
 }
 
 void ConsoleMenu::resetSourceFile() {
@@ -473,7 +497,7 @@ void ConsoleMenu::saveSourceFile() {
                 _sourcefile->setValue("colors/topbgcolor.gradientcolor", QString::number(SourceFile::topcolors["gradientbrightness"].toFloat() * 100));
                 if (topdrawtype == TopView::DrawType::COLORTEXTURE) {
                     _sourcefile->setValue("textures/top.image", SourceFile::toptexture[2]);
-                    if (!SourceFile::topexttexture.isEmpty()) {
+                    if (!SourceFile::topexttexture.isEmpty() && !QFileInfo(SourceFile::topexttexture).isDir()) {
                         _sourcefile->setValue("textures/topext.image", SourceFile::topexttexture);
                     }
                 }
@@ -522,17 +546,17 @@ void ConsoleMenu::saveSourceFile() {
         }
 
         _sourcefile->beginGroup("textures");
-        if (!SourceFile::foldericons[0].isEmpty()) {
+        if (!SourceFile::foldericons[0].isEmpty() && !QFileInfo(SourceFile::foldericons[0]).isDir()) {
             _sourcefile->setValue("folderclose.image", SourceFile::foldericons[0]);
         }
-        if (!SourceFile::foldericons[1].isEmpty()) {
+        if (!SourceFile::foldericons[1].isEmpty() && !QFileInfo(SourceFile::foldericons[1]).isDir()) {
             _sourcefile->setValue("folderopen.image", SourceFile::foldericons[1]);
         }
 
-        if (!SourceFile::fileicons[0].isEmpty()) {
+        if (!SourceFile::fileicons[0].isEmpty() && !QFileInfo(SourceFile::fileicons[0]).isDir()) {
             _sourcefile->setValue("filelarge.image", SourceFile::fileicons[0]);
         }
-        if (!SourceFile::fileicons[1].isEmpty()) {
+        if (!SourceFile::fileicons[1].isEmpty() && !QFileInfo(SourceFile::fileicons[1]).isDir()) {
             _sourcefile->setValue("filesmall.image", SourceFile::fileicons[1]);
         }
         _sourcefile->endGroup();
@@ -755,9 +779,20 @@ QPixmap ConsoleMenu::warningTexture(QString path) {
 void ConsoleMenu::setSaveDialog() {
     _filedialog->setAcceptMode(QFileDialog::AcceptSave);
     _filedialog->setWindowTitle(tr("Save Source File..."));
+    _filedialog->setDefaultSuffix("rc");
+    _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
 }
 
 void ConsoleMenu::setLoadDialog() {
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setWindowTitle(tr("Load Source File..."));
+    _filedialog->setDefaultSuffix("rc");
+    _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
+}
+
+void ConsoleMenu::setDeployDialog() {
+    _filedialog->setAcceptMode(QFileDialog::AcceptSave);
+    _filedialog->setWindowTitle(tr("Deploy Theme File..."));
+    _filedialog->setDefaultSuffix("zip");
+    _filedialog->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
 }
