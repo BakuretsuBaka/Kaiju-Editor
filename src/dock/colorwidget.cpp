@@ -900,10 +900,12 @@ void ColorWidget::addGameTextColors() {
     SwatchWidget *light = new SwatchWidget();
     light->setTitle("Light");
     light->setAccordionWidget(this);
+    light->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *shadow = new SwatchWidget();
     shadow->setTitle("Shadow");
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
+    shadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *textmain = new SwatchWidget();
     textmain->setTitle("Text");
     textmain->setAccordionWidget(this);
