@@ -365,6 +365,11 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::folderviewcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.light", "0x").toString());
     SourceFile::folderviewcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.shadow", "0x").toString());
 
+    SourceFile::gametextcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.main", "0x").toString());
+    SourceFile::gametextcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.light", "0x").toString());
+    SourceFile::gametextcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.shadow", "0x").toString());
+    SourceFile::gametextcolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.textmain", "0x").toString());
+
     checkSourceFile();
 }
 
@@ -617,6 +622,13 @@ void ConsoleMenu::saveSourceFile() {
             _sourcefile->setValue("folderbgcolor.main", SourceFile::colorToHex(SourceFile::folderviewcolors["main"], QColor::HexRgb));
             _sourcefile->setValue("folderbgcolor.light", SourceFile::colorToHex(SourceFile::folderviewcolors["light"], QColor::HexRgb));
             _sourcefile->setValue("folderbgcolor.shadow", SourceFile::colorToHex(SourceFile::folderviewcolors["shadow"], QColor::HexArgb));
+        }
+
+        if (SourceFile::gametextcolorEnabled) {
+            _sourcefile->setValue("gametext.main", SourceFile::colorToHex(SourceFile::gametextcolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("gametext.light", SourceFile::colorToHex(SourceFile::gametextcolors["light"], QColor::HexRgb));
+            _sourcefile->setValue("gametext.shadow", SourceFile::colorToHex(SourceFile::gametextcolors["shadow"], QColor::HexRgb));
+            _sourcefile->setValue("gametext.textmain", SourceFile::colorToHex(SourceFile::gametextcolors["textmain"], QColor::HexArgb));
         }
         _sourcefile->endGroup();
 

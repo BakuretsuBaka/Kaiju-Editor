@@ -32,6 +32,7 @@ class ColorWidget : public AccordionWidget {
         void bottomcornerColorChanged(bool defaultvalue);
         void topcornerColorChanged(bool defaultvalue);
         void folderviewColorChanged(bool defaultvalue);
+        void gametextColorChanged(bool defaultvalue);
 
     protected:
         void addCursorColors();
@@ -77,6 +78,9 @@ class ColorWidget : public AccordionWidget {
 
         void saveFolderViewColor(bool value);
         void folderViewVisibilityChanged(bool visible);
+
+        void saveGameTextColor(bool value);
+        void gameTextVisibilityChanged(bool visible);
 
     private:
         QMap<QString, QMap<QString, SwatchWidget*>> _swatches;

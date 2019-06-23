@@ -10,6 +10,9 @@ class GameTextWidget : public QFrame {
         explicit GameTextWidget(QWidget *parent = 0);
         ~GameTextWidget();
 
+        static const QColor DEFAULT_MAIN_COLOR;
+        static const QColor DEFAULT_TEXTMAIN_COLOR;
+
         enum class Position {
             LEFT,
             MIDDLE,
@@ -25,6 +28,9 @@ class GameTextWidget : public QFrame {
     public slots:
         void onIconChanged(QWidget *icon);
         void onZoomLevelChanged(int zoom, QMargins margins);
+        void setMainColor(QColor value);
+        void setTextMainColor(QColor value);
+        void updateColors(bool defaultValue);
 
     protected:
         void paintEvent(QPaintEvent *event);
@@ -33,6 +39,9 @@ class GameTextWidget : public QFrame {
         QString _text;
         Position _position;
         bool _showGameText;
+
+        QColor _main;
+        QColor _textmain;
 };
 
 #endif // GAMETEXTWIDGET_H

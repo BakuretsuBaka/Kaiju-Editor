@@ -25,6 +25,7 @@ class BottomWidget : public QFrame {
         FolderBackButton *folderbackbutton();
         CursorWidget *cursor();
         OpenCloseWidget *openclosewidget();
+        GameTextWidget *gametextwidget();
 
     public slots:
         void onFolderOpen();

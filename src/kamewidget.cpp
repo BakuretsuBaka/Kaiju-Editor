@@ -158,6 +158,11 @@ void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
     connect(colorWidget->colorDialog("folderview", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setIconLightColor);
     connect(colorWidget->colorDialog("folderview", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setShadowColor);
     connect(colorWidget, &ColorWidget::folderviewColorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::updateColors);
+
+    connect(colorWidget->colorDialog("gametext", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::setMainColor);
+    connect(colorWidget->colorDialog("gametext", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::setTextMainColor);
+    connect(colorWidget, &ColorWidget::gametextColorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::updateColors);
+
 }
 
 void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {

@@ -148,6 +148,10 @@ namespace SourceFile {
 
     bool folderviewcolorEnabled = false;
 
+    QMap<QString, QColor> gametextcolors = QMap<QString, QColor>();
+
+    bool gametextcolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -316,5 +320,13 @@ namespace SourceFile {
         folderviewcolors["main"] = QColor();
         folderviewcolors["light"] = QColor();
         folderviewcolors["shadow"] = QColor();
+
+        gametextcolorEnabled = false;
+
+        gametextcolors = QMap<QString, QColor>();
+        gametextcolors["main"] = QColor();
+        gametextcolors["light"] = QColor();
+        gametextcolors["shadow"] = QColor();
+        gametextcolors["textmain"] = QColor();
     }
 }

@@ -195,6 +195,20 @@ void ColorWidget::load() {
 
     emit folderviewColorChanged(showDefault);
 
+    showDefault = true;
+    for (auto swatch : _swatches["gametext"].keys()) {
+        if (SourceFile::gametextcolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["gametext"][swatch]->swatch()->setColor(SourceFile::gametextcolors[swatch]);
+        } else {
+            _swatches["gametext"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::gametextcolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["gametext"])->setIconVisibility(!showDefault);
+
+    emit gametextColorChanged(showDefault);
+
     SourceFile::recentlyModified = false;
 }
 
@@ -275,6 +289,13 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["folderview"])->setIconVisibility(false);
     emit folderviewColorChanged(true);
+
+    for (auto swatch : _swatches["gametext"].keys()) {
+        _swatches["gametext"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["gametext"])->setIconVisibility(false);
+    emit gametextColorChanged(true);
 
     SourceFile::recentlyModified = false;
 }
@@ -423,6 +444,20 @@ void ColorWidget::saveFolderViewColor(bool value) {
     emit folderviewColorChanged(false);
 }
 
+void ColorWidget::saveGameTextColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["gametext"].keys()) {
+            SourceFile::gametextcolors[swatch] = _swatches["gametext"][swatch]->color();
+            if (swatch != "shadow") {
+                SourceFile::gametextcolors[swatch].setAlphaF(1);
+            }
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["gametext"])->setIconVisibility(true);
+    emit gametextColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
@@ -471,6 +506,11 @@ void ColorWidget::topCornerVisibilityChanged(bool visible) {
 void ColorWidget::folderViewVisibilityChanged(bool visible) {
     SourceFile::folderviewcolorEnabled = visible;
     emit folderviewColorChanged(!visible);
+}
+
+void ColorWidget::gameTextVisibilityChanged(bool visible) {
+    SourceFile::gametextcolorEnabled = visible;
+    emit gametextColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -829,12 +869,28 @@ void ColorWidget::addGameTextColors() {
     textmain->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "Game Text", "Colors for the tooltip that appears above bottom screen icons on the highest zoom level.", true);
+    _accordionindex["gametext"] = index;
     QFrame *gametext = getContent(_accordion, index);
     gametext->layout()->addWidget(main);
     gametext->layout()->addWidget(light);
     gametext->layout()->addWidget(shadow);
     gametext->layout()->addWidget(textmain);
     _accordion->getContentPane(index)->setMaximumHeight(gametext->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> gametextmap;
+    gametextmap["main"] = main;
+    gametextmap["light"] = light;
+    gametextmap["shadow"] = shadow;
+    gametextmap["textmain"] = textmain;
+
+    _swatches["gametext"] = gametextmap;
+
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveGameTextColor);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveGameTextColor);
+    connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveGameTextColor);
+    connect(textmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveGameTextColor);
+
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::gameTextVisibilityChanged);
 }
 
 void ColorWidget::addFolderViewColors() {

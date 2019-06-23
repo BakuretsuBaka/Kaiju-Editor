@@ -6,12 +6,17 @@
 #include "gridicon.h"
 #include "foldericon.h"
 #include "preview.h"
+#include "../sourcefile.h"
+
+const QColor GameTextWidget::DEFAULT_MAIN_COLOR = QColor("#F8F5F1");
+const QColor GameTextWidget::DEFAULT_TEXTMAIN_COLOR = QColor("#5A5653");
 
 GameTextWidget::GameTextWidget(QWidget *parent) : QFrame(parent) {
     setAttribute(Qt::WA_TransparentForMouseEvents);
     _showGameText = true;
     _text = "TEST";
     _position = Position::LEFT;
+    updateColors(true);
 }
 
 GameTextWidget::~GameTextWidget() {
@@ -81,6 +86,27 @@ void GameTextWidget::onIconChanged(QWidget *icon) {
     } 
 }
 
+void GameTextWidget::setMainColor(QColor value) {
+    _main = value;
+    update();
+}
+
+void GameTextWidget::setTextMainColor(QColor value) {
+    _textmain = value;
+    update();
+}
+
+void GameTextWidget::updateColors(bool defaultValue) {
+    if (defaultValue) {
+        _main = DEFAULT_MAIN_COLOR;
+        _textmain = DEFAULT_TEXTMAIN_COLOR;
+    } else {
+        _main = SourceFile::gametextcolors["main"];
+        _textmain = SourceFile::gametextcolors["textmain"];
+    }
+    update();
+}
+
 void GameTextWidget::paintEvent(QPaintEvent *) {
     QPainter p(this);
 
@@ -134,13 +160,13 @@ void GameTextWidget::paintEvent(QPaintEvent *) {
     path.addRect(tailX + 4, 65, 2, 12);
     path.addEllipse(tailX + 1, 77, 8, 8);
 
-    p.setBrush(QColor("#F8F5F1"));
+    p.setBrush(_main);
     p.drawPath(path);
 
     QFont font = QFont("Nimbus Sans", 11);
 
     p.setFont(font);
 
-    p.setPen(QColor("#5A5653"));
+    p.setPen(_textmain);
     p.drawText(QRect(offsetX + 4, 3, 256, 62), Qt::AlignCenter, _text);
 }

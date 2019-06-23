@@ -82,6 +82,9 @@ namespace SourceFile {
     extern bool folderviewcolorEnabled;
     extern QMap<QString, QColor>folderviewcolors;
 
+    extern bool gametextcolorEnabled;
+    extern QMap<QString, QColor>gametextcolors;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();

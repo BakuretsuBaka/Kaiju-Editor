@@ -171,6 +171,10 @@ OpenCloseWidget * BottomWidget::openclosewidget() {
     return _openclosewidget;
 }
 
+GameTextWidget * BottomWidget::gametextwidget() {
+    return _gametext;
+}
+
 void BottomWidget::mousePressEvent(QMouseEvent *event) {
     event->accept();
 }
