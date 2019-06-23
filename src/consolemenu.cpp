@@ -2,6 +2,7 @@
 #include <QPainter>
 #include <QMessageBox>
 #include <QBuffer>
+#include <QProgressBar>
 
 #include "consolemenu.h"
 #include "consolewidget.h"
@@ -15,6 +16,7 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
 
     _kametools = new QProcess();
+    _progress = nullptr;
 
     setFixedSize(371, 20);
 
@@ -64,6 +66,9 @@ ConsoleMenu::~ConsoleMenu() {
     }
     delete _filedialog;
     delete _kametools;
+    if (_progress != nullptr) {
+        delete _progress;
+    }
 }
 
 void ConsoleMenu::onLeftButtonClicked() {
@@ -151,7 +156,18 @@ void ConsoleMenu::onRightButtonClicked() {
                     _deploypath = _filedialog->selectedFiles().first();
                     connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
                     _kametools->start("kame-tools", QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath);
-                    _kametools->waitForFinished();
+                    QProgressBar *bar = new QProgressBar();
+                    QPalette pal = bar->palette();
+                    pal.setColor(QPalette::Highlight, QColor("#4A9A5A"));
+                    bar->setPalette(pal);
+                    _progress = new QProgressDialog();
+                    _progress->setLabelText(tr("Deploying..."));
+                    _progress->setBar(bar);
+                    _progress->setWindowModality(Qt::WindowModal);
+                    _progress->setRange(0, 0);
+                    _progress->setMinimumDuration(0);
+                    _progress->setCancelButton(0);
+                    _progress->setValue(1);
                 }
             } else {
                 QMessageBox msgBox(QMessageBox::Warning, tr("Theme Required Fields Missing"), _validateMessage, 0, this);
@@ -174,6 +190,7 @@ void ConsoleMenu::showLoadDialog() {
 void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
     disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
     QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Deploy Results"), "Theme deployed.", 0, this);
+    _progress->cancel();
     if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
         msgBox.setText("Theme failed to deploy.");
     } else {

@@ -6,6 +6,7 @@
 #include <QSettings>
 #include <QFileDialog>
 #include <QProcess>
+#include <QProgressDialog>
 
 class ConsoleMenu : public QWidget {
     Q_OBJECT
@@ -62,6 +63,7 @@ class ConsoleMenu : public QWidget {
         QString _deploypath;
 
         QProcess *_kametools;
+        QProgressDialog *_progress;
 
         bool _isvalid;
 };
