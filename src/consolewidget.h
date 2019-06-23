@@ -30,6 +30,7 @@ class ConsoleWidget : public QFrame {
         BottomWidget *bottomwidget();
 
         void setAnimated(bool value);
+        QPixmap capturePreview();
 
     public slots:
         void onTopDrawTypeChanged(QString path);

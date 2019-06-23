@@ -111,6 +111,23 @@ void ConsoleWidget::setAnimated(bool value) {
     _bottomwidget->cursor()->setAnimated(play);
 }
 
+QPixmap ConsoleWidget::capturePreview() {
+    QPixmap top = QPixmap(Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
+    top.convertFromImage(_topview->grabFramebuffer());
+    QPixmap bottom = QPixmap(Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
+    bottom.fill(QColor(Qt::black));
+    render(&bottom, QPoint(), QRegion(QRect(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT)));
+
+    QPixmap preview = QPixmap(Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT);
+    preview.fill(QColor(Qt::black));
+    QPainter p;
+    p.begin(&preview);
+    p.drawPixmap(0, 0, top);
+    p.drawPixmap((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2, Preview::TOP_SCREEN_HEIGHT, bottom);
+    p.end();
+    return preview;
+}
+
 void ConsoleWidget::onTopDrawTypeChanged(QString path) {
 
     int type = SourceFile::topdraw;

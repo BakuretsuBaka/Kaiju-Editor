@@ -3,6 +3,7 @@
 #include <QMessageBox>
 
 #include "consolemenu.h"
+#include "consolewidget.h"
 #include "sourcefile.h"
 #include "preview/topview.h"
 #include "preview/bottomview.h"
@@ -143,6 +144,9 @@ void ConsoleMenu::onRightButtonClicked() {
             if (_isvalid) {
                 saveSourceFile();
                 //TODO - call kame-tools
+                QPixmap preview = dynamic_cast<ConsoleWidget*>(parent())->capturePreview();
+                QDir sourceDir = QFileInfo(_filepath).dir();
+                preview.save(sourceDir.absoluteFilePath("preview.png"), "PNG");
                 QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Successfully Deployed"), "Theme deployed successfully.", 0, this);
                 msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
                 msgBox.exec();
