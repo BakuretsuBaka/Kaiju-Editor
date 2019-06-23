@@ -83,6 +83,8 @@ class TopView : public QOpenGLWidget {
         void cleanup();
         void drawForeground(QPainter *p);
         void updateDrawType();
+        void checkUpdate();
+        bool needsUpdate();
 
     private:
         void drawButtons(QPainter *p);

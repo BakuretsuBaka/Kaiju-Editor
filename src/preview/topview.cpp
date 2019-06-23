@@ -133,18 +133,18 @@ void TopView::initializeGL() {
     _tvbo.create();
     _vao.create();
 
-    updateDrawType();
-
-    // Tiling animation and texture
-    _texture = new QOpenGLTexture(_textureimage);
-    _textureext = new QOpenGLTexture(_textureextimage);
-
     // Only enable this when needed (ie, when using solid color textures)
     // TODO - disable this when application loses focus
     _timer = new QTimer(this);
     connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
     _timer->setInterval(75);
     _timer->start();
+
+    updateDrawType();
+
+    // Tiling animation and texture
+    _texture = new QOpenGLTexture(_textureimage);
+    _textureext = new QOpenGLTexture(_textureextimage);
 }
 
 void TopView::setDrawType() {
@@ -160,6 +160,16 @@ void TopView::setDrawType() {
     }
 
     updateDrawType();
+}
+
+bool TopView::needsUpdate() {
+    return _drawtype == DrawType::TEXTURE && !_timer->isActive();
+}
+
+void TopView::checkUpdate() {
+    if (needsUpdate()) {
+        update();
+    }
 }
 
 void TopView::updateDrawType() {
@@ -196,6 +206,15 @@ void TopView::updateDrawType() {
 
     _vbo.release();
     _tvbo.release();
+
+    if (_drawtype == DrawType::TEXTURE) {
+        if (!_scrollenabled) {
+            _timer->stop();
+        }
+        update();
+    } else {
+        _timer->start();
+    }
 }
 
 void TopView::setFrameType() {
@@ -206,6 +225,8 @@ void TopView::setFrameType() {
         _textureimage = _textureimage.copy(QRect(0, 0, 1008, 256));
     }
     _texture = new QOpenGLTexture(_textureimage);
+
+    checkUpdate();
 }
 
 void TopView::setTexture(QString path) {
@@ -221,6 +242,8 @@ void TopView::setTexture(QString path) {
         _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
         _texture = new QOpenGLTexture(_textureimage);
     }
+
+    checkUpdate();
 }
 
 void TopView::setTextureExt(QString path) {
@@ -232,26 +255,33 @@ void TopView::setTextureExt(QString path) {
         _textureextimage = QImage(DEFAULT_TEXTURE).mirrored();
         _textureext = new QOpenGLTexture(_textureextimage);
     }
+
+    checkUpdate();
 }
 
 void TopView::setColor(QColor color) {
     _color = color;
+    update();
 }
 
 void TopView::setAlpha(float value) {
     _alpha = value;
+    update();
 }
 
 void TopView::setGradientAlpha(float value) {
     _gradientalpha = value;
+    update();
 }
 
 void TopView::setGradientBrightness(float value) {
     _gradientbrightness = value;
+    update();
 }
 
 void TopView::setAlphaExt(float value) {
     _alphaext = value;
+    update();
 }
 
 void TopView::setMainColor(QColor value) {
@@ -284,10 +314,12 @@ void TopView::updateColors(bool defaultValue) {
 
 void TopView::setDemoMainColor(QColor value) {
     _demomain = value;
+    checkUpdate();
 }
 
 void TopView::setDemoTextMainColor(QColor value) {
     _demotextmain = value;
+    checkUpdate();
 }
 
 void TopView::updateDemoColors(bool defaultValue) {
@@ -298,6 +330,7 @@ void TopView::updateDemoColors(bool defaultValue) {
         _demomain = SourceFile::demotextcolors["main"];
         _demotextmain = SourceFile::demotextcolors["textmain"];
     }
+    checkUpdate();
 }
 
 float TopView::scrollpos() {
@@ -306,6 +339,7 @@ float TopView::scrollpos() {
 
 void TopView::setScrollPos(float value) {
     _scrollpos = GLfloat(value);
+    checkUpdate();
 }
 
 void TopView::resizeGL(int, int height) {
@@ -363,9 +397,11 @@ void TopView::paintGL() {
         _tileshader->setUniformValue("alpha", _alpha);
         _tileshader->setUniformValue("alphaext", _alphaext);
 
-        QDateTime date = QDateTime::currentDateTime();
-        GLfloat timeDelta = ((date.time().minute() % 4) * 60 + date.time().second()) * 1000 + date.time().msec();
-        _tileshader->setUniformValue(_timeid, timeDelta);
+        if (!needsUpdate()) {
+            QDateTime date = QDateTime::currentDateTime();
+            GLfloat timeDelta = ((date.time().minute() % 4) * 60 + date.time().second()) * 1000 + date.time().msec();
+            _tileshader->setUniformValue(_timeid, timeDelta);
+        }
 
         glActiveTexture(GL_TEXTURE0);
         _texture->bind();
@@ -620,6 +656,7 @@ void TopView::drawText(QPainter *p) {
     p->setPen(_demotextmain);
     if (scrollWidth > Preview::TOP_SCREEN_WIDTH) {
         scrollWidth += DEMO_OFFSET;
+        // And animation enabled
         if (_scrollenabled)
             _demoscrollpos -= 3;
         _demoscrollpos = _demoscrollpos % scrollWidth;
@@ -650,21 +687,28 @@ void TopView::onIconChange(QWidget *icon) {
     if (gridIcon != nullptr) {
         _demotimer->start();
         _text = gridIcon->demotext();
-        update();
+        if (!needsUpdate()) {
+            update();
+        }
     } else {
         _text = "";
+        if (_drawtype == DrawType::TEXTURE) {
+            _timer->stop();
+        }
     }
+    checkUpdate();
 }
 
 void TopView::onScrollPositionChange(int pos) {
     _scrollpos = static_cast<FrameType>(SourceFile::topframe) == FrameType::SLOWSCROLL ? GLfloat(pos) * Preview::SLOWSCROLL_DAMPING : GLfloat(pos);
+    checkUpdate();
 }
 
 void TopView::onPageScroll(QPointF start, QPointF end) {
     float startX = start.x();
     float endX = end.x();
 
-    if (static_cast<FrameType>(SourceFile::topframe) != FrameType::SINGLE) {
+    if (static_cast<FrameType>(SourceFile::topframe) == FrameType::SLOWSCROLL) {
         startX *= Preview::SLOWSCROLL_DAMPING;
         endX *= Preview::SLOWSCROLL_DAMPING;
     }
@@ -676,6 +720,9 @@ void TopView::onPageScroll(QPointF start, QPointF end) {
 void TopView::enableScrolling() {
     _demotimer->stop();
     _scrollenabled = true;
+    if (_drawtype == DrawType::TEXTURE) {
+        _timer->start();
+    }
 }
 
 void TopView::cleanup() {
