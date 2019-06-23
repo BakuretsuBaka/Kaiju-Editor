@@ -429,6 +429,8 @@ void ConsoleMenu::saveSourceFile() {
         }
     }
     if (!_filepath.isEmpty()) {
+        QDir sourceDir = QFileInfo(_filepath).dir();
+
         _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
         _sourcefile->clear();
         _sourcefile->setIniCodec("UTF-8");
@@ -446,7 +448,7 @@ void ConsoleMenu::saveSourceFile() {
             }
         }
         if (!SourceFile::smdhIconPath.isEmpty()) {
-            _sourcefile->setValue("icon", SourceFile::smdhIconPath);
+            _sourcefile->setValue("icon", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::smdhIconPath)));
         }
 
         // Optional SMDH data
@@ -513,15 +515,15 @@ void ConsoleMenu::saveSourceFile() {
                 _sourcefile->setValue("colors/topbgcolor.altopacity", QString::number(SourceFile::topcolors["alphaext"].toFloat() * 100));
                 _sourcefile->setValue("colors/topbgcolor.gradientcolor", QString::number(SourceFile::topcolors["gradientbrightness"].toFloat() * 100));
                 if (topdrawtype == TopView::DrawType::COLORTEXTURE) {
-                    _sourcefile->setValue("textures/top.image", SourceFile::toptexture[2]);
+                    _sourcefile->setValue("textures/top.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::toptexture[2])));
                     if (!SourceFile::topexttexture.isEmpty() && !QFileInfo(SourceFile::topexttexture).isDir()) {
-                        _sourcefile->setValue("textures/topext.image", SourceFile::topexttexture);
+                        _sourcefile->setValue("textures/topext.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::topexttexture)));
                     }
                 }
                 break;
             case TopView::DrawType::TEXTURE:
                 index = std::min(SourceFile::topframe, 1);
-                _sourcefile->setValue("textures/top.image", SourceFile::toptexture[index]);
+                _sourcefile->setValue("textures/top.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::toptexture[index])));
                 break;
             case TopView::DrawType::NONE:
             default:
@@ -555,7 +557,7 @@ void ConsoleMenu::saveSourceFile() {
                 break;
             case BottomView::DrawType::TEXTURE:
                 index = std::min(SourceFile::bottomframe, 1);
-                _sourcefile->setValue("textures/bottom.image", SourceFile::bottomtexture[index]);
+                _sourcefile->setValue("textures/bottom.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::bottomtexture[index])));
                 break;
             case BottomView::DrawType::NONE:
             default:
@@ -564,17 +566,17 @@ void ConsoleMenu::saveSourceFile() {
 
         _sourcefile->beginGroup("textures");
         if (!SourceFile::foldericons[0].isEmpty() && !QFileInfo(SourceFile::foldericons[0]).isDir()) {
-            _sourcefile->setValue("folderclose.image", SourceFile::foldericons[0]);
+            _sourcefile->setValue("folderclose.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::foldericons[0])));
         }
         if (!SourceFile::foldericons[1].isEmpty() && !QFileInfo(SourceFile::foldericons[1]).isDir()) {
-            _sourcefile->setValue("folderopen.image", SourceFile::foldericons[1]);
+            _sourcefile->setValue("folderopen.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::foldericons[1])));
         }
 
         if (!SourceFile::fileicons[0].isEmpty() && !QFileInfo(SourceFile::fileicons[0]).isDir()) {
-            _sourcefile->setValue("filelarge.image", SourceFile::fileicons[0]);
+            _sourcefile->setValue("filelarge.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::fileicons[0])));
         }
         if (!SourceFile::fileicons[1].isEmpty() && !QFileInfo(SourceFile::fileicons[1]).isDir()) {
-            _sourcefile->setValue("filesmall.image", SourceFile::fileicons[1]);
+            _sourcefile->setValue("filesmall.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::fileicons[1])));
         }
         _sourcefile->endGroup();
 
