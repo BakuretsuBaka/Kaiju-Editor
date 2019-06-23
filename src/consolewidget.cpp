@@ -7,6 +7,7 @@
 #include <QApplication>
 
 #include "consolewidget.h"
+#include "consolejoystick.h"
 #include "preview/preview.h"
 #include "preview/emptyicon.h"
 #include "sourcefile.h"
@@ -39,6 +40,9 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     powerbutton->setIcon(":/resources/skins/icons/power.png");
     powerbutton->setCheckable(false);
 
+    ConsoleJoystick *animationbutton = new ConsoleJoystick(this);
+    animationbutton->setGeometry(48, 451, animationbutton->width(), animationbutton->height());
+
     _consolemenu = new ConsoleMenu(this);
 
     _consolemenu->setGeometry(176, 697, 371, 20);
@@ -56,6 +60,9 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
 
     _bottomwidget = new BottomWidget(_widget);
     _bottomwidget->setGeometry(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
+
+    connect(animationbutton, &QAbstractButton::toggled, _topview, &TopView::setAnimated);
+    connect(animationbutton, &QAbstractButton::toggled, _bottomwidget->cursor(), &CursorWidget::setAnimated);
 
     connect(_bottomwidget->gridwidget(), &GridWidget::iconChanged, _topview, &TopView::onIconChange);
     connect(_bottomwidget->gridwidget(), &GridWidget::scrollPositionChanged, _topview, &TopView::onScrollPositionChange);

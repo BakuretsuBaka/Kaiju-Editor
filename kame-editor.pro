@@ -6,7 +6,7 @@ TEMPLATE = app
 TARGET = kame-editor
 INCLUDEPATH += .
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 0.5.0
+VERSION = 0.6.0
 QMAKE_SUBSTITUTES += src/config.h.in
 
 QT += widgets
@@ -26,6 +26,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 HEADERS += src/kamewidget.h \
            src/consolewidget.h \
            src/consolebutton.h \
+           src/consolejoystick.h \
            src/consolemenu.h \
            src/sourcefile.h \
            src/dock/kamedockwidget.h \
@@ -84,6 +85,7 @@ SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
            src/consolebutton.cpp \
+           src/consolejoystick.cpp \
            src/consolemenu.cpp \
            src/sourcefile.cpp \
            src/dock/kamedockwidget.cpp \

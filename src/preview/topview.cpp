@@ -133,12 +133,12 @@ void TopView::initializeGL() {
     _tvbo.create();
     _vao.create();
 
-    // Only enable this when needed (ie, when using solid color textures)
+    _animated = true;
+
     // TODO - disable this when application loses focus
     _timer = new QTimer(this);
     connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
     _timer->setInterval(75);
-    _timer->start();
 
     updateDrawType();
 
@@ -162,8 +162,18 @@ void TopView::setDrawType() {
     updateDrawType();
 }
 
+void TopView::setAnimated(bool value) {
+    _animated = value;
+    if (!value) {
+        _timeractivated = _timer->isActive();
+        _timer->stop();
+    } else if (_timeractivated) {
+        _timer->start();
+    }
+}
+
 bool TopView::needsUpdate() {
-    return _drawtype == DrawType::TEXTURE && !_timer->isActive();
+    return (_drawtype == DrawType::TEXTURE && !_timer->isActive()) || !_animated;
 }
 
 void TopView::checkUpdate() {
@@ -207,13 +217,21 @@ void TopView::updateDrawType() {
     _vbo.release();
     _tvbo.release();
 
-    if (_drawtype == DrawType::TEXTURE) {
-        if (!_scrollenabled) {
-            _timer->stop();
+    if (_animated) {
+        if (_drawtype == DrawType::TEXTURE) {
+            if (!_scrollenabled) {
+                _timer->stop();
+            }
+            update();
+        } else {
+            _timer->start();
         }
-        update();
     } else {
-        _timer->start();
+        if (_drawtype == DrawType::TEXTURE && !_scrollenabled) {
+            _timeractivated = false;
+        } else {
+            _timeractivated = true;
+        }
     }
 }
 
@@ -656,8 +674,7 @@ void TopView::drawText(QPainter *p) {
     p->setPen(_demotextmain);
     if (scrollWidth > Preview::TOP_SCREEN_WIDTH) {
         scrollWidth += DEMO_OFFSET;
-        // And animation enabled
-        if (_scrollenabled)
+        if (_animated && _scrollenabled)
             _demoscrollpos -= 3;
         _demoscrollpos = _demoscrollpos % scrollWidth;
         p->drawText(QRect(scrollWidth + _demoscrollpos, Preview::TOP_SCREEN_HEIGHT - 20, scrollWidth, 20), Qt::AlignVCenter, _text);

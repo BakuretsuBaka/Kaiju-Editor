@@ -74,14 +74,37 @@ CursorWidget::~CursorWidget() {
     delete _animation;
 }
 
-void CursorWidget::updateAnimation() {
-    static_cast<QPropertyAnimation*>(_animation->animationAt(1))->setStartValue(_glow);
-    static_cast<QPropertyAnimation*>(_animation->animationAt(1))->setKeyValueAt(0.5, _main);
-    static_cast<QPropertyAnimation*>(_animation->animationAt(1))->setEndValue(_glow);
+void CursorWidget::setAnimated(bool value) {
+    _animated = value;
+    if (value) {
+        _animation->start();
+    } else {
+        _animation->stop();
+    }
+}
 
-    static_cast<QPropertyAnimation*>(_animation->animationAt(3))->setStartValue(_glow);
-    static_cast<QPropertyAnimation*>(_animation->animationAt(3))->setKeyValueAt(0.5, _dark);
-    static_cast<QPropertyAnimation*>(_animation->animationAt(3))->setEndValue(_glow);
+void CursorWidget::checkUpdate() {
+    if (!_animated) {
+        update();
+    }
+}
+
+void CursorWidget::updateAnimation() {
+    QPropertyAnimation *main = static_cast<QPropertyAnimation*>(_animation->animationAt(1));
+    main->setStartValue(_glow);
+    main->setKeyValueAt(0.5, _main);
+    main->setEndValue(_glow);
+
+    QPropertyAnimation *outline = static_cast<QPropertyAnimation*>(_animation->animationAt(3));
+    outline->setStartValue(_glow);
+    outline->setKeyValueAt(0.5, _dark);
+    outline->setEndValue(_glow);
+
+    if (!_animated) {
+        _color = qvariant_cast<QColor>(main->currentValue());
+        _outline = qvariant_cast<QColor>(outline->currentValue());
+    }
+    checkUpdate();
 }
 
 void CursorWidget::updateColors(bool defaultvalue) {
@@ -143,6 +166,7 @@ void CursorWidget::setDarkColor(QColor value) {
 
 void CursorWidget::setLightColor(QColor value) {
     _light = value;
+    checkUpdate();
 }
 
 void CursorWidget::setOrigin(QPointF origin) {
@@ -150,6 +174,7 @@ void CursorWidget::setOrigin(QPointF origin) {
 
     setGeometry(origin.x(), origin.y(), width(), height());
     updateAnimationPosition();
+    checkUpdate();
 }
 
 QPointF CursorWidget::origin() {
@@ -165,6 +190,10 @@ void CursorWidget::updateAnimationPosition() {
     position->setStartValue(QPointF(_origin.x() - 4.0 * zoomscale, _origin.y() - 4.0 * zoomscale));
     position->setKeyValueAt(0.5, QPointF(_origin.x() - 4.0 * zoomscale - offset, _origin.y() - 4.0 * zoomscale - offset));
     position->setEndValue(QPointF(_origin.x() - 4.0 * zoomscale, _origin.y() - 4.0 * zoomscale));
+
+    if (!_animated) {
+        move(qvariant_cast<QPoint>(position->currentValue()));
+    }
 }
 
 void CursorWidget::setZoom(int zoom) {
@@ -178,6 +207,12 @@ void CursorWidget::setZoom(int zoom) {
     scale->setStartValue(QSize(zoomscale * 80, zoomscale * 80));
     scale->setKeyValueAt(0.5, QSize(zoomscale * 80 * MAX_SCALE, zoomscale * 80 * MAX_SCALE));
     scale->setEndValue(QSize(zoomscale * 80, zoomscale * 80));
+
+    if (!_animated) {
+        resize(qvariant_cast<QSize>(scale->currentValue()));
+    }
+
+    checkUpdate();
 }
 
 void CursorWidget::paintEvent(QPaintEvent *) {

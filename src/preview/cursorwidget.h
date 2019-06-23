@@ -36,9 +36,12 @@ class CursorWidget : public QAbstractButton {
         void setLightColor(QColor value);
         void updateColors(bool defaultvalue);
 
+        void setAnimated(bool value);
+
     protected:
         void paintEvent(QPaintEvent *event);
         void updateAnimation();
+        void checkUpdate();
 
     private:
         void updateAnimationPosition();
@@ -54,6 +57,7 @@ class CursorWidget : public QAbstractButton {
         QColor _dark;
         static float MAX_SCALE;
         static int DURATION;
+        bool _animated;
 };
 
 #endif // CURSORWIDGET_H

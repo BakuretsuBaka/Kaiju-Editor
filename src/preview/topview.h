@@ -76,6 +76,8 @@ class TopView : public QOpenGLWidget {
         void setDemoTextMainColor(QColor value);
         void updateDemoColors(bool defaultValue);
 
+        void setAnimated(bool value);
+
     protected:
         void initializeGL();
         void resizeGL(int width, int height);
@@ -125,6 +127,8 @@ class TopView : public QOpenGLWidget {
         GLfloat _alphaext;
         QPropertyAnimation *_scrollanimation;
         int _demoscrollpos;
+        bool _animated;
+        bool _timeractivated;
 
         DrawType _drawtype;
 };
