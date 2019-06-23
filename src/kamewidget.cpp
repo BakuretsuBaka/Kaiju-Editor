@@ -147,6 +147,11 @@ void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
     connect(colorWidget->colorDialog("bottomcorner", "iconmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonIconMainColor);
     connect(colorWidget->colorDialog("bottomcorner", "iconlight"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonIconLightColor);
     connect(colorWidget, &ColorWidget::bottomcornerColorChanged, _consoleWidget->bottomwidget(), &BottomWidget::updateFakeButtonColors);
+
+    connect(colorWidget->colorDialog("topcorner", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setMainColor);
+    connect(colorWidget->colorDialog("topcorner", "shadow"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setShadowColor);
+    connect(colorWidget->colorDialog("topcorner", "textmain"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setTextMainColor);
+    connect(colorWidget, &ColorWidget::topcornerColorChanged, _consoleWidget->topview(), &TopView::updateColors);
 }
 
 void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {

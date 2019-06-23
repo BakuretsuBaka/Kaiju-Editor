@@ -22,6 +22,10 @@ const GLfloat TopView::TEXTURE_Y = 0.9375;
 const QString TopView::DEFAULT_TEXTURE = ":/resources/defaults/topExt.png";
 const QColor TopView::DEFAULT_COLOR = QColor("#D0D0DC");
 
+const QColor TopView::DEFAULT_TEXTMAIN_COLOR = QColor("#484C4F");
+const QColor TopView::DEFAULT_MAIN_COLOR = QColor("#DCDCE2");
+const QColor TopView::DEFAULT_SHADOW_COLOR = QColor("#484C4F");
+
 TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _demoscrollpos = DEMO_OFFSET;
     _scrollpos = 0;
@@ -85,7 +89,7 @@ void TopView::initializeGL() {
     glClearColor(235.0 / 255.0, 235.0 / 255.0, 240.0 / 255.0, 1);
 
     _color = DEFAULT_COLOR;
-    _textcolor = QColor("#484C4F");
+    updateColors(true);
 
     _tileshader = new QOpenGLShaderProgram;
     _tileshader->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/resources/shaders/topVertexShader.vsh");
@@ -246,6 +250,34 @@ void TopView::setAlphaExt(float value) {
     _alphaext = value;
 }
 
+void TopView::setMainColor(QColor value) {
+    _main = value;
+    update();
+}
+
+void TopView::setShadowColor(QColor value) {
+    _shadow = value;
+    update();
+}
+
+void TopView::setTextMainColor(QColor value) {
+    _textcolor = value;
+    update();
+}
+
+void TopView::updateColors(bool defaultValue) {
+    if (defaultValue) {
+        _main = DEFAULT_MAIN_COLOR;
+        _shadow = DEFAULT_SHADOW_COLOR;
+        _textcolor = DEFAULT_TEXTMAIN_COLOR;
+    } else {
+        _main = SourceFile::topcornercolors["main"];
+        _shadow = SourceFile::topcornercolors["shadow"];
+        _textcolor = SourceFile::topcornercolors["textmain"];
+    }
+    update();
+}
+
 float TopView::scrollpos() {
     return float(_scrollpos);
 }
@@ -357,8 +389,12 @@ void TopView::drawButtons(QPainter *p) {
     path.lineTo(412, 23 + buttonOffset);
     path.moveTo(0, 23 + buttonOffset);
 
-    p->setPen(QColor("#33484C4F"));
-    p->setBrush(QColor("#CCDCDCE2"));
+    QColor adjustedshadow = _shadow;
+    adjustedshadow.setAlpha(0x33);
+    QColor adjustedmain = _main;
+    adjustedmain.setAlpha(0xCC);
+    p->setPen(adjustedshadow);
+    p->setBrush(adjustedmain);
     p->drawPath(path);
 
     int cameraOffsetY = buttonOffset + 6;

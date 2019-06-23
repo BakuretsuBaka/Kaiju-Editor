@@ -76,6 +76,9 @@ namespace SourceFile {
     extern bool bottomcornercolorEnabled;
     extern QMap<QString, QColor>bottomcornercolors;
 
+    extern bool topcornercolorEnabled;
+    extern QMap<QString, QColor>topcornercolors;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();

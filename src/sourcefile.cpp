@@ -140,6 +140,10 @@ namespace SourceFile {
 
     bool bottomcornercolorEnabled = false;
 
+    QMap<QString, QColor> topcornercolors = QMap<QString, QColor>();
+
+    bool topcornercolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -292,5 +296,13 @@ namespace SourceFile {
         bottomcornercolors["iconmain"] = QColor();
         bottomcornercolors["iconlight"] = QColor();
         bottomcornercolors["icontextmain"] = QColor();
+
+        topcornercolorEnabled = false;
+
+        topcornercolors = QMap<QString, QColor>();
+        topcornercolors["main"] = QColor();
+        topcornercolors["light"] = QColor();
+        topcornercolors["shadow"] = QColor();
+        topcornercolors["textmain"] = QColor();
     }
 }

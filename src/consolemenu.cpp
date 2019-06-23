@@ -355,6 +355,11 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::bottomcornercolors["iconlight"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.iconlight", "0x").toString());
     SourceFile::bottomcornercolors["icontextmain"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.icontextmain", "0x").toString());
 
+    SourceFile::topcornercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.main", "0x").toString());
+    SourceFile::topcornercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.light", "0x").toString());
+    SourceFile::topcornercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.shadow", "0x").toString());
+    SourceFile::topcornercolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.textmain", "0x").toString());
+
     checkSourceFile();
 }
 
@@ -593,6 +598,13 @@ void ConsoleMenu::saveSourceFile() {
             _sourcefile->setValue("bottomcornerbuttoncolor.iconmain", SourceFile::colorToHex(SourceFile::bottomcornercolors["iconmain"], QColor::HexRgb));
             _sourcefile->setValue("bottomcornerbuttoncolor.iconlight", SourceFile::colorToHex(SourceFile::bottomcornercolors["iconlight"], QColor::HexRgb));
             _sourcefile->setValue("bottomcornerbuttoncolor.icontextmain", SourceFile::colorToHex(SourceFile::bottomcornercolors["icontextmain"], QColor::HexRgb));
+        }
+
+        if (SourceFile::topcornercolorEnabled) {
+            _sourcefile->setValue("topcornerbuttoncolor.main", SourceFile::colorToHex(SourceFile::topcornercolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("topcornerbuttoncolor.light", SourceFile::colorToHex(SourceFile::topcornercolors["light"], QColor::HexRgb));
+            _sourcefile->setValue("topcornerbuttoncolor.shadow", SourceFile::colorToHex(SourceFile::topcornercolors["shadow"], QColor::HexRgb));
+            _sourcefile->setValue("topcornerbuttoncolor.textmain", SourceFile::colorToHex(SourceFile::topcornercolors["textmain"], QColor::HexRgb));
         }
         _sourcefile->endGroup();
 

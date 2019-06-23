@@ -166,6 +166,20 @@ void ColorWidget::load() {
 
     emit bottomcornerColorChanged(showDefault);
 
+    showDefault = true;
+    for (auto swatch : _swatches["topcorner"].keys()) {
+        if (SourceFile::topcornercolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["topcorner"][swatch]->swatch()->setColor(SourceFile::topcornercolors[swatch]);
+        } else {
+            _swatches["topcorner"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::topcornercolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["topcorner"])->setIconVisibility(!showDefault);
+
+    emit topcornerColorChanged(showDefault);
+
     SourceFile::recentlyModified = false;
 }
 
@@ -232,6 +246,13 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["bottomcorner"])->setIconVisibility(false);
     emit bottomcornerColorChanged(true);
+
+    for (auto swatch : _swatches["topcorner"].keys()) {
+        _swatches["topcorner"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["topcorner"])->setIconVisibility(false);
+    emit topcornerColorChanged(true);
 
     SourceFile::recentlyModified = false;
 }
@@ -354,6 +375,18 @@ void ColorWidget::saveBottomCornerColor(bool value) {
     emit bottomcornerColorChanged(false);
 }
 
+void ColorWidget::saveTopCornerColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["topcorner"].keys()) {
+            SourceFile::topcornercolors[swatch] = _swatches["topcorner"][swatch]->color();
+            SourceFile::topcornercolors[swatch].setAlphaF(1);
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["topcorner"])->setIconVisibility(true);
+    emit topcornerColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
@@ -392,6 +425,11 @@ void ColorWidget::arrowButtonArrowVisibilityChanged(bool visible) {
 void ColorWidget::bottomCornerVisibilityChanged(bool visible) {
     SourceFile::bottomcornercolorEnabled = visible;
     emit bottomcornerColorChanged(!visible);
+}
+
+void ColorWidget::topCornerVisibilityChanged(bool visible) {
+    SourceFile::topcornercolorEnabled = visible;
+    emit topcornerColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -865,6 +903,7 @@ void ColorWidget::addTopCornerButtonColors() {
     SwatchWidget *light = new SwatchWidget();
     light->setTitle("Light");
     light->setAccordionWidget(this);
+    light->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
     SwatchWidget *shadow = new SwatchWidget();
     shadow->setTitle("Shadow");
     shadow->setAccordionWidget(this);
@@ -873,12 +912,28 @@ void ColorWidget::addTopCornerButtonColors() {
     textmain->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "Top Corner Buttons", "Colors for the corner buttons in the top screen.", true);
+    _accordionindex["topcorner"] = index;
     QFrame *topcorner = getContent(_accordion, index);
     topcorner->layout()->addWidget(main);
     topcorner->layout()->addWidget(light);
     topcorner->layout()->addWidget(shadow);
     topcorner->layout()->addWidget(textmain);
     _accordion->getContentPane(index)->setMaximumHeight(topcorner->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> topcornermap;
+    topcornermap["main"] = main;
+    topcornermap["light"] = light;
+    topcornermap["shadow"] = shadow;
+    topcornermap["textmain"] = textmain;
+
+    _swatches["topcorner"] = topcornermap;
+
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveTopCornerColor);
+    connect(light->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveTopCornerColor);
+    connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveTopCornerColor);
+    connect(textmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveTopCornerColor);
+
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::topCornerVisibilityChanged);
 }
 
 void ColorWidget::addBottomCornerButtonColors() {
