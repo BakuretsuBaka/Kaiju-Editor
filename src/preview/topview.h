@@ -23,6 +23,9 @@ class TopView : public QOpenGLWidget {
     static const QColor DEFAULT_MAIN_COLOR;
     static const QColor DEFAULT_SHADOW_COLOR;
 
+    static const QColor DEFAULT_DEMO_MAIN_COLOR;
+    static const QColor DEFAULT_DEMO_TEXTMAIN_COLOR;
+
     public:
         TopView(QWidget *parent = 0);
         ~TopView();
@@ -69,6 +72,10 @@ class TopView : public QOpenGLWidget {
         void setTextMainColor(QColor value);
         void updateColors(bool defaultValue);
 
+        void setDemoMainColor(QColor value);
+        void setDemoTextMainColor(QColor value);
+        void updateDemoColors(bool defaultValue);
+
     protected:
         void initializeGL();
         void resizeGL(int width, int height);
@@ -100,6 +107,8 @@ class TopView : public QOpenGLWidget {
         QColor _textcolor;
         QColor _main;
         QColor _shadow;
+        QColor _demomain;
+        QColor _demotextmain;
         QTimer *_timer;
         QTimer *_demotimer;
         int _colorid;

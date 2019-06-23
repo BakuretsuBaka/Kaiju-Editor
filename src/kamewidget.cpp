@@ -163,6 +163,10 @@ void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
     connect(colorWidget->colorDialog("gametext", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::setTextMainColor);
     connect(colorWidget, &ColorWidget::gametextColorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::updateColors);
 
+    connect(colorWidget->colorDialog("demotext", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setDemoMainColor);
+    connect(colorWidget->colorDialog("demotext", "textmain"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setDemoTextMainColor);
+    connect(colorWidget, &ColorWidget::demotextColorChanged, _consoleWidget->topview(), &TopView::updateDemoColors);
+
 }
 
 void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {

@@ -370,6 +370,9 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::gametextcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.shadow", "0x").toString());
     SourceFile::gametextcolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.textmain", "0x").toString());
 
+    SourceFile::demotextcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/demotextcolor.main", "0x").toString());
+    SourceFile::demotextcolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/demotextcolor.textmain", "0x").toString());
+
     checkSourceFile();
 }
 
@@ -627,8 +630,13 @@ void ConsoleMenu::saveSourceFile() {
         if (SourceFile::gametextcolorEnabled) {
             _sourcefile->setValue("gametext.main", SourceFile::colorToHex(SourceFile::gametextcolors["main"], QColor::HexRgb));
             _sourcefile->setValue("gametext.light", SourceFile::colorToHex(SourceFile::gametextcolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("gametext.shadow", SourceFile::colorToHex(SourceFile::gametextcolors["shadow"], QColor::HexRgb));
-            _sourcefile->setValue("gametext.textmain", SourceFile::colorToHex(SourceFile::gametextcolors["textmain"], QColor::HexArgb));
+            _sourcefile->setValue("gametext.shadow", SourceFile::colorToHex(SourceFile::gametextcolors["shadow"], QColor::HexArgb));
+            _sourcefile->setValue("gametext.textmain", SourceFile::colorToHex(SourceFile::gametextcolors["textmain"], QColor::HexRgb));
+        }
+
+        if (SourceFile::demotextcolorEnabled) {
+            _sourcefile->setValue("demotextcolor.main", SourceFile::colorToHex(SourceFile::demotextcolors["main"], QColor::HexRgb));
+            _sourcefile->setValue("demotextcolor.textmain", SourceFile::colorToHex(SourceFile::demotextcolors["textmain"], QColor::HexRgb));
         }
         _sourcefile->endGroup();
 

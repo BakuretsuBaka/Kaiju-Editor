@@ -152,6 +152,10 @@ namespace SourceFile {
 
     bool gametextcolorEnabled = false;
 
+    QMap<QString, QColor> demotextcolors = QMap<QString, QColor>();
+
+    bool demotextcolorEnabled = false;
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -328,5 +332,11 @@ namespace SourceFile {
         gametextcolors["light"] = QColor();
         gametextcolors["shadow"] = QColor();
         gametextcolors["textmain"] = QColor();
+
+        demotextcolorEnabled = false;
+
+        demotextcolors = QMap<QString, QColor>();
+        demotextcolors["main"] = QColor();
+        demotextcolors["textmain"] = QColor();
     }
 }

@@ -85,6 +85,9 @@ namespace SourceFile {
     extern bool gametextcolorEnabled;
     extern QMap<QString, QColor>gametextcolors;
 
+    extern bool demotextcolorEnabled;
+    extern QMap<QString, QColor>demotextcolors;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();

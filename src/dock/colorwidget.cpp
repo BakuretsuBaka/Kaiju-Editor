@@ -209,6 +209,20 @@ void ColorWidget::load() {
 
     emit gametextColorChanged(showDefault);
 
+    showDefault = true;
+    for (auto swatch : _swatches["demotext"].keys()) {
+        if (SourceFile::demotextcolors[swatch].isValid()) {
+            showDefault = false;
+            _swatches["demotext"][swatch]->swatch()->setColor(SourceFile::demotextcolors[swatch]);
+        } else {
+            _swatches["demotext"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+        }
+    }
+    SourceFile::demotextcolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["demotext"])->setIconVisibility(!showDefault);
+
+    emit demotextColorChanged(showDefault);
+
     SourceFile::recentlyModified = false;
 }
 
@@ -296,6 +310,13 @@ void ColorWidget::reset() {
 
     _accordion->getContentPane(_accordionindex["gametext"])->setIconVisibility(false);
     emit gametextColorChanged(true);
+
+    for (auto swatch : _swatches["demotext"].keys()) {
+        _swatches["demotext"][swatch]->swatch()->setColor(QColor(Qt::transparent));
+    }
+
+    _accordion->getContentPane(_accordionindex["demotext"])->setIconVisibility(false);
+    emit demotextColorChanged(true);
 
     SourceFile::recentlyModified = false;
 }
@@ -458,6 +479,20 @@ void ColorWidget::saveGameTextColor(bool value) {
     emit gametextColorChanged(false);
 }
 
+void ColorWidget::saveDemoTextColor(bool value) {
+    if (value) {
+        for (auto swatch : _swatches["demotext"].keys()) {
+            SourceFile::demotextcolors[swatch] = _swatches["demotext"][swatch]->color();
+            if (swatch != "shadow") {
+                SourceFile::demotextcolors[swatch].setAlphaF(1);
+            }
+        }
+        SourceFile::recentlyModified = true;
+    }
+    _accordion->getContentPane(_accordionindex["demotext"])->setIconVisibility(true);
+    emit demotextColorChanged(false);
+}
+
 void ColorWidget::cursorVisibilityChanged(bool visible) {
     SourceFile::cursorcolorEnabled = visible;
     emit cursorColorChanged(!visible);
@@ -511,6 +546,11 @@ void ColorWidget::folderViewVisibilityChanged(bool visible) {
 void ColorWidget::gameTextVisibilityChanged(bool visible) {
     SourceFile::gametextcolorEnabled = visible;
     emit gametextColorChanged(!visible);
+}
+
+void ColorWidget::demoTextVisibilityChanged(bool visible) {
+    SourceFile::demotextcolorEnabled = visible;
+    emit demotextColorChanged(!visible);
 }
 
 void ColorWidget::addCursorColors() {
@@ -1118,8 +1158,20 @@ void ColorWidget::addDemoTextColors() {
     textmain->setAccordionWidget(this);
 
     int index = createGroup(_accordion, "Demo Text", "Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected.", true);
+    _accordionindex["demotext"] = index;
     QFrame *demo = getContent(_accordion, index);
     demo->layout()->addWidget(main);
     demo->layout()->addWidget(textmain);
     _accordion->getContentPane(index)->setMaximumHeight(demo->sizeHint().height());
+
+    QMap<QString, SwatchWidget*> demotextmap;
+    demotextmap["main"] = main;
+    demotextmap["textmain"] = textmain;
+
+    _swatches["demotext"] = demotextmap;
+
+    connect(main->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveDemoTextColor);
+    connect(textmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveDemoTextColor);
+
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::demoTextVisibilityChanged);
 }

@@ -26,6 +26,9 @@ const QColor TopView::DEFAULT_TEXTMAIN_COLOR = QColor("#484C4F");
 const QColor TopView::DEFAULT_MAIN_COLOR = QColor("#DCDCE2");
 const QColor TopView::DEFAULT_SHADOW_COLOR = QColor("#484C4F");
 
+const QColor TopView::DEFAULT_DEMO_MAIN_COLOR = QColor("#F4F4F4");
+const QColor TopView::DEFAULT_DEMO_TEXTMAIN_COLOR = QColor("#4D4D4D");
+
 TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _demoscrollpos = DEMO_OFFSET;
     _scrollpos = 0;
@@ -90,6 +93,7 @@ void TopView::initializeGL() {
 
     _color = DEFAULT_COLOR;
     updateColors(true);
+    updateDemoColors(true);
 
     _tileshader = new QOpenGLShaderProgram;
     _tileshader->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/resources/shaders/topVertexShader.vsh");
@@ -276,6 +280,24 @@ void TopView::updateColors(bool defaultValue) {
         _textcolor = SourceFile::topcornercolors["textmain"];
     }
     update();
+}
+
+void TopView::setDemoMainColor(QColor value) {
+    _demomain = value;
+}
+
+void TopView::setDemoTextMainColor(QColor value) {
+    _demotextmain = value;
+}
+
+void TopView::updateDemoColors(bool defaultValue) {
+    if (defaultValue) {
+        _demomain = DEFAULT_DEMO_MAIN_COLOR;
+        _demotextmain = DEFAULT_DEMO_TEXTMAIN_COLOR;
+    } else {
+        _demomain = SourceFile::demotextcolors["main"];
+        _demotextmain = SourceFile::demotextcolors["textmain"];
+    }
 }
 
 float TopView::scrollpos() {
@@ -581,8 +603,10 @@ void TopView::drawStatus(QPainter *p) {
 void TopView::drawText(QPainter *p) {
     QLinearGradient gradient = QLinearGradient(QPointF(0, Preview::TOP_SCREEN_HEIGHT - 20), QPointF(0, Preview::TOP_SCREEN_HEIGHT));
 
-    gradient.setColorAt(0, QColor("#00F4F4F4"));
-    gradient.setColorAt(1, QColor("#F4F4F4"));
+    QColor transparent = _demomain;
+    transparent.setAlpha(0);
+    gradient.setColorAt(0, transparent);
+    gradient.setColorAt(1, _demomain);
 
     p->fillRect(0, Preview::TOP_SCREEN_HEIGHT - 20, Preview::TOP_SCREEN_WIDTH, 20, QBrush(gradient));
 
@@ -593,7 +617,7 @@ void TopView::drawText(QPainter *p) {
 
     p->setFont(font);
 
-    p->setPen(QColor("#4D4D4D"));
+    p->setPen(_demotextmain);
     if (scrollWidth > Preview::TOP_SCREEN_WIDTH) {
         scrollWidth += DEMO_OFFSET;
         if (_scrollenabled)
