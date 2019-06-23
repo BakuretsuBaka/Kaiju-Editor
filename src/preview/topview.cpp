@@ -229,7 +229,7 @@ void TopView::setTextureExt(QString path) {
         _textureextimage = image;
         _textureext = new QOpenGLTexture(_textureextimage);
     } else if (_drawtype != DrawType::TEXTURE) {
-        _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
+        _textureextimage = QImage(DEFAULT_TEXTURE).mirrored();
         _textureext = new QOpenGLTexture(_textureextimage);
     }
 }

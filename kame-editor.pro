@@ -43,6 +43,7 @@ HEADERS += src/kamewidget.h \
            src/dock/smdhwidget.h \
            src/dock/icons/folder.h \
            src/dock/icons/arrow.h \
+           src/dock/icons/cross.h \
            src/dock/icons/logo.h \
            src/dock/icons/warning.h \
            src/dock/icons/unknown.h \

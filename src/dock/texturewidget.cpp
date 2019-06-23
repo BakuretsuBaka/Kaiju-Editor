@@ -460,6 +460,7 @@ void TextureWidget::addTopScreenTextures() {
     _toptextureext->setTitle("Image Extra");
     _toptextureext->setTooltip("Image file for the static tiles.");
     _toptextureext->setDimensions(QSize(64, 64));
+    _toptextureext->setClearable(true);
 
     addTopScreenColors();
 

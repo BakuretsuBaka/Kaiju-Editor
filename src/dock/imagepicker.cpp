@@ -4,12 +4,15 @@
 
 #include "imagepicker.h"
 #include "icons/folder.h"
+#include "icons/cross.h"
 
 ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _title = new QLabel();
     _infoicon = new InfoIcon();
     _select = new QPushButton();
+    _reset = new QPushButton();
     Folder *folder = new Folder();
+    Cross *cross = new Cross();
     _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.gif *.bmp)"));
@@ -18,12 +21,23 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _select->setIcon(icon);
     _select->setIconSize(folder->icon().rect().size());
 
+    QIcon crossicon(cross->icon());
+    _reset->setIcon(crossicon);
+    _reset->setIconSize(cross->icon().rect().size());
+
     QColor lighter = QColor("#4A9A5A").lighter(110);
     _select->setObjectName("select");
     _select->setStyleSheet(
             "QPushButton#select {background-color: #4A9A5A; border: none; border-radius: 3px; padding: 5px; outline: none;}"
             "QPushButton#select:hover {background-color: " + lighter.name() + ";}"
             );
+
+    _reset->setObjectName("reset");
+    _reset->setStyleSheet(
+            "QPushButton#reset {border: none; background-color: none; outline: none;}"
+            );
+    _reset->setCursor(Qt::PointingHandCursor);
+    _reset->hide();
 
     _fileinput = new QLabel(tr("(No file selected)"));
     _thumbnail = new ThumbnailWidget();
@@ -34,6 +48,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     QHBoxLayout *titlelayout = new QHBoxLayout();
     titlelayout->addWidget(_title);
     titlelayout->addWidget(_infoicon);
+    titlelayout->addWidget(_reset);
     titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
 
     QHBoxLayout *hlayout = new QHBoxLayout();
@@ -60,6 +75,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
 ImagePicker::~ImagePicker() {
     delete _thumbnail;
     delete _select;
+    delete _reset;
     delete _fileinput;
     delete _title;
     delete _infoicon;
@@ -110,11 +126,26 @@ if (!path.isEmpty()) {
     }
 }
 
+void ImagePicker::setClearable(bool value) {
+    if (value) {
+        _reset->show();
+        connect(_reset, &QAbstractButton::clicked, this, &ImagePicker::clearImage);
+    } else {
+        _reset->hide();
+        disconnect(_reset, &QAbstractButton::clicked, this, &ImagePicker::clearImage);
+    }
+}
+
 void ImagePicker::reset() {
     _thumbnail->reset();
     _filepath = "";
-    _fileinput->setText("");
+    _fileinput->setText(tr("(No file selected)"));
     update();
+}
+
+void ImagePicker::clearImage() {
+    reset();
+    emit stateChanged(true);
 }
 
 QString ImagePicker::filepath() {

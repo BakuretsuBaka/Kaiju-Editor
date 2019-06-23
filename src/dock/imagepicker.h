@@ -20,8 +20,12 @@ class ImagePicker : public QWidget {
         void setTooltip(QString value);
         void setDimensions(QSize size);
         void setImage(QString path);
-        void reset();
+        void setClearable(bool value);
         QString filepath();
+        void reset();
+
+        public slots:
+            void clearImage();
 
     signals:
         void stateChanged(bool value);
@@ -38,6 +42,7 @@ class ImagePicker : public QWidget {
         InfoIcon *_infoicon;
         QString _filepath;
         QFileDialog *_filedialog;
+        QPushButton *_reset;
 };
 
 #endif // IMAGEPICKER_H
