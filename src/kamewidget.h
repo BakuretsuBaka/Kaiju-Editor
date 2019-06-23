@@ -23,6 +23,7 @@ class KameWidget : public QMainWindow {
         void resizeEvent(QResizeEvent *event) override;
         void connectColorWidget(ColorWidget* colorwidget);
         void connectTextureWidget(TextureWidget* texturewidget);
+        bool eventFilter(QObject *filter, QEvent *event) override;
 
     private:
         ConsoleWidget *_consoleWidget;

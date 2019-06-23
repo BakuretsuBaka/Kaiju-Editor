@@ -6,6 +6,7 @@
 #include <QPixmap>
 
 #include "consolebutton.h"
+#include "consolejoystick.h"
 #include "consolemenu.h"
 #include "preview/topview.h"
 #include "preview/bottomview.h"
@@ -28,6 +29,8 @@ class ConsoleWidget : public QFrame {
         BottomView *bottomview();
         BottomWidget *bottomwidget();
 
+        void setAnimated(bool value);
+
     public slots:
         void onTopDrawTypeChanged(QString path);
         void onBottomDrawTypeChanged(QString path);
@@ -46,6 +49,7 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *_smdhbutton;
         ConsoleButton *_colorsbutton;
         ConsoleButton *_texturesbutton;
+        ConsoleJoystick *_animationbutton;
         ConsoleMenu *_consolemenu;
         QPixmap _pixmap;
 };

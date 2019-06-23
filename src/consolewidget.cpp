@@ -7,7 +7,6 @@
 #include <QApplication>
 
 #include "consolewidget.h"
-#include "consolejoystick.h"
 #include "preview/preview.h"
 #include "preview/emptyicon.h"
 #include "sourcefile.h"
@@ -40,8 +39,8 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     powerbutton->setIcon(":/resources/skins/icons/power.png");
     powerbutton->setCheckable(false);
 
-    ConsoleJoystick *animationbutton = new ConsoleJoystick(this);
-    animationbutton->setGeometry(48, 451, animationbutton->width(), animationbutton->height());
+    _animationbutton = new ConsoleJoystick(this);
+    _animationbutton->setGeometry(48, 451, _animationbutton->width(), _animationbutton->height());
 
     _consolemenu = new ConsoleMenu(this);
 
@@ -61,8 +60,8 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _bottomwidget = new BottomWidget(_widget);
     _bottomwidget->setGeometry(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
-    connect(animationbutton, &QAbstractButton::toggled, _topview, &TopView::setAnimated);
-    connect(animationbutton, &QAbstractButton::toggled, _bottomwidget->cursor(), &CursorWidget::setAnimated);
+    connect(_animationbutton, &QAbstractButton::toggled, _topview, &TopView::setAnimated);
+    connect(_animationbutton, &QAbstractButton::toggled, _bottomwidget->cursor(), &CursorWidget::setAnimated);
 
     connect(_bottomwidget->gridwidget(), &GridWidget::iconChanged, _topview, &TopView::onIconChange);
     connect(_bottomwidget->gridwidget(), &GridWidget::scrollPositionChanged, _topview, &TopView::onScrollPositionChange);
@@ -81,6 +80,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
 }
 
 ConsoleWidget::~ConsoleWidget() {
+    delete _animationbutton;
     delete _topview;
     delete _bottomview;
     delete _widget;
@@ -100,6 +100,15 @@ BottomWidget *ConsoleWidget::bottomwidget() {
 
 ConsoleMenu *ConsoleWidget::consoleMenu() {
     return _consolemenu;
+}
+
+void ConsoleWidget::setAnimated(bool value) {
+    bool play = false;
+    if (value) {
+        play = _animationbutton->isChecked();
+    }
+    _topview->setAnimated(play);
+    _bottomwidget->cursor()->setAnimated(play);
 }
 
 void ConsoleWidget::onTopDrawTypeChanged(QString path) {

@@ -20,6 +20,8 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
     setWindowTitle(tr("Kame Editor"));
 
+    installEventFilter(this);
+
     _consoleWidget = new ConsoleWidget();
     setCentralWidget(_consoleWidget);
 
@@ -43,6 +45,15 @@ KameWidget::~KameWidget() {
     delete _aboutDockWidget;
     delete _colorDockWidget;
     delete _smdhDockWidget;
+}
+
+bool KameWidget::eventFilter(QObject *filter, QEvent *event) {
+    if (event->type() == QEvent::WindowDeactivate) {
+        _consoleWidget->setAnimated(false);
+    } else if (event->type() == QEvent::WindowActivate) {
+        _consoleWidget->setAnimated(true);
+    }
+    return QObject::eventFilter(filter, event);
 }
 
 void KameWidget::createDockWidgets() {

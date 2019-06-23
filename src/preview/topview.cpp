@@ -163,12 +163,14 @@ void TopView::setDrawType() {
 }
 
 void TopView::setAnimated(bool value) {
-    _animated = value;
-    if (!value) {
-        _timeractivated = _timer->isActive();
-        _timer->stop();
-    } else if (_timeractivated) {
-        _timer->start();
+    if (_animated != value) {
+        _animated = value;
+        if (!value) {
+            _timeractivated = _timer->isActive();
+            _timer->stop();
+        } else if (_timeractivated) {
+            _timer->start();
+        }
     }
 }
 
