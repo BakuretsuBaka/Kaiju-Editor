@@ -56,16 +56,6 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _alphaext = 1.0;
     _drawtype = DrawType::NONE;
 
-    QSurfaceFormat fmt;
-    fmt.setDepthBufferSize(24);
-
-    fmt.setSwapInterval(1);
-    fmt.setSamples(8);
-    fmt.setVersion(3, 3);
-    fmt.setProfile(QSurfaceFormat::CoreProfile);
-    fmt.setAlphaBufferSize(8);
-    setFormat(fmt);
-
     _texturepath = DEFAULT_TEXTURE;
     _textureextpath = _texturepath;
 
@@ -664,7 +654,7 @@ void TopView::drawStatus(QPainter *p) {
 
     path.addText(370 - dateWidth, 16, font, dateTime);
 
-    QPen pen(QColor(Qt::white));
+    QPen pen((QColor(Qt::white)));
     pen.setWidth(2);
     QBrush brush(QColor("#343434"));
 

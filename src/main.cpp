@@ -19,6 +19,16 @@
 #include "kamewidget.h"
 
 int main(int argc, char *argv[]) {
+    QSurfaceFormat fmt;
+    fmt.setDepthBufferSize(24);
+
+    fmt.setSwapInterval(1);
+    fmt.setSamples(8);
+    fmt.setVersion(3, 3);
+    fmt.setProfile(QSurfaceFormat::CoreProfile);
+    fmt.setAlphaBufferSize(8);
+    QSurfaceFormat::setDefaultFormat(fmt);
+
     QApplication a(argc, argv);
 
     QPalette pal = QPalette();

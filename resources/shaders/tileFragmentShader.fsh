@@ -41,4 +41,4 @@ void main() {
     opaque.a = min(1, opaque.a * 2);
     opaque.rgb = vec3(gradientbrightness, gradientbrightness, gradientbrightness);
     fragColor = vec4(mix(gradient.rgb, opaque.rgb, opaque.a), gradient.a + opaque.a);
-};
+}

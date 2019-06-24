@@ -8,7 +8,7 @@ INCLUDEPATH += .
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
 VERSION = 0.7.0
 QMAKE_SUBSTITUTES += src/config.h.in
-QMAKE_CXXFLAGS += -std=c++14
+CONFIG += c++14
 
 QT += widgets
 
