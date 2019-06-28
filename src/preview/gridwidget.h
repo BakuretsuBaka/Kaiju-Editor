@@ -74,6 +74,7 @@ class GridWidget : public QFrame {
         void pageScroll(QPointF start, QPointF end);
         void iconClicked(QPointF pos, int scrollpos);
         void iconChanged(QWidget* icon);
+        void playCursor();
 
     public slots:
         void scrollLeft();
@@ -121,6 +122,7 @@ class GridWidget : public QFrame {
         bool _mouseallowed;
         bool _isFolder;
         bool _isTexture;
+        bool _isMouseMove;
 
         QColor _maincolor;
         QColor _shadowcolor;

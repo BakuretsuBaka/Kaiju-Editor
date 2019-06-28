@@ -6,11 +6,12 @@ TEMPLATE = app
 TARGET = kame-editor
 INCLUDEPATH += .
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 0.7.0
+VERSION = 0.8.0
 QMAKE_SUBSTITUTES += src/config.h.in
 CONFIG += c++14
 
-QT += widgets
+QT += widgets \
+    multimedia
 
 # The following define makes your compiler warn you if you use any
 # feature of Qt which has been marked as deprecated (the exact warnings
@@ -44,10 +45,13 @@ HEADERS += src/kamewidget.h \
            src/dock/imagepicker.h \
            src/dock/infoicon.h \
            src/dock/smdhwidget.h \
+           src/dock/audiopicker.h \
+           src/dock/audiowidget.h \
            src/dock/icons/folder.h \
            src/dock/icons/arrow.h \
            src/dock/icons/cross.h \
            src/dock/icons/logo.h \
+           src/dock/icons/speaker.h \
            src/dock/icons/warning.h \
            src/dock/icons/unknown.h \
            src/dock/kameaccordion/eyeicon.h \
@@ -82,7 +86,8 @@ HEADERS += src/kamewidget.h \
            src/preview/folderbackbutton.h \
            src/preview/cursoroverlay.h \
            src/preview/cursorwidget.h \
-           src/preview/gametextwidget.h
+           src/preview/gametextwidget.h \
+           src/preview/adpcmplayer.h
 SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
@@ -104,6 +109,8 @@ SOURCES += src/main.cpp \
            src/dock/imagepicker.cpp \
            src/dock/infoicon.cpp \
            src/dock/smdhwidget.cpp \
+           src/dock/audiopicker.cpp \
+           src/dock/audiowidget.cpp \
            src/dock/kameaccordion/eyeicon.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
            src/dock/kameaccordion/contentpane.cpp \
@@ -134,7 +141,8 @@ SOURCES += src/main.cpp \
            src/preview/folderbackbutton.cpp \
            src/preview/cursoroverlay.cpp \
            src/preview/cursorwidget.cpp \
-           src/preview/gametextwidget.cpp
+           src/preview/gametextwidget.cpp \
+           src/preview/adpcmplayer.cpp
 RESOURCES += kameeditor.qrc \
            color_widgets.qrc
 

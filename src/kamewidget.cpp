@@ -54,6 +54,8 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     connect(_colorDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->colorsButton(), &ConsoleButton::updateChecked);
     connect(_consoleWidget->texturesButton(), &QAbstractButton::toggled, _textureDockWidget, &QWidget::setVisible);
     connect(_textureDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->texturesButton(), &ConsoleButton::updateChecked);
+    connect(_consoleWidget->audioButton(), &QAbstractButton::toggled, _audioDockWidget, &QWidget::setVisible);
+    connect(_audioDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->audioButton(), &ConsoleButton::updateChecked);
 }
 
 KameWidget::~KameWidget() {
@@ -85,6 +87,13 @@ void KameWidget::createDockWidgets() {
 
     smdhWidget->setDockWidget(_smdhDockWidget);
 
+    AudioWidget *audioWidget = new AudioWidget();
+    _audioDockWidget = new KameDockWidget(audioWidget->contents(), tr("Audio"), this);
+
+    addDockWidget(Qt::LeftDockWidgetArea, _audioDockWidget);
+
+    audioWidget->setDockWidget(_audioDockWidget);
+
     TextureWidget *textureWidget = new TextureWidget();
     _textureDockWidget = new KameDockWidget(textureWidget->contents(), tr("Textures and Screen Appearance"), this);
     addDockWidget(Qt::RightDockWidgetArea, _textureDockWidget);
@@ -101,13 +110,17 @@ void KameWidget::createDockWidgets() {
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, smdhWidget, &SMDHWidget::resetFields);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, textureWidget, &TextureWidget::reset);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, colorWidget, &ColorWidget::reset);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, audioWidget, &AudioWidget::reset);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, smdhWidget, &SMDHWidget::loadFields);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, textureWidget, &TextureWidget::load);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, colorWidget, &ColorWidget::load);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, audioWidget, &AudioWidget::load);
 
     connectColorWidget(colorWidget);
 
     connectTextureWidget(textureWidget);
+
+    connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playCursor, audioWidget->picker("cursor"), &AudioPicker::play);
 }
 
 void KameWidget::connectColorWidget(ColorWidget* colorWidget) {

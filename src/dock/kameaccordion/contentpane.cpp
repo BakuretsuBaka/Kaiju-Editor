@@ -137,6 +137,18 @@ void ContentPane::setVisibleIconVisibility(bool value) {
     }
 }
 
+void ContentPane::setDarkMode(bool value) {
+    Arrow *arrow;
+    if (value) {
+        arrow = new Arrow(QColor("#4A9A5A"));
+    } else {
+        arrow = new Arrow();
+    }
+    this->setHeaderIconActive(arrow->down());
+    this->setHeaderIconInActive(arrow->right());
+    this->header->setDarkMode(value);
+}
+
 void ContentPane::setHeaderStylesheet(QString stylesheet)
 {
     this->header->setNormalStylesheet(std::move(stylesheet));

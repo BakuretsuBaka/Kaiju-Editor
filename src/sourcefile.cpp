@@ -172,6 +172,8 @@ namespace SourceFile {
 
     bool demotextcolorEnabled = false;
 
+    QString bgm = "";
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -354,5 +356,7 @@ namespace SourceFile {
         demotextcolors = QMap<QString, QColor>();
         demotextcolors["main"] = QColor();
         demotextcolors["textmain"] = QColor();
+
+        bgm = "";
     }
 }

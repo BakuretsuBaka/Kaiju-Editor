@@ -21,6 +21,7 @@
 #include <QPixmap>
 
 #include "consolewidget.h"
+#include "dock/audiowidget.h"
 #include "dock/colorwidget.h"
 #include "dock/texturewidget.h"
 #include "dock/kamedockwidget.h"
@@ -49,6 +50,7 @@ class KameWidget : public QMainWindow {
         KameDockWidget *_smdhDockWidget;
         KameDockWidget *_colorDockWidget;
         KameDockWidget *_textureDockWidget;
+        KameDockWidget *_audioDockWidget;
 };
 
 #endif // KAMEWIDGET_H

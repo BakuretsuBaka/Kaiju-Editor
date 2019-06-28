@@ -1,0 +1,70 @@
+// This file is part of Kame Editor.
+// Copyright (C) 2019 beelzy
+// 
+// Kame Editor is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// 
+// Kame Editor is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+// 
+// You should have received a copy of the GNU General Public License
+// along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
+
+#ifndef ADPCMPLAYER_H
+#define ADPCMPLAYER_H
+
+#include <QWidget>
+#include <QMediaPlayer>
+#include <QProcess>
+#include <QTimer>
+
+class AdpcmPlayer : public QWidget {
+    Q_OBJECT
+
+    public:
+        explicit AdpcmPlayer(QWidget *parent = 0);
+        ~AdpcmPlayer();
+
+        void loadFile(QString filepath);
+        qint64 total();
+        QString description();
+        QString filepath();
+
+    signals:
+        void fileLoaded();
+        void positionChanged(qint64 position);
+        void durationChanged(qint64 duration);
+        void mediaEnd();
+
+    public slots:
+        void play();
+        void pause();
+        void reset();
+        void unload();
+
+    protected:
+        void getLoop();
+
+    protected slots:
+        void vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscode);
+        void metadataCallback(int exitcode, QProcess::ExitStatus statuscode);
+        void onLoop();
+        void onMediaEnd(QMediaPlayer::MediaStatus status);
+
+    private:
+        QString _filepath;
+        QString _description;
+        int _loopstart;
+        int _loopend;
+
+        QMediaPlayer *_player;
+        QProcess *_vgmstream;
+        QTimer *_looptimer;
+        QByteArray *_audioData;
+};
+
+#endif // ADPCMPLAYER_H

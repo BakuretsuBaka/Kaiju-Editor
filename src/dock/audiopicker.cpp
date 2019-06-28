@@ -1,0 +1,384 @@
+// This file is part of Kame Editor.
+// Copyright (C) 2019 beelzy
+// 
+// Kame Editor is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// 
+// Kame Editor is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+// 
+// You should have received a copy of the GNU General Public License
+// along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
+
+#include <math.h>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+
+#include "audiopicker.h"
+#include "icons/folder.h"
+#include "icons/speaker.h"
+#include "kameaccordion/kameaccordion.h"
+
+AudioPicker::AudioPicker(QWidget * parent) : QWidget(parent) {
+    _title = new QLabel();
+    _path = new QLabel(tr("(No file selected)"));
+    _player = new AdpcmPlayer(this);
+    _info = new InfoIcon();
+    Folder *folder = new Folder();
+    QIcon icon(folder->icon());
+    _select = new QPushButton();
+    _play  = new QPushButton();
+    _stop = new QPushButton();
+    _mute = new QPushButton();
+    _trackbar = new QProgressBar();
+    _filedialog = new QFileDialog();
+    _description = new QLabel();
+
+    _select->setIcon(icon);
+    _select->setIconSize(folder->icon().rect().size());
+
+    _select->setObjectName("select");
+    _select->setStyleSheet(folder->selectStyle());
+    _select->setCursor(Qt::PointingHandCursor);
+
+    drawPlay();
+    drawStop();
+    drawSpeaker();
+    _play->setObjectName("play");
+    _play->setStyleSheet(folder->playStyle());
+    _play->setCursor(Qt::PointingHandCursor);
+    _play->setCheckable(true);
+
+    _stop->setObjectName("stop");
+    _stop->setStyleSheet(folder->stopStyle());
+    _stop->setCursor(Qt::PointingHandCursor);
+
+    _mute->setCheckable(true);
+    _mute->setChecked(true);
+    _mute->setStyleSheet("background: none; outline: none; border: none;");
+    _mute->setCursor(Qt::PointingHandCursor);
+
+    _play->setEnabled(false);
+    _stop->setEnabled(false);
+    _mute->setEnabled(false);
+
+    _trackbar->setTextVisible(false);
+    _trackbar->setFixedHeight(4);
+    QPalette pal = _trackbar->palette();
+    pal.setColor(QPalette::Highlight, QColor("#4A9A5A"));
+    _trackbar->setPalette(pal);
+
+    _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
+    acceptBCWAV(false);
+
+    _description->setWordWrap(true);
+    _description->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+
+    KameAccordion *accordion = new KameAccordion(this);
+
+    ContentPane *header = new ContentPane(tr("Information"));
+    header->setVisibleIconVisibility(false);
+    header->setDarkMode(true);
+
+    int index = accordion->addContentPane(header);
+
+    if (index != -1) {
+        QFrame *contentFrame = accordion->getContentPane(index)->getContentFrame();
+        contentFrame->setLayout(new QVBoxLayout());
+        contentFrame->layout()->addWidget(_description);
+        accordion->getContentPane(index)->setMaximumHeight(0);
+    }
+
+    QVBoxLayout *vlayout = new QVBoxLayout();
+
+    QHBoxLayout *titlelayout = new QHBoxLayout();
+    QHBoxLayout *hlayout = new QHBoxLayout();
+    QHBoxLayout *controlslayout = new QHBoxLayout();
+    
+    titlelayout->addWidget(_title);
+    titlelayout->addWidget(_info);
+    titlelayout->addWidget(_mute);
+    titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
+
+    hlayout->addWidget(_select);
+    hlayout->addWidget(_path, 1);
+
+    controlslayout->addWidget(_stop);
+    controlslayout->addWidget(_play);
+    controlslayout->addWidget(_trackbar, 1);
+
+    vlayout->addLayout(titlelayout);
+    vlayout->addLayout(hlayout);
+    vlayout->addLayout(controlslayout);
+    vlayout->addWidget(accordion);
+    setLayout(vlayout);
+
+    connect(_select, &QAbstractButton::clicked, this, &AudioPicker::onSelectClicked);
+    connect(_play, &QAbstractButton::toggled, this, &AudioPicker::togglePlay);
+    connect(_mute, &QAbstractButton::toggled, this, &AudioPicker::toggleMute);
+    connect(_stop, &QAbstractButton::clicked, this, &AudioPicker::stop);
+    connect(_player, &AdpcmPlayer::fileLoaded, this, &AudioPicker::onFileLoaded);
+    connect(_player, &AdpcmPlayer::positionChanged, this, &AudioPicker::updateTrackbar);
+    connect(_player, &AdpcmPlayer::durationChanged, this, &AudioPicker::updateDuration);
+    connect(_player, &AdpcmPlayer::mediaEnd, this, &AudioPicker::stop);
+}
+
+AudioPicker::~AudioPicker() {
+    delete _mute;
+    delete _description;
+    delete _filedialog;
+    delete _trackbar;
+    delete _info;
+    delete _play;
+    delete _stop;
+    delete _select;
+    delete _player;
+    delete _path;
+    delete _title;
+}
+
+void AudioPicker::setAccordionWidget(AccordionWidget *widget) {
+    connect(this, &AudioPicker::stateChanged, widget, &AccordionWidget::onAvailabilityChanged);
+}
+
+QString AudioPicker::filepath() {
+    return _player->filepath();
+}
+
+void AudioPicker::setTitle(QString value) {
+    _title->setText(value);
+}
+
+void AudioPicker::setTooltip(QString value) {
+    _info->setToolTip(value);
+}
+
+bool AudioPicker::isMuted() {
+    return !_mute->isChecked();
+}
+
+void AudioPicker::drawPlay() {
+    QIcon icon(playIcon(QColor("#DAF8E0")));
+    icon.addPixmap(playIcon(QColor("#80DAF8E0")), QIcon::Disabled);
+    _play->setIcon(icon);
+}
+
+void AudioPicker::drawPause() {
+    QIcon icon(pauseIcon(QColor("#DAF8E0")));
+    icon.addPixmap(pauseIcon(QColor("#80DAF8E0")), QIcon::Disabled);
+    _play->setIcon(icon);
+}
+
+void AudioPicker::drawSpeaker() {
+    Speaker *speaker = new Speaker();
+    QIcon icon(speaker->icon());
+
+    QPixmap pixmap = QPixmap(16, 16);
+    pixmap.fill(QColor(Qt::transparent));
+
+    QPainter p;
+    p.begin(&pixmap);
+    p.setOpacity(0.5);
+
+    p.drawPixmap(0, 0, speaker->icon());
+    p.end();
+
+    icon.addPixmap(pixmap, QIcon::Disabled);
+    _mute->setIcon(icon);
+}
+
+void AudioPicker::drawMute() {
+    QIcon icon(muteIcon());
+    icon.addPixmap(muteIcon(true), QIcon::Disabled);
+    _mute->setIcon(icon);
+}
+
+QPixmap AudioPicker::muteIcon(bool disabled) {
+    Speaker *speaker = new Speaker();
+
+    QPainter p;
+    QPixmap pixmap = QPixmap(16, 16);
+    pixmap.fill(QColor(Qt::transparent));
+    p.begin(&pixmap);
+
+    p.setRenderHints(QPainter::Antialiasing);
+    if (disabled) {
+        p.setOpacity(0.5);
+    }
+
+    p.drawPixmap(0, 0, speaker->icon());
+    QPainterPath path;
+    path.moveTo(0, 0);
+    path.lineTo(16, 16);
+    path.moveTo(16, 0);
+    path.lineTo(0, 16);
+
+    QPen pen = QPen(QColor("#AF0E0E"));
+    pen.setWidth(3);
+    pen.setCapStyle(Qt::FlatCap);
+    p.setPen(pen);
+    p.setBrush(QColor(Qt::transparent));
+
+    p.drawPath(path);
+    p.end();
+
+    return pixmap;
+}
+
+QPixmap AudioPicker::playIcon(QColor color) {
+    QPainter p;
+    QPixmap pixmap = QPixmap(12, 12);
+    pixmap.fill(QColor(Qt::transparent));
+    p.begin(&pixmap);
+    p.setRenderHints(QPainter::Antialiasing);
+
+    QPainterPath path;
+    float offsetX = (12 - 6 * sqrt(3)) / 2.0;
+    path.moveTo(offsetX, 0);
+    path.lineTo(offsetX + 6 * sqrt(3), 6);
+    path.lineTo(offsetX, 12);
+    path.lineTo(offsetX, 0);
+
+    p.setBrush(color);
+    p.setPen(QColor(Qt::transparent));
+    p.drawPath(path);
+    p.end();
+    return pixmap;
+}
+
+QPixmap AudioPicker::pauseIcon(QColor color) {
+    QPainter p;
+    QPixmap pixmap = QPixmap(16, 16);
+    pixmap.fill(QColor(Qt::transparent));
+    p.begin(&pixmap);
+    p.setRenderHints(QPainter::Antialiasing);
+
+    p.setBrush(color);
+    p.setPen(QColor(Qt::transparent));
+    p.drawRect(3, 3, 3, 10);
+    p.drawRect(8, 3, 3, 10);
+    p.end();
+    return pixmap;
+}
+
+void AudioPicker::drawStop() {
+    QPainter p;
+    QPixmap pixmap = QPixmap(10, 10);
+    pixmap.fill(QColor("#4A9A5A"));
+    QPixmap disabled = QPixmap(10, 10);
+    disabled.fill(QColor("#804A9A5A"));
+    QIcon icon(pixmap);
+    icon.addPixmap(disabled, QIcon::Disabled);
+
+    _stop->setIcon(icon);
+}
+
+void AudioPicker::togglePlay() {
+    if (_play->isChecked()) {
+        drawPause();
+        _player->play();
+    } else {
+        drawPlay();
+        _player->pause();
+    }
+    update();
+}
+
+void AudioPicker::toggleMute() {
+    if (_mute->isChecked()) {
+        drawSpeaker();
+        enableControls();
+    } else {
+        drawMute();
+        disableControls();
+        _play->setChecked(false);
+    }
+}
+
+void AudioPicker::onSelectClicked() {
+    QString selectedFilter;
+    emit stateChanged(false);
+    if (_filedialog->exec()) {
+        _play->setChecked(false);
+        QString fileName = _filedialog->selectedFiles().first();
+
+        loadFile(fileName);
+    }
+    emit stateChanged(true);
+}
+
+void AudioPicker::loadFile(QString path) {
+    _player->loadFile(path);
+    _path->setText(path);
+}
+
+void AudioPicker::stop() {
+    _trackbar->setValue(0);
+    _play->setChecked(false);
+    _player->reset();
+}
+
+void AudioPicker::acceptBCWAV(bool value) {
+    if (value) {
+        _filedialog->setNameFilters(QStringList() << tr("Nintendo BCWAV Audio Files (*.bcwav *cwav)"));
+        _filedialog->setWindowTitle(tr("SFX File Selection"));
+    } else {
+        _filedialog->setNameFilters(QStringList() << tr("Nintendo BCSTM Audio Files (*.bcstm *cstm)"));
+        _filedialog->setWindowTitle(tr("BGM File Selection"));
+    }
+}
+
+void AudioPicker::reset() {
+    _player->unload();
+    disableControls();
+    _mute->setEnabled(false);
+    _path->setText(tr("(No file selected)"));
+    _description->setText("");
+}
+
+void AudioPicker::play() {
+    if (_mute->isChecked()) {
+        _play->setChecked(true);
+    }
+}
+
+void AudioPicker::onFileLoaded() {
+    _description->setText(_player->description());
+
+    QFontMetrics metrics = QFontMetrics(QFont());
+    QRect descriptionRect = metrics.boundingRect(QRect(0, 0, _description->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _description->text());
+    _description->setMinimumHeight(descriptionRect.height());
+    dynamic_cast<ContentPane*>(_description->parent()->parent()->parent())->setMaximumHeight(descriptionRect.height());
+
+    enableControls();
+}
+
+void AudioPicker::enableControls() {
+    _play->setEnabled(true);
+    _stop->setEnabled(true);
+    _mute->setEnabled(true);
+}
+
+void AudioPicker::disableControls() {
+    _play->setEnabled(false);
+    _stop->setEnabled(false);
+}
+
+void AudioPicker::updateDuration(qint64 duration) {
+    _trackbar->setMaximum(duration);
+}
+
+void AudioPicker::updateTrackbar(qint64 position) {
+    _trackbar->setValue(position);
+}
+
+void AudioPicker::resizeEvent(QResizeEvent *) {
+    QFontMetrics metrics = QFontMetrics(QFont());
+    QRect descriptionRect = metrics.boundingRect(QRect(0, 0, _description->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _description->text());
+    _description->setMinimumHeight(descriptionRect.height());
+    dynamic_cast<ContentPane*>(_description->parent()->parent()->parent())->setMaximumHeight(_description->height());
+}

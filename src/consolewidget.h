@@ -38,6 +38,7 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *smdhButton();
         ConsoleButton *colorsButton();
         ConsoleButton *texturesButton();
+        ConsoleButton *audioButton();
 
         ConsoleMenu *consoleMenu();
 
@@ -66,6 +67,7 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *_smdhbutton;
         ConsoleButton *_colorsbutton;
         ConsoleButton *_texturesbutton;
+        ConsoleButton *_audiobutton;
         ConsoleJoystick *_animationbutton;
         ConsoleMenu *_consolemenu;
         QPixmap _pixmap;

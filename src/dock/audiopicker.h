@@ -1,0 +1,89 @@
+// This file is part of Kame Editor.
+// Copyright (C) 2019 beelzy
+// 
+// Kame Editor is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// 
+// Kame Editor is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+// 
+// You should have received a copy of the GNU General Public License
+// along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
+
+#ifndef AUDIOPICKER_H
+#define AUDIOPICKER_H
+
+#include <QWidget>
+#include <QLabel>
+#include <QPushButton>
+#include <QProgressBar>
+#include <QFileDialog>
+
+#include "../preview/adpcmplayer.h"
+#include "accordionwidget.h"
+#include "infoicon.h"
+
+class AudioPicker : public QWidget {
+    Q_OBJECT
+    public:
+        explicit AudioPicker(QWidget *parent = 0);
+        ~AudioPicker();
+
+        void setTitle(QString value);
+        void setTooltip(QString value);
+        bool isMuted();
+        void setAccordionWidget(AccordionWidget *widget);
+        QString filepath();
+
+    signals:
+        void stateChanged(bool value);
+
+    public slots:
+        void togglePlay();
+        void toggleMute();
+        void onSelectClicked();
+        void loadFile(QString path);
+        void stop();
+        void acceptBCWAV(bool value);
+        void play();
+        void reset();
+
+    protected:
+        void drawPlay();
+        void drawPause();
+        void drawStop();
+        void drawSpeaker();
+        void drawMute();
+
+        QPixmap playIcon(QColor color);
+        QPixmap pauseIcon(QColor color);
+        QPixmap muteIcon(bool disabled = false);
+
+    protected slots:
+        void onFileLoaded();
+        void enableControls();
+        void disableControls();
+        void updateTrackbar(qint64 position);
+        void updateDuration(qint64 duration);
+        void resizeEvent(QResizeEvent *event);
+
+    private:
+        AdpcmPlayer *_player;
+
+        QLabel *_title;
+        QLabel *_path;
+        QPushButton *_select;
+        QPushButton *_play;
+        QPushButton *_stop;
+        QPushButton *_mute;
+        InfoIcon *_info;
+        QProgressBar *_trackbar;
+        QFileDialog *_filedialog;
+        QLabel *_description;
+};
+
+#endif // AUDIOPICKER_H

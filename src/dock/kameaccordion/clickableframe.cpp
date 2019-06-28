@@ -24,6 +24,7 @@ ClickableFrame::ClickableFrame(QString header, QWidget *parent,
       header(std::move(header)),
       QFrame(parent, f)
 {
+    darkMode = false;
     this->setAttribute(Qt::WA_Hover, true);
     this->headerTrigger = TRIGGER::SINGLECLICK;
     this->setCursor(Qt::PointingHandCursor);
@@ -37,15 +38,16 @@ ClickableFrame::ClickableFrame(QString header, QWidget *parent,
 void ClickableFrame::toggleVisibility(bool visible) {
     QColor background = QColor("#4A9A5A");
     QColor lighter = background.lighter(110);
+    QString property = darkMode ? "background: none; color" : "background-color";
 
     if (visible) {
-        this->normalStylesheet = "background-color: " + background.name() + ";";
+        this->normalStylesheet = property + ": " + background.name() + ";";
     } else {
         background = QColor("#3A7C54");
         lighter = background.lighter(110);
-        this->normalStylesheet = "background-color: " + background.name() + ";";
+        this->normalStylesheet = property + ": " + background.name() + ";";
     }
-    this->hoverStylesheet = "background-color: " + lighter.name() + ";";
+    this->hoverStylesheet = property + ": " + lighter.name() + ";";
     this->setNormalStylesheet(this->normalStylesheet);
 }
 
@@ -100,6 +102,25 @@ InfoIcon* ClickableFrame::info() {
 
 EyeIcon* ClickableFrame::visibleIcon() {
     return eyeIcon;
+}
+
+void ClickableFrame::setDarkMode(bool value) {
+    darkMode = value;
+    QColor green = QColor("#4A9A5A");
+    QColor lighter = green.lighter(110);
+    if (darkMode) {
+        Arrow *arrow = new Arrow(QColor("#4A9A5A"));
+        this->iconLabel->setPixmap(arrow->right());
+        this->normalStylesheet = "background: none;";
+        this->hoverStylesheet = "background: none; color: " + lighter.name() + ";";
+    } else {
+        this->normalStylesheet = "";
+        this->hoverStylesheet = "background-color: " + lighter.name() + ";";
+    }
+}
+
+bool ClickableFrame::darkmode() {
+    return darkMode;
 }
 
 void ClickableFrame::initFrame()

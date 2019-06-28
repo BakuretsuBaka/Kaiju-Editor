@@ -24,7 +24,7 @@
 class Arrow : public QObject {
     Q_OBJECT
     public:
-        Arrow() : QObject() {
+        Arrow(QColor color = QColor("#DAF8E0")) : QObject() {
             _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);
@@ -36,7 +36,7 @@ class Arrow : public QObject {
             path.lineTo(8, 10);
             path.lineTo(12, 6);
 
-            QPen pen = QPen(QColor("#DAF8E0"));
+            QPen pen = QPen(color);
             pen.setWidth(2);
             pen.setJoinStyle(Qt::MiterJoin);
             pen.setCapStyle(Qt::FlatCap);

@@ -61,6 +61,26 @@ class Folder : public QObject {
             delete _icon;
         }
 
+        QString selectStyle() {
+            QColor lighter = QColor("#4A9A5A").lighter(110);
+            return "QPushButton#select {background-color: #4A9A5A; border: none; border-radius: 3px; padding: 5px; outline: none;}"
+            "QPushButton#select:hover {background-color: " + lighter.name() + ";}";
+        }
+
+        QString playStyle() {
+            QColor lighter = QColor("#4A9A5A").lighter(110);
+            return "QPushButton#play {background-color: #4A9A5A; border: none; border-radius: 3px; padding: 5px; outline: none;}"
+            "QPushButton#play:hover {background-color: " + lighter.name() + ";}"
+            "QPushButton#play:disabled {background-color: rgba(74, 154, 90, 128);}";
+        }
+
+        QString stopStyle() {
+            QColor lighter = QColor("#292F33").lighter(110);
+            return "QPushButton#stop {background-color: #292F33; border: 1px solid #4A9A5A; border-radius: 3px; padding: 5px; outline: none;}"
+                "QPushButton#stop:hover {background-color: " + lighter.name() + ";}"
+                "QPushButton#stop:disabled {border-color: rgba(74, 154, 90, 128); color: #4A9A5A;}";
+        }
+
         QPixmap icon() {
             return *_icon;
         }

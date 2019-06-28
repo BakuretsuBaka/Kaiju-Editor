@@ -16,7 +16,6 @@
 
 #include <QHBoxLayout>
 #include <QVBoxLayout>
-#include <QFileDialog>
 
 #include "imagepicker.h"
 #include "icons/folder.h"
@@ -41,12 +40,10 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _reset->setIcon(crossicon);
     _reset->setIconSize(cross->icon().rect().size());
 
-    QColor lighter = QColor("#4A9A5A").lighter(110);
     _select->setObjectName("select");
-    _select->setStyleSheet(
-            "QPushButton#select {background-color: #4A9A5A; border: none; border-radius: 3px; padding: 5px; outline: none;}"
-            "QPushButton#select:hover {background-color: " + lighter.name() + ";}"
-            );
+    _select->setStyleSheet(folder->selectStyle());
+    _select->setCursor(Qt::PointingHandCursor);
+
 
     _reset->setObjectName("reset");
     _reset->setStyleSheet(

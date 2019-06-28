@@ -521,6 +521,7 @@ void GridWidget::mousePressEvent(QMouseEvent *event) {
         _globalmousex = event->globalPos().x();
         emit updateArrows(false, false);
         emit updateOpenClose(false);
+        _isMouseMove = false;
     } else {
         _mouseallowed = false;
     }
@@ -532,6 +533,10 @@ void GridWidget::mouseMoveEvent(QMouseEvent *event) {
         move(posX, pos().y());
 
         emit scrollPositionChanged(posX);
+        if (!_isMouseMove) {
+            _isMouseMove = true;
+            emit playCursor();
+        }
     }
 }
 
@@ -557,6 +562,9 @@ void GridWidget::mouseReleaseEvent(QMouseEvent *event) {
 
                 emit iconClicked(pos, _scrollpos);
                 emit iconChanged(icon);
+                if (!_isMouseMove) {
+                    emit playCursor();
+                }
             }
         } else {
             updateIconSelection();

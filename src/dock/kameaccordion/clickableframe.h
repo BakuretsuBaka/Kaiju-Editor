@@ -104,6 +104,8 @@ public:
 
     InfoIcon *info();
     EyeIcon *visibleIcon();
+    void setDarkMode(bool value);
+    bool darkmode();
 
 signals:
     /**
@@ -144,6 +146,8 @@ private:
     QString tooltip;
 
     TRIGGER headerTrigger;
+
+    bool darkMode;
 
     void initFrame();
 

@@ -204,6 +204,7 @@ public:
     QString getHeaderTooltip();
 
     void setVisibleIconVisibility(bool value);
+    void setDarkMode(bool value);
 
     /**
      * @brief Set a stylesheet for the header frame

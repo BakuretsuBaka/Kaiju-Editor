@@ -49,6 +49,10 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _texturesbutton->setGeometry(609, 523, _texturesbutton->width(), _texturesbutton->height());
     _texturesbutton->setIcon(":/resources/skins/icons/textures.png");
 
+    _audiobutton = new ConsoleButton(this);
+    _audiobutton->setGeometry(567, 484, _audiobutton->width(), _audiobutton->height());
+    _audiobutton->setIcon(":/resources/skins/icons/audio.png");
+
     ConsoleButton *powerbutton = new ConsoleButton(this);
     powerbutton->setBase(":/resources/skins/3ds/powerbutton.png", ":/resources/skins/3ds/powerbutton-down.png");
     powerbutton->setGeometry(571, 675, powerbutton->width(), powerbutton->height());
@@ -249,6 +253,10 @@ ConsoleButton *ConsoleWidget::colorsButton() {
 
 ConsoleButton *ConsoleWidget::texturesButton() {
     return _texturesbutton;
+}
+
+ConsoleButton *ConsoleWidget::audioButton() {
+    return _audiobutton;
 }
 
 void ConsoleWidget::paintEvent(QPaintEvent *) {

@@ -434,6 +434,9 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::demotextcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/demotextcolor.main", "0x").toString());
     SourceFile::demotextcolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/demotextcolor.textmain", "0x").toString());
 
+    //Load audio
+    SourceFile::bgm = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/bgm", "").toString()));
+
     checkSourceFile();
 }
 
