@@ -161,6 +161,10 @@ bool AudioPicker::isMuted() {
     return !_mute->isChecked();
 }
 
+bool AudioPicker::isPlaying() {
+    return _player->isPlaying();
+}
+
 void AudioPicker::drawPlay() {
     QIcon icon(playIcon(QColor("#DAF8E0")));
     icon.addPixmap(playIcon(QColor("#80DAF8E0")), QIcon::Disabled);
@@ -321,6 +325,10 @@ void AudioPicker::stop() {
     _trackbar->setValue(0);
     _play->setChecked(false);
     _player->reset();
+}
+
+void AudioPicker::pause() {
+    _play->setChecked(false);
 }
 
 void AudioPicker::acceptBCWAV(bool value) {

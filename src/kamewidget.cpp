@@ -61,11 +61,13 @@ KameWidget::~KameWidget() {
     delete _aboutDockWidget;
     delete _colorDockWidget;
     delete _smdhDockWidget;
+    delete _audioDockWidget;
 }
 
 void KameWidget::handleFocus(Qt::ApplicationState state) {
     if (state == Qt::ApplicationInactive) {
         _consoleWidget->setAnimated(false);
+        emit windowInactive();
     } else {
         _consoleWidget->setAnimated(true);
         emit windowActive();
@@ -224,7 +226,7 @@ void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {
     connect(textureWidget, &TextureWidget::fileImageChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::onFileTextureChanged);
 }
 
-void KameWidget::connectAudioWidget(AudioWidget* audioWidget) {
+void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playCursor, audioWidget->picker("cursor"), &AudioPicker::play);
     connect(_consoleWidget->bottomwidget()->foldergrid(), &GridWidget::playCursor, audioWidget->picker("cursor"), &AudioPicker::play);
     connect(_consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::playLaunch, audioWidget->picker("launch"), &AudioPicker::play);
@@ -233,6 +235,8 @@ void KameWidget::connectAudioWidget(AudioWidget* audioWidget) {
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame0, audioWidget->picker("frame0"), &AudioPicker::play);
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame1, audioWidget->picker("frame1"), &AudioPicker::play);
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame2, audioWidget->picker("frame2"), &AudioPicker::play);
+    connect(this, &KameWidget::windowActive, audioWidget, &AudioWidget::restoreAll);
+    connect(this, &KameWidget::windowInactive, audioWidget, &AudioWidget::pauseAll);
     connect(this, &KameWidget::windowActive, audioWidget->picker("resume"), &AudioPicker::play);
 }
 

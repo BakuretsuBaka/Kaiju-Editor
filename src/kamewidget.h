@@ -24,7 +24,6 @@
 #include "dock/audiowidget.h"
 #include "dock/colorwidget.h"
 #include "dock/texturewidget.h"
-#include "dock/audiowidget.h"
 #include "dock/kamedockwidget.h"
 
 class KameWidget : public QMainWindow {
@@ -40,6 +39,7 @@ class KameWidget : public QMainWindow {
 
     signals:
         void windowActive();
+        void windowInactive();
 
     protected:
         void mouseMoveEvent(QMouseEvent *event) override;

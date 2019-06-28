@@ -48,6 +48,10 @@ QString AdpcmPlayer::filepath() {
     return _filepath;
 }
 
+bool AdpcmPlayer::isPlaying() {
+    return _player->state() == QMediaPlayer::PlayingState;
+}
+
 void AdpcmPlayer::play() {
     if (!_filepath.isEmpty()) {
         if (_loopend > _loopstart) {

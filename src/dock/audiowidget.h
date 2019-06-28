@@ -31,6 +31,8 @@ class AudioWidget : public AccordionWidget {
         void reset();
         void load();
         AudioPicker *picker(QString name);
+        void pauseAll();
+        void restoreAll();
 
     protected:
         void addConverter();
@@ -60,6 +62,8 @@ class AudioWidget : public AccordionWidget {
     private:
         AudioPicker *_bgm;
         QMap<QString, AudioPicker*> _sfxes;
+        bool _bgmstate;
+        QMap<QString, bool> _state;
 };
 
 #endif // AUDIOWIDGET_H

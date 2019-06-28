@@ -18,6 +18,15 @@
 #include "../sourcefile.h"
 
 AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
+    _bgmstate = false;
+    _state["cursor"] = false;
+    _state["launch"] = false;
+    _state["folder"] = false;
+    _state["close"] = false;
+    _state["frame0"] = false;
+    _state["frame1"] = false;
+    _state["frame2"] = false;
+    _state["resume"] = false;
     addConverter();
     addBGM();
     addSFX();
@@ -34,6 +43,26 @@ AudioPicker *AudioWidget::picker(QString name) {
         return _bgm;
     } else {
         return _sfxes[name];
+    }
+}
+
+void AudioWidget::pauseAll() {
+    _bgmstate = _bgm->isPlaying();
+    _bgm->pause();
+    for (auto key : _sfxes.keys()) {
+        _state[key] = _sfxes[key]->isPlaying();
+        _sfxes[key]->pause();
+    }
+}
+
+void AudioWidget::restoreAll() {
+    if (_bgmstate) {
+        _bgm->play();
+    }
+    for (auto key : _sfxes.keys()) {
+        if (_state[key]) {
+            _sfxes[key]->play();
+        }
     }
 }
 

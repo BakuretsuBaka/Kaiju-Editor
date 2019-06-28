@@ -33,6 +33,7 @@ class AdpcmPlayer : public QWidget {
         qint64 total();
         QString description();
         QString filepath();
+        bool isPlaying();
 
     signals:
         void fileLoaded();

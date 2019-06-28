@@ -17,10 +17,17 @@ Theoretically, it should be possible to build Kame Editor on other platforms sin
 * Helpful tooltips indicate what each property does, or if they are unused/unknown
 * Integrates with kame-tools in the backend to create theme files
 * Generates a preview image when themes are deployed
+* Supports previewing and managing audio
 
 ## Building
 
-To build Kame Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kame-editor` binary. Please note that you should also have kame-tools installed into your PATH if you want to actually deploy themes. It isn't actually required for building Kame Editor though, and you can still save theme files without kame-tools.
+### Dependencies
+
+Please make sure you put these tools on your PATH somewhere.
+* [kame-tools](https://gitlab.com/beelzy/kame-tools) - for actually bundling and making the final theme files
+* [vgmstream](https://github.com/losnoco/vgmstream) - for previewing audio
+
+To build Kame Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kame-editor` binary. Please note that you can still run Kame Editor without the dependencies listed above, but the features provided by them will be missing.
 
 ## Attribution
 
@@ -46,7 +53,7 @@ All other graphics and other assets were made specifically for this program.
 
 ## Roadmap
 
-* Sound Effects and BGM
+* Sound file converter
 * Color Management
 * Settings Widget
 * Alternate 3DS skins

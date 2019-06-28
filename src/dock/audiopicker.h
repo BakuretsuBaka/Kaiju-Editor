@@ -38,6 +38,7 @@ class AudioPicker : public QWidget {
         bool isMuted();
         void setAccordionWidget(AccordionWidget *widget);
         QString filepath();
+        bool isPlaying();
 
     signals:
         void stateChanged(bool value);
@@ -51,6 +52,7 @@ class AudioPicker : public QWidget {
         void stop();
         void acceptBCWAV(bool value);
         void play();
+        void pause();
         void reset();
 
     protected:
