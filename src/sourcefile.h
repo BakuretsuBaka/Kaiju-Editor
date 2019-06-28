@@ -105,6 +105,7 @@ namespace SourceFile {
     extern QMap<QString, QColor>demotextcolors;
 
     extern QString bgm;
+    extern QMap<QString, QString> sfxes;
 
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);

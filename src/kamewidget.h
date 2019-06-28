@@ -24,15 +24,22 @@
 #include "dock/audiowidget.h"
 #include "dock/colorwidget.h"
 #include "dock/texturewidget.h"
+#include "dock/audiowidget.h"
 #include "dock/kamedockwidget.h"
 
 class KameWidget : public QMainWindow {
+    Q_OBJECT
     public:
-        KameWidget(QWidget * parent);
+        explicit KameWidget(QWidget * parent);
         ~KameWidget();
         void createDockWidgets();
 
         virtual void paintEvent(QPaintEvent * e);
+
+        void handleFocus(Qt::ApplicationState state);
+
+    signals:
+        void windowActive();
 
     protected:
         void mouseMoveEvent(QMouseEvent *event) override;
@@ -40,7 +47,7 @@ class KameWidget : public QMainWindow {
         void resizeEvent(QResizeEvent *event) override;
         void connectColorWidget(ColorWidget* colorwidget);
         void connectTextureWidget(TextureWidget* texturewidget);
-        bool eventFilter(QObject *filter, QEvent *event) override;
+        void connectAudioWidget(AudioWidget* audiowidget);
 
     private:
         ConsoleWidget *_consoleWidget;

@@ -41,6 +41,7 @@ class AudioPicker : public QWidget {
 
     signals:
         void stateChanged(bool value);
+        void muteChanged(bool value);
 
     public slots:
         void togglePlay();

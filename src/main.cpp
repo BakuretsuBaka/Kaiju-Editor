@@ -48,6 +48,8 @@ int main(int argc, char *argv[]) {
     KameWidget k(NULL);
     k.show();
 
+    QObject::connect(&a, &QGuiApplication::applicationStateChanged, &k, &KameWidget::handleFocus);
+
     QFont font = QFont("Nimbus Sans", 10);
     a.setFont(font);
 

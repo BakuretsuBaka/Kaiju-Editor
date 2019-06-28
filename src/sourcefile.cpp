@@ -174,6 +174,8 @@ namespace SourceFile {
 
     QString bgm = "";
 
+    QMap<QString, QString> sfxes = QMap<QString, QString>();
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -358,5 +360,15 @@ namespace SourceFile {
         demotextcolors["textmain"] = QColor();
 
         bgm = "";
+
+        sfxes = QMap<QString, QString>();
+        sfxes["cursor"] = "";
+        sfxes["launch"] = "";
+        sfxes["folder"] = "";
+        sfxes["close"] = "";
+        sfxes["frame0"] = "";
+        sfxes["frame1"] = "";
+        sfxes["frame2"] = "";
+        sfxes["resume"] = "";
     }
 }

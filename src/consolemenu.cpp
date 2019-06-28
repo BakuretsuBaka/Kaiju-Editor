@@ -436,6 +436,14 @@ void ConsoleMenu::loadSourceFile() {
 
     //Load audio
     SourceFile::bgm = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/bgm", "").toString()));
+    SourceFile::sfxes["cursor"] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/sfx.cursor", "").toString()));
+    SourceFile::sfxes["launch"] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/sfx.launch", "").toString()));
+    SourceFile::sfxes["folder"] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/sfx.folder", "").toString()));
+    SourceFile::sfxes["close"] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/sfx.close", "").toString()));
+    SourceFile::sfxes["frame0"] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/sfx.frame0", "").toString()));
+    SourceFile::sfxes["frame1"] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/sfx.frame1", "").toString()));
+    SourceFile::sfxes["frame2"] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/sfx.frame2", "").toString()));
+    SourceFile::sfxes["resume"] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/sfx.openlid", "").toString()));
 
     checkSourceFile();
 }
@@ -703,6 +711,46 @@ void ConsoleMenu::saveSourceFile() {
         if (SourceFile::demotextcolorEnabled) {
             _sourcefile->setValue("demotextcolor.main", SourceFile::colorToHex(SourceFile::demotextcolors["main"], QColor::HexRgb));
             _sourcefile->setValue("demotextcolor.textmain", SourceFile::colorToHex(SourceFile::demotextcolors["textmain"], QColor::HexRgb));
+        }
+        _sourcefile->endGroup();
+
+        // Save audio
+
+        _sourcefile->beginGroup("audio");
+        if (!SourceFile::bgm.isEmpty() && !QFileInfo(SourceFile::bgm).isDir()) {
+            _sourcefile->setValue("bgm", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::bgm)));
+        }
+
+        if (!SourceFile::sfxes["cursor"].isEmpty() && !QFileInfo(SourceFile::sfxes["cursor"]).isDir()) {
+            _sourcefile->setValue("sfx.cursor", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::sfxes["cursor"])));
+        }
+
+        if (!SourceFile::sfxes["launch"].isEmpty() && !QFileInfo(SourceFile::sfxes["launch"]).isDir()) {
+            _sourcefile->setValue("sfx.launch", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::sfxes["launch"])));
+        }
+
+        if (!SourceFile::sfxes["folder"].isEmpty() && !QFileInfo(SourceFile::sfxes["folder"]).isDir()) {
+            _sourcefile->setValue("sfx.folder", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::sfxes["folder"])));
+        }
+
+        if (!SourceFile::sfxes["close"].isEmpty() && !QFileInfo(SourceFile::sfxes["close"]).isDir()) {
+            _sourcefile->setValue("sfx.close", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::sfxes["close"])));
+        }
+
+        if (!SourceFile::sfxes["frame0"].isEmpty() && !QFileInfo(SourceFile::sfxes["frame0"]).isDir()) {
+            _sourcefile->setValue("sfx.frame0", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::sfxes["frame0"])));
+        }
+
+        if (!SourceFile::sfxes["frame1"].isEmpty() && !QFileInfo(SourceFile::sfxes["frame1"]).isDir()) {
+            _sourcefile->setValue("sfx.frame1", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::sfxes["frame1"])));
+        }
+
+        if (!SourceFile::sfxes["frame2"].isEmpty() && !QFileInfo(SourceFile::sfxes["frame2"]).isDir()) {
+            _sourcefile->setValue("sfx.frame2", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::sfxes["frame2"])));
+        }
+
+        if (!SourceFile::sfxes["resume"].isEmpty() && !QFileInfo(SourceFile::sfxes["resume"]).isDir()) {
+            _sourcefile->setValue("sfx.openlid", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::sfxes["resume"])));
         }
         _sourcefile->endGroup();
 

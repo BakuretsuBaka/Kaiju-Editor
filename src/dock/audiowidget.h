@@ -39,6 +39,23 @@ class AudioWidget : public AccordionWidget {
 
     protected slots:
         void bgmChanged(bool value);
+        void toggleBGM(bool value);
+        void cursorChanged(bool value);
+        void toggleCursor(bool value);
+        void launchChanged(bool value);
+        void toggleLaunch(bool value);
+        void folderChanged(bool value);
+        void toggleFolder(bool value);
+        void closeChanged(bool value);
+        void toggleClose(bool value);
+        void frame0Changed(bool value);
+        void toggleFrame0(bool value);
+        void frame1Changed(bool value);
+        void toggleFrame1(bool value);
+        void frame2Changed(bool value);
+        void toggleFrame2(bool value);
+        void resumeChanged(bool value);
+        void toggleResume(bool value);
 
     private:
         AudioPicker *_bgm;

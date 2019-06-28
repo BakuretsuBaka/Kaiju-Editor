@@ -42,10 +42,28 @@ void AudioWidget::reset() {
     for (auto key : _sfxes.keys()) {
         _sfxes[key]->reset();
     }
+
+    SourceFile::recentlyModified = false;
 }
 
 void AudioWidget::load() {
-    _bgm->loadFile(SourceFile::bgm);
+    QFileInfo fileInfo(SourceFile::bgm);
+    if (!fileInfo.isDir() && fileInfo.exists()) {
+        _bgm->loadFile(SourceFile::bgm);
+    } else {
+        _bgm->reset();
+    }
+
+    for (auto key : _sfxes.keys()) {
+        fileInfo = QFileInfo(SourceFile::sfxes[key]);
+        if (!fileInfo.isDir() && fileInfo.exists()) {
+            _sfxes[key]->loadFile(SourceFile::sfxes[key]);
+        } else {
+            _sfxes[key]->reset();
+        }
+    }
+
+    SourceFile::recentlyModified = false;
 }
 
 void AudioWidget::bgmChanged(bool value) {
@@ -54,6 +72,160 @@ void AudioWidget::bgmChanged(bool value) {
 
         SourceFile::recentlyModified = true;
     }
+}
+
+void AudioWidget::toggleBGM(bool value) {
+    if (value) {
+        SourceFile::bgm = _bgm->filepath();
+    } else {
+        SourceFile::bgm = "";
+    }
+
+    SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::cursorChanged(bool value) {
+    if (value) {
+        SourceFile::sfxes["cursor"] = _sfxes["cursor"]->filepath();
+
+        SourceFile::recentlyModified = true;
+    }
+}
+
+void AudioWidget::toggleCursor(bool value) {
+    if (value) {
+        SourceFile::sfxes["cursor"] = _sfxes["cursor"]->filepath();
+    } else {
+        SourceFile::sfxes["cursor"] = "";
+    }
+
+    SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::launchChanged(bool value) {
+    if (value) {
+        SourceFile::sfxes["launch"] = _sfxes["launch"]->filepath();
+
+        SourceFile::recentlyModified = true;
+    }
+}
+
+void AudioWidget::toggleLaunch(bool value) {
+    if (value) {
+        SourceFile::sfxes["launch"] = _sfxes["launch"]->filepath();
+    } else {
+        SourceFile::sfxes["launch"] = "";
+    }
+
+    SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::folderChanged(bool value) {
+    if (value) {
+        SourceFile::sfxes["folder"] = _sfxes["folder"]->filepath();
+
+        SourceFile::recentlyModified = true;
+    }
+}
+
+void AudioWidget::toggleFolder(bool value) {
+    if (value) {
+        SourceFile::sfxes["folder"] = _sfxes["folder"]->filepath();
+    } else {
+        SourceFile::sfxes["folder"] = "";
+    }
+
+    SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::closeChanged(bool value) {
+    if (value) {
+        SourceFile::sfxes["close"] = _sfxes["close"]->filepath();
+
+        SourceFile::recentlyModified = true;
+    }
+}
+
+void AudioWidget::toggleClose(bool value) {
+    if (value) {
+        SourceFile::sfxes["close"] = _sfxes["close"]->filepath();
+    } else {
+        SourceFile::sfxes["close"] = "";
+    }
+
+    SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::frame0Changed(bool value) {
+    if (value) {
+        SourceFile::sfxes["frame0"] = _sfxes["frame0"]->filepath();
+
+        SourceFile::recentlyModified = true;
+    }
+}
+
+void AudioWidget::toggleFrame0(bool value) {
+    if (value) {
+        SourceFile::sfxes["frame0"] = _sfxes["frame0"]->filepath();
+    } else {
+        SourceFile::sfxes["frame0"] = "";
+    }
+
+    SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::frame1Changed(bool value) {
+    if (value) {
+        SourceFile::sfxes["frame1"] = _sfxes["frame1"]->filepath();
+
+        SourceFile::recentlyModified = true;
+    }
+}
+
+void AudioWidget::toggleFrame1(bool value) {
+    if (value) {
+        SourceFile::sfxes["frame1"] = _sfxes["frame1"]->filepath();
+    } else {
+        SourceFile::sfxes["frame1"] = "";
+    }
+
+    SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::frame2Changed(bool value) {
+    if (value) {
+        SourceFile::sfxes["frame2"] = _sfxes["frame2"]->filepath();
+
+        SourceFile::recentlyModified = true;
+    }
+}
+
+void AudioWidget::toggleFrame2(bool value) {
+    if (value) {
+        SourceFile::sfxes["frame2"] = _sfxes["frame2"]->filepath();
+    } else {
+        SourceFile::sfxes["frame2"] = "";
+    }
+
+    SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::resumeChanged(bool value) {
+    if (value) {
+        SourceFile::sfxes["resume"] = _sfxes["resume"]->filepath();
+
+        SourceFile::recentlyModified = true;
+    }
+}
+
+void AudioWidget::toggleResume(bool value) {
+    if (value) {
+        SourceFile::sfxes["resume"] = _sfxes["resume"]->filepath();
+    } else {
+        SourceFile::sfxes["resume"] = "";
+    }
+
+    SourceFile::recentlyModified = true;
 }
 
 void AudioWidget::addConverter() {
@@ -72,6 +244,7 @@ void AudioWidget::addBGM() {
     _accordion->getContentPane(index)->setMaximumHeight(_bgm->height());
 
     connect(_bgm, &AudioPicker::stateChanged, this, &AudioWidget::bgmChanged);
+    connect(_bgm, &AudioPicker::muteChanged, this, &AudioWidget::toggleBGM);
 }
 
 void AudioWidget::addSFX() {
@@ -143,4 +316,21 @@ void AudioWidget::addSFX() {
     _sfxes["frame1"] = frame1;
     _sfxes["frame2"] = frame2;
     _sfxes["resume"] = resume;
+
+    connect(cursor, &AudioPicker::stateChanged, this, &AudioWidget::cursorChanged);
+    connect(cursor, &AudioPicker::muteChanged, this, &AudioWidget::toggleCursor);
+    connect(launch, &AudioPicker::stateChanged, this, &AudioWidget::launchChanged);
+    connect(launch, &AudioPicker::muteChanged, this, &AudioWidget::toggleLaunch);
+    connect(folder, &AudioPicker::stateChanged, this, &AudioWidget::folderChanged);
+    connect(folder, &AudioPicker::muteChanged, this, &AudioWidget::toggleFolder);
+    connect(close, &AudioPicker::stateChanged, this, &AudioWidget::closeChanged);
+    connect(close, &AudioPicker::muteChanged, this, &AudioWidget::toggleClose);
+    connect(frame0, &AudioPicker::stateChanged, this, &AudioWidget::frame0Changed);
+    connect(frame0, &AudioPicker::muteChanged, this, &AudioWidget::toggleFrame0);
+    connect(frame1, &AudioPicker::stateChanged, this, &AudioWidget::frame1Changed);
+    connect(frame1, &AudioPicker::muteChanged, this, &AudioWidget::toggleFrame1);
+    connect(frame2, &AudioPicker::stateChanged, this, &AudioWidget::frame2Changed);
+    connect(frame2, &AudioPicker::muteChanged, this, &AudioWidget::toggleFrame2);
+    connect(resume, &AudioPicker::stateChanged, this, &AudioWidget::resumeChanged);
+    connect(resume, &AudioPicker::muteChanged, this, &AudioWidget::toggleResume);
 }

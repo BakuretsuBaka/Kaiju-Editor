@@ -52,6 +52,7 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
     _zoomlevel = _isFolder ? 1 : 0;
     _screenIndex = 0;
     _isTexture = false;
+    _audioEnabled = true;
 
     QGridLayout *layout = new QGridLayout;
     layout->setContentsMargins(0, 0, 0, 0);
@@ -208,7 +209,9 @@ void GridWidget::updateZoomLevel() {
 
     _scrollpos = snapPosX(progress * newwidth);
 
+    _audioEnabled = false;
     move(_scrollpos, pos().y());
+    _audioEnabled = true;
     displayArrows();
 
     emit zoomLevelChanged(_zoomlevel, layout()->contentsMargins());
@@ -487,8 +490,12 @@ void GridWidget::paintEvent(QPaintEvent *) {
     }
 }
 
-int GridWidget::snapPosX(int x) {
-    int posx = round(x / (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x())) * (SPACING[_zoomlevel] + GridWidget::ICON_SIZE[_zoomlevel].x());
+int GridWidget::snapPosX(int x, bool flatten) {
+    int zoomlevel = _zoomlevel;
+    if (flatten) {
+        zoomlevel = 0;
+    }
+    int posx = round(x / (SPACING[zoomlevel] + GridWidget::ICON_SIZE[zoomlevel].x())) * (SPACING[zoomlevel] + GridWidget::ICON_SIZE[zoomlevel].x());
     return std::min(0.0f, std::max(float(posx), getMaxScroll()));
 }
 
@@ -515,13 +522,39 @@ void GridWidget::scrollRight() {
     scroll(-1);
 }
 
+void GridWidget::moveEvent(QMoveEvent *event) {
+    if (_audioEnabled) {
+        int snap = snapPosX(pos().x(), true);
+        int oldX = event->oldPos().x();
+        int newX = event->pos().x();
+        int gridspace = SPACING[0] + GridWidget::ICON_SIZE[0].x();
+        if ((newX >= snap && oldX < snap) || (newX <= snap && oldX > snap)) {
+            int frame = abs(snap / gridspace) % 3;
+            if (newX < oldX) {
+                frame = (frame + 2) % 3;
+            }
+            switch(frame) {
+                case 0:
+                    emit playFrame0();
+                    break;
+                case 1:
+                    emit playFrame1();
+                    break;
+                case 2:
+                    emit playFrame2();
+                    break;
+            }
+        }
+    }
+}
+
 void GridWidget::mousePressEvent(QMouseEvent *event) {
     if (_animation->state() != QAbstractAnimation::Running) {
         _mousestart = event->pos().x();
         _globalmousex = event->globalPos().x();
         emit updateArrows(false, false);
         emit updateOpenClose(false);
-        _isMouseMove = false;
+        emit playCursor();
     } else {
         _mouseallowed = false;
     }
@@ -533,10 +566,6 @@ void GridWidget::mouseMoveEvent(QMouseEvent *event) {
         move(posX, pos().y());
 
         emit scrollPositionChanged(posX);
-        if (!_isMouseMove) {
-            _isMouseMove = true;
-            emit playCursor();
-        }
     }
 }
 
@@ -562,9 +591,6 @@ void GridWidget::mouseReleaseEvent(QMouseEvent *event) {
 
                 emit iconClicked(pos, _scrollpos);
                 emit iconChanged(icon);
-                if (!_isMouseMove) {
-                    emit playCursor();
-                }
             }
         } else {
             updateIconSelection();

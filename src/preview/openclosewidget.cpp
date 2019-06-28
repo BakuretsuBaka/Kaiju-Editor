@@ -22,6 +22,7 @@
 
 OpenCloseWidget::OpenCloseWidget(QWidget *parent) : QFrame(parent) {
     _isFolder = false;
+    _isGrid = false;
     _flexbutton = new OpenCloseButton(this);
     _leftbutton = new OpenCloseButton(this);
     _closebutton = new OpenCloseButton(this);
@@ -37,12 +38,21 @@ OpenCloseWidget::OpenCloseWidget(QWidget *parent) : QFrame(parent) {
     showGrid();
 
     connect(_flexbutton, &QAbstractButton::clicked, this, &OpenCloseWidget::flexButtonClicked);
+    connect(_closebutton, &QAbstractButton::clicked, this, &OpenCloseWidget::closeButtonClicked);
 }
 
 void OpenCloseWidget::flexButtonClicked() {
     if (_isFolder) {
         emit openFolder();
+    } else if (_isGrid) {
+        emit playLaunch();
+    } else {
+        emit playFolder();
     }
+}
+
+void OpenCloseWidget::closeButtonClicked() {
+    emit playClose();
 }
 
 void OpenCloseWidget::showFolder() {
@@ -59,6 +69,7 @@ void OpenCloseWidget::showFolder() {
 }
 
 void OpenCloseWidget::showGrid() {
+    _isGrid = true;
     _flexbutton->setGeometry(106, 0, Preview::BOTTOM_SCREEN_WIDTH, 26);
     _flexbutton->setText(tr("Start"));
     _flexbutton->setMode(OpenCloseButton::Mode::RIGHT);
@@ -151,6 +162,7 @@ void OpenCloseWidget::updateColors(bool defaultValue) {
 
 void OpenCloseWidget::onCursorChange(QWidget *icon) {
     _isFolder = false;
+    _isGrid = false;
     show();
     GridWidget *grid = dynamic_cast<GridWidget*>(QObject::sender());
     if (dynamic_cast<EmptyIcon*>(icon) != nullptr) {

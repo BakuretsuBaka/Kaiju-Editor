@@ -75,6 +75,9 @@ class GridWidget : public QFrame {
         void iconClicked(QPointF pos, int scrollpos);
         void iconChanged(QWidget* icon);
         void playCursor();
+        void playFrame0();
+        void playFrame1();
+        void playFrame2();
 
     public slots:
         void scrollLeft();
@@ -103,9 +106,10 @@ class GridWidget : public QFrame {
         virtual void mousePressEvent(QMouseEvent *event);
         virtual void mouseMoveEvent(QMouseEvent *event);
         virtual void mouseReleaseEvent(QMouseEvent *event);
+        void moveEvent(QMoveEvent *event);
         void paintEvent(QPaintEvent *event);
         void displayArrows();
-        int snapPosX(int x);
+        int snapPosX(int x, bool flatten=false);
 
     private:
         QList<QWidget *> _items;
@@ -122,7 +126,7 @@ class GridWidget : public QFrame {
         bool _mouseallowed;
         bool _isFolder;
         bool _isTexture;
-        bool _isMouseMove;
+        bool _audioEnabled;
 
         QColor _maincolor;
         QColor _shadowcolor;

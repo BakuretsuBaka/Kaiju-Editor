@@ -297,13 +297,13 @@ void AudioPicker::toggleMute() {
         disableControls();
         _play->setChecked(false);
     }
+    emit muteChanged(_mute->isChecked());
 }
 
 void AudioPicker::onSelectClicked() {
     QString selectedFilter;
     emit stateChanged(false);
     if (_filedialog->exec()) {
-        _play->setChecked(false);
         QString fileName = _filedialog->selectedFiles().first();
 
         loadFile(fileName);
@@ -312,6 +312,7 @@ void AudioPicker::onSelectClicked() {
 }
 
 void AudioPicker::loadFile(QString path) {
+    _play->setChecked(false);
     _player->loadFile(path);
     _path->setText(path);
 }
@@ -333,6 +334,8 @@ void AudioPicker::acceptBCWAV(bool value) {
 }
 
 void AudioPicker::reset() {
+    _play->setChecked(false);
+    _mute->setChecked(true);
     _player->unload();
     disableControls();
     _mute->setEnabled(false);
@@ -341,7 +344,7 @@ void AudioPicker::reset() {
 }
 
 void AudioPicker::play() {
-    if (_mute->isChecked()) {
+    if (_mute->isChecked() && !_player->filepath().isEmpty()) {
         _play->setChecked(true);
     }
 }

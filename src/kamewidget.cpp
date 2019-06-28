@@ -36,8 +36,6 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
     setWindowTitle(tr("Kame Editor"));
 
-    installEventFilter(this);
-
     _consoleWidget = new ConsoleWidget();
     setCentralWidget(_consoleWidget);
 
@@ -65,13 +63,13 @@ KameWidget::~KameWidget() {
     delete _smdhDockWidget;
 }
 
-bool KameWidget::eventFilter(QObject *filter, QEvent *event) {
-    if (event->type() == QEvent::WindowDeactivate) {
+void KameWidget::handleFocus(Qt::ApplicationState state) {
+    if (state == Qt::ApplicationInactive) {
         _consoleWidget->setAnimated(false);
-    } else if (event->type() == QEvent::WindowActivate) {
+    } else {
         _consoleWidget->setAnimated(true);
+        emit windowActive();
     }
-    return QObject::eventFilter(filter, event);
 }
 
 void KameWidget::createDockWidgets() {
@@ -120,7 +118,7 @@ void KameWidget::createDockWidgets() {
 
     connectTextureWidget(textureWidget);
 
-    connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playCursor, audioWidget->picker("cursor"), &AudioPicker::play);
+    connectAudioWidget(audioWidget);
 }
 
 void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
@@ -224,6 +222,18 @@ void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {
     connect(textureWidget, &TextureWidget::folderImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderTextureChanged);
     connect(textureWidget, &TextureWidget::fileImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFileTextureChanged);
     connect(textureWidget, &TextureWidget::fileImageChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::onFileTextureChanged);
+}
+
+void KameWidget::connectAudioWidget(AudioWidget* audioWidget) {
+    connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playCursor, audioWidget->picker("cursor"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->foldergrid(), &GridWidget::playCursor, audioWidget->picker("cursor"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::playLaunch, audioWidget->picker("launch"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::playFolder, audioWidget->picker("folder"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::playClose, audioWidget->picker("close"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame0, audioWidget->picker("frame0"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame1, audioWidget->picker("frame1"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame2, audioWidget->picker("frame2"), &AudioPicker::play);
+    connect(this, &KameWidget::windowActive, audioWidget->picker("resume"), &AudioPicker::play);
 }
 
 void KameWidget::resizeEvent(QResizeEvent *) {

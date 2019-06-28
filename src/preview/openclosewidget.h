@@ -34,10 +34,14 @@ class OpenCloseWidget : public QFrame {
 
     signals:
         void openFolder();
+        void playFolder();
+        void playLaunch();
+        void playClose();
 
     public slots:
         void onCursorChange(QWidget *icon);
         void flexButtonClicked();
+        void closeButtonClicked();
         void setDarkColor(QColor value);
         void setMainColor(QColor value);
         void setLightColor(QColor value);
@@ -59,6 +63,7 @@ class OpenCloseWidget : public QFrame {
         OpenCloseButton *_leftbutton;
         OpenCloseButton *_closebutton;
         bool _isFolder;
+        bool _isGrid;
 };
 
 #endif // OPENCLOSEWIDGET_H

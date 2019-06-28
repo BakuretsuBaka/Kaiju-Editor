@@ -149,7 +149,6 @@ void AdpcmPlayer::onMediaEnd(QMediaPlayer::MediaStatus status) {
 }
 
 void AdpcmPlayer::onLoop() {
-    qDebug() << "on loop" << _loopend << _loopstart;
     if (_loopend > _loopstart) {
         _looptimer->setInterval(_loopend - _loopstart);
         _looptimer->start();
