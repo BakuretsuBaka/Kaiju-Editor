@@ -149,6 +149,8 @@ void TopView::initializeGL() {
     updateDrawType();
 
     // Tiling animation and texture
+    delete _texture;
+    delete _textureext;
     _texture = new QOpenGLTexture(_textureimage);
     _textureext = new QOpenGLTexture(_textureextimage);
 }
@@ -250,6 +252,7 @@ void TopView::setFrameType() {
         _textureimage = QImage(_texturepath).mirrored();
         _textureimage = _textureimage.copy(QRect(0, 0, 1008, 256));
     }
+    delete _texture;
     _texture = new QOpenGLTexture(_textureimage);
 
     checkUpdate();
@@ -263,9 +266,11 @@ void TopView::setTexture(QString path) {
         } else {
             _textureimage = image;
         }
+        delete _texture;
         _texture = new QOpenGLTexture(_textureimage);
     } else if (_drawtype != DrawType::TEXTURE) {
         _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
+        delete _texture;
         _texture = new QOpenGLTexture(_textureimage);
     }
 
@@ -276,9 +281,11 @@ void TopView::setTextureExt(QString path) {
     QImage image = QImage(QString(path)).mirrored();
     if (!image.isNull() && !path.isEmpty()) {
         _textureextimage = image;
+        delete _textureext;
         _textureext = new QOpenGLTexture(_textureextimage);
     } else if (_drawtype != DrawType::TEXTURE) {
         _textureextimage = QImage(DEFAULT_TEXTURE).mirrored();
+        delete _textureext;
         _textureext = new QOpenGLTexture(_textureextimage);
     }
 

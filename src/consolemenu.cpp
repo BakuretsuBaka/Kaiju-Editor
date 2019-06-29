@@ -260,6 +260,7 @@ void ConsoleMenu::resetSourceFile() {
 }
 
 void ConsoleMenu::loadSourceFile() {
+    delete _sourcefile;
     _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
     _sourcefile->setIniCodec("UTF-8");
 
@@ -485,6 +486,7 @@ void ConsoleMenu::saveSourceFile() {
     if (!_filepath.isEmpty()) {
         QDir sourceDir = QFileInfo(_filepath).dir();
 
+        delete _sourcefile;
         _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
         _sourcefile->clear();
         _sourcefile->setIniCodec("UTF-8");
