@@ -48,6 +48,7 @@ class ConsoleWidget : public QFrame {
 
         void setAnimated(bool value);
         QPixmap capturePreview();
+        bool checkQuit();
 
     public slots:
         void onTopDrawTypeChanged(QString path);

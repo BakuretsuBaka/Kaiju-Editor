@@ -245,6 +245,14 @@ void KameWidget::resizeEvent(QResizeEvent *) {
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
 }
 
+void KameWidget::closeEvent(QCloseEvent *event) {
+    if (_consoleWidget->checkQuit()) {
+        event->accept();
+    } else {
+        event->ignore();
+    }
+}
+
 void KameWidget::mouseMoveEvent(QMouseEvent *event) {
     if (event->buttons() & Qt::LeftButton) {
         move(event->globalPos() - _dragPosition);

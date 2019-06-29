@@ -265,6 +265,12 @@ void ConsoleWidget::paintEvent(QPaintEvent *) {
 }
 
 void ConsoleWidget::onPowerButton() {
+    if (checkQuit()) {
+        QApplication::quit();
+    }
+}
+
+bool ConsoleWidget::checkQuit() {
     if (SourceFile::recentlyModified) {
         QMessageBox::StandardButton reply;
         reply = QMessageBox::question(this, tr("Theme has unsaved changes"),
@@ -274,9 +280,10 @@ void ConsoleWidget::onPowerButton() {
             _consolemenu->saveSourceFile();
         }
         if (reply == QMessageBox::Save || reply == QMessageBox::Discard) {
-            QApplication::quit();
+            return true;
         }
+        return false;
     } else {
-        QApplication::quit();
+        return true;
     }
 }

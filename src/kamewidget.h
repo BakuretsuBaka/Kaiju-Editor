@@ -45,6 +45,7 @@ class KameWidget : public QMainWindow {
         void mouseMoveEvent(QMouseEvent *event) override;
         void mousePressEvent(QMouseEvent *event) override;
         void resizeEvent(QResizeEvent *event) override;
+        void closeEvent(QCloseEvent *event) override;
         void connectColorWidget(ColorWidget* colorwidget);
         void connectTextureWidget(TextureWidget* texturewidget);
         void connectAudioWidget(AudioWidget* audiowidget);

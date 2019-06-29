@@ -489,7 +489,7 @@ bool AudioPicker::readHeader(QString path) {
     m_WAVFile.read(2);//Block Allign
 
     strm = m_WAVFile.read(2);//BPS
-    _bps = qFromLittleEndian<quint32>(strm) ;
+    _bps = qFromLittleEndian<quint32>(strm);
     return true;
 }
 
