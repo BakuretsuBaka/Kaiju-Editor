@@ -19,6 +19,7 @@
 AdpcmPlayer::AdpcmPlayer(QWidget *parent) : QWidget(parent) {
     _player = nullptr;
     _vgmstream = nullptr;
+    _vgmstreamFound = true;
     _mediaStream = nullptr;
     _looptimer = new QTimer();
     _looptimer->setTimerType(Qt::PreciseTimer);
@@ -53,7 +54,9 @@ void AdpcmPlayer::loadFile(QString filepath) {
     }
     _filepath = filepath;
     disconnect(_looptimer, &QTimer::timeout, this, &AdpcmPlayer::onLoop);
-    getLoop();
+    if (_vgmstreamFound) {
+        getLoop();
+    }
 }
 
 QString AdpcmPlayer::filepath() {
@@ -66,6 +69,10 @@ int AdpcmPlayer::samples() {
 
 void AdpcmPlayer::setLooping(bool value) {
     _loopenabled = value;
+}
+
+void AdpcmPlayer::setVgmstreamAvailable(bool value) {
+    _vgmstreamFound = value;
 }
 
 bool AdpcmPlayer::isPlaying() {

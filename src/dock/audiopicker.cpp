@@ -24,9 +24,11 @@
 #include "audiopicker.h"
 #include "icons/folder.h"
 #include "icons/speaker.h"
+#include "icons/warning.h"
 #include "kameaccordion/kameaccordion.h"
 
 AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(static_cast<Mode>(mode)) {
+    _playable = true;
     _title = new QLabel();
     _path = new QLabel(tr("(No file selected)"));
     _player = new AdpcmPlayer(this);
@@ -203,6 +205,22 @@ void AudioPicker::setTooltip(QString value) {
     _info->setToolTip(value);
 }
 
+void AudioPicker::setPlayable(bool value) {
+    _playable = value;
+    if (_playable) {
+        _play->setChecked(false);
+        if (!_player->filepath().isEmpty()) {
+            enableControls();
+        } else {
+            disableControls();
+        }
+    } else {
+        drawWarning();
+        disableControls();
+        _player->setVgmstreamAvailable(false);
+    }
+}
+
 void AudioPicker::enableLooping(bool value) {
     _player->setLooping(value);
 }
@@ -230,16 +248,27 @@ bool AudioPicker::isPlaying() {
     return _player->isPlaying();
 }
 
+void AudioPicker::drawWarning() {
+    Warning *warning = new Warning();
+    Warning *disabled = new Warning(QColor("#80DAF8E0"));
+    QIcon icon(warning->icon());
+    icon.addPixmap(disabled->icon(), QIcon::Disabled);
+    _play->setIcon(icon);
+    _play->setToolTip(tr("vgmstream_cli cannot be found. You will still be able to manage your theme's audio, but Kame Editor cannot preview them."));
+}
+
 void AudioPicker::drawPlay() {
     QIcon icon(playIcon(QColor("#DAF8E0")));
     icon.addPixmap(playIcon(QColor("#80DAF8E0")), QIcon::Disabled);
     _play->setIcon(icon);
+    _play->setToolTip("");
 }
 
 void AudioPicker::drawPause() {
     QIcon icon(pauseIcon(QColor("#DAF8E0")));
     icon.addPixmap(pauseIcon(QColor("#80DAF8E0")), QIcon::Disabled);
     _play->setIcon(icon);
+    _play->setToolTip("");
 }
 
 void AudioPicker::drawSpeaker() {
@@ -433,31 +462,9 @@ void AudioPicker::reset() {
 
 void AudioPicker::play() {
 
-    if (_mute->isChecked() && !filepath().isEmpty()) {
+    if (_mute->isChecked() && !filepath().isEmpty() && _playable) {
         _play->setChecked(true);
     }
-}
-
-void AudioPicker::handleWavStatus(QMediaPlayer::MediaStatus status) {
-    if (status == QMediaPlayer::LoadedMedia) {
-        onFileLoaded();
-    }
-}
-
-void AudioPicker::handleMetadata() {
-    qDebug() << "available" << _wavplayer->metaData("AudioBitRate");
-    QTime duration = QDateTime().fromMSecsSinceEpoch(_wavplayer->duration(), Qt::OffsetFromUTC).time();
-    QString format = duration.hour() > 0 ? "h:m:ss.zzz" : "m:ss.zzz";
-    int bps = _wavplayer->metaData("AudioBitRate").toInt() > 0 ? _wavplayer->metaData("AudioBitRate").toInt() : _bps * _samplerate * _numchannels;
-    QStringList description = QStringList() << "metadata for " + filepath()
-        << "sample rate: " + QString::number(_samplerate) + " Hz"
-        << "channels: " + QString::number(_numchannels)
-        << "stream total samples: " + QString::number(_samplerate * _wavplayer->duration()) + " (" + duration.toString(format) + " seconds)"
-        << "encoding: " + _wavplayer->metaData("AudioCodec").toString()
-        << "metadata from: WAV Header"
-        << "bitrate: " + QString::number(bps / 1000) + " kbps"
-        << "";
-    _description->setText(description.join("\n"));
 }
 
 bool AudioPicker::readHeader(QString path) {
@@ -470,26 +477,10 @@ bool AudioPicker::readHeader(QString path) {
 
     strm = m_WAVFile.read(4);//RIFF
     if (strm != "RIFF") {
+        m_WAVFile.close();
         return false;
     }
-
-    qDebug() << m_WAVFile.read(16);
-
-    qDebug() << m_WAVFile.read(2);//audio format
-
-    strm = m_WAVFile.read(2);//NumChannels
-    qDebug() << strm << qFromLittleEndian<quint32>(strm);
-    _numchannels = qFromLittleEndian<quint32>(strm);
-
-    strm = m_WAVFile.read(4);//Sample rate
-    _samplerate = qFromLittleEndian<quint32>(strm);
-
-    m_WAVFile.read(4);//Byte rate
-
-    m_WAVFile.read(2);//Block Allign
-
-    strm = m_WAVFile.read(2);//BPS
-    _bps = qFromLittleEndian<quint32>(strm);
+    m_WAVFile.close();
     return true;
 }
 
@@ -511,9 +502,11 @@ void AudioPicker::onFileLoaded() {
 }
 
 void AudioPicker::enableControls() {
-    _play->setEnabled(true);
-    _stop->setEnabled(true);
-    _mute->setEnabled(true);
+    if (_playable) {
+        _play->setEnabled(true);
+        _stop->setEnabled(true);
+        _mute->setEnabled(true);
+    }
     if (_mode == Mode::WAV) {
         _loopstart->setEnabled(true);
         _loopend->setEnabled(true);

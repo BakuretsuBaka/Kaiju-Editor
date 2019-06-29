@@ -37,6 +37,7 @@ class AdpcmPlayer : public QWidget {
         bool isPlaying();
         int samples();
         void setLooping(bool value);
+        void setVgmstreamAvailable(bool value);
 
     signals:
         void fileLoaded();
@@ -66,6 +67,7 @@ class AdpcmPlayer : public QWidget {
         int _loopend;
         int _numsamples;
         bool _loopenabled;
+        bool _vgmstreamFound;
         QBuffer *_mediaStream;
 
         QMediaPlayer *_player;

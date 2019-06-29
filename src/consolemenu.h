@@ -57,12 +57,15 @@ class ConsoleMenu : public QWidget {
         void setDeployDialog();
         void showLoadDialog();
         void resetSourceFile();
+        void checkKameTools();
 
     protected slots:
         void onLeftButtonClicked();
         void onMiddleButtonClicked();
         void onRightButtonClicked();
         void handleDeploy(int exitcode, QProcess::ExitStatus exitstatus);
+        void kameToolsSuccess(int exitcode, QProcess::ExitStatus exitstatus);
+        void kameToolsError(QProcess::ProcessError error);
 
     private:
         QPushButton *_leftButton;
@@ -82,6 +85,7 @@ class ConsoleMenu : public QWidget {
         QProgressDialog *_progress;
 
         bool _isvalid;
+        bool _kametoolsFound;
 };
 
 #endif // CONSOLEMENU_H

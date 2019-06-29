@@ -25,7 +25,7 @@
 class Warning : public QObject {
     Q_OBJECT
     public:
-        Warning() : QObject() {
+        Warning(QColor color = QColor("#DAF8E0")) : QObject() {
             _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);
@@ -39,7 +39,7 @@ class Warning : public QObject {
             path.lineTo(0, 16 - (16 - triangleHeight) / 2.0);
             path.lineTo(8, (16 - triangleHeight) / 2.0);
 
-            QPen pen = QPen(QColor("#DAF8E0"));
+            QPen pen = QPen(color);
             pen.setWidth(1.5);
             pen.setJoinStyle(Qt::RoundJoin);
             pen.setCosmetic(true);

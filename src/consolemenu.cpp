@@ -31,6 +31,8 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     QHBoxLayout *layout = new QHBoxLayout();
     layout->setContentsMargins(0, 0, 0, 0);
 
+    _kametoolsFound = true;
+
     _kametools = new QProcess();
     _progress = nullptr;
 
@@ -69,6 +71,7 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     connect(_middleButton, &QAbstractButton::clicked, this, &ConsoleMenu::onMiddleButtonClicked);
     connect(_rightButton, &QAbstractButton::clicked, this, &ConsoleMenu::onRightButtonClicked);
 
+    checkKameTools();
     checkSourceFile();
 }
 
@@ -165,7 +168,7 @@ void ConsoleMenu::onRightButtonClicked() {
             }
             break;
         case State::DEPLOY:
-            if (_isvalid) {
+            if (_isvalid && _kametoolsFound) {
                 saveSourceFile();
                 setDeployDialog();
                 if (_filedialog->exec()) {
@@ -189,7 +192,7 @@ void ConsoleMenu::onRightButtonClicked() {
                     _progress->setValue(1);
                 }
             } else {
-                QMessageBox msgBox(QMessageBox::Warning, tr("Theme Required Fields Missing"), _validateMessage, 0, this);
+                QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing") : tr("kame-tools Missing"), _validateMessage, 0, this);
                 msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
                 msgBox.exec();
             }
@@ -222,10 +225,31 @@ void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
 
         mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
     }
+    QString output = _kametools->readAllStandardOutput();
     _kametools->close();
-    msgBox.setDetailedText(_kametools->readAllStandardOutput());
+    msgBox.setDetailedText(output);
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
+}
+
+void ConsoleMenu::checkKameTools() {
+    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
+    connect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
+    _kametools->start("kame-tools");
+}
+
+void ConsoleMenu::kameToolsSuccess(int, QProcess::ExitStatus) {
+    _kametools->close();
+    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
+    disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
+}
+
+void ConsoleMenu::kameToolsError(QProcess::ProcessError) {
+    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
+    disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
+    _kametools->close();
+    _kametoolsFound = false;
+    _validateMessage = "kame-tools could not be found. You can still save theme source files, but you won't be able to deploy them and use them on actual 3DS hardware.";
 }
 
 void ConsoleMenu::resetSourceFile() {
@@ -771,7 +795,7 @@ void ConsoleMenu::checkSourceFile() {
 
 void ConsoleMenu::updateSaveButton() {
     QString path = ":/resources/skins/3ds/button-save.png";
-    if (_isvalid) {
+    if (_isvalid && _kametoolsFound) {
         _rightButton->setIcon(QIcon(path));
         _rightButton->setToolTip("");
     } else {
@@ -811,15 +835,17 @@ bool ConsoleMenu::validateSourceFile() {
         invalidBottomTexture = SourceFile::bottomtexture[index].isEmpty();
     }
 
-    _validateMessage = "<html><head/><body><p>The following properties are missing and required to deploy this theme: </p><ul>";
+    if (_kametoolsFound) {
+        _validateMessage = "<html><head/><body><p>The following properties are missing and required to deploy this theme: </p><ul>";
 
-    _validateMessage += foundShortTitle ? "" : "<li>Short Title</li>";
-    _validateMessage += foundLongTitle ? "" : "<li>Long Title</li>";
-    _validateMessage += foundPublisher ? "" : "<li>Publisher</li>";
-    _validateMessage += foundIcon ? "" : "<li>Theme Icon</li>";
-    _validateMessage += invalidTopTexture ? "<li>Top Screen Color Texture/Texture Type Image</li>" : "";
-    _validateMessage += invalidBottomTexture ? "<li>Bottom Screen Texture Type Image</li>" : "";
-    _validateMessage += "</ul></body></html>";
+        _validateMessage += foundShortTitle ? "" : "<li>Short Title</li>";
+        _validateMessage += foundLongTitle ? "" : "<li>Long Title</li>";
+        _validateMessage += foundPublisher ? "" : "<li>Publisher</li>";
+        _validateMessage += foundIcon ? "" : "<li>Theme Icon</li>";
+        _validateMessage += invalidTopTexture ? "<li>Top Screen Color Texture/Texture Type Image</li>" : "";
+        _validateMessage += invalidBottomTexture ? "<li>Bottom Screen Texture Type Image</li>" : "";
+        _validateMessage += "</ul></body></html>";
+    }
 
     return (foundShortTitle && foundLongTitle && foundPublisher && foundIcon && !invalidTopTexture && !invalidBottomTexture);
 }

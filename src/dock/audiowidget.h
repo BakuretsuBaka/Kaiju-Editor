@@ -59,6 +59,7 @@ class AudioWidget : public AccordionWidget {
         void addConverter();
         void addBGM();
         void addSFX();
+        void checkProcesses();
 
     protected slots:
         void bgmChanged(bool value);
@@ -87,6 +88,10 @@ class AudioWidget : public AccordionWidget {
         void updateProgress();
         void convertFinished(int exitCode, QProcess::ExitStatus exitStatus);
 
+        void processSuccess(int exitCode, QProcess::ExitStatus exitStatus);
+        void vgmstreamError(QProcess::ProcessError error);
+        void rstmcppError(QProcess::ProcessError error);
+
     private:
         AudioPicker *_bgm;
         QMap<QString, AudioPicker*> _sfxes;
@@ -106,6 +111,7 @@ class AudioWidget : public AccordionWidget {
         Format _format;
         QProcess *_converter;
         QProgressDialog *_progress;
+        bool _rstmcppFound;
 };
 
 #endif // AUDIOWIDGET_H

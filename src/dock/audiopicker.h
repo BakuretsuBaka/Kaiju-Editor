@@ -52,6 +52,7 @@ class AudioPicker : public QWidget {
         int loopend();
         bool loopEditEnabled();
         void invokeLoopEdit(bool value);
+        void setPlayable(bool value);
 
     signals:
         void stateChanged(bool value);
@@ -74,6 +75,7 @@ class AudioPicker : public QWidget {
         void drawStop();
         void drawSpeaker();
         void drawMute();
+        void drawWarning();
 
         QPixmap playIcon(QColor color);
         QPixmap pauseIcon(QColor color);
@@ -81,8 +83,6 @@ class AudioPicker : public QWidget {
 
     protected slots:
         void onFileLoaded();
-        void handleWavStatus(QMediaPlayer::MediaStatus status);
-        void handleMetadata();
         bool readHeader(QString path);
         void enableControls();
         void disableControls();
@@ -104,15 +104,13 @@ class AudioPicker : public QWidget {
         QProgressBar *_trackbar;
         QFileDialog *_filedialog;
         QLabel *_description;
-        QMediaPlayer *_wavplayer;
-        int _samplerate;
-        int _numchannels;
-        int _bps;
 
         Mode _mode;
         QSpinBox *_loopstart;
         QSpinBox *_loopend;
         QCheckBox *_loopenabled;
+
+        bool _playable;
 };
 
 #endif // AUDIOPICKER_H
