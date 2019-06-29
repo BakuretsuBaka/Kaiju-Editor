@@ -21,6 +21,7 @@
 #include <QMediaPlayer>
 #include <QProcess>
 #include <QTimer>
+#include <QBuffer>
 
 class AdpcmPlayer : public QWidget {
     Q_OBJECT
@@ -34,6 +35,8 @@ class AdpcmPlayer : public QWidget {
         QString description();
         QString filepath();
         bool isPlaying();
+        int samples();
+        void setLooping(bool value);
 
     signals:
         void fileLoaded();
@@ -61,11 +64,13 @@ class AdpcmPlayer : public QWidget {
         QString _description;
         int _loopstart;
         int _loopend;
+        int _numsamples;
+        bool _loopenabled;
+        QBuffer *_mediaStream;
 
         QMediaPlayer *_player;
         QProcess *_vgmstream;
         QTimer *_looptimer;
-        QByteArray *_audioData;
 };
 
 #endif // ADPCMPLAYER_H

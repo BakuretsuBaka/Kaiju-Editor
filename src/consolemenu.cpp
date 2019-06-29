@@ -176,6 +176,9 @@ void ConsoleMenu::onRightButtonClicked() {
                     QPalette pal = bar->palette();
                     pal.setColor(QPalette::Highlight, QColor("#4A9A5A"));
                     bar->setPalette(pal);
+                    if (_progress != nullptr) {
+                        delete _progress;
+                    }
                     _progress = new QProgressDialog();
                     _progress->setLabelText(tr("Deploying..."));
                     _progress->setBar(bar);
@@ -219,10 +222,10 @@ void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
 
         mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
     }
+    _kametools->close();
     msgBox.setDetailedText(_kametools->readAllStandardOutput());
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
-    _kametools->close();
 }
 
 void ConsoleMenu::resetSourceFile() {

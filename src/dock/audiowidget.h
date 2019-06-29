@@ -17,6 +17,10 @@
 #ifndef AUDIOWIDGET_H
 #define AUDIOWIDGET_H
 
+#include <QComboBox>
+#include <QSpinBox>
+#include <QProgressDialog>
+
 #include "accordionwidget.h"
 #include "audiopicker.h"
 
@@ -26,6 +30,23 @@ class AudioWidget : public AccordionWidget {
     public:
         explicit AudioWidget(QWidget *parent = 0);
         ~AudioWidget();
+
+        enum class Format {
+            BCSTM,
+            BCWAV
+        };
+
+        enum class Assign {
+            NONE,
+            CURSOR,
+            LAUNCH,
+            FOLDER,
+            CLOSE,
+            FRAME0,
+            FRAME1,
+            FRAME2,
+            RESUME
+        };
 
     public slots:
         void reset();
@@ -59,11 +80,32 @@ class AudioWidget : public AccordionWidget {
         void resumeChanged(bool value);
         void toggleResume(bool value);
 
+        void changeFormat(int index);
+        void selectOutput();
+        void inputChanged(bool value);
+        void convertClicked();
+        void updateProgress();
+        void convertFinished(int exitCode, QProcess::ExitStatus exitStatus);
+
     private:
         AudioPicker *_bgm;
         QMap<QString, AudioPicker*> _sfxes;
+        bool _inputstate;
         bool _bgmstate;
         QMap<QString, bool> _state;
+
+        AudioPicker *_input;
+        QComboBox *_formatbox;
+        QComboBox *_bgmassignment;
+        QComboBox *_sfxassignment;
+        QPushButton *_selectoutput;
+        QLabel *_output;
+        QPushButton *_convert;
+        QString _destpath;
+
+        Format _format;
+        QProcess *_converter;
+        QProgressDialog *_progress;
 };
 
 #endif // AUDIOWIDGET_H

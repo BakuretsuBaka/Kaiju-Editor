@@ -17,13 +17,16 @@
 #include <math.h>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QTime>
+#include <QtEndian>
+#include <QMessageBox>
 
 #include "audiopicker.h"
 #include "icons/folder.h"
 #include "icons/speaker.h"
 #include "kameaccordion/kameaccordion.h"
 
-AudioPicker::AudioPicker(QWidget * parent) : QWidget(parent) {
+AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(static_cast<Mode>(mode)) {
     _title = new QLabel();
     _path = new QLabel(tr("(No file selected)"));
     _player = new AdpcmPlayer(this);
@@ -114,13 +117,43 @@ AudioPicker::AudioPicker(QWidget * parent) : QWidget(parent) {
     vlayout->addLayout(titlelayout);
     vlayout->addLayout(hlayout);
     vlayout->addLayout(controlslayout);
+    if (_mode == Mode::WAV) {
+        _mute->hide();
+
+        _loopenabled = new QCheckBox("Looping");
+        _loopenabled->setChecked(true);
+
+        _loopstart = new QSpinBox();
+        _loopend = new QSpinBox();
+
+        QLabel *startlabel = new QLabel(tr("Start"));
+        QLabel *endlabel = new QLabel(tr("End"));
+
+        QHBoxLayout *looplayout = new QHBoxLayout();
+
+        looplayout->addWidget(startlabel);
+        looplayout->addWidget(_loopstart);
+        looplayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
+        looplayout->addWidget(endlabel);
+        looplayout->addWidget(_loopend);
+
+        vlayout->addWidget(_loopenabled);
+        vlayout->addLayout(looplayout);
+
+        _loopstart->setEnabled(false);
+        _loopend->setEnabled(false);
+    }
     vlayout->addWidget(accordion);
     setLayout(vlayout);
 
     connect(_select, &QAbstractButton::clicked, this, &AudioPicker::onSelectClicked);
     connect(_play, &QAbstractButton::toggled, this, &AudioPicker::togglePlay);
-    connect(_mute, &QAbstractButton::toggled, this, &AudioPicker::toggleMute);
     connect(_stop, &QAbstractButton::clicked, this, &AudioPicker::stop);
+    if (_mode == Mode::ADPCM) {
+        connect(_mute, &QAbstractButton::toggled, this, &AudioPicker::toggleMute);
+    } else {
+        connect(_loopenabled, &QCheckBox::stateChanged, this, &AudioPicker::enableLoopEdit);
+    }
     connect(_player, &AdpcmPlayer::fileLoaded, this, &AudioPicker::onFileLoaded);
     connect(_player, &AdpcmPlayer::positionChanged, this, &AudioPicker::updateTrackbar);
     connect(_player, &AdpcmPlayer::durationChanged, this, &AudioPicker::updateDuration);
@@ -137,6 +170,11 @@ AudioPicker::~AudioPicker() {
     delete _stop;
     delete _select;
     delete _player;
+    if (_mode == Mode::WAV) {
+        delete _loopenabled;
+        delete _loopstart;
+        delete _loopend;
+    }
     delete _path;
     delete _title;
 }
@@ -149,12 +187,39 @@ QString AudioPicker::filepath() {
     return _player->filepath();
 }
 
+int AudioPicker::loopstart() {
+    return _loopstart->value();
+}
+
+int AudioPicker::loopend() {
+    return _loopend->value();
+}
+
 void AudioPicker::setTitle(QString value) {
     _title->setText(value);
 }
 
 void AudioPicker::setTooltip(QString value) {
     _info->setToolTip(value);
+}
+
+void AudioPicker::enableLooping(bool value) {
+    _player->setLooping(value);
+}
+
+void AudioPicker::invokeLoopEdit(bool value) {
+    _loopenabled->setChecked(value);
+}
+
+void AudioPicker::enableLoopEdit(bool state) {
+    if (!_player->filepath().isEmpty()) {
+        _loopstart->setEnabled(state);
+        _loopend->setEnabled(state);
+    }
+}
+
+bool AudioPicker::loopEditEnabled() {
+    return _loopenabled->isChecked();
 }
 
 bool AudioPicker::isMuted() {
@@ -317,7 +382,17 @@ void AudioPicker::onSelectClicked() {
 
 void AudioPicker::loadFile(QString path) {
     _play->setChecked(false);
-    _player->loadFile(path);
+    if (_mode == Mode::ADPCM) {
+        _player->loadFile(path);
+    } else {
+        if (readHeader(path)) {
+            _player->loadFile(path);
+        } else {
+            QMessageBox msgBox(QMessageBox::Warning, tr("Failed to load file"), tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header."), 0, this);
+            msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+            msgBox.exec();
+        }
+    }
     _path->setText(path);
 }
 
@@ -335,6 +410,9 @@ void AudioPicker::acceptBCWAV(bool value) {
     if (value) {
         _filedialog->setNameFilters(QStringList() << tr("Nintendo BCWAV Audio Files (*.bcwav *cwav)"));
         _filedialog->setWindowTitle(tr("SFX File Selection"));
+    } else if (_mode == Mode::WAV) {
+        _filedialog->setNameFilters(QStringList() << tr("WAV Audio Files (*.wav)"));
+        _filedialog->setWindowTitle(tr("WAV Input File Selection"));
     } else {
         _filedialog->setNameFilters(QStringList() << tr("Nintendo BCSTM Audio Files (*.bcstm *cstm)"));
         _filedialog->setWindowTitle(tr("BGM File Selection"));
@@ -343,22 +421,86 @@ void AudioPicker::acceptBCWAV(bool value) {
 
 void AudioPicker::reset() {
     _play->setChecked(false);
-    _mute->setChecked(true);
+    if (_mode == Mode::ADPCM) {
+        _mute->setChecked(true);
+        _mute->setEnabled(false);
+    }
     _player->unload();
     disableControls();
-    _mute->setEnabled(false);
     _path->setText(tr("(No file selected)"));
     _description->setText("");
 }
 
 void AudioPicker::play() {
-    if (_mute->isChecked() && !_player->filepath().isEmpty()) {
+
+    if (_mute->isChecked() && !filepath().isEmpty()) {
         _play->setChecked(true);
     }
 }
 
+void AudioPicker::handleWavStatus(QMediaPlayer::MediaStatus status) {
+    if (status == QMediaPlayer::LoadedMedia) {
+        onFileLoaded();
+    }
+}
+
+void AudioPicker::handleMetadata() {
+    qDebug() << "available" << _wavplayer->metaData("AudioBitRate");
+    QTime duration = QDateTime().fromMSecsSinceEpoch(_wavplayer->duration(), Qt::OffsetFromUTC).time();
+    QString format = duration.hour() > 0 ? "h:m:ss.zzz" : "m:ss.zzz";
+    int bps = _wavplayer->metaData("AudioBitRate").toInt() > 0 ? _wavplayer->metaData("AudioBitRate").toInt() : _bps * _samplerate * _numchannels;
+    QStringList description = QStringList() << "metadata for " + filepath()
+        << "sample rate: " + QString::number(_samplerate) + " Hz"
+        << "channels: " + QString::number(_numchannels)
+        << "stream total samples: " + QString::number(_samplerate * _wavplayer->duration()) + " (" + duration.toString(format) + " seconds)"
+        << "encoding: " + _wavplayer->metaData("AudioCodec").toString()
+        << "metadata from: WAV Header"
+        << "bitrate: " + QString::number(bps / 1000) + " kbps"
+        << "";
+    _description->setText(description.join("\n"));
+}
+
+bool AudioPicker::readHeader(QString path) {
+    QFile m_WAVFile;
+    m_WAVFile.setFileName(path);
+    m_WAVFile.open(QIODevice::ReadOnly);
+
+    QByteArray strm;
+    QVector<double> m_DATA;
+
+    strm = m_WAVFile.read(4);//RIFF
+    if (strm != "RIFF") {
+        return false;
+    }
+
+    qDebug() << m_WAVFile.read(16);
+
+    qDebug() << m_WAVFile.read(2);//audio format
+
+    strm = m_WAVFile.read(2);//NumChannels
+    qDebug() << strm << qFromLittleEndian<quint32>(strm);
+    _numchannels = qFromLittleEndian<quint32>(strm);
+
+    strm = m_WAVFile.read(4);//Sample rate
+    _samplerate = qFromLittleEndian<quint32>(strm);
+
+    m_WAVFile.read(4);//Byte rate
+
+    m_WAVFile.read(2);//Block Allign
+
+    strm = m_WAVFile.read(2);//BPS
+    _bps = qFromLittleEndian<quint32>(strm) ;
+    return true;
+}
+
 void AudioPicker::onFileLoaded() {
     _description->setText(_player->description());
+
+    if (_mode == Mode::WAV) {
+        _loopstart->setMaximum(_player->samples());
+        _loopend->setMaximum(_player->samples());
+        _loopend->setValue(_player->samples());
+    }
 
     QFontMetrics metrics = QFontMetrics(QFont());
     QRect descriptionRect = metrics.boundingRect(QRect(0, 0, _description->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _description->text());
@@ -372,11 +514,19 @@ void AudioPicker::enableControls() {
     _play->setEnabled(true);
     _stop->setEnabled(true);
     _mute->setEnabled(true);
+    if (_mode == Mode::WAV) {
+        _loopstart->setEnabled(true);
+        _loopend->setEnabled(true);
+    }
 }
 
 void AudioPicker::disableControls() {
     _play->setEnabled(false);
     _stop->setEnabled(false);
+    if (_mode == Mode::WAV) {
+        _loopstart->setEnabled(false);
+        _loopend->setEnabled(false);
+    }
 }
 
 void AudioPicker::updateDuration(qint64 duration) {

@@ -14,31 +14,43 @@
 // You should have received a copy of the GNU General Public License
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
-#include <QBuffer>
-
 #include "../preview/adpcmplayer.h"
 
 AdpcmPlayer::AdpcmPlayer(QWidget *parent) : QWidget(parent) {
-    _player = new QMediaPlayer(this);
-    _vgmstream = new QProcess();
+    _player = nullptr;
+    _vgmstream = nullptr;
+    _mediaStream = nullptr;
     _looptimer = new QTimer();
     _looptimer->setTimerType(Qt::PreciseTimer);
     _loopstart = 0;
     _loopend = -1;
-    _audioData = new QByteArray();
-
-    connect(_player, &QMediaPlayer::positionChanged, this, &AdpcmPlayer::positionChanged);
-    connect(_player, &QMediaPlayer::durationChanged, this, &AdpcmPlayer::durationChanged);
 }
 
 AdpcmPlayer::~AdpcmPlayer() {
-    delete _audioData;
     delete _looptimer;
-    delete _player;
-    delete _vgmstream;
+    if (_mediaStream != nullptr) {
+        _mediaStream->close();
+        delete _mediaStream;
+    }
+    if (_player != nullptr) {
+        delete _player;
+    }
+    if (_vgmstream != nullptr) {
+        delete _vgmstream;
+    }
 }
 
 void AdpcmPlayer::loadFile(QString filepath) {
+    if (_mediaStream != nullptr) {
+        _mediaStream->close();
+        delete _mediaStream;
+        _mediaStream = nullptr;
+    }
+    if (_player != nullptr) {
+        _player->setMedia(QMediaContent());
+        delete _player;
+        _player = nullptr;
+    }
     _filepath = filepath;
     disconnect(_looptimer, &QTimer::timeout, this, &AdpcmPlayer::onLoop);
     getLoop();
@@ -48,13 +60,21 @@ QString AdpcmPlayer::filepath() {
     return _filepath;
 }
 
+int AdpcmPlayer::samples() {
+    return _numsamples;
+}
+
+void AdpcmPlayer::setLooping(bool value) {
+    _loopenabled = value;
+}
+
 bool AdpcmPlayer::isPlaying() {
-    return _player->state() == QMediaPlayer::PlayingState;
+    return _player == nullptr ? false : _player->state() == QMediaPlayer::PlayingState;
 }
 
 void AdpcmPlayer::play() {
     if (!_filepath.isEmpty()) {
-        if (_loopend > _loopstart) {
+        if (_loopend > _loopstart && _loopenabled) {
             _looptimer->start();
         }
         _player->play();
@@ -62,32 +82,48 @@ void AdpcmPlayer::play() {
 }
 
 void AdpcmPlayer::pause() {
-    if (_loopend > _loopstart) {
+    if (_loopend > _loopstart && _loopenabled) {
         float remaining = _looptimer->remainingTime();
         _looptimer->stop();
         _looptimer->setInterval(remaining);
     }
-    _player->pause();
+    if (_player != nullptr) {
+        _player->pause();
+    }
 }
 
 void AdpcmPlayer::reset() {
-    if (_loopend > _loopstart) {
+    if (_loopend > _loopstart && _loopenabled) {
         _looptimer->stop();
         _looptimer->setInterval(_loopend);
     }
-    _player->stop();
+    if (_player != nullptr) {
+        _player->stop();
+    }
 }
 
 void AdpcmPlayer::unload() {
     reset();
 
     _filepath = "";
-    _player->setMedia(QMediaContent());
+    if (_mediaStream != nullptr) {
+        _mediaStream->close();
+        delete _mediaStream;
+        _mediaStream = nullptr;
+    }
+    if (_player != nullptr) {
+        _player->setMedia(QMediaContent());
+        delete _player;
+        _player = nullptr;
+    }
     _description = "";
-    _audioData->clear();
 }
 
 void AdpcmPlayer::getLoop() {
+    if (_vgmstream != nullptr) {
+        delete _vgmstream;
+    }
+    _vgmstream = new QProcess();
     connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::metadataCallback);
     _vgmstream->start("vgmstream_cli", QStringList() << "-m" << _filepath);
 }
@@ -101,6 +137,9 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
         QRegExp regex("sample rate: ([0-9]+) Hz");
         regex.indexIn(_description, 0);
         int samplerate = regex.cap(1).toInt();
+        QRegExp totalRx("stream total samples: ([0-9]+) \\(");
+        totalRx.indexIn(_description, 0);
+        _numsamples = totalRx.cap(1).toLongLong();
         if (_description.contains("loop start:")) {
             QRegExp startRx("loop start: ([0-9]+) samples");
             startRx.indexIn(_description, 0);
@@ -111,9 +150,7 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
             endRx.indexIn(_description, 0);
             _loopend = endRx.cap(1).toLongLong() * 1000 / samplerate;
         } else if (_loopstart > 0) {
-            QRegExp totalRx("stream total samples: ([0-9]+) \\(");
-            totalRx.indexIn(_description, 0);
-            _loopend = totalRx.cap(1).toLongLong() * 1000 / samplerate;
+            _loopend = _numsamples * 1000 / samplerate;
             qDebug() << "total samples" << _loopend << totalRx.cap(1);
         }
 
@@ -128,13 +165,15 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
 void AdpcmPlayer::vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscode) {
     disconnect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::vgmstreamCallback);
     if (exitcode == 0 && statuscode == QProcess::NormalExit) {
-        delete _audioData;
-        _audioData = new QByteArray(_vgmstream->readAllStandardOutput());
-        QBuffer *mediaStream = new QBuffer(_player);
-        mediaStream->setData(*_audioData);
-        mediaStream->open(QIODevice::ReadOnly);
-        _player->setMedia(QMediaContent(), mediaStream);
-        if (_loopend > _loopstart) {
+        _player = new QMediaPlayer(this);
+        connect(_player, &QMediaPlayer::positionChanged, this, &AdpcmPlayer::positionChanged);
+        connect(_player, &QMediaPlayer::durationChanged, this, &AdpcmPlayer::durationChanged);
+        QByteArray audioData(_vgmstream->readAllStandardOutput());
+        _mediaStream = new QBuffer();
+        _mediaStream->setData(audioData);
+        _mediaStream->open(QIODevice::ReadOnly);
+        _player->setMedia(QMediaContent(), _mediaStream);
+        if (_loopend > _loopstart && _loopenabled) {
             _looptimer->setInterval(_loopend);
             connect(_looptimer, &QTimer::timeout, this, &AdpcmPlayer::onLoop);
         } else {
@@ -144,6 +183,8 @@ void AdpcmPlayer::vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscod
         emit fileLoaded();
     }
     _vgmstream->close();
+    delete _vgmstream;
+    _vgmstream = nullptr;
 }
 
 void AdpcmPlayer::onMediaEnd(QMediaPlayer::MediaStatus status) {
@@ -153,7 +194,7 @@ void AdpcmPlayer::onMediaEnd(QMediaPlayer::MediaStatus status) {
 }
 
 void AdpcmPlayer::onLoop() {
-    if (_loopend > _loopstart) {
+    if (_loopend > _loopstart && _loopenabled) {
         _looptimer->setInterval(_loopend - _loopstart);
         _looptimer->start();
     }

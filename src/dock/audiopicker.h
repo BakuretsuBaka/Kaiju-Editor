@@ -22,23 +22,36 @@
 #include <QPushButton>
 #include <QProgressBar>
 #include <QFileDialog>
+#include <QSpinBox>
+#include <QCheckBox>
 
 #include "../preview/adpcmplayer.h"
 #include "accordionwidget.h"
 #include "infoicon.h"
+#include "../preview/topview.h"
 
 class AudioPicker : public QWidget {
     Q_OBJECT
     public:
-        explicit AudioPicker(QWidget *parent = 0);
+        explicit AudioPicker(QWidget *parent = 0, int mode = 0);
         ~AudioPicker();
+
+        enum class Mode {
+            ADPCM,
+            WAV
+        };
 
         void setTitle(QString value);
         void setTooltip(QString value);
         bool isMuted();
+        void enableLooping(bool value);
         void setAccordionWidget(AccordionWidget *widget);
         QString filepath();
         bool isPlaying();
+        int loopstart();
+        int loopend();
+        bool loopEditEnabled();
+        void invokeLoopEdit(bool value);
 
     signals:
         void stateChanged(bool value);
@@ -68,11 +81,15 @@ class AudioPicker : public QWidget {
 
     protected slots:
         void onFileLoaded();
+        void handleWavStatus(QMediaPlayer::MediaStatus status);
+        void handleMetadata();
+        bool readHeader(QString path);
         void enableControls();
         void disableControls();
         void updateTrackbar(qint64 position);
         void updateDuration(qint64 duration);
         void resizeEvent(QResizeEvent *event);
+        void enableLoopEdit(bool state);
 
     private:
         AdpcmPlayer *_player;
@@ -87,6 +104,15 @@ class AudioPicker : public QWidget {
         QProgressBar *_trackbar;
         QFileDialog *_filedialog;
         QLabel *_description;
+        QMediaPlayer *_wavplayer;
+        int _samplerate;
+        int _numchannels;
+        int _bps;
+
+        Mode _mode;
+        QSpinBox *_loopstart;
+        QSpinBox *_loopend;
+        QCheckBox *_loopenabled;
 };
 
 #endif // AUDIOPICKER_H
