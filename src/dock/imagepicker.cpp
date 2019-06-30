@@ -32,9 +32,10 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.gif *.bmp)"));
     _filedialog->setWindowTitle(tr("Texture Image Selection"));
-    QIcon icon(folder->icon());
+    QPixmap pixmap = folder->icon();
+    QIcon icon(pixmap);
     _select->setIcon(icon);
-    _select->setIconSize(folder->icon().rect().size());
+    _select->setIconSize(pixmap.rect().size());
 
     QIcon crossicon(cross->icon());
     _reset->setIcon(crossicon);
@@ -43,7 +44,6 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _select->setObjectName("select");
     _select->setStyleSheet(folder->selectStyle());
     _select->setCursor(Qt::PointingHandCursor);
-
 
     _reset->setObjectName("reset");
     _reset->setStyleSheet(
@@ -83,6 +83,9 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
 
     connect(_select, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
     connect(_thumbnail, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
+
+    delete folder;
+    delete cross;
 }
 
 ImagePicker::~ImagePicker() {
@@ -130,9 +133,9 @@ void ImagePicker::onSelectClicked() {
     emit stateChanged(true);
 }
 
-void ImagePicker::setImage(QString path) {
+void ImagePicker::setImage(QString path, bool isUser) {
 if (!path.isEmpty()) {
-        if (_thumbnail->setImage(path)) {
+        if (_thumbnail->setImage(path, isUser)) {
             _fileinput->setText(path);
             _filepath = path;
         }

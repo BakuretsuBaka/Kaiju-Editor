@@ -72,6 +72,7 @@ KameSlider::~KameSlider() {
     delete _minlabel;
     delete _currentlabel;
     delete _maxlabel;
+    delete _slider;
 }
 
 void KameSlider::setTitle(QString value) {

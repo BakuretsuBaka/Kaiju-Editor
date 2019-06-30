@@ -16,14 +16,14 @@
 
 #include "accordionwidget.h"
 
-AccordionWidget::AccordionWidget(QWidget * parent) : QObject() {
+AccordionWidget::AccordionWidget(QWidget * parent) : QObject(parent) {
     _accordion = new KameAccordion(parent);
     _accordion->setMultiActive(true);
 }
 
 AccordionWidget::~AccordionWidget() {
-    delete _accordion;
-    delete _dockWidget;
+    _accordion->deleteLater();
+    _dockWidget->deleteLater();
 }
 
 KameAccordion *AccordionWidget::contents() {

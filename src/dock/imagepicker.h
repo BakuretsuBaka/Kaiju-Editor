@@ -35,7 +35,7 @@ class ImagePicker : public QWidget {
         void setTitle(QString value);
         void setTooltip(QString value);
         void setDimensions(QSize size);
-        void setImage(QString path);
+        void setImage(QString path, bool isUser = true);
         void setClearable(bool value);
         QString filepath();
         void reset();

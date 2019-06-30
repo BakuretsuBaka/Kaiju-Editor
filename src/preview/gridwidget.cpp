@@ -126,6 +126,8 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
         p.end();
 
         gridicon3->setIcon(warning);
+
+        delete logopainter;
     }
 
     _items.append(gridicon);

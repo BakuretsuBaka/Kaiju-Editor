@@ -19,7 +19,6 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QTextEdit>
-#include <QStringListModel>
 
 #include "smdhwidget.h"
 #include "../sourcefile.h"
@@ -59,16 +58,26 @@ SMDHWidget::SMDHWidget(QWidget * parent) : AccordionWidget(parent) {
 }
 
 SMDHWidget::~SMDHWidget() {
+    delete _shorttitle;
+    delete _longtitle;
+    delete _publisher;
     delete _agelimit;
     delete _active;
     delete _pending;
     delete _noage;
     delete _iconpicker;
     delete _regionfree;
+    QItemSelectionModel *m = _region->selectionModel();
+    _region->setSelectionModel(0);
+    delete m;
+    _region->setModel(0);
+    delete _regionModel;
     delete _region;
     delete _matchmaker;
     delete _matchmakerbit;
     delete _flagslayout;
+    _eulaversion->setValidator(0);
+    delete _rxValidator;
     delete _eulaversion;
     delete _optimalbannerframe;
     delete _streetpass;
@@ -363,6 +372,23 @@ void SMDHWidget::addOptionalFields() {
     ratingslayout->addWidget(_pending, 0, 1);
     ratingslayout->addWidget(_noage, 0, 2);
 
+    QLabel *regionLabel = new QLabel("Region");
+    regionLabel->setFont(font);
+    _regionfree = new QCheckBox("Region Free");
+    _region = new QListView();
+    _regionModel = new QStringListModel(QStringList()
+            << "Japan"
+            << "North America"
+            << "Europe"
+            << "Australia"
+            << "China"
+            << "Korea"
+            << "Taiwan");
+    _region->setModel(_regionModel);
+
+    _region->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    _region->setAlternatingRowColors(true);
+
     QLabel *matchmakerLabel = new QLabel("Match Maker ID");
 
     _matchmaker = new QLineEdit();
@@ -371,26 +397,11 @@ void SMDHWidget::addOptionalFields() {
 
     _matchmakerbit = new QLineEdit();
 
-    QLabel *regionLabel = new QLabel("Region");
-    regionLabel->setFont(font);
-    _regionfree = new QCheckBox("Region Free");
-    _region = new QListView();
-    _region->setModel(new QStringListModel(QStringList()
-            << "Japan"
-            << "North America"
-            << "Europe"
-            << "Australia"
-            << "China"
-            << "Korea"
-            << "Taiwan"));
-
-    _region->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    _region->setAlternatingRowColors(true);
-
     QLabel *eulaversionLabel = new QLabel("EULA Version");
     _eulaversion = new QLineEdit();
     QRegExp regex("^(\\d+\\.)?(\\d+\\.)?(\\*|\\d+)$");
-    _eulaversion->setValidator(new QRegExpValidator(regex));
+    _rxValidator = new QRegExpValidator(regex);
+    _eulaversion->setValidator(_rxValidator);
     
     _flagslayout = new QGridLayout();
     _flagslayout->setContentsMargins(0, 0, 0, 0);

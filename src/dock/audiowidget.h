@@ -88,7 +88,8 @@ class AudioWidget : public AccordionWidget {
         void updateProgress();
         void convertFinished(int exitCode, QProcess::ExitStatus exitStatus);
 
-        void processSuccess(int exitCode, QProcess::ExitStatus exitStatus);
+        void vgmstreamSuccess(int exitCode, QProcess::ExitStatus exitStatus);
+        void rstmcppSuccess(int exitCode, QProcess::ExitStatus exitStatus);
         void vgmstreamError(QProcess::ProcessError error);
         void rstmcppError(QProcess::ProcessError error);
 
@@ -112,6 +113,9 @@ class AudioWidget : public AccordionWidget {
         QProcess *_converter;
         QProgressDialog *_progress;
         bool _rstmcppFound;
+
+        QProcess *_vgmstreamCheck;
+        QProcess *_rstmcppCheck;
 };
 
 #endif // AUDIOWIDGET_H

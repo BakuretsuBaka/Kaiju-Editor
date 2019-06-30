@@ -23,8 +23,10 @@
 #include "consolewidget.h"
 #include "dock/audiowidget.h"
 #include "dock/colorwidget.h"
+#include "dock/smdhwidget.h"
 #include "dock/texturewidget.h"
 #include "dock/kamedockwidget.h"
+#include "dock/aboutwidget.h"
 
 class KameWidget : public QMainWindow {
     Q_OBJECT
@@ -59,6 +61,12 @@ class KameWidget : public QMainWindow {
         KameDockWidget *_colorDockWidget;
         KameDockWidget *_textureDockWidget;
         KameDockWidget *_audioDockWidget;
+
+        AboutWidget *_aboutWidget;
+        ColorWidget *_colorWidget;
+        SMDHWidget *_smdhWidget;
+        TextureWidget *_textureWidget;
+        AudioWidget *_audioWidget;
 };
 
 #endif // KAMEWIDGET_H

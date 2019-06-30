@@ -23,6 +23,7 @@
 
 AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
     _bgmstate = false;
+    _inputstate = false;
     _rstmcppFound = true;
     _state["cursor"] = false;
     _state["launch"] = false;
@@ -44,6 +45,8 @@ AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
 }
 
 AudioWidget::~AudioWidget() {
+    delete _rstmcppCheck;
+    delete _vgmstreamCheck;
     delete _input;
     delete _formatbox;
     delete _selectoutput;
@@ -59,44 +62,43 @@ AudioWidget::~AudioWidget() {
 }
 
 void AudioWidget::checkProcesses() {
-    QProcess *vgmstreamCheck = new QProcess();
-    QProcess *rstmcppCheck = new QProcess();
+    _vgmstreamCheck = new QProcess();
+    _rstmcppCheck = new QProcess();
 
-    connect(vgmstreamCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::processSuccess);
-    connect(vgmstreamCheck, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
-    connect(rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::processSuccess);
-    connect(rstmcppCheck, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
+    connect(_vgmstreamCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::vgmstreamSuccess);
+    connect(_vgmstreamCheck, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
+    connect(_rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::rstmcppSuccess);
+    connect(_rstmcppCheck, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
 
-    vgmstreamCheck->start("vgmstream_cli");
-    rstmcppCheck->start("rstmcpp");
+    _vgmstreamCheck->start("vgmstream_cli");
+    _rstmcppCheck->start("rstmcpp");
 }
 
-void AudioWidget::processSuccess(int, QProcess::ExitStatus) {
-    QProcess *process = dynamic_cast<QProcess*>(QObject::sender());
-    process->close();
-    disconnect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::processSuccess);
-    if (process->program() == "rstmcpp") {
-        disconnect(process, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
-    } else {
-        disconnect(process, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
-    }
+void AudioWidget::vgmstreamSuccess(int, QProcess::ExitStatus) {
+    _vgmstreamCheck->close();
+    disconnect(_vgmstreamCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::vgmstreamSuccess);
+    disconnect(_vgmstreamCheck, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
+}
+
+void AudioWidget::rstmcppSuccess(int, QProcess::ExitStatus) {
+    _rstmcppCheck->close();
+    disconnect(_rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::rstmcppSuccess);
+    disconnect(_rstmcppCheck, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
 }
 
 void AudioWidget::vgmstreamError(QProcess::ProcessError) {
-    QProcess *process = dynamic_cast<QProcess*>(QObject::sender());
-    process->close();
+    _vgmstreamCheck->close();
     _input->setPlayable(false);
     _bgm->setPlayable(false);
     for (auto key : _sfxes.keys()) {
         _sfxes[key]->setPlayable(false);
     }
-    disconnect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::processSuccess);
-    disconnect(process, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
+    disconnect(_vgmstreamCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::vgmstreamSuccess);
+    disconnect(_vgmstreamCheck, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
 }
 
 void AudioWidget::rstmcppError(QProcess::ProcessError) {
-    QProcess *process = dynamic_cast<QProcess*>(QObject::sender());
-    process->close();
+    _rstmcppCheck->close();
     _rstmcppFound = false;
     Warning *warning = new Warning(QColor("#804A9A5A"));
     QIcon icon(warning->icon());
@@ -104,8 +106,10 @@ void AudioWidget::rstmcppError(QProcess::ProcessError) {
     _convert->setEnabled(false);
     _convert->setIcon(icon);
     _convert->setToolTip(tr("rstmcpp could not be found. Audio file conversion is not possible without it."));
-    disconnect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::processSuccess);
-    disconnect(process, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
+
+    delete warning;
+    disconnect(_rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::rstmcppSuccess);
+    disconnect(_rstmcppCheck, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
 }
 
 AudioPicker *AudioWidget::picker(QString name) {
@@ -528,6 +532,8 @@ void AudioWidget::addConverter() {
     connect(_selectoutput, &QAbstractButton::clicked, this, &AudioWidget::selectOutput);
     connect(_input, &AudioPicker::stateChanged, this, &AudioWidget::inputChanged);
     connect(_convert, &QAbstractButton::clicked, this, &AudioWidget::convertClicked);
+
+    delete folder;
 }
 
 void AudioWidget::addBGM() {

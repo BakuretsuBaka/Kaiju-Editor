@@ -44,6 +44,9 @@ class Arrow : public QObject {
 
             p->setPen(pen);
             p->drawPath(path);
+
+            p->end();
+            delete p;
         }
         ~Arrow() {
             delete _icon;

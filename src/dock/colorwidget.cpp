@@ -21,6 +21,9 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     _warning = new Warning();
     _unknown = new Unknown();
 
+    _sliders = QMap<QString, KameSlider*>();
+    _swatches = QMap<QString, QMap<QString, SwatchWidget*>>();
+
     addCursorColors();
     addFolderColors();
     addFileColors();

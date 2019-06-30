@@ -48,6 +48,9 @@ class Warning : public QObject {
             p->drawPath(path);
             p->setFont(QFont("Nimbus Sans", 8, QFont::Bold));
             p->drawText(6, 13, "!");
+
+            p->end();
+            delete p;
         }
         ~Warning() {
             delete _icon;

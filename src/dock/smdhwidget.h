@@ -21,6 +21,7 @@
 #include <QCheckBox>
 #include <QListView>
 #include <QDoubleSpinBox>
+#include <QStringListModel>
 
 #include "accordionwidget.h"
 #include "kameslider.h"
@@ -88,6 +89,8 @@ class SMDHWidget : public AccordionWidget {
         QLineEdit *_eulaversion;
         QDoubleSpinBox *_optimalbannerframe;
         QLineEdit *_streetpass;
+        QStringListModel *_regionModel;
+        QRegExpValidator *_rxValidator;
 
         ImagePicker *_iconpicker;
 

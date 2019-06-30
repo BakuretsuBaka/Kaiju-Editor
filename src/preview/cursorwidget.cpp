@@ -37,6 +37,7 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
     setGraphicsEffect(shadow);
 
     _scale = 1.0;
+    _animated = true;
 
     QPropertyAnimation *scale = new QPropertyAnimation(this, "size");
     scale->setEasingCurve(QEasingCurve::InQuad);

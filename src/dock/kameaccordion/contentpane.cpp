@@ -147,6 +147,8 @@ void ContentPane::setDarkMode(bool value) {
     this->setHeaderIconActive(arrow->down());
     this->setHeaderIconInActive(arrow->right());
     this->header->setDarkMode(value);
+
+    delete arrow;
 }
 
 void ContentPane::setHeaderStylesheet(QString stylesheet)
@@ -242,6 +244,8 @@ void ContentPane::initHeaderFrame(QString header)
     QObject::connect(this->header, &ClickableFrame::triggered, this,
                      &ContentPane::headerTriggered);
     QObject::connect(this->header->visibleIcon(), &QAbstractButton::toggled, this, &ContentPane::visibilityToggled);
+
+    delete arrow;
 }
 
 void ContentPane::initContainerContentFrame()

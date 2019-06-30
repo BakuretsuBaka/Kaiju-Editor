@@ -18,7 +18,6 @@
 #include <QSizeGrip>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QDebug>
 #include <QMessageBox>
 #include <QApplication>
 

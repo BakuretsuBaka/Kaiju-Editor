@@ -160,6 +160,8 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     connect(_player, &AdpcmPlayer::positionChanged, this, &AudioPicker::updateTrackbar);
     connect(_player, &AdpcmPlayer::durationChanged, this, &AudioPicker::updateDuration);
     connect(_player, &AdpcmPlayer::mediaEnd, this, &AudioPicker::stop);
+
+    delete folder;
 }
 
 AudioPicker::~AudioPicker() {
@@ -255,6 +257,9 @@ void AudioPicker::drawWarning() {
     icon.addPixmap(disabled->icon(), QIcon::Disabled);
     _play->setIcon(icon);
     _play->setToolTip(tr("vgmstream_cli cannot be found. You will still be able to manage your theme's audio, but Kame Editor cannot preview them."));
+
+    delete warning;
+    delete disabled;
 }
 
 void AudioPicker::drawPlay() {
@@ -287,6 +292,8 @@ void AudioPicker::drawSpeaker() {
 
     icon.addPixmap(pixmap, QIcon::Disabled);
     _mute->setIcon(icon);
+
+    delete speaker;
 }
 
 void AudioPicker::drawMute() {
@@ -323,6 +330,8 @@ QPixmap AudioPicker::muteIcon(bool disabled) {
 
     p.drawPath(path);
     p.end();
+
+    delete speaker;
 
     return pixmap;
 }

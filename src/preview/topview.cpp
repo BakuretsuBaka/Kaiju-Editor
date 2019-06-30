@@ -56,6 +56,8 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _alphaext = 1.0;
     _drawtype = DrawType::NONE;
 
+    _animated = true;
+
     _texturepath = DEFAULT_TEXTURE;
     _textureextpath = _texturepath;
 
@@ -73,6 +75,8 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
 
     _scrollanimation = new QPropertyAnimation(this, "scrollpos");
     _scrollanimation->setDuration(200);
+
+    _timer = new QTimer(this);
 }
 
 TopView::~TopView() {
@@ -139,10 +143,7 @@ void TopView::initializeGL() {
     _tvbo.create();
     _vao.create();
 
-    _animated = true;
-
     // TODO - disable this when application loses focus
-    _timer = new QTimer(this);
     connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
     _timer->setInterval(75);
 

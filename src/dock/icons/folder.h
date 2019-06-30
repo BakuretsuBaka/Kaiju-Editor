@@ -24,7 +24,7 @@
 class Folder : public QObject {
     Q_OBJECT
     public:
-        Folder() : QObject() {
+        Folder(QObject *parent = 0) : QObject(parent) {
             _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);
@@ -56,6 +56,9 @@ class Folder : public QObject {
             
             p->setPen(pen);
             p->drawPath(path);
+
+            p->end();
+            delete p;
         }
         ~Folder() {
             delete _icon;

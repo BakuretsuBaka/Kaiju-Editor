@@ -38,6 +38,9 @@ class Unknown : public QObject {
             p->drawEllipse(1, 1, 14, 14);
             p->setFont(QFont("Nimbus Sans", 8, QFont::Bold));
             p->drawText(5, 12, "?");
+
+            p->end();
+            delete p;
         }
         ~Unknown() {
             delete _icon;

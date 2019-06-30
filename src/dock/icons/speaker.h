@@ -44,6 +44,9 @@ class Speaker : public QObject {
             p->setBrush(QColor("#DAF8E0"));
 
             p->drawPath(path);
+
+            p->end();
+            delete p;
         }
         ~Speaker() {
             delete _icon;

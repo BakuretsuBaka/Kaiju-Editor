@@ -714,6 +714,8 @@ void TextureWidget::addBottomScreenColors() {
 
     _bottomswatches["inner"] = innerMap;
     _bottomswatches["outer"] = outerMap;
+
+    delete unknown;
 }
 
 void TextureWidget::addFolderTextures() {

@@ -23,8 +23,6 @@
 #include "kamewidget.h"
 #include "sourcefile.h"
 #include "dock/kameaccordion/kameaccordion.h"
-#include "dock/smdhwidget.h"
-#include "dock/aboutwidget.h"
 #include "dock/kameslider.h"
 
 KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWindowHint|Qt::WindowSystemMenuHint) {
@@ -58,10 +56,16 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
 KameWidget::~KameWidget() {
     delete _consoleWidget;
-    delete _aboutDockWidget;
-    delete _colorDockWidget;
-    delete _smdhDockWidget;
-    delete _audioDockWidget;
+    _aboutDockWidget->deleteLater();
+    _aboutWidget->deleteLater();
+    _colorDockWidget->deleteLater();
+    _colorWidget->deleteLater();
+    _smdhDockWidget->deleteLater();
+    _smdhWidget->deleteLater();
+    _audioDockWidget->deleteLater();
+    _audioWidget->deleteLater();
+    _textureDockWidget->deleteLater();
+    _textureWidget->deleteLater();
 }
 
 void KameWidget::handleFocus(Qt::ApplicationState state) {
@@ -76,51 +80,51 @@ void KameWidget::handleFocus(Qt::ApplicationState state) {
 
 void KameWidget::createDockWidgets() {
     //TODO - add dock widgets
-    AboutWidget *aboutWidget = new AboutWidget();
-    _aboutDockWidget = new KameDockWidget(aboutWidget, tr("About"), this);
+    _aboutWidget = new AboutWidget();
+    _aboutDockWidget = new KameDockWidget(_aboutWidget, tr("About"), this);
     addDockWidget(Qt::LeftDockWidgetArea, _aboutDockWidget);
 
-    SMDHWidget *smdhWidget = new SMDHWidget();
-    _smdhDockWidget = new KameDockWidget(smdhWidget->contents(), tr("Theme Info"), this);
+    _smdhWidget = new SMDHWidget();
+    _smdhDockWidget = new KameDockWidget(_smdhWidget->contents(), tr("Theme Info"), this);
 
     addDockWidget(Qt::LeftDockWidgetArea, _smdhDockWidget);
 
-    smdhWidget->setDockWidget(_smdhDockWidget);
+    _smdhWidget->setDockWidget(_smdhDockWidget);
 
-    AudioWidget *audioWidget = new AudioWidget();
-    _audioDockWidget = new KameDockWidget(audioWidget->contents(), tr("Audio"), this);
+    _audioWidget = new AudioWidget();
+    _audioDockWidget = new KameDockWidget(_audioWidget->contents(), tr("Audio"), this);
 
     addDockWidget(Qt::LeftDockWidgetArea, _audioDockWidget);
 
-    audioWidget->setDockWidget(_audioDockWidget);
+    _audioWidget->setDockWidget(_audioDockWidget);
 
-    TextureWidget *textureWidget = new TextureWidget();
-    _textureDockWidget = new KameDockWidget(textureWidget->contents(), tr("Textures and Screen Appearance"), this);
+    _textureWidget = new TextureWidget();
+    _textureDockWidget = new KameDockWidget(_textureWidget->contents(), tr("Textures and Screen Appearance"), this);
     addDockWidget(Qt::RightDockWidgetArea, _textureDockWidget);
 
-    textureWidget->setDockWidget(_textureDockWidget);
+    _textureWidget->setDockWidget(_textureDockWidget);
 
-    ColorWidget *colorWidget = new ColorWidget();
-    _colorDockWidget = new KameDockWidget(colorWidget->contents(), tr("Colors"), this);
+    _colorWidget = new ColorWidget();
+    _colorDockWidget = new KameDockWidget(_colorWidget->contents(), tr("Colors"), this);
     addDockWidget(Qt::RightDockWidgetArea, _colorDockWidget);
 
-    colorWidget->setDockWidget(_colorDockWidget);
+    _colorWidget->setDockWidget(_colorDockWidget);
 
-    connect(smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, smdhWidget, &SMDHWidget::resetFields);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, textureWidget, &TextureWidget::reset);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, colorWidget, &ColorWidget::reset);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, audioWidget, &AudioWidget::reset);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, smdhWidget, &SMDHWidget::loadFields);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, textureWidget, &TextureWidget::load);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, colorWidget, &ColorWidget::load);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, audioWidget, &AudioWidget::load);
+    connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _smdhWidget, &SMDHWidget::resetFields);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _textureWidget, &TextureWidget::reset);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _colorWidget, &ColorWidget::reset);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _audioWidget, &AudioWidget::reset);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _smdhWidget, &SMDHWidget::loadFields);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _textureWidget, &TextureWidget::load);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _colorWidget, &ColorWidget::load);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _audioWidget, &AudioWidget::load);
 
-    connectColorWidget(colorWidget);
+    connectColorWidget(_colorWidget);
 
-    connectTextureWidget(textureWidget);
+    connectTextureWidget(_textureWidget);
 
-    connectAudioWidget(audioWidget);
+    connectAudioWidget(_audioWidget);
 }
 
 void KameWidget::connectColorWidget(ColorWidget* colorWidget) {

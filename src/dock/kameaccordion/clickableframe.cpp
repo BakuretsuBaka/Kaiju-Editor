@@ -113,6 +113,7 @@ void ClickableFrame::setDarkMode(bool value) {
         this->iconLabel->setPixmap(arrow->right());
         this->normalStylesheet = "background: none;";
         this->hoverStylesheet = "background: none; color: " + lighter.name() + ";";
+        delete arrow;
     } else {
         this->normalStylesheet = "";
         this->hoverStylesheet = "background-color: " + lighter.name() + ";";
@@ -137,20 +138,22 @@ void ClickableFrame::initFrame()
     this->nameLabel = new QLabel();
     nameLabel->setText(this->header);
     this->layout()->addWidget(nameLabel);
-    eyeIcon = new EyeIcon();
-    infoIcon = new InfoIcon();
+    this->eyeIcon = new EyeIcon();
+    this->infoIcon = new InfoIcon();
 
     dynamic_cast<QHBoxLayout *>(this->layout())->addStretch();
 
-    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(infoIcon, 0, Qt::AlignRight);
-    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(eyeIcon, 0, Qt::AlignRight);
+    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(this->infoIcon, 0, Qt::AlignRight);
+    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(this->eyeIcon, 0, Qt::AlignRight);
 
-    eyeIcon->hide();
-    infoIcon->hide();
+    this->eyeIcon->hide();
+    this->infoIcon->hide();
 
     this->setStyleSheet(this->normalStylesheet);
 
-    connect(eyeIcon, &QAbstractButton::toggled, this, &ClickableFrame::toggleVisibility);
+    connect(this->eyeIcon, &QAbstractButton::toggled, this, &ClickableFrame::toggleVisibility);
+
+    delete arrow;
 }
 
 void ClickableFrame::mousePressEvent(QMouseEvent *event)
