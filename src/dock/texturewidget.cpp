@@ -73,11 +73,17 @@ void TextureWidget::load() {
     QString toppath = SourceFile::toptexture[getTopFrameType()];
     QString bottompath = SourceFile::bottomtexture[getBottomFrameType()];
 
-    _topscreenbg->swatch()->setColor(qvariant_cast<QColor>(SourceFile::topcolors["color"]));
-    _gradientslider->setValue(SourceFile::topcolors["gradientalpha"].toFloat());
-    _opacityslider->setValue(SourceFile::topcolors["alpha"].toFloat());
-    _altopacityslider->setValue(SourceFile::topcolors["alphaext"].toFloat());
-    _gradientcolorslider->setValue(SourceFile::topcolors["gradientbrightness"].toFloat());
+    QColor topbgcolor = qvariant_cast<QColor>(SourceFile::topcolors["color"]);
+    float gradientalpha = SourceFile::topcolors["gradientalpha"].toFloat();
+    float alpha = SourceFile::topcolors["alpha"].toFloat();
+    float alphaext = SourceFile::topcolors["alphaext"].toFloat();
+    float gradientbrightness = SourceFile::topcolors["gradientbrightness"].toFloat();
+
+    _topscreenbg->swatch()->setColor(topbgcolor);
+    _gradientslider->setValue(gradientalpha);
+    _opacityslider->setValue(alpha);
+    _altopacityslider->setValue(alphaext);
+    _gradientcolorslider->setValue(gradientbrightness);
 
     for (auto swatch : _bottomswatches["outer"].keys()) {
         _bottomswatches["outer"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::bottomoutercolors[swatch]));
@@ -86,9 +92,23 @@ void TextureWidget::load() {
         _bottomswatches["inner"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::bottominnercolors[swatch]));
     }
 
-    _toptexture->setImage(toppath);
-    _toptextureext->setImage(topextpath);
-    _bottomtexture->setImage(bottompath);
+    SourceFile::topexttexture = topextpath;
+
+    if (toppath.isEmpty()) {
+        _toptexture->reset();
+    } else {
+        _toptexture->setImage(toppath, false);
+    }
+    if (topextpath.isEmpty()) {
+        _toptextureext->reset();
+    } else {
+        _toptextureext->setImage(topextpath, false);
+    }
+    if (bottompath.isEmpty()) {
+        _bottomtexture->reset();
+    } else {
+        _bottomtexture->setImage(bottompath, false);
+    }
 
     _topdrawtype->setCurrentIndex(topdraw);
     _topframetype->setCurrentIndex(topframe);

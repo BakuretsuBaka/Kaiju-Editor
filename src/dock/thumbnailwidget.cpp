@@ -36,15 +36,17 @@ void ThumbnailWidget::setDimensions(QSize size) {
     }
 }
 
-bool ThumbnailWidget::setImage(QString path) {
+bool ThumbnailWidget::setImage(QString path, bool isUser) {
     QImage test(path);
     if (test.width() == _dimensions.width() && test.height() == _dimensions.height()) {
         _image = test;
         return true;
     } 
-    QMessageBox msgBox(QMessageBox::Warning, tr("Incorrect Texture Image Size"), tr("The image you have selected is the wrong dimensions. Please use an image with a resolution of %1 x %2.").arg(QString::number(_dimensions.width())).arg(QString::number(_dimensions.height())), 0, this);
-    msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
-    msgBox.exec();
+    if (isUser) {
+        QMessageBox msgBox(QMessageBox::Warning, tr("Incorrect Texture Image Size"), tr("The image you have selected is the wrong dimensions. Please use an image with a resolution of %1 x %2.").arg(QString::number(_dimensions.width())).arg(QString::number(_dimensions.height())), 0, this);
+        msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+        msgBox.exec();
+    }
     return false;
 }
 
