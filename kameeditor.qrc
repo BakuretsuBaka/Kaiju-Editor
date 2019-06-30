@@ -43,6 +43,6 @@
 
     <file>resources/fonts/NimbusSans-Regular.otf</file>
 
-    <file>resources/icons/logo-64x64.png</file>
+    <file>resources/icons/icon-64x64.png</file>
 </qresource>
 </RCC>

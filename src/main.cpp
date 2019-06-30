@@ -32,7 +32,7 @@ int main(int argc, char *argv[]) {
     QApplication a(argc, argv);
 
     QIcon appIcon;
-    appIcon.addFile(":/resources/icons/logo-64x64.png");
+    appIcon.addFile(":/resources/icons/icon-64x64.png");
     a.setWindowIcon(appIcon);
 
     QPalette pal = QPalette();
