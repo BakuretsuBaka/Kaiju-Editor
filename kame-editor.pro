@@ -6,9 +6,14 @@ TEMPLATE = app
 TARGET = kame-editor
 INCLUDEPATH += .
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 0.9.0
+VERSION = 0.9.3
 QMAKE_SUBSTITUTES += src/config.h.in
 CONFIG += c++14
+DESTDIR = build
+OBJECTS_DIR = $$DESTDIR/.obj
+MOC_DIR = $$DESTDIR/.moc
+RCC_DIR = $$DESTDIR/.qrc
+UI_DIR = $$DESTDIR/.ui
 
 QT += widgets \
     multimedia
