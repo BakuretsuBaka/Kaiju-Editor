@@ -31,6 +31,8 @@ int main(int argc, char *argv[]) {
 
     QApplication a(argc, argv);
 
+    qputenv("PATH", qEnvironmentVariable("PATH").toLocal8Bit() + ":" + QCoreApplication::applicationDirPath().toLocal8Bit());
+
     QIcon appIcon;
     appIcon.addFile(":/resources/icons/icon-64x64.png");
     a.setWindowIcon(appIcon);
