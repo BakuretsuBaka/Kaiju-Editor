@@ -104,11 +104,13 @@ class AudioPicker : public QWidget {
         QProgressBar *_trackbar;
         QFileDialog *_filedialog;
         QLabel *_description;
+        QLabel *_warning;
 
         Mode _mode;
         QSpinBox *_loopstart;
         QSpinBox *_loopend;
         QCheckBox *_loopenabled;
+        bool _isBcwav;
 
         bool _playable;
 };

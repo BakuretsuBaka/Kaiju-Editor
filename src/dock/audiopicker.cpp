@@ -28,6 +28,7 @@
 #include "kameaccordion/kameaccordion.h"
 
 AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(static_cast<Mode>(mode)) {
+    _isBcwav = false;
     _playable = true;
     _title = new QLabel();
     _path = new QLabel(tr("(No file selected)"));
@@ -42,6 +43,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _trackbar = new QProgressBar();
     _filedialog = new QFileDialog();
     _description = new QLabel();
+    _warning = new QLabel();
 
     _select->setIcon(icon);
     _select->setIconSize(folder->icon().rect().size());
@@ -66,6 +68,12 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _mute->setChecked(true);
     _mute->setStyleSheet("background: none; outline: none; border: none;");
     _mute->setCursor(Qt::PointingHandCursor);
+
+    Warning *warning = new Warning();
+    _warning->setPixmap(warning->icon());
+    _warning->hide();
+
+    delete warning;
 
     _play->setEnabled(false);
     _stop->setEnabled(false);
@@ -107,6 +115,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     titlelayout->addWidget(_title);
     titlelayout->addWidget(_info);
     titlelayout->addWidget(_mute);
+    titlelayout->addWidget(_warning);
     titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
 
     hlayout->addWidget(_select);
@@ -165,6 +174,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
 }
 
 AudioPicker::~AudioPicker() {
+    delete _warning;
     delete _mute;
     delete _description;
     delete _filedialog;
@@ -422,6 +432,14 @@ void AudioPicker::loadFile(QString path) {
     _play->setChecked(false);
     if (_mode == Mode::ADPCM) {
         _player->loadFile(path);
+        if (!_isBcwav) {
+            if (QFileInfo(path).size() > 3460300.8) {
+                _warning->show();
+                _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy."));
+            } else {
+                _warning->hide();
+            }
+        }
     } else {
         if (readHeader(path)) {
             _player->loadFile(path);
@@ -445,7 +463,8 @@ void AudioPicker::pause() {
 }
 
 void AudioPicker::acceptBCWAV(bool value) {
-    if (value) {
+    _isBcwav = value;
+    if (_isBcwav) {
         _filedialog->setNameFilters(QStringList() << tr("Nintendo BCWAV Audio Files (*.bcwav *cwav)"));
         _filedialog->setWindowTitle(tr("SFX File Selection"));
     } else if (_mode == Mode::WAV) {
@@ -464,6 +483,7 @@ void AudioPicker::reset() {
         _mute->setEnabled(false);
     }
     _player->unload();
+    _warning->hide();
     disableControls();
     _path->setText(tr("(No file selected)"));
     _description->setText("");
@@ -533,6 +553,14 @@ void AudioPicker::disableControls() {
 
 void AudioPicker::updateDuration(qint64 duration) {
     _trackbar->setMaximum(duration);
+    if (_isBcwav) {
+        if (duration > 1000) {
+            _warning->show();
+            _warning->setToolTip(tr("WARNING: Your selected .bcwav file is over 1 second long. The file will still be included in the theme, but may not play correctly on 3DS hardware."));
+        } else {
+            _warning->hide();
+        }
+    }
 }
 
 void AudioPicker::updateTrackbar(qint64 position) {

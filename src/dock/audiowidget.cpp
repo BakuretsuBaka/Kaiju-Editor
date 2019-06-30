@@ -386,7 +386,6 @@ void AudioWidget::convertClicked() {
         args = QStringList() << loops << args;
     }
 
-    qDebug() << args;
     connect(_converter, &QProcess::readyReadStandardOutput, this, &AudioWidget::updateProgress);
     connect(_converter, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::convertFinished);
     _converter->start("rstmcpp", args);

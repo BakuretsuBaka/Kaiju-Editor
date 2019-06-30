@@ -158,7 +158,6 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
             _loopend = endRx.cap(1).toLongLong() * 1000 / samplerate;
         } else if (_loopstart > 0) {
             _loopend = _numsamples * 1000 / samplerate;
-            qDebug() << "total samples" << _loopend << totalRx.cap(1);
         }
 
         _vgmstream->close();
