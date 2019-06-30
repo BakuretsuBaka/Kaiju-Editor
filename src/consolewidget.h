@@ -22,6 +22,7 @@
 #include <QPixmap>
 
 #include "consolebutton.h"
+#include "consolepad.h"
 #include "consolejoystick.h"
 #include "consolemenu.h"
 #include "preview/topview.h"
@@ -41,6 +42,8 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *audioButton();
 
         ConsoleMenu *consoleMenu();
+
+        ConsolePad *pad();
 
         TopView *topview();
         BottomView *bottomview();
@@ -70,6 +73,7 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *_texturesbutton;
         ConsoleButton *_audiobutton;
         ConsoleJoystick *_animationbutton;
+        ConsolePad *_consolepad;
         ConsoleMenu *_consolemenu;
         QPixmap _pixmap;
 };

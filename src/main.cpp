@@ -129,6 +129,7 @@ int main(int argc, char *argv[]) {
             "KameDockWidget QPushButton:hover {background-color:#20252A;}"
             "KameDockWidget QPushButton:pressed {background-color:#4A9A5A; color:#DAF8E0;}"
             "KameDockWidget QPushButton:disabled {border-color:#33513F; color:#33513F;}"
+            "ConsolePad QPushButton {background: none; border: none; outline: none;}"
             );
 
     return a.exec();

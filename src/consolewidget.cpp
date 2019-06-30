@@ -52,6 +52,9 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _audiobutton->setGeometry(567, 484, _audiobutton->width(), _audiobutton->height());
     _audiobutton->setIcon(":/resources/skins/icons/audio.png");
 
+    _consolepad = new ConsolePad(this);
+    _consolepad->setGeometry(47, 579, _consolepad->width(), _consolepad->height());
+
     ConsoleButton *powerbutton = new ConsoleButton(this);
     powerbutton->setBase(":/resources/skins/3ds/powerbutton.png", ":/resources/skins/3ds/powerbutton-down.png");
     powerbutton->setGeometry(571, 675, powerbutton->width(), powerbutton->height());
@@ -119,6 +122,10 @@ BottomWidget *ConsoleWidget::bottomwidget() {
 
 ConsoleMenu *ConsoleWidget::consoleMenu() {
     return _consolemenu;
+}
+
+ConsolePad *ConsoleWidget::pad() {
+    return _consolepad;
 }
 
 void ConsoleWidget::setAnimated(bool value) {

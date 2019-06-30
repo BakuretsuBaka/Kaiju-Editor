@@ -52,6 +52,9 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     connect(_textureDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->texturesButton(), &ConsoleButton::updateChecked);
     connect(_consoleWidget->audioButton(), &QAbstractButton::toggled, _audioDockWidget, &QWidget::setVisible);
     connect(_audioDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->audioButton(), &ConsoleButton::updateChecked);
+
+    connect(_consoleWidget->pad()->up(), &QAbstractButton::toggled, _aboutDockWidget, &QWidget::setVisible);
+    connect(_aboutDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedUp);
 }
 
 KameWidget::~KameWidget() {

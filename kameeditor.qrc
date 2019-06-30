@@ -12,6 +12,11 @@
     <file>resources/skins/3ds/powerbutton.png</file>
     <file>resources/skins/3ds/powerbutton-down.png</file>
     <file>resources/skins/3ds/joystick.png</file>
+    <file>resources/skins/3ds/pad.png</file>
+    <file>resources/skins/3ds/pad-down.png</file>
+    <file>resources/skins/3ds/pad-left.png</file>
+    <file>resources/skins/3ds/pad-right.png</file>
+    <file>resources/skins/3ds/pad-up.png</file>
 
     <file>resources/skins/icons/colors.png</file>
     <file>resources/skins/icons/textures.png</file>

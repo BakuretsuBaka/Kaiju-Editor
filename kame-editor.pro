@@ -35,6 +35,7 @@ HEADERS += src/kamewidget.h \
            src/consolebutton.h \
            src/consolejoystick.h \
            src/consolemenu.h \
+           src/consolepad.h \
            src/sourcefile.h \
            src/miniz.h \
            src/dock/kamedockwidget.h \
@@ -98,6 +99,7 @@ SOURCES += src/main.cpp \
            src/consolewidget.cpp \
            src/consolebutton.cpp \
            src/consolejoystick.cpp \
+           src/consolepad.cpp \
            src/consolemenu.cpp \
            src/sourcefile.cpp \
            src/miniz.c \
