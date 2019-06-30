@@ -31,6 +31,10 @@ int main(int argc, char *argv[]) {
 
     QApplication a(argc, argv);
 
+    QIcon appIcon;
+    appIcon.addFile(":/resources/icons/logo-64x64.png");
+    a.setWindowIcon(appIcon);
+
     QPalette pal = QPalette();
     pal.setColor(QPalette::Window, QColor("#292F33"));
     pal.setColor(QPalette::Light, QColor("#292F33"));
