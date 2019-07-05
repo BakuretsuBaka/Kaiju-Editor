@@ -18,7 +18,7 @@
 #include <QtEndian>
 
 #include "../preview/adpcmplayer.h"
-#include "/home/ace3/AUR/portaudio/src/portaudio-19.6.0/include/portaudio.h"
+#include <portaudio.h>
 
 AdpcmPlayer::AdpcmPlayer(QWidget *parent) : QWidget(parent) {
     _vgmstream = nullptr;

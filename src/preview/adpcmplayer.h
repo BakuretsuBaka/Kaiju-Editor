@@ -46,13 +46,6 @@ class AdpcmPlayer : public QWidget {
         }
         paTestData;
 
-        struct membuf : std::streambuf
-        {
-            membuf(char* begin, char* end) {
-                this->setg(begin, begin, end);
-            }
-        };
-
     signals:
         void fileLoaded();
         void positionChanged(qint64 position);
