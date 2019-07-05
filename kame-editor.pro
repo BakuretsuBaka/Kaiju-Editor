@@ -5,6 +5,7 @@
 TEMPLATE = app
 TARGET = kame-editor
 INCLUDEPATH += .
+LIBS += -lportaudio
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
 VERSION = 1.0.0-rc
 QMAKE_SUBSTITUTES += src/config.h.in
@@ -17,8 +18,7 @@ UI_DIR = $$DESTDIR/.ui
 RC_ICONS = resources/icons/kame-editor.ico
 ICON = resources/icons/kame-editor.icns
 
-QT += widgets \
-    multimedia
+QT += widgets
 
 # The following define makes your compiler warn you if you use any
 # feature of Qt which has been marked as deprecated (the exact warnings

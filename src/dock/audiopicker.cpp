@@ -522,6 +522,8 @@ void AudioPicker::onFileLoaded() {
         _loopend->setValue(_player->samples());
     }
 
+    updateDuration(_player->total());
+
     QFontMetrics metrics = QFontMetrics(QFont());
     QRect descriptionRect = metrics.boundingRect(QRect(0, 0, _description->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _description->text());
     _description->setMinimumHeight(descriptionRect.height());
@@ -564,7 +566,12 @@ void AudioPicker::updateDuration(qint64 duration) {
 }
 
 void AudioPicker::updateTrackbar(qint64 position) {
-    _trackbar->setValue(position);
+    if (_player->isPlaying() || position == 0) {
+        _trackbar->setValue(position);
+    }
+    if (_player->filepath().isEmpty()) {
+        _trackbar->setValue(0);
+    }
 }
 
 void AudioPicker::resizeEvent(QResizeEvent *) {

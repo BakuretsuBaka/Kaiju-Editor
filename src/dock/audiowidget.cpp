@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
+#include <portaudio.h>
 #include <QMessageBox>
 
 #include "audiowidget.h"
@@ -37,14 +38,18 @@ AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
     _progress = nullptr;
     _format = Format::BCSTM;
     _converter = new QProcess();
-    addConverter();
-    addBGM();
-    addSFX();
 
-    checkProcesses();
+    if (Pa_Initialize() == paNoError) {
+        addConverter();
+        addBGM();
+        addSFX();
+
+        checkProcesses();
+    }
 }
 
 AudioWidget::~AudioWidget() {
+    Pa_Terminate();
     delete _rstmcppCheck;
     delete _vgmstreamCheck;
     delete _input;

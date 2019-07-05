@@ -18,10 +18,9 @@
 #define ADPCMPLAYER_H
 
 #include <QWidget>
-#include <QMediaPlayer>
 #include <QProcess>
-#include <QTimer>
 #include <QBuffer>
+#include <portaudio.h>
 
 class AdpcmPlayer : public QWidget {
     Q_OBJECT
@@ -39,6 +38,21 @@ class AdpcmPlayer : public QWidget {
         void setLooping(bool value);
         void setVgmstreamAvailable(bool value);
 
+        typedef struct
+        {
+            short *buffer;
+            int bufferSampleCount;
+            int playbackIndex;
+        }
+        paTestData;
+
+        struct membuf : std::streambuf
+        {
+            membuf(char* begin, char* end) {
+                this->setg(begin, begin, end);
+            }
+        };
+
     signals:
         void fileLoaded();
         void positionChanged(qint64 position);
@@ -53,26 +67,37 @@ class AdpcmPlayer : public QWidget {
 
     protected:
         void getLoop();
+        static int paStreamCallback_map(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags, void *userData);
+        int paStreamCallback(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags);
+        void readHeader(int size);
+        void openStream();
 
     protected slots:
         void vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscode);
         void metadataCallback(int exitcode, QProcess::ExitStatus statuscode);
-        void onLoop();
-        void onMediaEnd(QMediaPlayer::MediaStatus status);
 
     private:
         QString _filepath;
         QString _description;
-        int _loopstart;
-        int _loopend;
+        long long _loopstart;
+        long long _loopend;
         int _numsamples;
+        int _samplerate;
+        int _wavsamplerate;
+        int _wavnumchannels;
+        int _wavbitspersample;
+        int _position;
+        PaSampleFormat _sampleFormat;
         bool _loopenabled;
         bool _vgmstreamFound;
+        bool _streamOpened;
         QBuffer *_mediaStream;
+        PaStream *_stream;
+        int _wavstart;
+        float _wavscale;
+        bool _playing;
 
-        QMediaPlayer *_player;
         QProcess *_vgmstream;
-        QTimer *_looptimer;
 };
 
 #endif // ADPCMPLAYER_H
