@@ -49,5 +49,5 @@ workflows:
     version: 2
     appbundle:
         jobs:
-            - install-qt5
+            -install-qt5-source
             - build
