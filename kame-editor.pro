@@ -7,7 +7,7 @@ TARGET = kame-editor
 INCLUDEPATH += .
 LIBS += -lportaudio
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 1.0.0-rc
+VERSION = 1.0.0-rc2
 QMAKE_SUBSTITUTES += src/config.h.in
 CONFIG += c++14
 DESTDIR = build
@@ -17,6 +17,11 @@ RCC_DIR = $$DESTDIR/.qrc
 UI_DIR = $$DESTDIR/.ui
 RC_ICONS = resources/icons/kame-editor.ico
 ICON = resources/icons/kame-editor.icns
+
+macx {
+    INCLUDEPATH += /usr/local/include
+    LIBS += -L"/usr/local/lib"
+}
 
 QT += widgets
 
