@@ -1,0 +1,11 @@
+[Desktop Entry]
+
+Type=Application
+Version=1.0.0-rc2
+Name=Kame Editor
+GenericName=3DS Theme Editor
+Comment=Editor for creating 3DS themes
+Exec=kame-editor
+Icon=kame-editor
+Terminal=false
+Categories=Tools;3DS;Qt5;Editor;Homebrew
