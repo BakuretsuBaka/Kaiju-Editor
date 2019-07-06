@@ -2,13 +2,13 @@ version: 2.1
 jobs:
     build:
         macos:
-            xcode: "10.5.0"
+            xcode: "10.1.0"
         steps:
             - checkout
 
     install-qt5-dmg:
         macos:
-            xcode: "10.5.0"
+            xcode: "10.1.0"
         steps:
             - run:
                 name: build qt5
@@ -20,7 +20,7 @@ jobs:
 
     install-qt5-source:
         macos:
-            xcode: "10.5.0"
+            xcode: "10.1.0"
         steps:
             - run:
                 name: build qt5
@@ -34,7 +34,7 @@ jobs:
 
     install-portaudio:
         macos:
-            xcode: "10.5.0"
+            xcode: "10.1.0"
         steps:
             - run:
                 name: build portaudio
