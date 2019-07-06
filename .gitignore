@@ -6,4 +6,4 @@ qrc_*
 **/*~
 .qmake.stash
 src/config.h
-icons/
+icons/*
