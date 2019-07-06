@@ -24,12 +24,23 @@ Theoretically, it should be possible to build Kame Editor on other platforms sin
 
 ### Dependencies
 
-Please make sure you put these tools on your PATH somewhere.
+The following libraries should be installed to a location your compiler can find them in. On Linux, this should be provided by the package manager of your distro. We've added extra search paths for Mac users, so they can also have it in `/usr/local` if they are building from Homebrew.
+
+* [Qt5](https://www.qt.io/download-qt-installer)
+* [portaudio](http://www.portaudio.com/download.html)
+
+Please make sure you put these tools somewhere on your PATH or in the same directory as the final kame-editor executable.
 * [kame-tools](https://gitlab.com/beelzy/kame-tools) - for actually bundling and making the final theme files
 * [vgmstream](https://github.com/losnoco/vgmstream) - for previewing audio
 * [rstmcpp](https://gitlab.com/beelzy/rstmcpp) - for converting audio files
 
-To build Kame Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kame-editor` binary. Please note that you can still run Kame Editor without the dependencies listed above, but the features provided by them will be missing.
+To build Kame Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kame-editor` binary. Please note that you can still run Kame Editor without having the tools in your PATH listed above, but the features provided by them will be missing.
+
+## Packaging Considerations
+
+Kame-Editor is configured to create shared library builds, which means out of the box, it requires libraries and the Qt5 framework to reside in a shared library location. For most Linux users, this is not normally a problem (the dependency requirements are not too complicated). A PKGBUILD is coming soon, so distro maintainers who want to package Kame Editor for their distro can look at it.
+
+For users who want to bundle Kame Editor independently, you can use [macdeployqt](https://doc.qt.io/qt-5.9/osx-deployment.html) or [windeployqt](https://doc.qt.io/qt-5/windows-deployment.html) for non-Linux platforms, so that the Qt5 frameworks and portaudio get bundled with the app. Additionally, you should include the tools listed in the build section above in the same location as the kame-editor executable.
 
 ## Attribution
 
@@ -40,6 +51,7 @@ To build Kame Editor, clone this project and just run `qmake` and then `make` in
 
 ### Other libs
 
+* [portaudio](http://www.portaudio.com) by Ross Bencina and Phil Burk, MIT
 * [miniz](https://github.com/richgel999/miniz) by richgel999, MIT
 
 ### Fonts
