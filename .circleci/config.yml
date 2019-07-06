@@ -1,0 +1,10 @@
+version: 2.1
+jobs:
+    build:
+        macos:
+            xcode: "10.0.0"
+        steps:
+            - checkout
+            - run:
+                name: debug
+                command: echo 'DEBUG'
