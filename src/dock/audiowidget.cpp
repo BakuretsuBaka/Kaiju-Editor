@@ -75,7 +75,7 @@ void AudioWidget::checkProcesses() {
     connect(_rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::rstmcppSuccess);
     connect(_rstmcppCheck, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
 
-    _vgmstreamCheck->start("vgmstream_cli");
+    _vgmstreamCheck->start("vgmstream-cli");
     _rstmcppCheck->start("rstmcpp");
 }
 

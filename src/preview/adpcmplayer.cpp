@@ -137,7 +137,7 @@ void AdpcmPlayer::getLoop() {
     }
     _vgmstream = new QProcess();
     connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::metadataCallback);
-    _vgmstream->start("vgmstream_cli", QStringList() << "-m" << _filepath);
+    _vgmstream->start("vgmstream-cli", QStringList() << "-m" << _filepath);
 }
 
 void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus) {
@@ -167,7 +167,7 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
 
         _vgmstream->close();
         connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::vgmstreamCallback);
-        _vgmstream->start("vgmstream_cli", QStringList() << "-P" << "-l" << "1" << "-F" << _filepath);
+        _vgmstream->start("vgmstream-cli", QStringList() << "-P" << "-l" << "1" << "-F" << _filepath);
     } else {
         _vgmstream->close();
     }

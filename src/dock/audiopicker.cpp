@@ -266,7 +266,7 @@ void AudioPicker::drawWarning() {
     QIcon icon(warning->icon());
     icon.addPixmap(disabled->icon(), QIcon::Disabled);
     _play->setIcon(icon);
-    _play->setToolTip(tr("vgmstream_cli cannot be found. You will still be able to manage your theme's audio, but Kame Editor cannot preview them."));
+    _play->setToolTip(tr("vgmstream-cli cannot be found. You will still be able to manage your theme's audio, but Kame Editor cannot preview them."));
 
     delete warning;
     delete disabled;
