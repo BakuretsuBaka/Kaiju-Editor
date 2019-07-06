@@ -80,7 +80,7 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     QString creditsString = "Programming and graphics: beelzy\n"
             "Made with Qt5.\n"
             "Special Thanks:\n"
-            "Steveice10, usagirei, exelix11, libertyernie, jackoalan, Theme Plaza, Nintendo Homebrew Discord";
+            "Steveice10, usagirei, exelix11, libertyernie, jackoalan, ihaveamac, Theme Plaza, Nintendo Homebrew Discord";
 
     _creditsContent = new QLabel(creditsString);
     _creditsContent->setWordWrap(true);
