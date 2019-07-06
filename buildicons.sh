@@ -11,9 +11,9 @@ list=(resources/icons/icon-*.png);
 for i in "${list[@]}";
 do
    size=$(echo "$i" | grep -o -E "[0-9]+x[0-9]+");
-   mkdir icons/"$size";
-   cp "$i" icons/"$size"/kame-editor.png;
+   mkdir -p icons/"$size"/apps;
+   cp "$i" icons/"$size"/apps/kame-editor.png;
 done
 
-mkdir icons/scalable;
-cp resources/icons/icon.svg icons/scalable/kame-editor.svg;
+mkdir -p icons/scalable/apps;
+cp resources/icons/icon.svg icons/scalable/apps/kame-editor.svg;
