@@ -2,9 +2,52 @@ version: 2.1
 jobs:
     build:
         macos:
-            xcode: "10.0.0"
+            xcode: "10.12.0"
         steps:
             - checkout
+
+    install-qt5-dmg:
+        macos:
+            xcode: "10.12.0"
+        steps:
             - run:
-                name: debug
-                command: echo 'DEBUG'
+                name: build qt5
+                command: |
+                    cd /tmp
+                    curl https://download.qt.io/official_releases/qt/5.13/5.13.0/qt-opensource-mac-x64-5.13.0.dmg -L -o qt-opensource-mac-x64-5.13.0.dmg -s
+                    hdiutil attach
+                    cd qt-everywhere-src-5.13.0
+
+    install-qt5-source:
+        macos:
+            xcode: "10.12.0"
+        steps:
+            - run:
+                name: build qt5
+                command: |
+                    cd /tmp
+                    curl https://download.qt.io/official_releases/qt/5.13/5.13.0/single/qt-everywhere-src-5.13.0.tar.xz -L -o qt-everywhere-src-5.13.0.tar.xz -s
+                    tar xf qt-everywhere-src-5.13.0.tar.xz
+                    cd qt-everywhere-src-5.13.0
+                    ./configure -opensource -confirm-license -nomake examples -nomake tests -no-icu -opengl desktop -skip qtconnectivity -skip qtmultimedia -skip qt3d -skip qtwebengine -skip qtlocation -skip qtdeclarative
+                    make -j3
+
+    install-portaudio:
+        macos:
+            xcode: "10.12.0"
+        steps:
+            - run:
+                name: build portaudio
+                command: |
+                    cd /tmp
+                    curl http://www.portaudio.com/archives/pa_stable_v190600_20161030.tgz -L -o portaudio.tgz
+                    tar -xf portaudio.tgz
+                    cd portaudio
+                    ./configure
+
+workflows:
+    version: 2
+    appbundle:
+        jobs:
+            - install-qt5
+            - build
