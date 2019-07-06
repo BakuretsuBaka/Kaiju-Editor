@@ -566,6 +566,8 @@ void AudioPicker::updateDuration(qint64 duration) {
 }
 
 void AudioPicker::updateTrackbar(qint64 position) {
+    // Unfortunately, the portaudio callback is on a different thread, so it may still try to update the
+    // position, even after telling it to stop.
     if (_player->isPlaying() || position == 0) {
         _trackbar->setValue(position);
     }
