@@ -15,7 +15,7 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #ifndef CONSOLEBUTTON_H
-#define CONSOLEWIDGET_H
+#define CONSOLEBUTTON_H
 
 #include <QAbstractButton>
 #include <QPixmap>
