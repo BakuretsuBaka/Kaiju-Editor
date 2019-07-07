@@ -19,8 +19,10 @@ RC_ICONS = resources/icons/kame-editor.ico
 ICON = resources/icons/kame-editor.icns
 
 macx {
-    INCLUDEPATH += /usr/local/include
-    LIBS += -L"/usr/local/lib"
+    INCLUDEPATH += /usr/local/include \
+                /usr/local/opt/qt/include
+    LIBS += -L"/usr/local/lib" \
+            -L"/usr/local/opt/qt/lib"
 }
 
 QT += widgets
