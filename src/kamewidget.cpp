@@ -22,6 +22,7 @@
 
 #include "kamewidget.h"
 #include "sourcefile.h"
+#include "color.h"
 #include "dock/kameaccordion/kameaccordion.h"
 #include "dock/kameslider.h"
 
@@ -82,7 +83,6 @@ void KameWidget::handleFocus(Qt::ApplicationState state) {
 }
 
 void KameWidget::createDockWidgets() {
-    //TODO - add dock widgets
     _aboutWidget = new AboutWidget();
     _aboutDockWidget = new KameDockWidget(_aboutWidget, tr("About"), this);
     addDockWidget(Qt::LeftDockWidgetArea, _aboutDockWidget);
@@ -278,21 +278,25 @@ void KameWidget::paintEvent(QPaintEvent *) {
     // Draw the dockable areas
     QPainter p(this);
     QPen pen;
-    pen.setColor(QColor("#4A9A5A"));
+    pen.setColor(Color::MAIN);
     QVector<qreal> dashes;
     qreal space = 2;
     dashes << 4 << space;
     pen.setDashPattern(dashes);
     p.setPen(pen);
     p.setBrush(QColor(Qt::transparent));
-    p.fillRect(0, 0, width() - 1, height() - 1, QColor("#C01C2023"));
+    QColor color = Color::BLACK;
+    color.setAlpha(0xC0);
+    p.fillRect(0, 0, width() - 1, height() - 1, color);
     p.drawRect(0, 0, width() - 1, height() - 1);
 
     dashes = QVector<qreal>();
 
     dashes << 1 << 3;
     pen.setDashPattern(dashes);
-    pen.setColor(QColor("#F04A9A5A"));
+    color = Color::MAIN;
+    color.setAlpha(0xF0);
+    pen.setColor(color);
     p.setPen(pen);
     p.drawRect(80, 80, width() - 1 - 160, height() - 1 - 160);
 }

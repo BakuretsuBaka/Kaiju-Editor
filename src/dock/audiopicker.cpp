@@ -26,6 +26,7 @@
 #include "icons/speaker.h"
 #include "icons/warning.h"
 #include "kameaccordion/kameaccordion.h"
+#include "../color.h"
 
 AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(static_cast<Mode>(mode)) {
     _isBcwav = false;
@@ -82,7 +83,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _trackbar->setTextVisible(false);
     _trackbar->setFixedHeight(4);
     QPalette pal = _trackbar->palette();
-    pal.setColor(QPalette::Highlight, QColor("#4A9A5A"));
+    pal.setColor(QPalette::Highlight, Color::MAIN);
     _trackbar->setPalette(pal);
 
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
@@ -262,7 +263,9 @@ bool AudioPicker::isPlaying() {
 
 void AudioPicker::drawWarning() {
     Warning *warning = new Warning();
-    Warning *disabled = new Warning(QColor("#80DAF8E0"));
+    QColor color = Color::LIGHT;
+    color.setAlpha(0x80);
+    Warning *disabled = new Warning(color);
     QIcon icon(warning->icon());
     icon.addPixmap(disabled->icon(), QIcon::Disabled);
     _play->setIcon(icon);
@@ -273,15 +276,19 @@ void AudioPicker::drawWarning() {
 }
 
 void AudioPicker::drawPlay() {
-    QIcon icon(playIcon(QColor("#DAF8E0")));
-    icon.addPixmap(playIcon(QColor("#80DAF8E0")), QIcon::Disabled);
+    QIcon icon(playIcon(Color::LIGHT));
+    QColor color = Color::LIGHT;
+    color.setAlpha(0x80);
+    icon.addPixmap(playIcon(color), QIcon::Disabled);
     _play->setIcon(icon);
     _play->setToolTip("");
 }
 
 void AudioPicker::drawPause() {
-    QIcon icon(pauseIcon(QColor("#DAF8E0")));
-    icon.addPixmap(pauseIcon(QColor("#80DAF8E0")), QIcon::Disabled);
+    QIcon icon(pauseIcon(Color::LIGHT));
+    QColor color = Color::LIGHT;
+    color.setAlpha(0x80);
+    icon.addPixmap(pauseIcon(color), QIcon::Disabled);
     _play->setIcon(icon);
     _play->setToolTip("");
 }
@@ -385,9 +392,11 @@ QPixmap AudioPicker::pauseIcon(QColor color) {
 void AudioPicker::drawStop() {
     QPainter p;
     QPixmap pixmap = QPixmap(10, 10);
-    pixmap.fill(QColor("#4A9A5A"));
+    pixmap.fill(Color::MAIN);
     QPixmap disabled = QPixmap(10, 10);
-    disabled.fill(QColor("#804A9A5A"));
+    QColor color = Color::MAIN;
+    color.setAlpha(0x80);
+    disabled.fill(color);
     QIcon icon(pixmap);
     icon.addPixmap(disabled, QIcon::Disabled);
 

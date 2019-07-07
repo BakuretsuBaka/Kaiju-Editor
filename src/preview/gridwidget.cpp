@@ -24,6 +24,7 @@
 #include "emptyicon.h"
 #include "preview.h"
 #include "../sourcefile.h"
+#include "../color.h"
 #include "../dock/icons/logo.h"
 
 const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
@@ -73,11 +74,11 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
         p.begin(&logo);
         p.setRenderHints(QPainter::Antialiasing);
         QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, logo.height()));
-        gradient.setColorAt(0, QColor("#292F33"));
-        gradient.setColorAt(1, QColor("#292F33").lighter(180));
+        gradient.setColorAt(0, Color::DARK);
+        gradient.setColorAt(1, Color::DARK.lighter(180));
         p.fillRect(0, 0, logo.width(), logo.height(), QBrush(gradient));
-        p.setBrush(QColor("#4A9A5A"));
-        QPen pen = QPen(QColor("#DAF8E0"));
+        p.setBrush(Color::MAIN);
+        QPen pen = QPen(Color::LIGHT);
         pen.setWidth(3);
         p.setPen(pen);
         p.translate(19, -1);
@@ -105,11 +106,11 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
         p.begin(&warning);
         p.setRenderHints(QPainter::Antialiasing);
         gradient = QLinearGradient(QPointF(0, 0), QPointF(0, warning.height()));
-        gradient.setColorAt(0, QColor("#4A9A5A"));
-        gradient.setColorAt(1, QColor("#4A9A5A").lighter(150));
+        gradient.setColorAt(0, Color::MAIN);
+        gradient.setColorAt(1, Color::MAIN.lighter(150));
         p.fillRect(0, 0, warning.width(), warning.height(), QBrush(gradient));
         p.setBrush(QColor("#FFB541"));
-        pen = QPen(QColor("#292F33"));
+        pen = QPen(Color::DARK);
         pen.setWidth(3);
         pen.setJoinStyle(Qt::RoundJoin);
         p.setPen(pen);
@@ -120,7 +121,7 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
         triangle.lineTo(24, (48 - 16 * sqrt(3)) / 2.0);
         p.drawPath(triangle);
 
-        p.setBrush(QColor("#292F33"));
+        p.setBrush(Color::DARK);
         p.setFont(QFont("Nimbus Sans", 14, QFont::Black));
         p.drawText(20.5, 34, "!");
         p.end();

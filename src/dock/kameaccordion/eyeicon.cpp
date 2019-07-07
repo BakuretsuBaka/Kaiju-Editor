@@ -18,6 +18,7 @@
 #include <QPainter>
 
 #include "eyeicon.h"
+#include "../../color.h"
 
 EyeIcon::EyeIcon(QWidget *parent) : QAbstractButton(parent) {
     setFixedSize(16, 16);
@@ -33,7 +34,7 @@ void EyeIcon::paintEvent(QPaintEvent *) {
     QPainterPath path;
     path.moveTo(1, 8);
 
-    QPen pen = QPen(QColor("#DAF8E0"));
+    QPen pen = QPen(Color::LIGHT);
     pen.setWidth(1.5);
     pen.setCosmetic(true);
 

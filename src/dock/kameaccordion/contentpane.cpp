@@ -16,6 +16,7 @@
 
 #include "contentpane.h"
 #include "../icons/arrow.h"
+#include "../../color.h"
 
 ContentPane::ContentPane(QString header, QWidget *parent) : QWidget(parent)
 {
@@ -140,7 +141,7 @@ void ContentPane::setVisibleIconVisibility(bool value) {
 void ContentPane::setDarkMode(bool value) {
     Arrow *arrow;
     if (value) {
-        arrow = new Arrow(QColor("#4A9A5A"));
+        arrow = new Arrow(Color::MAIN);
     } else {
         arrow = new Arrow();
     }

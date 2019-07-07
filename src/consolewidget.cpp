@@ -68,7 +68,6 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
 
     _consolemenu->setGeometry(176, 697, 371, 20);
 
-    // TODO - add consolewidget contents
     _topview = new TopView(_widget);
     _topview->setGeometry(161, 84, Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
     _topview->raise();

@@ -21,10 +21,12 @@
 #include <QPixmap>
 #include <QPainter>
 
+#include "../../color.h"
+
 class Arrow : public QObject {
     Q_OBJECT
     public:
-        Arrow(QColor color = QColor("#DAF8E0")) : QObject() {
+        Arrow(QColor color = Color::LIGHT) : QObject() {
             _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);

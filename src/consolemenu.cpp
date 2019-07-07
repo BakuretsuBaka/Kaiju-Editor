@@ -26,6 +26,7 @@
 #include "preview/topview.h"
 #include "preview/bottomview.h"
 #include "miniz.h"
+#include "color.h"
 
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     QHBoxLayout *layout = new QHBoxLayout();
@@ -177,7 +178,7 @@ void ConsoleMenu::onRightButtonClicked() {
                     _kametools->start("kame-tools", QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath);
                     QProgressBar *bar = new QProgressBar();
                     QPalette pal = bar->palette();
-                    pal.setColor(QPalette::Highlight, QColor("#4A9A5A"));
+                    pal.setColor(QPalette::Highlight, Color::MAIN);
                     bar->setPalette(pal);
                     if (_progress != nullptr) {
                         delete _progress;

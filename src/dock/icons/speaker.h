@@ -21,6 +21,8 @@
 #include <QPixmap>
 #include <QPainter>
 
+#include "../../color.h"
+
 class Speaker : public QObject {
     Q_OBJECT
     public:
@@ -41,7 +43,7 @@ class Speaker : public QObject {
             path.lineTo(3, 5);
 
             p->setPen(QColor(Qt::transparent));
-            p->setBrush(QColor("#DAF8E0"));
+            p->setBrush(Color::LIGHT);
 
             p->drawPath(path);
 

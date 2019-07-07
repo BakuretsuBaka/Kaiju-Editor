@@ -19,6 +19,7 @@
 #include <QMessageBox>
 
 #include "thumbnailwidget.h"
+#include "../color.h"
 
 ThumbnailWidget::ThumbnailWidget(QWidget *parent) : QAbstractButton(parent) {
     setMinimumSize(QSize(64, 64));
@@ -80,10 +81,12 @@ void ThumbnailWidget::paintEvent(QPaintEvent *) {
     }
 
     if (underMouse()){
-        p.fillRect(0, 0, width(), height(), QColor("#804A9A5A"));
+        QColor color = Color::MAIN;
+        color.setAlpha(0x80);
+        p.fillRect(0, 0, width(), height(), color);
     };
 
     p.setBrush(QColor(Qt::transparent));
-    p.setPen(QColor("#DAF8E0"));
+    p.setPen(Color::LIGHT);
     p.drawRect(0, 0, width(), height());
 }

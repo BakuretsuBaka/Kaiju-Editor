@@ -22,10 +22,12 @@
 #include <QPixmap>
 #include <QPainter>
 
+#include "../../color.h"
+
 class Warning : public QObject {
     Q_OBJECT
     public:
-        Warning(QColor color = QColor("#DAF8E0")) : QObject() {
+        Warning(QColor color = Color::LIGHT) : QObject() {
             _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);

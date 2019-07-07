@@ -21,6 +21,8 @@
 #include <QPixmap>
 #include <QPainter>
 
+#include "../../color.h"
+
 class Unknown : public QObject {
     Q_OBJECT
     public:
@@ -31,7 +33,7 @@ class Unknown : public QObject {
 
             p->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
 
-            QPen pen = QPen(QColor("#DAF8E0"));
+            QPen pen = QPen(Color::LIGHT);
             pen.setWidth(1.5);
             pen.setCosmetic(true);
             p->setPen(pen);

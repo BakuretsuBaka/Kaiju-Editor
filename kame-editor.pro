@@ -46,6 +46,7 @@ HEADERS += src/kamewidget.h \
            src/consolemenu.h \
            src/consolepad.h \
            src/sourcefile.h \
+           src/color.h \
            src/miniz.h \
            src/dock/kamedockwidget.h \
            src/dock/overlaywidget.h \
@@ -111,6 +112,7 @@ SOURCES += src/main.cpp \
            src/consolepad.cpp \
            src/consolemenu.cpp \
            src/sourcefile.cpp \
+           src/color.cpp \
            src/miniz.c \
            src/dock/kamedockwidget.cpp \
            src/dock/overlaywidget.cpp \

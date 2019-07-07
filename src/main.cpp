@@ -17,6 +17,7 @@
 #include <QApplication>
 
 #include "kamewidget.h"
+#include "color.h"
 
 int main(int argc, char *argv[]) {
     // Unfortunately, it appears Mesa or Intel integrated graphics or some combination of the two haven't been playing nicely with OpenGL multisampling since Qt 5.12, so we make it possible to disable msaa by running it with an extra argument.
@@ -47,17 +48,17 @@ int main(int argc, char *argv[]) {
     a.setWindowIcon(appIcon);
 
     QPalette pal = QPalette();
-    pal.setColor(QPalette::Window, QColor("#292F33"));
-    pal.setColor(QPalette::Light, QColor("#292F33"));
-    pal.setColor(QPalette::WindowText, QColor("#4A9A5A"));
-    pal.setColor(QPalette::Base, QColor("#1C2023"));
-    pal.setColor(QPalette::Text, QColor("#DAF8E0"));
-    pal.setColor(QPalette::PlaceholderText, QColor("#4A9A5A"));
-    pal.setColor(QPalette::Button, QColor("#292F33"));
-    pal.setColor(QPalette::ButtonText, QColor("#4A9A5A"));
-    pal.setColor(QPalette::BrightText, QColor("#DAF8E0"));
+    pal.setColor(QPalette::Window, Color::DARK);
+    pal.setColor(QPalette::Light, Color::DARK);
+    pal.setColor(QPalette::WindowText, Color::MAIN);
+    pal.setColor(QPalette::Base, Color::BLACK);
+    pal.setColor(QPalette::Text, Color::LIGHT);
+    pal.setColor(QPalette::PlaceholderText, Color::MAIN);
+    pal.setColor(QPalette::Button, Color::DARK);
+    pal.setColor(QPalette::ButtonText, Color::MAIN);
+    pal.setColor(QPalette::BrightText, Color::LIGHT);
     pal.setColor(QPalette::Highlight, QColor("#00A800"));
-    pal.setColor(QPalette::Link, QColor("#4A9A5A"));
+    pal.setColor(QPalette::Link, Color::MAIN);
 
     a.setPalette(pal);
     KameWidget k(NULL);
@@ -70,14 +71,14 @@ int main(int argc, char *argv[]) {
 
     a.setStyleSheet("QScrollArea {background-color: transparent;}"
             "QScrollArea > QWidget > QWidget {background-color: transparent;}"
-            "QScrollArea > QWidget > QScrollBar {background-color: #1C2023;}"
-            "QScrollBar {background: #1C2023; border-radius: 7px;}"
+            "QScrollArea > QWidget > QScrollBar {background-color: " + Color::BLACK.name() + ";}"
+            "QScrollBar {background: " + Color::BLACK.name() + "; border-radius: 7px;}"
             "QScrollBar:vertical {margin: 14px 0 14px 0;}"
             "QScrollBar:horizontal {margin: 0 14px 0 14px;}"
-            "QScrollBar::handle {background: #292F33; border: 1px solid #4A9A5A; border-radius: 7px;}"
+            "QScrollBar::handle {background: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius: 7px;}"
             "QScrollBar::handle:vertical {min-height: 14px;}"
             "QScrollBar::handle:horizontal {min-width: 14px;}"
-            "QScrollBar::add-line, QScrollBar::sub-line {background: #292F33; border-radius: 7px; border: 1px solid #4A9A5A;}"
+            "QScrollBar::add-line, QScrollBar::sub-line {background: " + Color::DARK.name() + "; border-radius: 7px; border: 1px solid " + Color::MAIN.name() + ";}"
             "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {height: 14px;}"
             "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {width: 14px;}"
             "QScrollBar::add-line:vertical {subcontrol-position: bottom; subcontrol-origin: margin;}"
@@ -89,56 +90,56 @@ int main(int argc, char *argv[]) {
             "QScrollBar::up-arrow {image: url(:resources/dock/arrowup.png);}"
             "QScrollBar::left-arrow {image: url(:resources/dock/arrowleft.png);}"
             "QScrollBar::right-arrow {image: url(:resources/dock/arrowright.png);}"
-            "QComboBox {color: #4A9A5A; border: 1px solid #4A9A5A; border-radius: 3px; background-color: #292F33; padding: 1px 3px; selection-background-color: #4A9A5A; selection-color: #DAF8E0;}"
+            "QComboBox {color: " + Color::MAIN.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius: 3px; background-color: " + Color::DARK.name() + "; padding: 1px 3px; selection-background-color: " + Color::MAIN.name() + "; selection-color: " + Color::LIGHT.name() + ";}"
             "QComboBox::down-arrow {image: url(:/resources/dock/arrowdown.png);}"
-            "QComboBox::drop-down:button {border-left: 1px solid #4A9A5A; outline: none;}"
-            "QComboBox QAbstractItemView {border: 1px solid #4A9A5A; background-color: #292F33; outline: none;}"
+            "QComboBox::drop-down:button {border-left: 1px solid " + Color::MAIN.name() + "; outline: none;}"
+            "QComboBox QAbstractItemView {border: 1px solid " + Color::MAIN.name() + "; background-color: " + Color::DARK.name() + "; outline: none;}"
             "KameAccordion {outline: none; border: none;}"
-            "ClickableFrame {background: #4A9A5A; outline: none; border: none;}"
-            "ClickableFrame QLabel {color: #DAF8E0;}"
+            "ClickableFrame {background: " + Color::MAIN.name() + "; outline: none; border: none;}"
+            "ClickableFrame QLabel {color: " + Color::LIGHT.name() + ";}"
             "AudioPicker ClickableFrame {background: none;}"
-            "AudioPicker ClickableFrame QLabel {color: #4A9A5A;}"
-            "AudioPicker ContentPane .QFrame {background-color:#1C2023;}"
+            "AudioPicker ClickableFrame QLabel {color: " + Color::MAIN.name() + ";}"
+            "AudioPicker ContentPane .QFrame {background-color: " + Color::BLACK.name() + ";}"
             "QFrame, ContentPane {outline: none; border: none;}"
             "KameDockWidget {"
             "titlebar-normal-icon: url(:/resources/dock/floatbutton.png);"
             "titlebar-close-icon: url(:/resources/dock/closebutton.png);}"
-            "KameDockWidget::title {background: #1C2023;}"
+            "KameDockWidget::title {background: " + Color::BLACK.name() + ";}"
             "KameDockWidget::close-button {background: transparent; border: none;}"
             "KameDockWidget::close-button:hover, KameDockWidget::float-button:hover {"
-            "background: transparent; border: 1px solid #4A9A5A; border-radius: 3px;}"
-            "ClickableFrame:hover {background-color: #1C2023;}"
-            "QTabBar::tab {background-color: #292F33; border: 1px solid #4A9A5A; border-bottom: #292F33; outline: none; padding: 5px 10px; border-top-left-radius: 6px; border-top-right-radius: 6px;}"
-            "QTabBar::tab:hover {border: 1px solid #DAF8E0; border-bottom: #292F33; color: #DAF8E0;}"
-            "QTabBar::tab:selected {background-color: #4A9A5A; color: #DAF8E0; border: 1px solid #4A9A5A;}"
+            "background: transparent; border: 1px solid " + Color::MAIN.name() + "; border-radius: 3px;}"
+            "ClickableFrame:hover {background-color: " + Color::BLACK.name() + ";}"
+            "QTabBar::tab {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-bottom: " + Color::DARK.name() + "; outline: none; padding: 5px 10px; border-top-left-radius: 6px; border-top-right-radius: 6px;}"
+            "QTabBar::tab:hover {border: 1px solid " + Color::LIGHT.name() + "; border-bottom: " + Color::DARK.name() + "; color: " + Color::LIGHT.name() + ";}"
+            "QTabBar::tab:selected {background-color: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + "; border: 1px solid " + Color::MAIN.name() + ";}"
             "QTabBar::tab:!selected {margin-top: 3px;}"
-            "KameSlider > QSlider::groove {border: none; background: transparent; height: 2px; color: #4A9A5A;}"
+            "KameSlider > QSlider::groove {border: none; background: transparent; height: 2px; color: " + Color::MAIN.name() + ";}"
             "KameSlider > QSlider::sub-page, KameSlider > QSlider::add-page {"
-            "margin-left: 7px; margin-right: 7px; background: #4A9A5A; height: 3px;"
+            "margin-left: 7px; margin-right: 7px; background: " + Color::MAIN.name() + "; height: 3px;"
             "}"
-            "KameSlider > QSlider::handle {background: #292F33; margin-top: -7px; margin-bottom: -7px; width: 14px; height: 16px; border-radius: 8px; border: 1px solid #4A9A5A;}"
-            "KameSlider > QSlider::handle:hover {border: 1px solid #DAF8E0;}"
+            "KameSlider > QSlider::handle {background: " + Color::DARK.name() + "; margin-top: -7px; margin-bottom: -7px; width: 14px; height: 16px; border-radius: 8px; border: 1px solid " + Color::MAIN.name() + ";}"
+            "KameSlider > QSlider::handle:hover {border: 1px solid " + Color::LIGHT.name() + ";}"
             "ConsoleMenu > QPushButton {border: none; outline: none;}"
-            "QLineEdit, QDoubleSpinBox, QSpinBox {color: #4A9A5A; selection-background-color: #4A9A5A;}"
-            "QLineEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus {border: 1px solid #4A9A5A; border-radius: 3px;}"
-            "QDoubleSpinBox::up-button, QSpinBox::up-button, QDoubleSpinBox::down-button, QSpinBox::down-button {background: #292F33; outline: none;  border: none; border-image: none;}"
+            "QLineEdit, QDoubleSpinBox, QSpinBox {color: " + Color::MAIN.name() + "; selection-background-color: " + Color::MAIN.name() + ";}"
+            "QLineEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus {border: 1px solid " + Color::MAIN.name() + "; border-radius: 3px;}"
+            "QDoubleSpinBox::up-button, QSpinBox::up-button, QDoubleSpinBox::down-button, QSpinBox::down-button {background: " + Color::DARK.name() + "; outline: none;  border: none; border-image: none;}"
             "QDoubleSpinBox::up-button, QSpinBox::up-button {margin-top: -1px;}"
             "QDoubleSpinBox::down-button, QSpinBox::down-button {margin-bottom: -1px;}"
             "QDoubleSpinBox::up-button:disabled, QSpinBox::up-button:disabled, QDoubleSpinBox::up-button:off, QSpinBox::up-button:off, QDoubleSpinBox::down-button:disabled, QSpinBox::down-button:disabled, QDoubleSpinBox::down-button:off, QSpinBox::down-button:off {background: #20252A;}"
             "QDoubleSpinBox::up-button:pressed, QSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed, QSpinBox::down-button:pressed {background: #22272A;}"
             "QDoubleSpinBox::up-arrow, QSpinBox::up-arrow {image: url(:/resources/dock/arrowup.png);}"
             "QDoubleSpinBox::down-arrow, QSpinBox::down-arrow {image: url(:/resources/dock/arrowdown.png);}"
-            "QSpinBox:disabled {background:#292F33; color:#33513F;}"
-            "QCheckBox {color: #4A9A5A;}"
-            "QListView::item {color: #4A9A5A; padding: 3px 0 3px 0;}"
-            "QListView::item:active {color: #4A9A5A; background: #1C2023;}"
-            "QListView::item:selected, QListView::item:selected:active, QListView::item:selected:alternate {background: #4A9A5A; color: #DAF8E0;}"
+            "QSpinBox:disabled {background: " + Color::DARK.name() + "; color:#33513F;}"
+            "QCheckBox {color: " + Color::MAIN.name() + ";}"
+            "QListView::item {color: " + Color::MAIN.name() + "; padding: 3px 0 3px 0;}"
+            "QListView::item:active {color: " + Color::MAIN.name() + "; background: " + Color::BLACK.name() + ";}"
+            "QListView::item:selected, QListView::item:selected:active, QListView::item:selected:alternate {background: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
             "QListView::item:alternate {background: #1D2225;}"
-            "QListView::item:disabled, QListView::item:disabled:alternate {background:#292F33; color: #33513F;}"
-            "QDialog QWidget {selection-background-color: #4A9A5A;}"
-            "KameDockWidget QPushButton {background-color:#292F33; border: 1px solid #4A9A5A; border-radius:3px; padding: 5px;}"
+            "QListView::item:disabled, QListView::item:disabled:alternate {background: " + Color::DARK.name() + "; color: #33513F;}"
+            "QDialog QWidget {selection-background-color: " + Color::MAIN.name() + ";}"
+            "KameDockWidget QPushButton {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius:3px; padding: 5px;}"
             "KameDockWidget QPushButton:hover {background-color:#20252A;}"
-            "KameDockWidget QPushButton:pressed {background-color:#4A9A5A; color:#DAF8E0;}"
+            "KameDockWidget QPushButton:pressed {background-color: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
             "KameDockWidget QPushButton:disabled {border-color:#33513F; color:#33513F;}"
             "ConsolePad QPushButton {background: none; border: none; outline: none;}"
             );

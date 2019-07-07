@@ -19,6 +19,7 @@
 #include <QPainter>
 
 #include "kameslider.h"
+#include "../color.h"
 
 KameSlider::KameSlider(QWidget *parent) : QWidget(parent) {
     _totalrange = 10000;
@@ -123,7 +124,7 @@ void KameSlider::paintEvent(QPaintEvent *) {
 
     p.setRenderHints(QPainter::Antialiasing);
 
-    p.setBrush(QColor("#4A9A5A"));
+    p.setBrush(Color::MAIN);
     p.setPen(QColor(Qt::transparent));
     float scale = _slider->geometry().height() / 20.0;
     p.drawRect(14, _slider->geometry().y() + _slider->geometry().height() - 9 * scale, 1, 8);

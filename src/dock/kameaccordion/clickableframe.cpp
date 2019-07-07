@@ -16,6 +16,7 @@
 
 #include "clickableframe.h"
 #include "../icons/arrow.h"
+#include "../../color.h"
 
 ClickableFrame::ClickableFrame(QString header, QWidget *parent,
                                Qt::WindowFlags f)
@@ -28,7 +29,7 @@ ClickableFrame::ClickableFrame(QString header, QWidget *parent,
     this->setAttribute(Qt::WA_Hover, true);
     this->headerTrigger = TRIGGER::SINGLECLICK;
     this->setCursor(Qt::PointingHandCursor);
-    QColor background = QColor("#4A9A5A");
+    QColor background = Color::MAIN;
     QColor lighter = background.lighter(110);
     this->normalStylesheet = "";
     this->hoverStylesheet = "background-color: " + lighter.name() + ";";
@@ -36,7 +37,7 @@ ClickableFrame::ClickableFrame(QString header, QWidget *parent,
 }
 
 void ClickableFrame::toggleVisibility(bool visible) {
-    QColor background = QColor("#4A9A5A");
+    QColor background = Color::MAIN;
     QColor lighter = background.lighter(110);
     QString property = darkMode ? "background: none; color" : "background-color";
 
@@ -106,10 +107,10 @@ EyeIcon* ClickableFrame::visibleIcon() {
 
 void ClickableFrame::setDarkMode(bool value) {
     darkMode = value;
-    QColor green = QColor("#4A9A5A");
+    QColor green = Color::MAIN;
     QColor lighter = green.lighter(110);
     if (darkMode) {
-        Arrow *arrow = new Arrow(QColor("#4A9A5A"));
+        Arrow *arrow = new Arrow(Color::MAIN);
         this->iconLabel->setPixmap(arrow->right());
         this->normalStylesheet = "background: none;";
         this->hoverStylesheet = "background: none; color: " + lighter.name() + ";";

@@ -18,6 +18,7 @@
 #include <QFontMetrics>
 
 #include "colorswatch.h"
+#include "../color.h"
 
 ColorSwatch::ColorSwatch(QWidget *parent) : QAbstractButton(parent) {
     _showAlpha = false;
@@ -84,7 +85,7 @@ void ColorSwatch::paintEvent(QPaintEvent *) {
     p.fillRect(0, 0, width() / 2, height() / 2, QColor("#404040"));
     p.fillRect(width() / 2, height() / 2, width() / 2, height() / 2, QColor("#404040"));
 
-    p.setPen(QColor("#DAF8E0"));
+    p.setPen(Color::LIGHT);
     p.setBrush(_color);
     p.drawRect(0, 0, width(), height());
 }

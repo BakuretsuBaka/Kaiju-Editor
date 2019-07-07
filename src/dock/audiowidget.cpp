@@ -21,6 +21,7 @@
 #include "icons/folder.h"
 #include "icons/warning.h"
 #include "../sourcefile.h"
+#include "../color.h"
 
 AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
     _bgmstate = false;
@@ -105,7 +106,9 @@ void AudioWidget::vgmstreamError(QProcess::ProcessError) {
 void AudioWidget::rstmcppError(QProcess::ProcessError) {
     _rstmcppCheck->close();
     _rstmcppFound = false;
-    Warning *warning = new Warning(QColor("#804A9A5A"));
+    QColor color = Color::MAIN;
+    color.setAlpha(0x80);
+    Warning *warning = new Warning(color);
     QIcon icon(warning->icon());
     icon.addPixmap(warning->icon(), QIcon::Disabled);
     _convert->setEnabled(false);
@@ -396,7 +399,7 @@ void AudioWidget::convertClicked() {
     _converter->start("rstmcpp", args);
     QProgressBar *bar = new QProgressBar();
     QPalette pal = bar->palette();
-    pal.setColor(QPalette::Highlight, QColor("#4A9A5A"));
+    pal.setColor(QPalette::Highlight, Color::MAIN);
     bar->setPalette(pal);
     if (_progress != nullptr) {
         delete _progress;

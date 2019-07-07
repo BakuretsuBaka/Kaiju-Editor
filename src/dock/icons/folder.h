@@ -21,6 +21,8 @@
 #include <QPixmap>
 #include <QPainter>
 
+#include "../../color.h"
+
 class Folder : public QObject {
     Q_OBJECT
     public:
@@ -40,7 +42,7 @@ class Folder : public QObject {
             path.lineTo(7, 3);
             path.lineTo(0, 3);
 
-            QPen pen = QPen(QColor("#DAF8E0"));
+            QPen pen = QPen(Color::LIGHT);
             pen.setWidth(2);
             pen.setCosmetic(true);
             p->setPen(pen);
@@ -65,23 +67,23 @@ class Folder : public QObject {
         }
 
         QString selectStyle() {
-            QColor lighter = QColor("#4A9A5A").lighter(110);
-            return "QPushButton#select {background-color: #4A9A5A; border: none; border-radius: 3px; padding: 5px; outline: none;}"
+            QColor lighter = Color::MAIN.lighter(110);
+            return "QPushButton#select {background-color: " + Color::MAIN.name() + "; border: none; border-radius: 3px; padding: 5px; outline: none;}"
             "QPushButton#select:hover {background-color: " + lighter.name() + ";}";
         }
 
         QString playStyle() {
-            QColor lighter = QColor("#4A9A5A").lighter(110);
-            return "QPushButton#play {background-color: #4A9A5A; border: none; border-radius: 3px; padding: 5px; outline: none;}"
+            QColor lighter = Color::MAIN.lighter(110);
+            return "QPushButton#play {background-color: " + Color::MAIN.name() + "; border: none; border-radius: 3px; padding: 5px; outline: none;}"
             "QPushButton#play:hover {background-color: " + lighter.name() + ";}"
             "QPushButton#play:disabled {background-color: rgba(74, 154, 90, 128);}";
         }
 
         QString stopStyle() {
-            QColor lighter = QColor("#292F33").lighter(110);
-            return "QPushButton#stop {background-color: #292F33; border: 1px solid #4A9A5A; border-radius: 3px; padding: 5px; outline: none;}"
+            QColor lighter = Color::DARK.lighter(110);
+            return "QPushButton#stop {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius: 3px; padding: 5px; outline: none;}"
                 "QPushButton#stop:hover {background-color: " + lighter.name() + ";}"
-                "QPushButton#stop:disabled {border-color: rgba(74, 154, 90, 128); color: #4A9A5A;}";
+                "QPushButton#stop:disabled {border-color: rgba(74, 154, 90, 128); color: " + Color::MAIN.name() + ";}";
         }
 
         QPixmap icon() {

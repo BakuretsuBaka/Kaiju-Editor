@@ -23,6 +23,7 @@
 #include "../config.h"
 #include "icons/logo.h"
 #include "../preview/preview.h"
+#include "../color.h"
 
 AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     _logo = new Logo();
@@ -43,7 +44,7 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
 
     p.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
 
-    QPen pen = QPen(QColor("#DAF8E0"));
+    QPen pen = QPen(Color::LIGHT);
     pen.setWidth(8);
     pen.setJoinStyle(Qt::RoundJoin);
 
@@ -52,13 +53,13 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     text.addText(logo.width() - titlemetrics.width("Editor") - 4, 52, titleFont, "Editor");
 
     p.strokePath(text, pen);
-    p.fillPath(text, QBrush(QColor("#4A9A5A")));
+    p.fillPath(text, QBrush(Color::MAIN));
 
     p.translate(titlemetrics.width("Kame") + 58, -4);
     p.rotate(30);
     pen.setWidth(5);
     p.setPen(pen);
-    p.setBrush(QColor("#4A9A5A"));
+    p.setBrush(Color::MAIN);
     p.drawPath(_logo->base(52));
 
     pen.setWidth(3);
@@ -130,7 +131,7 @@ void AboutWidget::paintEvent(QPaintEvent *) {
 
     p.setRenderHints(QPainter::Antialiasing);
 
-    QPen pen = QPen(Preview::colormix(QColor("#292F33"), QColor("#4A9A5A"), 0.1));
+    QPen pen = QPen(Preview::colormix(Color::DARK, Color::MAIN, 0.1));
     pen.setWidth(24);
     pen.setCapStyle(Qt::FlatCap);
     p.setPen(pen);
@@ -146,7 +147,7 @@ void AboutWidget::paintEvent(QPaintEvent *) {
 
     QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, height()));
     gradient.setColorAt(0, QColor(Qt::transparent));
-    gradient.setColorAt(1, QColor("#292F33"));
+    gradient.setColorAt(1, Color::DARK);
 
     p.fillRect(0, 0, width(), height(), QBrush(gradient));
 }

@@ -19,6 +19,7 @@
 #include <QResizeEvent>
 
 #include "overlaywidget.h"
+#include "../color.h"
 
 OverlayWidget::OverlayWidget(QWidget *parent) : QWidget(parent) {
    setAttribute(Qt::WA_NoSystemBackground); 
@@ -47,7 +48,9 @@ bool OverlayWidget::event(QEvent *event) {
 
 void OverlayWidget::paintEvent(QPaintEvent *) {
     QPainter p(this);
-    p.fillRect(rect(), QColor("#D8292F33"));
+    QColor color = Color::DARK;
+    color.setAlpha(0xD8);
+    p.fillRect(rect(), color);
 }
 
 void OverlayWidget::newParent() {

@@ -21,6 +21,7 @@
 #include "gridwidget.h"
 #include "preview.h"
 #include "../sourcefile.h"
+#include "../color.h"
 
 GridIcon::GridIcon(QWidget *parent) : QWidget(parent) {
     int zoomlevel = static_cast<GridWidget*>(parent)->zoomLevel();
@@ -192,7 +193,7 @@ void GridIcon::paintEvent(QPaintEvent *) {
 
     if (_icontexture.isNull()) {
         p.setPen(QColor(Qt::transparent));
-        p.setBrush(QColor("#4A9A5A"));
+        p.setBrush(Color::MAIN);
 
         p.drawPath(path);
     } else {
