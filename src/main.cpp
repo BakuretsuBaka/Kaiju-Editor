@@ -19,12 +19,20 @@
 #include "kamewidget.h"
 
 int main(int argc, char *argv[]) {
+    // Unfortunately, it appears Mesa or Intel integrated graphics or some combination of the two haven't been playing nicely with OpenGL multisampling since Qt 5.12, so we make it possible to disable msaa by running it with an extra argument.
+    bool msaa = true;
+    for (int i = 0; i < argc; i++) {
+        if (QString(argv[i]) == "--no-msaa") {
+            msaa = false;
+        }
+    }
     QSurfaceFormat fmt;
     fmt.setDepthBufferSize(24);
 
     fmt.setSwapInterval(1);
-    // Not needed for Intel graphics/rendering on software
-    //fmt.setSamples(8);
+    if (msaa) {
+        fmt.setSamples(8);
+    }
     fmt.setVersion(3, 3);
     fmt.setProfile(QSurfaceFormat::CoreProfile);
     fmt.setAlphaBufferSize(8);
