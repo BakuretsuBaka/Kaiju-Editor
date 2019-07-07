@@ -223,6 +223,7 @@ void FolderIcon::paintEvent(QPaintEvent *) {
             p.drawPath(path);
         }
     } else {
+        p.fillRect(spacing, offsety, 74 * scale, 64 * scale, QColor(Qt::black));
         p.drawPixmap(QRectF(spacing, offsety, 74 * scale, 64 * scale), foldertexture, QRectF(folderOffsetX, 1, 72, 62));
 
     }
@@ -333,8 +334,10 @@ void FolderIcon::paintEvent(QPaintEvent *) {
     } else {
         p.setClipPath(path);
         if (_state == State::OPEN) {
+            p.fillRect(-4 * scale + spacing, 19 * scale + offsety, 80 * scale, 43 * scale, QColor(Qt::black));
             p.drawPixmap(QRectF(-4 * scale + spacing, 19 * scale + offsety, 80 * scale, 43 * scale), _opentexture, QRectF(1, 20, 80, 43));
         } else {
+            p.fillRect(spacing, 8 * scale + offsety, 72 * scale, 54 * scale, QColor(Qt::black));
             p.drawPixmap(QRectF(spacing, 8 * scale + offsety, 72 * scale, 54 * scale), _closetexture, QRectF(1, 9, 72, 54));
         }
     }

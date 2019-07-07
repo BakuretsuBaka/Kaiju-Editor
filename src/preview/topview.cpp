@@ -246,10 +246,8 @@ void TopView::updateDrawType() {
 }
 
 void TopView::setFrameType() {
-    if (static_cast<FrameType>(SourceFile::topframe) == FrameType::SINGLE) {
-        _textureimage = QImage(_texturepath).mirrored();
-    } else {
-        _textureimage = QImage(_texturepath).mirrored();
+    _textureimage = QImage(_texturepath).mirrored();
+    if (static_cast<FrameType>(SourceFile::topframe) != FrameType::SINGLE) {
         _textureimage = _textureimage.copy(QRect(0, 0, 1008, 256));
     }
     delete _texture;
@@ -396,7 +394,7 @@ void TopView::paintGL() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    glClearColor(235.0 / 255.0, 235.0 / 255.0, 240.0 / 255.0, 1);
+    glClearColor(0, 0, 0, 1);
     glColorMask(1, 1, 1, 0);
 
     QMatrix4x4 mMatrix;

@@ -76,6 +76,9 @@ void BottomView::updateDrawType() {
         updateMainColor();
         updateDarkColor();
     }
+    if (drawtype == DrawType::TEXTURE) {
+        setBackgroundBrush(QBrush(QColor(Qt::black), Qt::SolidPattern));
+    }
     update();
 }
 
@@ -158,6 +161,7 @@ void BottomView::setTexture(QPixmap image) {
 
 void BottomView::drawBackground(QPainter *p, const QRectF &rect) {
     if (static_cast<DrawType>(SourceFile::bottomdraw) == DrawType::TEXTURE) {
+        QGraphicsView::drawBackground(p, rect);
         int posX = _scrollpos % 1008;
         FrameType frametype = static_cast<FrameType>(SourceFile::bottomframe);
         if (frametype == FrameType::PAGESCROLL || frametype == FrameType::BOUNCESCROLL)

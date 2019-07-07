@@ -93,7 +93,7 @@ void GridIcon::setTexture(Size size, QPixmap pixmap) {
         case Size::LARGE:
             if (!pixmap.isNull()) {
                 _largetexture = QPixmap(72, 72);
-                _largetexture.fill(Qt::transparent);
+                _largetexture.fill(Qt::black);
                 p.begin(&_largetexture);
                 p.drawPixmap(QRectF(36, 0, 36, 72), pixmap, QRectF(0, 0, 36, 72));
                 p.translate(36, 0);
@@ -107,7 +107,7 @@ void GridIcon::setTexture(Size size, QPixmap pixmap) {
         case Size::SMALL:
             if (!pixmap.isNull()) {
                 _smalltexture = QPixmap(50, 50);
-                _smalltexture.fill(Qt::transparent);
+                _smalltexture.fill(Qt::black);
                 p.begin(&_smalltexture);
                 p.drawPixmap(QRectF(25, 0, 25, 50), pixmap, QRectF(0, 0, 25, 50));
                 p.translate(25, 0);
