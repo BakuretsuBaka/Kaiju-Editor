@@ -23,7 +23,8 @@ int main(int argc, char *argv[]) {
     fmt.setDepthBufferSize(24);
 
     fmt.setSwapInterval(1);
-    fmt.setSamples(8);
+    // Not needed for Intel graphics/rendering on software
+    //fmt.setSamples(8);
     fmt.setVersion(3, 3);
     fmt.setProfile(QSurfaceFormat::CoreProfile);
     fmt.setAlphaBufferSize(8);
