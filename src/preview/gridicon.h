@@ -23,7 +23,6 @@
 class GridIcon : public QWidget {
     public:
         explicit GridIcon(QWidget *parent = 0);
-        ~GridIcon();
 
         QString gametext();
         void setGameText(QString value);
@@ -48,6 +47,8 @@ class GridIcon : public QWidget {
     protected:
         void paintEvent(QPaintEvent *event);
         virtual void mousePressEvent(QMouseEvent *event);
+
+    private:
         QString _gametext;
         QString _demotext;
         QPixmap _largetexture;

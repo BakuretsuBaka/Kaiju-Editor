@@ -24,7 +24,6 @@ class ZoomOutButton : public QAbstractButton {
 
     public:
         explicit ZoomOutButton(QWidget *parent = 0);
-        ~ZoomOutButton();
 
     public slots:
         void setMainColor(QColor value);

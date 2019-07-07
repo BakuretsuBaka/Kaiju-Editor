@@ -23,7 +23,6 @@
 class EmptyIcon : public QWidget {
     public:
         explicit EmptyIcon(QWidget *parent = 0);
-        ~EmptyIcon();
 
         static const QColor DEFAULT_LIGHT_COLOR;
         static const QColor DEFAULT_DARK_COLOR;

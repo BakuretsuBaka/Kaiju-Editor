@@ -32,10 +32,6 @@ EmptyIcon::EmptyIcon(QWidget *parent) : QWidget(parent) {
     _darkcolor = DEFAULT_DARK_COLOR;
 }
 
-EmptyIcon::~EmptyIcon() {
-
-}
-
 void EmptyIcon::setLightColor(QColor color) {
     _lightcolor = color;
 }

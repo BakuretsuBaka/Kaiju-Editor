@@ -37,10 +37,6 @@ FakeButton::FakeButton(QWidget *parent) : QAbstractButton(parent) {
     updateColors(true);
 }
 
-FakeButton::~FakeButton() {
-    // TODO - cleanup
-}
-
 void FakeButton::setMainColor(QColor value) {
     _main = value;
     update();

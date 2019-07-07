@@ -34,10 +34,6 @@ FolderBackButton::FolderBackButton(QWidget *parent) : QAbstractButton(parent) {
     updateColors(true);
 }
 
-FolderBackButton::~FolderBackButton() {
-
-}
-
 void FolderBackButton::setDarkColor(QColor value) {
     _dark = value;
     update();

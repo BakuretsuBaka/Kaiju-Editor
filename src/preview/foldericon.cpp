@@ -45,10 +45,6 @@ FolderIcon::FolderIcon(QWidget *parent) : QWidget(parent) {
     setFixedSize(GridWidget::SPACING[zoomlevel] + GridWidget::ICON_SIZE[zoomlevel].x(), iconheight + GridWidget::SPACING[zoomlevel]);
 }
 
-FolderIcon::~FolderIcon() {
-
-}
-
 FolderIcon::State FolderIcon::state() {
     return _state;
 }

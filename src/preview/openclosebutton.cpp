@@ -47,10 +47,6 @@ OpenCloseButton::OpenCloseButton(QWidget *parent) : QAbstractButton(parent) {
     updateColors(true);
 }
 
-OpenCloseButton::~OpenCloseButton() {
-
-}
-
 OpenCloseButton::Mode OpenCloseButton::mode() {
     return _mode;
 }

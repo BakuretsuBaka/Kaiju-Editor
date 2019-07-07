@@ -35,10 +35,6 @@ GameTextWidget::GameTextWidget(QWidget *parent) : QFrame(parent) {
     updateColors(true);
 }
 
-GameTextWidget::~GameTextWidget() {
-
-}
-
 QString GameTextWidget::text() {
     return _text;
 }

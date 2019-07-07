@@ -143,7 +143,6 @@ void TopView::initializeGL() {
     _tvbo.create();
     _vao.create();
 
-    // TODO - disable this when application loses focus
     connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
     _timer->setInterval(75);
 

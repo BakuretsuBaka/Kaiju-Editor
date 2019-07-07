@@ -24,7 +24,6 @@ class ArrowButton : public QAbstractButton {
 
     public:
         explicit ArrowButton(QWidget *parent = 0);
-        ~ArrowButton();
 
         static const QColor DEFAULT_DARK_COLOR;
         static const QColor DEFAULT_MAIN_COLOR;

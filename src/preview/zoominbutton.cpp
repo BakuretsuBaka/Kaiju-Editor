@@ -24,10 +24,6 @@ ZoomInButton::ZoomInButton(QWidget *parent) : QAbstractButton(parent) {
 
 } 
 
-ZoomInButton::~ZoomInButton() {
-
-}
-
 void ZoomInButton::setMainColor(QColor value) {
     _main = value;
     update();

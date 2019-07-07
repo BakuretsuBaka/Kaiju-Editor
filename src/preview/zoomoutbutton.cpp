@@ -24,10 +24,6 @@ ZoomOutButton::ZoomOutButton(QWidget *parent) : QAbstractButton(parent) {
 
 }
 
-ZoomOutButton::~ZoomOutButton() {
-
-}
-
 void ZoomOutButton::setMainColor(QColor value) {
     _main = value;
     update();

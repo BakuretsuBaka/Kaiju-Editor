@@ -47,10 +47,6 @@ ArrowButton::ArrowButton(QWidget *parent) : QAbstractButton(parent) {
     connect(this, &QAbstractButton::released, this, &ArrowButton::stopDragTimer);
 }
 
-ArrowButton::~ArrowButton() {
-
-}
-
 ArrowButton::Direction ArrowButton::direction() {
     return _direction;
 }

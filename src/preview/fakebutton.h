@@ -24,7 +24,6 @@ class FakeButton : public QAbstractButton {
 
     public:
         explicit FakeButton(QWidget *parent = 0);
-        ~FakeButton();
 
         static const QColor DEFAULT_DARK_COLOR;
         static const QColor DEFAULT_MAIN_COLOR;

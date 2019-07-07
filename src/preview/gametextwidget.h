@@ -24,7 +24,6 @@ class GameTextWidget : public QFrame {
 
     public:
         explicit GameTextWidget(QWidget *parent = 0);
-        ~GameTextWidget();
 
         static const QColor DEFAULT_MAIN_COLOR;
         static const QColor DEFAULT_TEXTMAIN_COLOR;

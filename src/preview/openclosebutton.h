@@ -24,7 +24,6 @@ class OpenCloseButton : public QAbstractButton {
 
     public:
         explicit OpenCloseButton(QWidget *parent = 0);
-        ~OpenCloseButton();
 
         static const QColor DEFAULT_DARK_COLOR;
         static const QColor DEFAULT_MAIN_COLOR;

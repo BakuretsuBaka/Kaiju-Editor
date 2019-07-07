@@ -23,7 +23,6 @@
 class FolderIcon : public QWidget {
     public:
         explicit FolderIcon(QWidget *parent = 0);
-        ~FolderIcon();
 
         static int FOLDER_SIZE[6];
         static int FOLDER_OFFSET[6];

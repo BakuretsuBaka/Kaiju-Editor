@@ -31,10 +31,6 @@ GridIcon::GridIcon(QWidget *parent) : QWidget(parent) {
     setFixedSize(GridWidget::SPACING[zoomlevel] + GridWidget::ICON_SIZE[zoomlevel].x(), iconheight + GridWidget::SPACING[zoomlevel]);
 }
 
-GridIcon::~GridIcon() {
-
-}
-
 QString GridIcon::gametext() {
     return _gametext;
 }

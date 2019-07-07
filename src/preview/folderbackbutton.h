@@ -24,7 +24,6 @@ class FolderBackButton : public QAbstractButton {
 
     public:
         explicit FolderBackButton(QWidget *parent = 0);
-        ~FolderBackButton();
 
         static const QColor DEFAULT_DARK_COLOR;
         static const QColor DEFAULT_MAIN_COLOR;
