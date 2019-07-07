@@ -1,10 +1,12 @@
-# <img src="https://gitlab.com/uploads/-/system/project/avatar/12292572/logo.png?width=64" width=64> Kame Editor
+# <img src="https://gitlab.com/beelzy/kame-editor/raw/master/resources/icons/icon-64x64.png"> Kame Editor
 
 A 3DS theme editor made in Qt5
 
-This is the frontend for the command line tool, [kame-tools](https://gitlab.com/beelzy/kame-tools). This is still very much a work in progress, but you can at least make themes with all the graphical functionality provided by kame-tools.
-Because this project is not yet at v1.0.0, there are currently no releases for it. I plan to make some PKGBUILDS for Archlinux users; Linux users of other distros are welcome to contribute their own builds.
-Theoretically, it should be possible to build Kame Editor on other platforms since Qt5 is supposed to be cross-platform, but I don't really have a way of testing such builds.
+![screenshot](https://gitlab.com/beelzy/kame-editor/raw/master/screenshot.png)
+
+This is the frontend for the command line tool, [kame-tools](https://gitlab.com/beelzy/kame-tools). This is still very much a work in progress, but you can at least make themes with all the graphical functionality provided by kame-tools. Experimental audio support is now included.
+There are currently some release candidates for 1.0.0. They are now currently available for macOS 10.12+ on [Bitbucket](https://bitbucket.org/beelzy/kame-editor/downloads/) and for Archlinux in the [AUR](https://aur.archlinux.org/packages/kame-editor-git/). Linux users of other distros are welcome to contribute their own builds. See the section below on building and packaging considerations for more details.
+Theoretically, it should be possible to build Kame Editor on Windows since Qt5 is supposed to be cross-platform, but I don't really have a good way of testing such builds.
 
 ## Features
 
@@ -38,9 +40,19 @@ To build Kame Editor, clone this project and just run `qmake` and then `make` in
 
 ## Packaging Considerations
 
-Kame-Editor is configured to create shared library builds, which means out of the box, it requires libraries and the Qt5 framework to reside in a shared library location. For most Linux users, this is not normally a problem (the dependency requirements are not too complicated). A PKGBUILD is coming soon, so distro maintainers who want to package Kame Editor for their distro can look at it.
+### Shared Library
+Kame-Editor is configured to create shared library builds, which means out of the box, it requires libraries and the Qt5 framework to reside in a shared library location. For most Linux users, this is not normally a problem (the dependency requirements are not too complicated). There is a [PKGBUILD](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=kame-editor-git) for this in the AUR, so distro maintainers who want to package Kame Editor for their distro can look at it. You may also need to look at the PKGBUILDs of [kame-tools](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=kame-tools-git), [rstmcpp](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=rstmcpp-git) and [vgmstream](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=vgmstream-kode54-git) since they aren't normally provided by most distros.
 
-For users who want to bundle Kame Editor independently, you can use [macdeployqt](https://doc.qt.io/qt-5.9/osx-deployment.html) or [windeployqt](https://doc.qt.io/qt-5/windows-deployment.html) for non-Linux platforms, so that the Qt5 frameworks and portaudio get bundled with the app. Additionally, you should include the tools listed in the build section above in the same location as the kame-editor executable.
+### Standalone/Static
+For users who want to bundle Kame Editor as a standalone app, you can use [macdeployqt](https://doc.qt.io/qt-5.9/osx-deployment.html) or [windeployqt](https://doc.qt.io/qt-5/windows-deployment.html) for non-Linux platforms, so that the Qt5 frameworks and portaudio get bundled with the app. Additionally, you should include the tools listed in the build section above in the same location as the kame-editor executable.
+
+I never actually tried building Kame Editor statically, but you're welcome to try it.
+
+## Issues
+
+On some graphics configurations, [OpenGL](https://stackoverflow.com/questions/53768408/qt3d-qt-glx-qglx-findconfig-failed-to-finding-matching-fbconfig-warning) [multisampling](https://forum.qt.io/topic/102442/linux-build-qt-glx-problem) [doesn't](https://github.com/YosysHQ/nextpnr/issues/240) work properly if you build with Qt5.12 and up, so an extra argument has been provided to disable it if this happens to you:
+
+`kame-editor --no-msaa`
 
 ## Attribution
 
