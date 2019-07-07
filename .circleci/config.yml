@@ -5,10 +5,25 @@ jobs:
             xcode: "10.1.0"
         steps:
             - run:
-                name: build qt5
+                name: build qt5 base
                 command: |
-                    brew install qt
-                    brew link qt --force
+                    cd /tmp
+                    curl https://download.qt.io/official_releases/qt/5.13/5.13.0/submodules/qtbase-everywhere-src-5.13.0.tar.xz -L -o qtbase-everywhere-src-5.13.0.tar.xz
+                    tar -xf qtbase-everywhere-src-5.13.0.tar.xz
+                    cd qtbase-everywhere-src-5.13.0.tar.xz
+                    ./configure -nomake examples -nomake tests -confirm-license -opensource -prefix /usr/local -release
+                    make -j4
+                    sudo make install
+            - run:
+                name: build qt5 tools
+                command: |
+                    cd /tmp
+                    curl https://download.qt.io/official_releases/qt/5.13/5.13.0/submodules/qttools-everywhere-src-5.13.0.tar.xz -L -o qttools-everywhere-src-5.13.0.tar.xz
+                    tar -xf qttools-everywhere-src-5.13.0.tar.xz
+                    cd qttools-everywhere-src-5.13.0
+                    qmake
+                    make -j4
+                    sudo make install
             - run:
                 name: build portaudio
                 command: |
