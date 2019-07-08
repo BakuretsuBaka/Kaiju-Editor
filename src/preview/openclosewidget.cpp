@@ -117,6 +117,8 @@ void OpenCloseWidget::setTextMainColor(QColor value) {
 void OpenCloseWidget::setTextSelectedColor(QColor value) {
     _leftbutton->setTextSelectedColor(value);
     _flexbutton->setTextSelectedColor(value);
+    _leftbutton->setDown(true);
+    _flexbutton->setDown(true);
 }
 
 void OpenCloseWidget::setTextShadowPos(float value) {
@@ -147,6 +149,7 @@ void OpenCloseWidget::setCloseTextMainColor(QColor value) {
 
 void OpenCloseWidget::setCloseTextSelectedColor(QColor value) {
     _closebutton->setTextSelectedColor(value);
+    _closebutton->setDown(true);
 }
 
 void OpenCloseWidget::setCloseTextShadowPos(float value) {
@@ -158,6 +161,9 @@ void OpenCloseWidget::updateColors(bool defaultValue) {
     _leftbutton->updateColors(defaultValue);
     _flexbutton->updateColors(defaultValue);
     _closebutton->updateColors(defaultValue);
+    _leftbutton->setDown(false);
+    _flexbutton->setDown(false);
+    _closebutton->setDown(false);
 }
 
 void OpenCloseWidget::onCursorChange(QWidget *icon) {

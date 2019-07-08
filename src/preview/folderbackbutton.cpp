@@ -62,6 +62,7 @@ void FolderBackButton::setTextMainColor(QColor value) {
 void FolderBackButton::setTextSelectedColor(QColor value) {
     _textselected = value;
     update();
+    setDown(true);
 }
 
 void FolderBackButton::setTextShadowPos(float value) {
@@ -88,6 +89,7 @@ void FolderBackButton::updateColors(bool defaultValue) {
         _textselected = qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textselected"]);
         _textshadowpos = SourceFile::folderbackbuttoncolors["textshadowpos"].toFloat();
     }
+    setDown(false);
     update();
 }
 

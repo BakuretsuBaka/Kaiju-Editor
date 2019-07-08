@@ -129,6 +129,7 @@ void ArrowButton::setUnpressedColor(QColor value) {
 void ArrowButton::setPressedColor(QColor value) {
     _pressed = value;
     update();
+    setDown(true);
 }
 
 void ArrowButton::updateBaseColors(bool defaultValue) {
@@ -154,6 +155,7 @@ void ArrowButton::updateArrowColors(bool defaultValue) {
         _unpressed = SourceFile::arrowbuttonarrowcolors["unpressed"];
         _pressed = SourceFile::arrowbuttonarrowcolors["pressed"];
     }
+    setDown(false);
     update();
 }
 
