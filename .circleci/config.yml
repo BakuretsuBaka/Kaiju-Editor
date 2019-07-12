@@ -138,12 +138,8 @@ jobs:
                     cp -a icons/. kame-editor_version/usr/share/icons/hicolor
                     #fakeroot dpkg-deb --build kame-editor_version
 
-            # Note: Qt5.9.5 does not support qEnvironmentVariable. Replace it with qgetenv (and then you don't need the toLocal8Bit function)
-            # Also doesn't have placeholderText. Currently unknown how to fix.
-
 workflows:
     version: 2
     appbundle:
         jobs:
             - build
-            - build-debs
