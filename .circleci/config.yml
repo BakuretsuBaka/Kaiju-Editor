@@ -77,8 +77,39 @@ jobs:
             - image: circleci/buildpack-deps:bionic
         steps:
             - run:
-                name: "debug"
-                command: echo "debug"
+                name: "install qt5"
+                command: sudo apt-get install qt5-default
+            - run:
+                name: "install portaudio"
+                command: sudo apt-get install portaudio19-dev
+            - run:
+                name: build kame-tools
+                command: |
+                    cd /tmp
+                    git clone https://gitlab.com/beelzy/kame-tools.git
+                    cd kame-tools
+                    git submodule init
+                    git submodule update
+                    make
+            - run:
+                name: build vgmstream
+                command: |
+                    cd /tmp
+                    git clone https://github.com/losnoco/vgmstream.git
+                    cd vgmstream
+                    make vgmstream_cli
+            - run:
+                name: build rstmcpp
+                command: |
+                    cd /tmp
+                    git clone https://gitlab.com/beelzy/rstmcpp.git
+                    cd rstmcpp
+                    git submodule init
+                    git submodule update
+                    make
+            - checkout
+            # Note: Qt5.9.5 does not support qEnvironmentVariable. Replace it with qgetenv (and then you don't need the toLocal8Bit function)
+            # Also doesn't have placeholderText. Currently unknown how to fix.
 
 workflows:
     version: 2
