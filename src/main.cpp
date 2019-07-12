@@ -47,7 +47,7 @@ int main(int argc, char *argv[]) {
     translator.load("kameeditor_" + QLocale::system().name(), ":/translations/");
     a.installTranslator(&translator);
 
-    qputenv("PATH", qEnvironmentVariable("PATH").toLocal8Bit() + ":" + QCoreApplication::applicationDirPath().toLocal8Bit());
+    qputenv("PATH", qgetenv("PATH") + ":" + QCoreApplication::applicationDirPath().toLocal8Bit());
 
     QIcon appIcon;
     appIcon.addFile(":/resources/icons/icon-64x64.png");
@@ -59,7 +59,8 @@ int main(int argc, char *argv[]) {
     pal.setColor(QPalette::WindowText, Color::MAIN);
     pal.setColor(QPalette::Base, Color::BLACK);
     pal.setColor(QPalette::Text, Color::LIGHT);
-    pal.setColor(QPalette::PlaceholderText, Color::MAIN);
+    // Most likely not needed, breaks on < Qt 5.12.
+    //pal.setColor(QPalette::PlaceholderText, Color::MAIN);
     pal.setColor(QPalette::Button, Color::DARK);
     pal.setColor(QPalette::ButtonText, Color::MAIN);
     pal.setColor(QPalette::BrightText, Color::LIGHT);
