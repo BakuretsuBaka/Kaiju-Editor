@@ -108,6 +108,36 @@ jobs:
                     git submodule update
                     make
             - checkout
+            - run:
+                name: build Kame Editor
+                command: |
+                    cd ~/project/
+                    qmake
+                    make -j18
+                    objcopy --strip-unneeded --strip-debug build/kame-editor
+                    ./buildicons.sh
+            - run:
+                name: package Kame Editor
+                command: |
+                    cd ~/project/
+                    mkdir -p kame-editor_version/debian
+                    mkdir -p kame-editor_version/usr/bin
+                    mkdir -p kame-editor_version/usr/share/applications
+                    mkdir -p kame-editor_version/usr/share/icons/hicolor
+                    mkdir -p kame-editor_version/usr/share/doc/kame-editor
+                    cp .circleci/deb/control kame-editor_version/debian/
+                    cp build/kame-editor kame-editor_version/usr/bin/
+                    cp /tmp/kame-tools/output/linux-x86_64/kame-tools kame-editor_version/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/kame-tools
+                    cp /tmp/rstmcpp/rstmcpp kame-editor_version/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/rstmcpp
+                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version/usr/bin/
+                    cp kame-editor.desktop kame-editor_version/usr/share/applications/
+                    cp .circleci/deb/copyright kame-editor_version/usr/share/doc/kame-editor/
+                    #cp .circleci/deb/changelog kame-editor_version/debian/
+                    cp -a icons/. kame-editor_version/usr/share/icons/hicolor
+                    #fakeroot dpkg-deb --build kame-editor_version
+
             # Note: Qt5.9.5 does not support qEnvironmentVariable. Replace it with qgetenv (and then you don't need the toLocal8Bit function)
             # Also doesn't have placeholderText. Currently unknown how to fix.
 
