@@ -72,9 +72,17 @@ jobs:
                     macdeployqt build/kame-editor.app/ -dmg
             - store_artifacts:
                 path: ~/project/build/kame-editor.dmg
+    build-debs:
+        docker:
+            - image: circleci/buildpack-deps:bionic
+        steps:
+            - run:
+                name: "debug"
+                command: echo "debug"
 
 workflows:
     version: 2
     appbundle:
         jobs:
             - build
+            - build-debs
