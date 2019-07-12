@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.0.2
+
+* Certain textures are previewed with a black background if they contain transparency (this is what the 3DS does anyways; the image will still appear as is without any background in the image picker thumbnail).
+* Pressed states of certain elements in the preview are displayed while you are picking a color.
+* Added a German translation. Other translations are welcomed.
+* Added a CircleCI container stub for building .deb packages.
+
+## 1.0.1
+
+* Code cleanup
+
+## 1.0.0
+
+* Add flag to disable top screen MSAA for certain graphics configurations
+* Added a CircleCI script to make Mac builds
+* Use vgmstream-cli canonical name instead of vgmstream_cli
+* Add scripts for packaging Linux hicolor icons
