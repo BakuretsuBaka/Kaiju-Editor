@@ -31,7 +31,7 @@ OpenCloseWidget::OpenCloseWidget(QWidget *parent) : QFrame(parent) {
     _leftbutton->setMode(OpenCloseButton::Mode::LEFT);
 
     _closebutton->setGeometry(0, 0, 106, 26);
-    _closebutton->setText(tr("Close"));
+    _closebutton->setText(tr("Close", "Bottom screen close button"));
     _closebutton->setIsClose(true);
     _closebutton->setMode(OpenCloseButton::Mode::LEFT);
 
@@ -58,10 +58,10 @@ void OpenCloseWidget::closeButtonClicked() {
 void OpenCloseWidget::showFolder() {
     _isFolder = true;
     _flexbutton->setGeometry(106, 0, Preview::BOTTOM_SCREEN_WIDTH, 26);
-    _flexbutton->setText(tr("Open"));
+    _flexbutton->setText(tr("Open", "Bottom screen open button (when a folder is selected)"));
     _flexbutton->setMode(OpenCloseButton::Mode::RIGHT);
 
-    _leftbutton->setText(tr("Settings"));
+    _leftbutton->setText(tr("Settings", "Bottom screen open button (on the left when a folder is selected)"));
 
     _leftbutton->show();
 
@@ -71,7 +71,7 @@ void OpenCloseWidget::showFolder() {
 void OpenCloseWidget::showGrid() {
     _isGrid = true;
     _flexbutton->setGeometry(106, 0, Preview::BOTTOM_SCREEN_WIDTH, 26);
-    _flexbutton->setText(tr("Start"));
+    _flexbutton->setText(tr("Start", "Bottom screen open button"));
     _flexbutton->setMode(OpenCloseButton::Mode::RIGHT);
 
     _leftbutton->hide();
@@ -81,7 +81,7 @@ void OpenCloseWidget::showGrid() {
 
 void OpenCloseWidget::reset() {
     _flexbutton->setGeometry(0, 0, Preview::BOTTOM_SCREEN_WIDTH, 26);
-    _flexbutton->setText(tr("Interactive Preview"));
+    _flexbutton->setText(tr("Interactive Preview", "Bottom screen open/close button (when nothing is selected)"));
     _flexbutton->setMode(OpenCloseButton::Mode::SINGLE);
 
     _leftbutton->hide();

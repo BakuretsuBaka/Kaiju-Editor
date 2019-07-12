@@ -616,7 +616,7 @@ void TopView::drawStatus(QPainter *p) {
 
     p->setBrush(QColor(Qt::transparent));
     p->setFont(font);
-    p->drawText(internetRect, Qt::AlignCenter, tr("Internet"));
+    p->drawText(internetRect, Qt::AlignCenter, tr("Internet", "Internet status text in the top screen."));
 
     // Draw coin icon
     gradient = QLinearGradient(QPointF(0, 2), QPointF(0, 20));

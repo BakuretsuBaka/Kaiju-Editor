@@ -20,6 +20,8 @@
 #include "texturewidget.h"
 #include "../sourcefile.h"
 #include "icons/unknown.h"
+#include "../preview/topview.h"
+#include "../preview/bottomview.h"
 
 TextureWidget::TextureWidget(QWidget * parent) : AccordionWidget(parent) {
     addTopScreenTextures();
@@ -223,22 +225,23 @@ QString TextureWidget::setTopTextureData() {
     return SourceFile::toptexture[getTopFrameType()];
 }
 
-void TextureWidget::onTopDrawTypeChanged(const QString &selection) {
+void TextureWidget::onTopDrawTypeChanged(int selection) {
+    TopView::DrawType drawtype = static_cast<TopView::DrawType>(selection);
     QString path;
-    if (selection == "Color") {
+    if (drawtype == TopView::DrawType::COLOR) {
         _toptexture->hide();
         _toptextureext->hide();
         _topcolorgroup->show();
         _topframegroup->hide();
         setTopColorData();
-    } else if (selection == "Color Texture") {
+    } else if (drawtype == TopView::DrawType::COLORTEXTURE) {
         _toptexture->show();
         setTopTextureDimensions();
         _toptextureext->show();
         _topcolorgroup->show();
         _topframegroup->hide();
         path = setTopColorTextureData();
-    } else if (selection == "Texture") {
+    } else if (drawtype == TopView::DrawType::TEXTURE) {
         _toptexture->show();
         setTopTextureDimensions();
         _toptextureext->hide();
@@ -257,7 +260,7 @@ void TextureWidget::onTopDrawTypeChanged(const QString &selection) {
 }
 
 void TextureWidget::onTopColorChanged(bool) {
-    if (_topdrawtype->currentText() == "Color") {
+    if (static_cast<TopView::DrawType>(_topdrawtype->currentIndex()) == TopView::DrawType::COLOR) {
         setTopColorData();
         emit topDrawTypeChanged("");
     } else {
@@ -273,7 +276,7 @@ void TextureWidget::onBottomColorChanged(bool) {
 }
 
 void TextureWidget::onTopValuesChanged(int) {
-    if (_topdrawtype->currentText() == "Color") {
+    if (static_cast<TopView::DrawType>(_topdrawtype->currentIndex()) == TopView::DrawType::COLOR) {
         setTopColorData();
         emit topDrawTypeChanged("");
     } else {
@@ -282,7 +285,7 @@ void TextureWidget::onTopValuesChanged(int) {
     SourceFile::recentlyModified = true;
 }
 
-void TextureWidget::onTopFrameTypeChanged(const QString &) {
+void TextureWidget::onTopFrameTypeChanged(int) {
     setTopTextureDimensions();
     emit topDrawTypeChanged(setTopTextureData());
     SourceFile::recentlyModified = true;
@@ -308,14 +311,15 @@ QString TextureWidget::setBottomTextureData() {
     return SourceFile::bottomtexture[getBottomFrameType()];
 }
 
-void TextureWidget::onBottomDrawTypeChanged(const QString &selection) {
+void TextureWidget::onBottomDrawTypeChanged(int selection) {
+    BottomView::DrawType drawtype = static_cast<BottomView::DrawType>(selection);
     QString path;
-    if (selection == "Color") {
+    if (drawtype == BottomView::DrawType::COLOR) {
         _bottomcolorgroup->show();
         _bottomtexture->hide();
         _bottomframegroup->hide();
         setBottomColorData();
-    } else if (selection == "Texture") {
+    } else if (drawtype == BottomView::DrawType::TEXTURE) {
         _bottomcolorgroup->hide();
         setBottomTextureDimensions();
         _bottomtexture->show();
@@ -331,7 +335,7 @@ void TextureWidget::onBottomDrawTypeChanged(const QString &selection) {
     emit bottomDrawTypeChanged(path);
 }
 
-void TextureWidget::onBottomFrameTypeChanged(const QString &) {
+void TextureWidget::onBottomFrameTypeChanged(int) {
     setBottomTextureDimensions();
     emit bottomDrawTypeChanged(setBottomTextureData());
     SourceFile::recentlyModified = true;
@@ -391,7 +395,7 @@ void TextureWidget::setBottomTextureDimensions() {
 void TextureWidget::onTopTextureChanged(bool) {
     int index = getTopFrameType();
     SourceFile::toptexture[index] = _toptexture->filepath();
-    if (_topdrawtype->currentText() == "Texture") {
+    if (static_cast<TopView::DrawType>(_topdrawtype->currentIndex()) == TopView::DrawType::TEXTURE) {
         emit topDrawTypeChanged(setTopTextureData());
     } else {
         emit topDrawTypeChanged(setTopColorTextureData());
@@ -474,27 +478,27 @@ void TextureWidget::fileVisibilityChanged(bool value) {
 
 void TextureWidget::addTopScreenTextures() {
     
-    QLabel *topdrawlabel = new QLabel("Draw Type");
-    QLabel *topframelabel = new QLabel("Frame Type");
+    QLabel *topdrawlabel = new QLabel(tr("Draw Type", "Top screen draw type selection"));
+    QLabel *topframelabel = new QLabel(tr("Frame Type", "Top screen frame type selection"));
 
     _topdrawtype = new QComboBox();
     _topdrawtype->addItems(QStringList()
-        << "None"
-        << "Color"
-        << "Color Texture"
-        << "Texture"
+        << tr("None", "Top screen draw type selection option")
+        << tr("Color", "Top screen draw type selection option")
+        << tr("Color Texture", "Top screen draw type selection option")
+        << tr("Texture", "Top screen draw type selection option")
         );
 
     _toptexture = new ImagePicker();
     _toptexture->setAccordionWidget(this);
-    _toptexture->setTitle("Image");
-    _toptexture->setTooltip("Image file for the top screen background, or the moving tiles pattern for the color texture draw type.");
+    _toptexture->setTitle(tr("Image", "Title for top screen images. Used by top screen frame types TEXTURE and COLOR TEXTURE (main texture)."));
+    _toptexture->setTooltip(tr("Image file for the top screen background, or the moving tiles pattern for the color texture draw type.", "Tooltip for top screen main texture selection."));
     _toptexture->setDimensions(QSize(512, 256));
 
     _toptextureext= new ImagePicker();
     _toptextureext->setAccordionWidget(this);
-    _toptextureext->setTitle("Image Extra");
-    _toptextureext->setTooltip("Image file for the static tiles.");
+    _toptextureext->setTitle(tr("Image Extra", "Title for top screen ext image. Only used in top screen frame type COLOR TEXTURE."));
+    _toptextureext->setTooltip(tr("Image file for the static tiles.", "Tooltip for top screen ext texture selection."));
     _toptextureext->setDimensions(QSize(64, 64));
     _toptextureext->setClearable(true);
 
@@ -502,9 +506,9 @@ void TextureWidget::addTopScreenTextures() {
 
     _topframetype = new QComboBox();
     _topframetype->addItems(QStringList()
-            << "Single"
-            << "Fast Scroll"
-            << "Slow Scroll"
+            << tr("Single", "Top screen frame type selection option")
+            << tr("Fast Scroll", "Top screen frame type selection option")
+            << tr("Slow Scroll", "Top screen frame type selection option")
             );
 
     _topframegroup = new QWidget();
@@ -517,7 +521,7 @@ void TextureWidget::addTopScreenTextures() {
 
     _topframegroup->setLayout(topframelayout);
 
-    int index = createGroup(_accordion, "Top Screen", "Textures for the top screen.", false);
+    int index = createGroup(_accordion, tr("Top Screen", "Title for top screen accordion."), tr("Textures for the top screen.", "Tooltip for top screen accordion."), false);
 
     QFrame *topscreen = getContent(_accordion, index);
     topscreen->layout()->addWidget(topdrawlabel);
@@ -533,8 +537,8 @@ void TextureWidget::addTopScreenTextures() {
     _topcolorgroup->hide();
     _topframegroup->hide();
 
-    connect(_topdrawtype, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopDrawTypeChanged);
-    connect(_topframetype, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopFrameTypeChanged);
+    connect(_topdrawtype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopDrawTypeChanged);
+    connect(_topframetype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopFrameTypeChanged);
     connect(_toptexture, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureChanged);
     connect(_toptextureext, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureExtChanged);
     connect(_topscreenbg->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onTopColorChanged);
@@ -546,30 +550,30 @@ void TextureWidget::addTopScreenTextures() {
 
 void TextureWidget::addTopScreenColors() {
     _topscreenbg = new SwatchWidget();
-    _topscreenbg->setTitle("Background Color");
+    _topscreenbg->setTitle(tr("Background Color", "Top screen background color text in frame types COLOR and COLOR TEXTURE."));
     _topscreenbg->setAccordionWidget(this);
 
     QFont font = QFont("Nimbus Sans", 10);
 
     _gradientslider = new KameSlider();
-    _gradientslider->setTitle("Gradient");
+    _gradientslider->setTitle(tr("Gradient", "Top screen gradient text in frame types COLOR and COLOR TEXTURE."));
     _gradientslider->setUnits("%");
     _gradientslider->setRange(0, 100);
 
     _opacityslider = new KameSlider();
-    _opacityslider->setTitle("Opacity");
+    _opacityslider->setTitle(tr("Opacity", "Top screen opacity text in frame types COLOR and COLOR TEXTURE."));
     _opacityslider->setUnits("%");
     _opacityslider->setRange(0, 100);
     _opacityslider->setValue(1.0);
 
     _altopacityslider = new KameSlider();
-    _altopacityslider->setTitle("Static Texture Opacity");
+    _altopacityslider->setTitle(tr("Static Texture Opacity", "Top screen static texture opacity in frame types COLOR and COLOR TEXTURE."));
     _altopacityslider->setUnits("%");
     _altopacityslider->setRange(0, 100);
     _altopacityslider->setValue(1.0);
 
     _gradientcolorslider = new KameSlider();
-    _gradientcolorslider->setTitle("Gradient Brightness");
+    _gradientcolorslider->setTitle(tr("Gradient Brightness", "Top screen gradient brightness in frame types COLOR and COLOR TEXTURE."));
     _gradientcolorslider->setUnits("%");
     _gradientcolorslider->setRange(0, 100);
     _gradientcolorslider->setValue(1.0);
@@ -590,31 +594,31 @@ void TextureWidget::addBottomScreenTextures() {
 
     bottomframelayout->setContentsMargins(0, 0, 0, 0);
 
-    QLabel *bottomdrawlabel = new QLabel("Draw Type");
-    QLabel *bottomframelabel = new QLabel("Frame Type");
+    QLabel *bottomdrawlabel = new QLabel(tr("Draw Type", "Bottom screen draw type selection"));
+    QLabel *bottomframelabel = new QLabel(tr("Frame Type", "Bottom screen frame type selection"));
 
     _bottomdrawtype = new QComboBox();
     _bottomdrawtype->addItems(QStringList()
-            << "None"
-            << "Color"
-            << "Texture"
+            << tr("None", "Bottom screen draw type selection option")
+            << tr("Color", "Bottom screen draw type selection option")
+            << tr("Texture", "Bottom screen draw type selection option")
             );
 
     addBottomScreenColors();
 
     _bottomtexture = new ImagePicker();
     _bottomtexture->setAccordionWidget(this);
-    _bottomtexture->setTitle("Image");
-    _bottomtexture->setTooltip("Image file for the bottom screen background.");
+    _bottomtexture->setTitle(tr("Image", "Title for bottom screen images. Used by bottom screen frame type TEXTURE."));
+    _bottomtexture->setTooltip(tr("Image file for the bottom screen background.", "Tooltip for bottom screen texture selection."));
     _bottomtexture->setDimensions(QSize(512, 256));
 
     _bottomframetype = new QComboBox();
     _bottomframetype->addItems(QStringList()
-            << "Single"
-            << "Fast Scroll"
-            << "Slow Scroll"
-            << "Page Scroll"
-            << "Bounce Scroll"
+            << tr("Single", "Bottom screen frame type selection option")
+            << tr("Fast Scroll", "Bottom screen frame type selection option")
+            << tr("Slow Scroll", "Bottom screen frame type selection option")
+            << tr("Page Scroll", "Bottom screen frame type selection option")
+            << tr("Bounce Scroll", "Bottom screen frame type selection option")
             );
 
     _bottomframegroup = new QWidget();
@@ -624,7 +628,7 @@ void TextureWidget::addBottomScreenTextures() {
 
     _bottomframegroup->setLayout(bottomframelayout);
 
-    int index = createGroup(_accordion, "Bottom Screen", "Textures for the bottom screen.", false);
+    int index = createGroup(_accordion, tr("Bottom Screen", "Title for bottom screen accordion."), tr("Textures for the bottom screen.", "Tooltip for bottom screen accordion."), false);
     QFrame *bottomscreen = getContent(_accordion, index);
     bottomscreen->layout()->addWidget(bottomdrawlabel);
     bottomscreen->layout()->addWidget(_bottomdrawtype);
@@ -637,43 +641,43 @@ void TextureWidget::addBottomScreenTextures() {
     _bottomtexture->hide();
     _bottomframegroup->hide();
 
-    connect(_bottomdrawtype, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onBottomDrawTypeChanged);
-    connect(_bottomframetype, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onBottomFrameTypeChanged);
+    connect(_bottomdrawtype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onBottomDrawTypeChanged);
+    connect(_bottomframetype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onBottomFrameTypeChanged);
     connect(_bottomtexture, &ImagePicker::stateChanged, this, &TextureWidget::onBottomTextureChanged);
 }
 
 void TextureWidget::addBottomScreenColors() {
     QFont font = QFont("Nimbus Sans", 11);
-    QLabel *inner = new QLabel("Inner Frame");
+    QLabel *inner = new QLabel(tr("Inner Frame", "Title for inner frame colors in the bottom screen with frame type COLOR."));
     inner->setFont(font);
 
     SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
+    dark->setTitle(tr("Dark", "Bottom screen inner frame dark color title"));
     dark->setAccordionWidget(this);
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "Bottom screen inner frame main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "Bottom screen inner frame light color title"));
     light->setAccordionWidget(this);
     SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
+    shadow->setTitle(tr("Shadow", "Bottom screen inner frame shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
 
-    QLabel *outer = new QLabel("Background");
+    QLabel *outer = new QLabel(tr("Background", "Title for background colors in the bottom screen with frame type COLOR."));
     outer->setFont(font);
 
     SwatchWidget *darkouter = new SwatchWidget();
-    darkouter->setTitle("Dark");
+    darkouter->setTitle(tr("Dark", "Bottom screen background dark color title"));
     darkouter->setAccordionWidget(this);
     SwatchWidget *mainouter = new SwatchWidget();
-    mainouter->setTitle("Main");
+    mainouter->setTitle(tr("Main", "Bottom screen background main color title"));
     mainouter->setAccordionWidget(this);
     SwatchWidget *lightouter = new SwatchWidget();
-    lightouter->setTitle("Light");
+    lightouter->setTitle(tr("Light", "Bottom screen background light color title"));
     Unknown *unknown = new Unknown();
-    lightouter->setIndicator(unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    lightouter->setIndicator(unknown->icon(), SwatchWidget::message(1));
     lightouter->setAccordionWidget(this);
 
     QVBoxLayout *layout = new QVBoxLayout();
@@ -721,17 +725,17 @@ void TextureWidget::addBottomScreenColors() {
 void TextureWidget::addFolderTextures() {
     _folderopen = new ImagePicker();
     _folderopen->setAccordionWidget(this);
-    _folderopen->setTitle("Open");
+    _folderopen->setTitle(tr("Open", "Title for open folder image selection."));
     _folderopen->setDimensions(QSize(128, 64));
-    _folderopen->setTooltip("Image for the folder icon when it is opened.");
+    _folderopen->setTooltip(tr("Image for the folder icon when it is opened.", "Tooltip for open folder image selection."));
 
     _folderclose = new ImagePicker();
     _folderclose->setAccordionWidget(this);
-    _folderclose->setTitle("Default");
+    _folderclose->setTitle(tr("Default", "Title for closed folder image selection."));
     _folderclose->setDimensions(QSize(128, 64));
-    _folderclose->setTooltip("Image for the folder icon when it is closed.");
+    _folderclose->setTooltip(tr("Image for the folder icon when it is closed.", "Tooltip for closed folder image selection."));
 
-    int index = createGroup(_accordion, "Folder Icons", "Textures for the folder icons in the bottom screen.", true);
+    int index = createGroup(_accordion, tr("Folder Icons", "Title for folder icons accordion."), tr("Textures for the folder icons in the bottom screen.", "Tooltip for folder icons accordion."), true);
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(_folderclose);
     folder->layout()->addWidget(_folderopen);
@@ -746,17 +750,17 @@ void TextureWidget::addFolderTextures() {
 void TextureWidget::addFileTextures() {
     _filelarge = new ImagePicker();
     _filelarge->setAccordionWidget(this);
-    _filelarge->setTitle("Large");
+    _filelarge->setTitle(tr("Large", "Title for large file frame image selection."));
     _filelarge->setDimensions(QSize(64, 128));
-    _filelarge->setTooltip("Image for the file icon when bottom screen grid zoom is large enough.");
+    _filelarge->setTooltip(tr("Image for the file icon when bottom screen grid zoom is large enough.", "Tooltip for large file frame image selection."));
 
     _filesmall = new ImagePicker();
     _filesmall->setAccordionWidget(this);
-    _filesmall->setTitle("Small");
+    _filesmall->setTitle(tr("Small", "Title for small file frame image selection."));
     _filesmall->setDimensions(QSize(32, 64));
-    _filesmall->setTooltip("Image for the file icon when bottom screen grid zoom is small enough.");
+    _filesmall->setTooltip(tr("Image for the file icon when bottom screen grid zoom is small enough.", "Tooltip for small file frame image selection."));
 
-    int index = createGroup(_accordion, "File Icons", "Textures for the file icons in the bottom screen.", true);
+    int index = createGroup(_accordion, tr("File Icons", "Title for file icons accordion."), tr("Textures for the file icons in the bottom screen.", "Tooltip for file icons accordion."), true);
     QFrame *file = getContent(_accordion, index);
     file->layout()->addWidget(_filelarge);
     file->layout()->addWidget(_filesmall);

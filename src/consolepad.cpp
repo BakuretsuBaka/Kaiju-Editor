@@ -48,6 +48,7 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
     _up->setCursor(Qt::PointingHandCursor);
     _up->setIcon(icon);
     _up->setIconSize(iconsize);
+    _up->setToolTip(tr("About Kame Editor", "Tooltip for D-Pad up on the left side of the console."));
 
     icon = makeStripe(QRect(16, 4, 32, 34), true);
     

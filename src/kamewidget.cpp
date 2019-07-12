@@ -33,7 +33,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     setAttribute(Qt::WA_TranslucentBackground);
     setAttribute(Qt::WA_StyledBackground);
 
-    setWindowTitle(tr("Kame Editor"));
+    setWindowTitle(tr("Kame Editor", "Application title"));
 
     _consoleWidget = new ConsoleWidget();
     setCentralWidget(_consoleWidget);
@@ -84,31 +84,31 @@ void KameWidget::handleFocus(Qt::ApplicationState state) {
 
 void KameWidget::createDockWidgets() {
     _aboutWidget = new AboutWidget();
-    _aboutDockWidget = new KameDockWidget(_aboutWidget, tr("About"), this);
+    _aboutDockWidget = new KameDockWidget(_aboutWidget, tr("About", "About Dock Widget title"), this);
     addDockWidget(Qt::LeftDockWidgetArea, _aboutDockWidget);
 
     _smdhWidget = new SMDHWidget();
-    _smdhDockWidget = new KameDockWidget(_smdhWidget->contents(), tr("Theme Info"), this);
+    _smdhDockWidget = new KameDockWidget(_smdhWidget->contents(), tr("Theme Info", "Theme Info Dock Widget title"), this);
 
     addDockWidget(Qt::LeftDockWidgetArea, _smdhDockWidget);
 
     _smdhWidget->setDockWidget(_smdhDockWidget);
 
     _audioWidget = new AudioWidget();
-    _audioDockWidget = new KameDockWidget(_audioWidget->contents(), tr("Audio"), this);
+    _audioDockWidget = new KameDockWidget(_audioWidget->contents(), tr("Audio", "Audio Dock Widget title"), this);
 
     addDockWidget(Qt::LeftDockWidgetArea, _audioDockWidget);
 
     _audioWidget->setDockWidget(_audioDockWidget);
 
     _textureWidget = new TextureWidget();
-    _textureDockWidget = new KameDockWidget(_textureWidget->contents(), tr("Textures and Screen Appearance"), this);
+    _textureDockWidget = new KameDockWidget(_textureWidget->contents(), tr("Textures and Screen Appearance", "Textures and Screen Appearance Dock Widget title"), this);
     addDockWidget(Qt::RightDockWidgetArea, _textureDockWidget);
 
     _textureWidget->setDockWidget(_textureDockWidget);
 
     _colorWidget = new ColorWidget();
-    _colorDockWidget = new KameDockWidget(_colorWidget->contents(), tr("Colors"), this);
+    _colorDockWidget = new KameDockWidget(_colorWidget->contents(), tr("Colors", "Colors Dock Widget title"), this);
     addDockWidget(Qt::RightDockWidgetArea, _colorDockWidget);
 
     _colorWidget->setDockWidget(_colorDockWidget);

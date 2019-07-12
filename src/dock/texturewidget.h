@@ -71,10 +71,10 @@ class TextureWidget : public AccordionWidget {
         void setBottomTextureDimensions();
 
     protected slots:
-        void onTopDrawTypeChanged(const QString &selection);
-        void onBottomDrawTypeChanged(const QString &selection);
-        void onTopFrameTypeChanged(const QString &selection);
-        void onBottomFrameTypeChanged(const QString &selection);
+        void onTopDrawTypeChanged(int selection);
+        void onBottomDrawTypeChanged(int selection);
+        void onTopFrameTypeChanged(int selection);
+        void onBottomFrameTypeChanged(int selection);
         void onTopTextureChanged(bool value);
         void onTopTextureExtChanged(bool value);
         void onBottomTextureChanged(bool value);

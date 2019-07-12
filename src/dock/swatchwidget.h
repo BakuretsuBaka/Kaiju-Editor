@@ -29,8 +29,8 @@ class SwatchWidget : public QWidget {
         explicit SwatchWidget(QWidget *parent = 0);
         ~SwatchWidget();
 
-        static const QString WARNING_MESSAGE;
-        static const QString UNKNOWN_MESSAGE;
+        static const char *messages[];
+        static QString message(int index);
 
         void setTitle(QString value);
         QColor color();

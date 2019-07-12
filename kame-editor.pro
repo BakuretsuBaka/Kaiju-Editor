@@ -17,6 +17,7 @@ RCC_DIR = $$DESTDIR/.qrc
 UI_DIR = $$DESTDIR/.ui
 RC_ICONS = resources/icons/kame-editor.ico
 ICON = resources/icons/kame-editor.icns
+TRANSLATIONS += translations/kameeditor_de_DE.ts
 
 macx {
     INCLUDEPATH += /usr/local/include \
@@ -162,6 +163,7 @@ SOURCES += src/main.cpp \
            src/preview/gametextwidget.cpp \
            src/preview/adpcmplayer.cpp
 RESOURCES += kameeditor.qrc \
+           translations/translations.qrc \
            color_widgets.qrc
 
 FORMS += src/dock/QtColorWidgets/color_dialog.ui

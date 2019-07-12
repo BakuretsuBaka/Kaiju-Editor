@@ -23,29 +23,6 @@
 #include "smdhwidget.h"
 #include "../sourcefile.h"
 
-const QStringList SMDHWidget::LANGUAGES = QList<QString>() << "Default"
-        << "Japanese"
-        << "English"
-        << "French"
-        << "German"
-        << "Italian"
-        << "Spanish"
-        << "Simplified Chinese"
-        << "Korean"
-        << "Dutch"
-        << "Portuguese"
-        << "Russian"
-        << "Traditional Chinese";
-
-const QStringList SMDHWidget::RATINGS = QList<QString>() << "CERO (Japan)"
-        << "ESRB (USA)"
-        << "USK (Germany)"
-        << "PEGI GEN (Europe)"
-        << "PEGI PRT (Portugal)"
-        << "PEGI BBFC (UK)"
-        << "COB (Australia)"
-        << "GRB (South Korea)"
-        << "CGSRR (Taiwan)";
 
 SMDHWidget::SMDHWidget(QWidget * parent) : AccordionWidget(parent) {
     _shorttitleLocale = 0;
@@ -291,8 +268,22 @@ QVBoxLayout *SMDHWidget::createTextField(QString title, bool isMultiline) {
     QHBoxLayout *hlayout = new QHBoxLayout();
     hlayout->setContentsMargins(0, 0, 0, 0);
 
+    QStringList languages = QList<QString>() << tr("Default", "Language selection for SMDH titles/publisher")
+        << tr("Japanese", "Language selection for SMDH titles/publisher")
+        << tr("English", "Language selection for SMDH titles/publisher")
+        << tr("French", "Language selection for SMDH titles/publisher")
+        << tr("German", "Language selection for SMDH titles/publisher")
+        << tr("Italian", "Language selection for SMDH titles/publisher")
+        << tr("Spanish", "Language selection for SMDH titles/publisher")
+        << tr("Simplified Chinese", "Language selection for SMDH titles/publisher")
+        << tr("Korean", "Language selection for SMDH titles/publisher")
+        << tr("Dutch", "Language selection for SMDH titles/publisher")
+        << tr("Portuguese", "Language selection for SMDH titles/publisher")
+        << tr("Russian", "Language selection for SMDH titles/publisher")
+        << tr("Traditional Chinese", "Language selection for SMDH titles/publisher");
+
     QComboBox *locale = new QComboBox();
-    locale->addItems(LANGUAGES);
+    locale->addItems(languages);
 
     if (isMultiline) {
         QTextEdit *textarea = new QTextEdit();
@@ -314,18 +305,18 @@ QVBoxLayout *SMDHWidget::createTextField(QString title, bool isMultiline) {
 void SMDHWidget::addRequiredFields() {
     _iconpicker = new ImagePicker();
     _iconpicker->setAccordionWidget(this);
-    _iconpicker->setTitle("Icon");
-    _iconpicker->setTooltip("Icon used for the entry displayed in Anemone 3DS.");
+    _iconpicker->setTitle(tr("Icon", "Title for SMDH icon image selection."));
+    _iconpicker->setTooltip(tr("Icon used for the entry displayed in Anemone 3DS.", "Tooltip for SMDH icon image selection."));
     _iconpicker->setDimensions(QSize(48, 48));
 
-    QVBoxLayout *titlefield = createTextField("Short Title");
+    QVBoxLayout *titlefield = createTextField(tr("Short Title", "Title for SMDH short title."));
     _shorttitle = dynamic_cast<QLineEdit*>(dynamic_cast<QHBoxLayout*>(titlefield->itemAt(1))->itemAt(0)->widget());
-    QVBoxLayout *descriptionfield = createTextField("Long Title");
+    QVBoxLayout *descriptionfield = createTextField(tr("Long Title", "Title for SMDH long title."));
     _longtitle = dynamic_cast<QLineEdit*>(dynamic_cast<QHBoxLayout*>(descriptionfield->itemAt(1))->itemAt(0)->widget());
-    QVBoxLayout *publisherfield = createTextField("Publisher");
+    QVBoxLayout *publisherfield = createTextField(tr("Publisher", "Title for SMDH publisher."));
     _publisher = dynamic_cast<QLineEdit*>(dynamic_cast<QHBoxLayout*>(publisherfield->itemAt(1))->itemAt(0)->widget());
     
-    int index = createGroup(_accordion, "Required Fields", "Required information metadata.", false);
+    int index = createGroup(_accordion, tr("Required Fields", "Title for Theme Info widget required fields accordion."), tr("Required information metadata.", "Tooltip for Theme Info widget required fields accordion."), false);
 
     QFrame *required = getContent(_accordion, index);
     required->layout()->addWidget(_iconpicker);
@@ -344,7 +335,7 @@ void SMDHWidget::addRequiredFields() {
 }
 
 void SMDHWidget::addOptionalFields() {
-    int index = createGroup(_accordion, "Optional Fields", "Optional information metadata.", false);
+    int index = createGroup(_accordion, tr("Optional Fields", "Title for Theme Info widget optional fields accordion."), tr("Optional information metadata.", "Tooltip for Theme Info widget optional fields accordion."), false);
 
     QFont font = QFont("Nimbus Sans", 11);
     QFrame *optional = getContent(_accordion, index);
@@ -352,52 +343,62 @@ void SMDHWidget::addOptionalFields() {
     QLabel *ratingsLabel = new QLabel("Ratings");
     ratingsLabel->setFont(font);
 
+    QStringList ratingslist = QList<QString>() << "CERO (" + tr("Japan", "Name of the country/region for which the SMDH rating field belongs to.") + ")"
+        << "ESRB (" + tr("USA", "Name of the country/region for which the SMDH rating field belongs to.") + ")"
+        << "USK (" + tr("Germany", "Name of the country/region for which the SMDH rating field belongs to.") + ")"
+        << "PEGI GEN (" + tr("Europe", "Name of the country/region for which the SMDH rating field belongs to.") + ")"
+        << "PEGI PRT (" + tr("Portugal", "Name of the country/region for which the SMDH rating field belongs to.") + ")"
+        << "PEGI BBFC (" + tr("UK", "Name of the country/region for which the SMDH rating field belongs to.") + ")"
+        << "COB (" + tr("Australia", "Name of the country/region for which the SMDH rating field belongs to.") + ")"
+        << "GRB (" + tr("South Korea", "Name of the country/region for which the SMDH rating field belongs to.") + ")"
+        << "CGSRR (" + tr("Taiwan", "Name of the country/region for which the SMDH rating field belongs to.") + ")";
+
     QComboBox *ratingregion = new QComboBox();
-    ratingregion->addItems(RATINGS);
+    ratingregion->addItems(ratingslist);
     
     _agelimit = new KameSlider();
-    _agelimit->setTitle("Age Limit");
-    _agelimit->setUnits("years");
+    _agelimit->setTitle(tr("Age Limit", "Title for age limit in SMDH rating."));
+    _agelimit->setUnits(tr("years", "Units for the age limit in SMDH rating."));
     _agelimit->setRange(0, 15);
     _agelimit->setStep(1);
 
     QGridLayout *ratingslayout = new QGridLayout();
 
-    _active = new QCheckBox("Active");
-    _pending = new QCheckBox("Rating Pending");
-    _noage = new QCheckBox("No Age Restriction");
+    _active = new QCheckBox(tr("Active", "Option for SMDH rating."));
+    _pending = new QCheckBox(tr("Rating Pending", "Option for SMDH rating."));
+    _noage = new QCheckBox(tr("No Age Restriction", "Option for SMDH rating."));
 
     ratingslayout->setContentsMargins(0, 0, 0, 10);
     ratingslayout->addWidget(_active, 0, 0);
     ratingslayout->addWidget(_pending, 0, 1);
     ratingslayout->addWidget(_noage, 0, 2);
 
-    QLabel *regionLabel = new QLabel("Region");
+    QLabel *regionLabel = new QLabel(tr("Region", "Title for SMDH region."));
     regionLabel->setFont(font);
-    _regionfree = new QCheckBox("Region Free");
+    _regionfree = new QCheckBox(tr("Region Free", "Option for SMDH region free."));
     _region = new QListView();
     _regionModel = new QStringListModel(QStringList()
-            << "Japan"
-            << "North America"
-            << "Europe"
-            << "Australia"
-            << "China"
-            << "Korea"
-            << "Taiwan");
+            << tr("Japan", "Region selection for SMDH.")
+            << tr("North America", "Region selection for SMDH.")
+            << tr("Europe", "Region selection for SMDH.")
+            << tr("Australia", "Region selection for SMDH.")
+            << tr("China", "Region selection for SMDH.")
+            << tr("Korea", "Region selection for SMDH.")
+            << tr("Taiwan", "Region selection for SMDH."));
     _region->setModel(_regionModel);
 
     _region->setSelectionMode(QAbstractItemView::ExtendedSelection);
     _region->setAlternatingRowColors(true);
 
-    QLabel *matchmakerLabel = new QLabel("Match Maker ID");
+    QLabel *matchmakerLabel = new QLabel(tr("Match Maker ID"));
 
     _matchmaker = new QLineEdit();
 
-    QLabel *matchmakerbitLabel = new QLabel("Match Maker BIT ID");
+    QLabel *matchmakerbitLabel = new QLabel(tr("Match Maker BIT ID"));
 
     _matchmakerbit = new QLineEdit();
 
-    QLabel *eulaversionLabel = new QLabel("EULA Version");
+    QLabel *eulaversionLabel = new QLabel(tr("EULA Version", "Label for EULA version in SMDH."));
     _eulaversion = new QLineEdit();
     QRegExp regex("^(\\d+\\.)?(\\d+\\.)?(\\*|\\d+)$");
     _rxValidator = new QRegExpValidator(regex);
@@ -406,19 +407,19 @@ void SMDHWidget::addOptionalFields() {
     _flagslayout = new QGridLayout();
     _flagslayout->setContentsMargins(0, 0, 0, 0);
 
-    QLabel *flagsLabel = new QLabel("Flags");
+    QLabel *flagsLabel = new QLabel(tr("Flags", "Title for flag options in SMDH."));
     flagsLabel->setFont(font);
-    QCheckBox *visible = new QCheckBox("Visible");
-    QCheckBox *autoboot = new QCheckBox("Autoboot");
-    QCheckBox *allow3d = new QCheckBox("Allow 3D");
-    QCheckBox *requireeula = new QCheckBox("Require EULA");
-    QCheckBox *autosave = new QCheckBox("Autosave");
-    QCheckBox *extendedbanner = new QCheckBox("Extended Banner");
-    QCheckBox *ratingrequired = new QCheckBox("Rating Required");
-    QCheckBox *savedata = new QCheckBox("Save Data");
-    QCheckBox *recordusage = new QCheckBox("Record Usage");
-    QCheckBox *nosavebackups = new QCheckBox("No Save Backups");
-    QCheckBox *new3ds = new QCheckBox("New 3DS");
+    QCheckBox *visible = new QCheckBox(tr("Visible", "SMDH flag option"));
+    QCheckBox *autoboot = new QCheckBox(tr("Autoboot", "SMDH flag option"));
+    QCheckBox *allow3d = new QCheckBox(tr("Allow 3D", "SMDH flag option"));
+    QCheckBox *requireeula = new QCheckBox(tr("Require EULA", "SMDH flag option"));
+    QCheckBox *autosave = new QCheckBox(tr("Autosave", "SMDH flag option"));
+    QCheckBox *extendedbanner = new QCheckBox(tr("Extended Banner", "SMDH flag option"));
+    QCheckBox *ratingrequired = new QCheckBox(tr("Rating Required", "SMDH flag option"));
+    QCheckBox *savedata = new QCheckBox(tr("Save Data", "SMDH flag option"));
+    QCheckBox *recordusage = new QCheckBox(tr("Record Usage", "SMDH flag option"));
+    QCheckBox *nosavebackups = new QCheckBox(tr("No Save Backups", "SMDH flag option"));
+    QCheckBox *new3ds = new QCheckBox(tr("New 3DS", "SMDH flag option"));
 
     _flagslayout->setContentsMargins(0, 0, 0, 10);
     _flagslayout->addWidget(visible);
@@ -433,12 +434,12 @@ void SMDHWidget::addOptionalFields() {
     _flagslayout->addWidget(nosavebackups, 4, 1);
     _flagslayout->addWidget(new3ds, 5, 0);
 
-    QLabel *bnrLabel = new QLabel("Optimal Animation Default Frame (for BNR)");
+    QLabel *bnrLabel = new QLabel(tr("Optimal Animation Default Frame (for BNR)", "Title for SMDH option."));
     bnrLabel->setFont(font);
     _optimalbannerframe = new QDoubleSpinBox();
     _optimalbannerframe->setMaximum(0xffffffff);
 
-    QLabel *streetpassLabel = new QLabel("CEC (StreetPass) ID");
+    QLabel *streetpassLabel = new QLabel(tr("CEC (StreetPass) ID", "Title for SMDH option."));
     _streetpass = new QLineEdit();
 
     optional->layout()->addWidget(ratingsLabel);

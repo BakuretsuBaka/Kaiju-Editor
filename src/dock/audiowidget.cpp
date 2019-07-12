@@ -113,7 +113,7 @@ void AudioWidget::rstmcppError(QProcess::ProcessError) {
     icon.addPixmap(warning->icon(), QIcon::Disabled);
     _convert->setEnabled(false);
     _convert->setIcon(icon);
-    _convert->setToolTip(tr("rstmcpp could not be found. Audio file conversion is not possible without it."));
+    _convert->setToolTip(tr("rstmcpp could not be found. Audio file conversion is not possible without it.", "This message is in a tooltip in an icon in the convert button if the program can't find rstmcpp."));
 
     delete warning;
     disconnect(_rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::rstmcppSuccess);
@@ -372,7 +372,7 @@ void AudioWidget::selectOutput() {
     QFileDialog *dialog = new QFileDialog();
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     dialog->setNameFilters(QStringList() << tr("Nintendo BCWAV Audio Files (*.bcwav *cwav)"));
-    dialog->setWindowTitle(tr("Select BCSTM/BCWAV Destination"));
+    dialog->setWindowTitle(tr("Select BCSTM/BCWAV Destination", "Title for the file dialog when selecting the destination path for audio conversion."));
     QString formatname = _format == Format::BCSTM ? "bcstm" : "bcwav";
     dialog->setDefaultSuffix(formatname);
     dialog->setNameFilters(QStringList() << tr(qPrintable("Nintendo Audio Files (*." + formatname + ")")));
@@ -405,7 +405,7 @@ void AudioWidget::convertClicked() {
         delete _progress;
     }
     _progress = new QProgressDialog();
-    _progress->setLabelText(tr("Converting..."));
+    _progress->setLabelText(tr("Converting...", "Indicates in a message box that the audio is being converted."));
     _progress->setBar(bar);
     _progress->setWindowModality(Qt::WindowModal);
     _progress->setRange(0, 78);
@@ -424,9 +424,9 @@ void AudioWidget::convertFinished(int exitCode, QProcess::ExitStatus exitStatus)
     disconnect(_converter, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::convertFinished);
     _progress->setValue(78);
     QString format = _format == Format::BCSTM ? "BCSTM" : "BCWAV";
-    QMessageBox msgBox(QMessageBox::NoIcon, tr("Audio Conversion Results"), format + " file successfully converted.", 0, _accordion);
+    QMessageBox msgBox(QMessageBox::NoIcon, tr("Audio Conversion Results", "Title for the messagebox displaying the results."), tr("%s file successfully converted.", "Message to display when audio conversion succeeds.").arg(format), 0, _accordion);
     if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
-        msgBox.setText("Audio conversion failed.");
+        msgBox.setText(tr("Audio conversion failed.", "Messagebox gets displayed when audio conversion fails."));
     } else {
         if (_format == Format::BCSTM) {
             if (_bgmassignment->currentIndex() > 0) {
@@ -481,11 +481,11 @@ void AudioWidget::convertFinished(int exitCode, QProcess::ExitStatus exitStatus)
 
 void AudioWidget::addConverter() {
     _input = new AudioPicker(0, static_cast<int>(AudioPicker::Mode::WAV));
-    _input->setTitle("Source File");
-    _input->setTooltip(tr("Source WAV file to convert. Loop values are in samples."));
+    _input->setTitle(tr("Source File", "Title for the audio converter input file."));
+    _input->setTooltip(tr("Source WAV file to convert. Loop values are in samples.", "Tooltip that appears when hovering over the title icon for the coverter."));
     _input->setAccordionWidget(this);
 
-    QLabel *destlabel = new QLabel(tr("Destination:"));
+    QLabel *destlabel = new QLabel(tr("Destination:", "Text indicating where the output selection for the audio converter apppears."));
 
     _selectoutput = new QPushButton();
     Folder *folder = new Folder();
@@ -497,32 +497,32 @@ void AudioWidget::addConverter() {
     _selectoutput->setStyleSheet(folder->selectStyle());
     _selectoutput->setCursor(Qt::PointingHandCursor);
 
-    _output = new QLabel(tr("(No file selected)"));
+    _output = new QLabel(tr("(No file selected)", "Tooltip that shows up when no destination has been selected for the audio converter."));
 
     QHBoxLayout *selectlayout = new QHBoxLayout();
     selectlayout->addWidget(_selectoutput);
     selectlayout->addWidget(_output, 1);
 
-    QLabel *formatlabel = new QLabel(tr("Format:"));
+    QLabel *formatlabel = new QLabel(tr("Format:", "Text in the audio converter that indicates where the options for changing the converter format are."));
 
     _formatbox = new QComboBox();
     _formatbox->addItems(QStringList() << "BCSTM (BGM)" << "BCWAV (SFX)");
 
-    QLabel *assignlabel = new QLabel(tr("Assign to:"));
+    QLabel *assignlabel = new QLabel(tr("Assign to:", "Text in the audio converter that indicates where the options for changing the audio assignment start."));
 
     _bgmassignment = new QComboBox();
-    _bgmassignment->addItems(QStringList() << "Do not assign" << "BGM");
+    _bgmassignment->addItems(QStringList() << tr("Do not assign", "Initial option in the combobox for assigning the bgm after conversion.") << "BGM");
 
     _sfxassignment = new QComboBox();
-    _sfxassignment->addItems(QStringList() << "Do not assign" << "Cursor" << "Launch" << "Folder" << "Close" << "Frame 0" << "Frame 1" << "Frame 2" << "Open Lid");
+    _sfxassignment->addItems(QStringList() << tr("Do not assign", "Initial option in the combobx for assigning the sfx after conversion.") << "Cursor" << "Launch" << "Folder" << "Close" << "Frame 0" << "Frame 1" << "Frame 2" << "Open Lid");
 
     _sfxassignment->hide();
 
     _convert = new QPushButton();
-    _convert->setText(tr("Convert"));
+    _convert->setText(tr("Convert", "Button for starting audio conversion."));
     _convert->setEnabled(false);
 
-    int index = createGroup(_accordion, "Converter", "Converts .wav files to .bcstm or .bcwav.", false);
+    int index = createGroup(_accordion, tr("Converter", "Title for audio converter accordion."), tr("Converts .wav files to .bcstm or .bcwav.", "Tooltip for audio converter accordion"), false);
     QFrame *converterframe = getContent(_accordion, index);
     converterframe->layout()->addWidget(_input);
     converterframe->layout()->addWidget(formatlabel);
@@ -546,10 +546,10 @@ void AudioWidget::addConverter() {
 void AudioWidget::addBGM() {
     _bgm = new AudioPicker();
     _bgm->setTitle("BGM");
-    _bgm->setTooltip(tr("Background music track"));
+    _bgm->setTooltip(tr("Background music track", "Tooltip describes what the bgm audiopicker is for."));
     _bgm->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Background Music", "Looping music track that plays in the background. In .bcstm/.cstm format.", false);
+    int index = createGroup(_accordion, tr("Background Music", "Title for BGM accordion"), tr("Looping music track that plays in the background. In .bcstm/.cstm format.", "Tooltip that appears in the Background Music accordion."), false);
     QFrame *bgmframe = getContent(_accordion, index);
     bgmframe->layout()->addWidget(_bgm);
     _accordion->getContentPane(index)->setMaximumHeight(_bgm->height());
@@ -560,62 +560,62 @@ void AudioWidget::addBGM() {
 
 void AudioWidget::addSFX() {
     AudioPicker *cursor = new AudioPicker();
-    cursor->setTitle("Cursor");
-    cursor->setTooltip(tr("Sound that plays when you move the cursor."));
+    cursor->setTitle(tr("Cursor", "Cursor audio title"));
+    cursor->setTooltip(tr("Sound that plays when you move the cursor.", "Tooltip for the cursor audio picker."));
     cursor->setAccordionWidget(this);
     cursor->acceptBCWAV(true);
     cursor->enableLooping(false);
 
     AudioPicker *launch = new AudioPicker();
-    launch->setTitle("Launch");
-    launch->setTooltip(tr("Sound that plays when opening an application."));
+    launch->setTitle(tr("Launch", "Launch audio title"));
+    launch->setTooltip(tr("Sound that plays when opening an application.", "Tooltip for the launch audio picker."));
     launch->setAccordionWidget(this);
     launch->acceptBCWAV(true);
     launch->enableLooping(false);
 
     AudioPicker *folder = new AudioPicker();
-    folder->setTitle("Folder");
-    folder->setTooltip(tr("Sound that plays when creating a folder."));
+    folder->setTitle(tr("Folder", "Folder audio title"));
+    folder->setTooltip(tr("Sound that plays when creating a folder.", "Tooltip for the folder audio picker."));
     folder->setAccordionWidget(this);
     folder->acceptBCWAV(true);
     folder->enableLooping(false);
 
     AudioPicker *close = new AudioPicker();
-    close->setTitle("Close");
-    close->setTooltip(tr("Sound that plays when closing an application."));
+    close->setTitle(tr("Close", "Close audio title"));
+    close->setTooltip(tr("Sound that plays when closing an application.", "Tooltip for the close sound audio picker."));
     close->setAccordionWidget(this);
     close->acceptBCWAV(true);
     close->enableLooping(false);
 
     AudioPicker *frame0 = new AudioPicker();
-    frame0->setTitle("Frame 0");
-    frame0->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type."));
+    frame0->setTitle(tr("Frame 0", "Frame 0 audio title"));
+    frame0->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type.", "Tooltip for page scrolling sound audio picker."));
     frame0->setAccordionWidget(this);
     frame0->acceptBCWAV(true);
     frame0->enableLooping(false);
 
     AudioPicker *frame1 = new AudioPicker();
-    frame1->setTitle("Frame 1");
-    frame1->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type."));
+    frame1->setTitle(tr("Frame 1", "Frame 1 audio title"));
+    frame1->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type.", "Tooltip for page scrolling sound audio picker."));
     frame1->setAccordionWidget(this);
     frame1->acceptBCWAV(true);
     frame1->enableLooping(false);
 
     AudioPicker *frame2 = new AudioPicker();
-    frame2->setTitle("Frame 2");
-    frame2->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type."));
+    frame2->setTitle(tr("Frame 2", "Frame 2 audio title"));
+    frame2->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type.", "Tooltip for page scrolling sound audio picker."));
     frame2->setAccordionWidget(this);
     frame2->acceptBCWAV(true);
     frame2->enableLooping(false);
 
     AudioPicker *resume = new AudioPicker();
-    resume->setTitle("Open Lid");
-    resume->setTooltip(tr("Sound that plays when opening the 3DS."));
+    resume->setTitle(tr("Open Lid", "Open lid audio title"));
+    resume->setTooltip(tr("Sound that plays when opening the 3DS.", "Tooltip for open lid audio picker."));
     resume->setAccordionWidget(this);
     resume->acceptBCWAV(true);
     resume->enableLooping(false);
 
-    int index = createGroup(_accordion, "Sound Effects", "Sound effects for various theme actions. In .bcwav/.cwav format.", false);
+    int index = createGroup(_accordion, tr("Sound Effects", "Title for SFX accordion."), tr("Sound effects for various theme actions. In .bcwav/.cwav format.", "Tooltip for SFX accordion."), false);
     QFrame *sfxframe = getContent(_accordion, index);
     sfxframe->layout()->addWidget(cursor);
     sfxframe->layout()->addWidget(launch);

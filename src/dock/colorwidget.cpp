@@ -574,19 +574,19 @@ void ColorWidget::demoTextVisibilityChanged(bool visible) {
 
 void ColorWidget::addCursorColors() {
     SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
+    dark->setTitle(tr("Dark", "Cursor dark color title"));
     dark->setAccordionWidget(this);
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "Cursor main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "Cursor light color title"));
     light->setAccordionWidget(this);
     SwatchWidget *glow = new SwatchWidget();
-    glow->setTitle("Glow");
+    glow->setTitle(tr("Glow", "Cursor glow color title"));
     glow->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Cursor", "Colors for the bottom screen cursor.", true);
+    int index = createGroup(_accordion, tr("Cursor", "Title for cursor color accordion."), tr("Colors for the bottom screen cursor.", "Tooltip for cursor color accordion."), true);
     _accordionindex["cursor"] = index;
     QFrame *cursor = getContent(_accordion, index);
     cursor->layout()->addWidget(dark);
@@ -612,20 +612,20 @@ void ColorWidget::addCursorColors() {
 
 void ColorWidget::addFolderColors() {
     SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
+    dark->setTitle(tr("Dark", "3D folder dark color title"));
     dark->setAccordionWidget(this);
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "3D folder main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "3D folder light color title"));
     light->setAccordionWidget(this);
     SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
-    shadow->setIndicator(_warning->icon(), tr(qPrintable(SwatchWidget::WARNING_MESSAGE)));
+    shadow->setTitle(tr("Shadow", "3D folder shadow color title"));
+    shadow->setIndicator(_warning->icon(), SwatchWidget::message(0));
     shadow->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "3D Folder", "Colors for the 3D folder in the top screen.", true);
+    int index = createGroup(_accordion, tr("3D Folder", "Title for 3D Folder accordion."), tr("Colors for the 3D folder in the top screen.", "Tooltip for 3D folder accordion."), true);
     _accordionindex["folder"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(dark);
@@ -651,20 +651,20 @@ void ColorWidget::addFolderColors() {
 
 void ColorWidget::addFileColors() {
     SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
+    dark->setTitle(tr("Dark", "File dark color title"));
     dark->setAccordionWidget(this);
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "File main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "File light color title"));
     light->setAccordionWidget(this);
     SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
+    shadow->setTitle(tr("Shadow", "File shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
 
-    int index = createGroup(_accordion, "File Frames", "Colors for the frame around the file icons in the bottom screen.", true);
+    int index = createGroup(_accordion, tr("File Frames", "Title for file frames accordion."), tr("Colors for the frame around the file icons in the bottom screen.", "Tooltip for file frames accordion."), true);
     _accordionindex["file"] = index;
     QFrame *file = getContent(_accordion, index);
     file->layout()->addWidget(dark);
@@ -690,21 +690,21 @@ void ColorWidget::addFileColors() {
 
 void ColorWidget::addArrowButtonBaseColors() {
     SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
+    dark->setTitle(tr("Dark", "Arrow button base dark color title"));
     dark->setAccordionWidget(this);
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "Arrow button base main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "Arrow button base light color title"));
     light->setAccordionWidget(this);
     SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
+    shadow->setTitle(tr("Shadow", "Arrow button base shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
-    shadow->setIndicator(_warning->icon(), tr(qPrintable(SwatchWidget::WARNING_MESSAGE)));
+    shadow->setIndicator(_warning->icon(), SwatchWidget::message(0));
     
-    int index = createGroup(_accordion, "Arrow Buttons (Base)", "Background colors for the arrow buttons in the bottom screen.", true);
+    int index = createGroup(_accordion, tr("Arrow Buttons (Base)", "Title for Arrow Buttons (Base) accordion."), tr("Background colors for the arrow buttons in the bottom screen.", "Tooltip for Arrow Buttons (Base) accordion."), true);
     _accordionindex["arrowbuttonbase"] = index;
     QFrame *arrowbutton = getContent(_accordion, index);
     arrowbutton->layout()->addWidget(dark);
@@ -730,16 +730,16 @@ void ColorWidget::addArrowButtonBaseColors() {
 
 void ColorWidget::addArrowButtonArrowColors() {
     SwatchWidget *border = new SwatchWidget();
-    border->setTitle("Border");
+    border->setTitle(tr("Border", "Border color title"));
     border->setAccordionWidget(this);
     SwatchWidget *unpressed = new SwatchWidget();
-    unpressed->setTitle("Unpressed");
+    unpressed->setTitle(tr("Unpressed", "Unpressed color title"));
     unpressed->setAccordionWidget(this);
     SwatchWidget *pressed = new SwatchWidget();
-    pressed->setTitle("Pressed");
+    pressed->setTitle(tr("Pressed", "Pressed color title"));
     pressed->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Arrow Buttons (Arrow)", "Colors for the icon on the arrow buttons in the bottom screen.", true);
+    int index = createGroup(_accordion, tr("Arrow Buttons (Arrow)", "Title for Arrow Buttons (Arrow) accordion."), tr("Colors for the icon on the arrow buttons in the bottom screen.", "Tooltip for Arrow Buttons (Arrow) accordion."), true);
     _accordionindex["arrowbuttonarrow"] = index;
     QFrame *arrowbutton = getContent(_accordion, index);
     arrowbutton->layout()->addWidget(border);
@@ -762,81 +762,81 @@ void ColorWidget::addArrowButtonArrowColors() {
 
 void ColorWidget::addOpenCloseColors() {
     QFont font = QFont("Nimbus Sans", 11);
-    QLabel *openbutton = new QLabel("Open Button");
+    QLabel *openbutton = new QLabel(tr("Open Button", "Title for Open button."));
     openbutton->setFont(font);
 
     KameSlider *opentextshadowpos = new KameSlider();
-    opentextshadowpos->setTitle("Text Shadow Position");
+    opentextshadowpos->setTitle(tr("Text Shadow Position", "Text shadow position title for open button."));
     opentextshadowpos->setUnits("px");
     opentextshadowpos->setRange(-10, 10);
     opentextshadowpos->setValue(0.5);
 
     SwatchWidget *opendark = new SwatchWidget();
-    opendark->setTitle("Dark");
+    opendark->setTitle(tr("Dark", "Open button dark color title."));
     opendark->setAccordionWidget(this);
     SwatchWidget *openmain = new SwatchWidget();
-    openmain->setTitle("Main");
+    openmain->setTitle(tr("Main", "Open button main color title."));
     openmain->setAccordionWidget(this);
     SwatchWidget *openlight = new SwatchWidget();
-    openlight->setTitle("Light");
+    openlight->setTitle(tr("Light", "Open button light color title."));
     openlight->setAccordionWidget(this);
     SwatchWidget *openshadow = new SwatchWidget();
-    openshadow->setTitle("Shadow");
+    openshadow->setTitle(tr("Shadow", "Open button shadow color title."));
     openshadow->setShowAlpha(true);
     openshadow->setAccordionWidget(this);
-    openshadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    openshadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *openglow = new SwatchWidget();
-    openglow->setTitle("Glow");
+    openglow->setTitle(tr("Glow", "Open button glow color title."));
     openglow->setAccordionWidget(this);
-    openglow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    openglow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *opentextshadow = new SwatchWidget();
-    opentextshadow->setTitle("Text Shadow");
+    opentextshadow->setTitle(tr("Text Shadow", "Open button text shadow color title."));
     opentextshadow->setAccordionWidget(this);
     SwatchWidget *opentextmain = new SwatchWidget();
-    opentextmain->setTitle("Text Main");
+    opentextmain->setTitle(tr("Text Main", "Open button text main color title."));
     opentextmain->setAccordionWidget(this);
     SwatchWidget *opentextselected = new SwatchWidget();
-    opentextselected->setTitle("Text Selected");
+    opentextselected->setTitle(tr("Text Selected", "Open button text selected color title."));
     opentextselected->setAccordionWidget(this);
 
-    QLabel *closebutton = new QLabel("Close Button");
+    QLabel *closebutton = new QLabel(tr("Close Button", "Title for Close Button"));
     closebutton->setFont(font);
 
     KameSlider *closetextshadowpos = new KameSlider();
-    closetextshadowpos->setTitle("Text Shadow Position");
+    closetextshadowpos->setTitle(tr("Text Shadow Position", "Text shadow position title for close button."));
     closetextshadowpos->setUnits("px");
     closetextshadowpos->setRange(-10, 10);
     closetextshadowpos->setValue(0.5);
 
     SwatchWidget *closedark = new SwatchWidget();
-    closedark->setTitle("Dark");
+    closedark->setTitle(tr("Dark", "Close button dark color title"));
     closedark->setAccordionWidget(this);
     SwatchWidget *closemain = new SwatchWidget();
-    closemain->setTitle("Main");
+    closemain->setTitle(tr("Main", "Close button main color title"));
     closemain->setAccordionWidget(this);
     SwatchWidget *closelight = new SwatchWidget();
-    closelight->setTitle("Light");
+    closelight->setTitle(tr("Light", "Close button light color title"));
     closelight->setAccordionWidget(this);
     SwatchWidget *closeshadow = new SwatchWidget();
-    closeshadow->setTitle("Shadow");
+    closeshadow->setTitle(tr("Shadow", "Close button shadow color title"));
     closeshadow->setAccordionWidget(this);
     closeshadow->setShowAlpha(true);
-    closeshadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    closeshadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *closeglow = new SwatchWidget();
-    closeglow->setTitle("Glow");
+    closeglow->setTitle(tr("Glow", "Close button glow color title"));
     closeglow->setAccordionWidget(this);
-    closeglow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    closeglow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *closetextshadow = new SwatchWidget();
-    closetextshadow->setTitle("Text Shadow");
+    closetextshadow->setTitle(tr("Text Shadow", "Close button text shadow color title"));
     closetextshadow->setAccordionWidget(this);
     SwatchWidget *closetextmain = new SwatchWidget();
-    closetextmain->setTitle("Text Main");
+    closetextmain->setTitle(tr("Text Main", "Close button text main color title"));
     closetextmain->setAccordionWidget(this);
     SwatchWidget *closetextselected = new SwatchWidget();
-    closetextselected->setTitle("Text Selected");
+    closetextselected->setTitle(tr("Text Selected", "Close button text selected color title"));
     closetextselected->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Open/Close Buttons", "Colors for the bottom buttons in the bottom screen.", true);
+    int index = createGroup(_accordion, tr("Open/Close Buttons", "Title for Open/Close Buttons accordion"), tr("Colors for the bottom buttons in the bottom screen.", "Tooltip for Open/Close Buttons accordion"), true);
     _accordionindex["openclose"] = index;
     QFrame *openclose = getContent(_accordion, index);
     openclose->layout()->addWidget(openbutton);
@@ -914,22 +914,22 @@ void ColorWidget::addOpenCloseColors() {
 
 void ColorWidget::addGameTextColors() {
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "Game text main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "Game text light color title"));
     light->setAccordionWidget(this);
-    light->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    light->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
+    shadow->setTitle(tr("Shadow", "Game text shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
-    shadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    shadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *textmain = new SwatchWidget();
-    textmain->setTitle("Text");
+    textmain->setTitle(tr("Text", "Game text text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Game Text", "Colors for the tooltip that appears above bottom screen icons on the highest zoom level.", true);
+    int index = createGroup(_accordion, tr("Game Text", "Title for game text accordion"), tr("Colors for the tooltip that appears above bottom screen icons on the highest zoom level.", "Tooltip for game text accordion"), true);
     _accordionindex["gametext"] = index;
     QFrame *gametext = getContent(_accordion, index);
     gametext->layout()->addWidget(main);
@@ -956,20 +956,20 @@ void ColorWidget::addGameTextColors() {
 
 void ColorWidget::addFolderViewColors() {
     SwatchWidget *bgdark = new SwatchWidget();
-    bgdark->setTitle("Dark");
+    bgdark->setTitle(tr("Dark", "Folder view dark color title"));
     bgdark->setAccordionWidget(this);
     SwatchWidget *bgmain = new SwatchWidget();
-    bgmain->setTitle("Main");
+    bgmain->setTitle(tr("Main", "Folder view main color title"));
     bgmain->setAccordionWidget(this);
     SwatchWidget *bglight = new SwatchWidget();
-    bglight->setTitle("Light");
+    bglight->setTitle(tr("Light", "Folder view light color title"));
     bglight->setAccordionWidget(this);
     SwatchWidget *bgshadow = new SwatchWidget();
-    bgshadow->setTitle("Shadow");
+    bgshadow->setTitle(tr("Shadow", "Folder view shadow color title"));
     bgshadow->setAccordionWidget(this);
     bgshadow->setShowAlpha(true);
 
-    int index = createGroup(_accordion, "Folder View", "Colors for the bottom screen when you open a folder.", true);
+    int index = createGroup(_accordion, tr("Folder View", "Title for folder view accordion."), tr("Colors for the bottom screen when you open a folder.", "Tooltip for folder view accordion."), true);
     _accordionindex["folderview"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(bgdark);
@@ -996,40 +996,40 @@ void ColorWidget::addFolderViewColors() {
 
 void ColorWidget::addFolderBackButtonColors() {
     KameSlider *textshadowpos = new KameSlider();
-    textshadowpos->setTitle("Text Shadow Position");
+    textshadowpos->setTitle(tr("Text Shadow Position", "Text shadow position for folder back button."));
     textshadowpos->setUnits("px");
     textshadowpos->setRange(-10, 10);
     textshadowpos->setValue(0.5);
 
     SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
+    dark->setTitle(tr("Dark", "Folder back button dark color title"));
     dark->setAccordionWidget(this);
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "Folder back button main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "Folder back button light color title"));
     light->setAccordionWidget(this);
     SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
+    shadow->setTitle(tr("Shadow", "Folder back button shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
-    shadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    shadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *glow = new SwatchWidget();
-    glow->setTitle("Glow");
+    glow->setTitle(tr("Glow", "Folder back button glow color title"));
     glow->setAccordionWidget(this);
-    glow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    glow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *textshadow = new SwatchWidget();
-    textshadow->setTitle("Text Shadow");
+    textshadow->setTitle(tr("Text Shadow", "Folder back button text shadow color title"));
     textshadow->setAccordionWidget(this);
     SwatchWidget *textmain = new SwatchWidget();
-    textmain->setTitle("Text Main");
+    textmain->setTitle(tr("Text Main", "Folder back button text main color title"));
     textmain->setAccordionWidget(this);
     SwatchWidget *textselected = new SwatchWidget();
-    textselected->setTitle("Text Selected");
+    textselected->setTitle(tr("Text Selected", "Folder back button text selected color title"));
     textselected->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Folder Back Button", "Colors for the folder view back button.", true);
+    int index = createGroup(_accordion, tr("Folder Back Button", "Title for folder back button accordion."), tr("Colors for the folder view back button.", "Tooltip for folder back button accordion."), true);
     _accordionindex["folderbackbutton"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(textshadowpos);
@@ -1072,20 +1072,20 @@ void ColorWidget::addFolderBackButtonColors() {
 
 void ColorWidget::addTopCornerButtonColors() {
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "Top corner button main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "Top corner button light color title"));
     light->setAccordionWidget(this);
-    light->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    light->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
+    shadow->setTitle(tr("Shadow", "Top corner button shadow color title"));
     shadow->setAccordionWidget(this);
     SwatchWidget *textmain = new SwatchWidget();
-    textmain->setTitle("Text");
+    textmain->setTitle(tr("Text", "Top corner button text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Top Corner Buttons", "Colors for the corner buttons in the top screen.", true);
+    int index = createGroup(_accordion, tr("Top Corner Buttons", "Title for top corner buttons accordion"), tr("Colors for the corner buttons in the top screen.", "Tooltip for top corner buttons accordion"), true);
     _accordionindex["topcorner"] = index;
     QFrame *topcorner = getContent(_accordion, index);
     topcorner->layout()->addWidget(main);
@@ -1112,30 +1112,30 @@ void ColorWidget::addTopCornerButtonColors() {
 
 void ColorWidget::addBottomCornerButtonColors() {
     SwatchWidget *dark = new SwatchWidget();
-    dark->setTitle("Dark");
+    dark->setTitle(tr("Dark", "Bottom corner button dark color title"));
     dark->setAccordionWidget(this);
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "Bottom corner button main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *light = new SwatchWidget();
-    light->setTitle("Light");
+    light->setTitle(tr("Light", "Bottom corner button light color title"));
     light->setAccordionWidget(this);
     SwatchWidget *shadow = new SwatchWidget();
-    shadow->setTitle("Shadow");
+    shadow->setTitle(tr("Shadow", "Bottom corner button shadow color title"));
     shadow->setAccordionWidget(this);
-    shadow->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    shadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
     SwatchWidget *iconmain = new SwatchWidget();
-    iconmain->setTitle("Icon Main");
+    iconmain->setTitle(tr("Icon Main", "Bottom corner button icon main color title"));
     iconmain->setAccordionWidget(this);
     SwatchWidget *iconlight = new SwatchWidget();
-    iconlight->setTitle("Icon Light");
+    iconlight->setTitle(tr("Icon Light", "Bottom corner button icon light color title"));
     iconlight->setAccordionWidget(this);
     SwatchWidget *icontextmain = new SwatchWidget();
-    icontextmain->setTitle("Icon Text Main");
+    icontextmain->setTitle(tr("Icon Text Main", "Bottom corner button icon text main color title"));
     icontextmain->setAccordionWidget(this);
-    icontextmain->setIndicator(_unknown->icon(), tr(qPrintable(SwatchWidget::UNKNOWN_MESSAGE)));
+    icontextmain->setIndicator(_unknown->icon(), SwatchWidget::message(1));
 
-    int index = createGroup(_accordion, "Bottom Corner Buttons", "Colors for the corner buttons on the bottom screen.", true);
+    int index = createGroup(_accordion, tr("Bottom Corner Buttons", "Title for bottom corner buttons accordion."), tr("Colors for the corner buttons on the bottom screen.", "Tooltip for bottom corner buttons accordion."), true);
     _accordionindex["bottomcorner"] = index;
     QFrame *bottomcorner = getContent(_accordion, index);
     bottomcorner->layout()->addWidget(dark);
@@ -1172,13 +1172,13 @@ void ColorWidget::addBottomCornerButtonColors() {
 
 void ColorWidget::addDemoTextColors() {
     SwatchWidget *main = new SwatchWidget();
-    main->setTitle("Main");
+    main->setTitle(tr("Main", "Demo text main color title"));
     main->setAccordionWidget(this);
     SwatchWidget *textmain = new SwatchWidget();
-    textmain->setTitle("Text");
+    textmain->setTitle(tr("Text", "Demo text text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, "Demo Text", "Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected.", true);
+    int index = createGroup(_accordion, tr("Demo Text", "Title for demo text accordion."), tr("Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected.", "Tooltip for demo text accordion."), true);
     _accordionindex["demotext"] = index;
     QFrame *demo = getContent(_accordion, index);
     demo->layout()->addWidget(main);

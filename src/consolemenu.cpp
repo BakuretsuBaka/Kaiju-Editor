@@ -28,6 +28,15 @@
 #include "miniz.h"
 #include "color.h"
 
+/*
+    TRANSLATOR ConsoleMenu
+
+    The three buttons at the bottom of the console. They change when you click on the middle source button. There are three modes:
+    Source 1 - contains options for creating a new theme or loading a theme source file
+    Source 2 - contains options for saving theme source files
+    Deploy - contains options for deploying theme files
+*/
+
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     QHBoxLayout *layout = new QHBoxLayout();
     layout->setContentsMargins(0, 0, 0, 0);
@@ -62,6 +71,8 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _rightButton->setIcon(QIcon(":/resources/skins/3ds/button-load.png"));
     _rightButton->setCursor(Qt::PointingHandCursor);
 
+    init();
+
     layout->addWidget(_leftButton, 1, Qt::AlignCenter);
     layout->addWidget(_middleButton, 1, Qt::AlignCenter);
     layout->addWidget(_rightButton, 1, Qt::AlignCenter);
@@ -91,13 +102,23 @@ ConsoleMenu::~ConsoleMenu() {
     }
 }
 
+void ConsoleMenu::init() {
+    _leftButton->setIcon(QIcon(":/resources/skins/3ds/button-new.png"));
+    _leftButton->setEnabled(true);
+    _leftButton->setToolTip(tr("Create New Theme", "Display a tooltip when hovering over the New button."));
+    _middleButton->setIcon(QIcon(":/resources/skins/3ds/button-source.png"));
+    _middleButton->setToolTip(tr("Source", "Display a tooltip when hovering over the Source button."));
+    _rightButton->setIcon(QIcon(":/resources/skins/3ds/button-load.png"));
+    _rightButton->setToolTip(tr("Load Theme Source", "Display a tooltip when hovering over the Load button."));
+}
+
 void ConsoleMenu::onLeftButtonClicked() {
     switch(_state) {
         case State::SOURCE:
             if (SourceFile::recentlyModified) {
                 QMessageBox::StandardButton reply;
-                reply = QMessageBox::question(this, tr("Theme has unsaved changes"),
-                        tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?"),
+                reply = QMessageBox::question(this, tr("Theme has unsaved changes", "Title for the dialog"),
+                        tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before creating a new theme."),
                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
                 if(reply == QMessageBox::Save) {
                     saveSourceFile();
@@ -123,20 +144,21 @@ void ConsoleMenu::onMiddleButtonClicked() {
         case State::SOURCE:
             _leftButton->setIcon(QIcon(":/resources/skins/3ds/button-save.png"));
             _leftButton->setEnabled(true);
+            _leftButton->setToolTip(tr("Save Source File", "Display a tooltip when hovering over the save button"));
             _rightButton->setIcon(QIcon(":/resources/skins/3ds/button-saveas.png"));
+            _rightButton->setToolTip(tr("Save Source File As...", "Display a tooltip when hovering over the save as button"));
             break;
         case State::SOURCEMORE:
             _leftButton->setIcon(QIcon(disabledTexture(":/resources/skins/3ds/button-load.png")));
             _leftButton->setEnabled(false);
+            _leftButton->setToolTip(tr("Load Theme Archive (Not Implemented)", "Display a tooltip when hovering over the load button (deploy)"));
             _middleButton->setIcon(QIcon(":/resources/skins/3ds/button-deploy.png"));
+            _middleButton->setToolTip(tr("Deploy", "Display a tooltip when hovering over the middle button for toggling sections"));
             updateSaveButton();
             break;
         case State::DEPLOY:
         default:
-            _leftButton->setIcon(QIcon(":/resources/skins/3ds/button-new.png"));
-            _leftButton->setEnabled(true);
-            _middleButton->setIcon(QIcon(":/resources/skins/3ds/button-source.png"));
-            _rightButton->setIcon(QIcon(":/resources/skins/3ds/button-load.png"));
+            init();
             break;
     }
 
@@ -148,8 +170,8 @@ void ConsoleMenu::onRightButtonClicked() {
         case State::SOURCE:
             if (SourceFile::recentlyModified) {
                 QMessageBox::StandardButton reply;
-                reply = QMessageBox::question(this, tr("Theme has unsaved changes"),
-                        tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?"),
+                reply = QMessageBox::question(this, tr("Theme has unsaved changes", "Title for the dialog"),
+                        tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before loading a theme source file."),
                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
                 if(reply == QMessageBox::Save) {
                         saveSourceFile();
@@ -184,7 +206,7 @@ void ConsoleMenu::onRightButtonClicked() {
                         delete _progress;
                     }
                     _progress = new QProgressDialog();
-                    _progress->setLabelText(tr("Deploying..."));
+                    _progress->setLabelText(tr("Deploying...", "Click on the deploy button. Indicates the theme is being deployed in a progress dialog."));
                     _progress->setBar(bar);
                     _progress->setWindowModality(Qt::WindowModal);
                     _progress->setRange(0, 0);
@@ -193,7 +215,7 @@ void ConsoleMenu::onRightButtonClicked() {
                     _progress->setValue(1);
                 }
             } else {
-                QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing") : tr("kame-tools Missing"), _validateMessage, 0, this);
+                QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing", "Displays a warning message when trying to click on the deploy button and some required fields are missing.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateMessage, 0, this);
                 msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
                 msgBox.exec();
             }
@@ -212,7 +234,7 @@ void ConsoleMenu::showLoadDialog() {
 
 void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
     disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
-    QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Deploy Results"), "Theme deployed.", 0, this);
+    QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Deploy Results", "Title of the message that appears after a theme finished deploying"), "Theme deployed.", 0, this);
     _progress->cancel();
     if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
         msgBox.setText("Theme failed to deploy.");
@@ -800,7 +822,7 @@ void ConsoleMenu::updateSaveButton() {
     QString path = ":/resources/skins/3ds/button-save.png";
     if (_isvalid && _kametoolsFound) {
         _rightButton->setIcon(QIcon(path));
-        _rightButton->setToolTip("");
+        _rightButton->setToolTip(tr("Deploy Theme Archive", "Display a tooltip for the deploy theme button"));
     } else {
         _rightButton->setIcon(QIcon(warningTexture(path)));
         _rightButton->setToolTip(_validateMessage);
@@ -839,14 +861,14 @@ bool ConsoleMenu::validateSourceFile() {
     }
 
     if (_kametoolsFound) {
-        _validateMessage = "<html><head/><body><p>The following properties are missing and required to deploy this theme: </p><ul>";
+        _validateMessage = "<html><head/><body><p>" + tr("The following properties are missing and required to deploy this theme:", "Displays a validation message in the deploy button tooltip") + " </p><ul>";
 
-        _validateMessage += foundShortTitle ? "" : "<li>Short Title</li>";
-        _validateMessage += foundLongTitle ? "" : "<li>Long Title</li>";
-        _validateMessage += foundPublisher ? "" : "<li>Publisher</li>";
-        _validateMessage += foundIcon ? "" : "<li>Theme Icon</li>";
-        _validateMessage += invalidTopTexture ? "<li>Top Screen Color Texture/Texture Type Image</li>" : "";
-        _validateMessage += invalidBottomTexture ? "<li>Bottom Screen Texture Type Image</li>" : "";
+        _validateMessage += foundShortTitle ? "" : "<li>" + tr("Short Title", "Name of the short title SMDH field") + "</li>";
+        _validateMessage += foundLongTitle ? "" : "<li>" + tr("Long Title", "Name of the long title SMDH field") + "</li>";
+        _validateMessage += foundPublisher ? "" : "<li>" + tr("Publisher", "Name of the publisher SMDH field") + "</li>";
+        _validateMessage += foundIcon ? "" : "<li>" + tr("Theme Icon", "Name of the SMDH image ") + "</li>";
+        _validateMessage += invalidTopTexture ? "<li>" + tr("Top Screen Color Texture/Texture Type Image", "Indicates one of the top screen variables is not valid") + "</li>" : "";
+        _validateMessage += invalidBottomTexture ? "<li>" + tr("Bottom Screen Texture Type Image", "Indicates one of the bottom screen variables is not valid") + "</li>" : "";
         _validateMessage += "</ul></body></html>";
     }
 
@@ -896,21 +918,21 @@ QPixmap ConsoleMenu::warningTexture(QString path) {
 
 void ConsoleMenu::setSaveDialog() {
     _filedialog->setAcceptMode(QFileDialog::AcceptSave);
-    _filedialog->setWindowTitle(tr("Save Source File..."));
+    _filedialog->setWindowTitle(tr("Save Source File...", "Dialogue title when choosing to save the theme source file."));
     _filedialog->setDefaultSuffix("rc");
     _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
 }
 
 void ConsoleMenu::setLoadDialog() {
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
-    _filedialog->setWindowTitle(tr("Load Source File..."));
+    _filedialog->setWindowTitle(tr("Load Source File...", "Dialogue title when choosing to load a theme source file."));
     _filedialog->setDefaultSuffix("rc");
     _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
 }
 
 void ConsoleMenu::setDeployDialog() {
     _filedialog->setAcceptMode(QFileDialog::AcceptSave);
-    _filedialog->setWindowTitle(tr("Deploy Theme File..."));
+    _filedialog->setWindowTitle(tr("Deploy Theme File...", "Dialogue title when choosing to deploy a theme."));
     _filedialog->setDefaultSuffix("zip");
     _filedialog->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
 }

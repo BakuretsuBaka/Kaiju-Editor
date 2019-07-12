@@ -20,6 +20,7 @@
 #include <QAbstractButton>
 
 class ThumbnailWidget : public QAbstractButton {
+    Q_OBJECT
     public:
         explicit ThumbnailWidget(QWidget *parent = 0);
 

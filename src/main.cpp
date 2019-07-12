@@ -15,6 +15,8 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QApplication>
+#include <QTranslator>
+#include <QLibraryInfo>
 
 #include "kamewidget.h"
 #include "color.h"
@@ -40,6 +42,10 @@ int main(int argc, char *argv[]) {
     QSurfaceFormat::setDefaultFormat(fmt);
 
     QApplication a(argc, argv);
+
+    QTranslator translator;
+    translator.load("kameeditor_" + QLocale::system().name(), ":/translations/");
+    a.installTranslator(&translator);
 
     qputenv("PATH", qEnvironmentVariable("PATH").toLocal8Bit() + ":" + QCoreApplication::applicationDirPath().toLocal8Bit());
 

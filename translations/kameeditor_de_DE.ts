@@ -1,0 +1,2163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="de_DE">
+<context>
+    <name>AboutWidget</name>
+    <message>
+        <source>Programming and graphics: %1
+Made with Qt5.
+Special Thanks:
+%2</source>
+        <comment>Credits contents</comment>
+        <translation type="vanished">Programmierung und Grafiken: %1
+Mit Qt5 gemacht.
+Danksagung:
+%2</translation>
+    </message>
+    <message>
+        <source>Credits</source>
+        <comment>Title for Credits accordion in about widget.</comment>
+        <translation type="vanished">Mitwirkenden</translation>
+    </message>
+</context>
+<context>
+    <name>AudioPicker</name>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="503"/>
+        <source>(No file selected)</source>
+        <translation>(Keine Datei ausgewählt)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="31"/>
+        <source></source>
+        <comment>Used to select audio files (BGM, SFX) in the Audio Dock Widget.</comment>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="41"/>
+        <source>(No file selected)</source>
+        <comment>Displayed when no file in the audio picker is selected.</comment>
+        <translation>(Keine Datei ausgewählt)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="103"/>
+        <source>Information</source>
+        <comment>Title for the audio picker meta data accordion.</comment>
+        <translation>Information</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="147"/>
+        <source>Start</source>
+        <comment>Loop start text in the audio converter section.</comment>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="148"/>
+        <source>End</source>
+        <comment>Loop end text in the audio converter section.</comment>
+        <translation>Ende</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="278"/>
+        <source>vgmstream-cli cannot be found. You will still be able to manage your theme&apos;s audio, but Kame Editor cannot preview them.</source>
+        <comment>This warning appears in a tooltip in a ! icon where the play button was if the program cannot find vgmstream-cli.</comment>
+        <translation>vgmstream-cli nicht gefunden. Sie dürfen noch Ihre Themenaudio verwalten, aber Kame Editor kann sie nicht abspielen.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="453"/>
+        <source>WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.</source>
+        <comment>This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that&apos;s over 3.3MB.</comment>
+        <translation>HINWEIS: Ihre ausgewählte bcstm Datei ist über 3.3MB zu groß. Bitte die Datei optimieren vor Sie es hinzufügen, sonst ist es während das Deploy verzichten.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="462"/>
+        <source>Failed to load file</source>
+        <comment>Title for the error message</comment>
+        <translation>Dateiladen Fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="462"/>
+        <source>Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.</source>
+        <comment>This message appears when users select an audio file that isn&apos;t really a WAV.</comment>
+        <translation>Nicht ein gültige Datei. Die Datei die Sie ausgewählt hat ist entweder kaputt oder hat kein WAV Header.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="463"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="483"/>
+        <source>Nintendo BCWAV Audio Files (*.bcwav *cwav)</source>
+        <translation>Nintendo BCWAV Audiodatei (*.bcwav *cwav)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="484"/>
+        <source>SFX File Selection</source>
+        <comment>Dialog title for selecting SFX files.</comment>
+        <translation>SFXDatei Auswahl</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="487"/>
+        <source>WAV Input File Selection</source>
+        <comment>Dialog title for selecting WAV files for conversion.</comment>
+        <translation>WAV Eingabedatei Auswahl</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="490"/>
+        <source>BGM File Selection</source>
+        <comment>Dialog title for selecting BGM files.</comment>
+        <translation>BGMDatei Auswahl</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="576"/>
+        <source>WARNING: Your selected .bcwav file is over 1 second long. The file will still be included in the theme, but may not play correctly on 3DS hardware.</source>
+        <comment>Warns users through a tooltip icon near the title if they try to select a WAV file as an SFX that&apos;s too long.</comment>
+        <translation>HINWEIS: Ihre ausgewählte bcwav Datei ist über 1 Sekunde zu lang. Die Datei wurde noch in das Theme hinzufügt, aber darf nicht richtig auf das 3DS Gerät abspielen.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="486"/>
+        <source>WAV Audio Files (*.wav)</source>
+        <translation>WAV Audiodatei (*.wav)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="489"/>
+        <source>Nintendo BCSTM Audio Files (*.bcstm *cstm)</source>
+        <translation>Nintendo BCSTM Audiodatei (*.bcstm *cstm)</translation>
+    </message>
+</context>
+<context>
+    <name>AudioWidget</name>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="116"/>
+        <source>rstmcpp could not be found. Audio file conversion is not possible without it.</source>
+        <comment>This message is in a tooltip in an icon in the convert button if the program can&apos;t find rstmcpp.</comment>
+        <translation>rstmcpp nicht gefunden.Ohne ihn ist Audiodateikonvertierung ist leider nicht möglich.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="374"/>
+        <source>Nintendo BCWAV Audio Files (*.bcwav *cwav)</source>
+        <translation>Nintendo BCWAV Audiodatei (*.bcwav *cwav)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="375"/>
+        <source>Select BCSTM/BCWAV Destination</source>
+        <comment>Title for the file dialog when selecting the destination path for audio conversion.</comment>
+        <translation>BCSTM/BCWAV Zielort auswählen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="408"/>
+        <source>Converting...</source>
+        <comment>Indicates in a message box that the audio is being converted.</comment>
+        <translation>konvertieren...</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="427"/>
+        <source>Audio Conversion Results</source>
+        <comment>Title for the messagebox displaying the results.</comment>
+        <translation>Audiokonvertierung Ergebnisse</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="427"/>
+        <source>%s file successfully converted.</source>
+        <comment>Message to display when audio conversion succeeds.</comment>
+        <translation>%s Datei erfolgreich konvertiert.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="429"/>
+        <source>Audio conversion failed.</source>
+        <comment>Messagebox gets displayed when audio conversion fails.</comment>
+        <translation>Audiokonvertierung fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="484"/>
+        <source>Source File</source>
+        <comment>Title for the audio converter input file.</comment>
+        <translation>Quelledatei</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="485"/>
+        <source>Source WAV file to convert. Loop values are in samples.</source>
+        <comment>Tooltip that appears when hovering over the title icon for the coverter.</comment>
+        <translation>Quelle WAV Datei zu konvertieren. Loopwerte sind in Samples.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="488"/>
+        <source>Destination:</source>
+        <comment>Text indicating where the output selection for the audio converter apppears.</comment>
+        <translation>Zielort:</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="500"/>
+        <source>(No file selected)</source>
+        <comment>Tooltip that shows up when no destination has been selected for the audio converter.</comment>
+        <translation>(Keine Datei ausgewählt)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="506"/>
+        <source>Format:</source>
+        <comment>Text in the audio converter that indicates where the options for changing the converter format are.</comment>
+        <translation>Format:</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="511"/>
+        <source>Assign to:</source>
+        <comment>Text in the audio converter that indicates where the options for changing the audio assignment start.</comment>
+        <translation>verwenden als:</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="514"/>
+        <source>Do not assign</source>
+        <comment>Initial option in the combobox for assigning the bgm after conversion.</comment>
+        <translation>Nicht verwenden</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="517"/>
+        <source>Do not assign</source>
+        <comment>Initial option in the combobx for assigning the sfx after conversion.</comment>
+        <translation>Nicht verwenden</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="522"/>
+        <source>Convert</source>
+        <comment>Button for starting audio conversion.</comment>
+        <translation>Konvertieren</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="525"/>
+        <source>Converter</source>
+        <comment>Title for audio converter accordion.</comment>
+        <translation>Konverter</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="525"/>
+        <source>Converts .wav files to .bcstm or .bcwav.</source>
+        <comment>Tooltip for audio converter accordion</comment>
+        <translation>WAV Datei zum bcstm oder bcwav konvertieren.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="549"/>
+        <source>Background music track</source>
+        <comment>Tooltip describes what the bgm audiopicker is for.</comment>
+        <translation>Hintergrundmusik Track</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="552"/>
+        <source>Background Music</source>
+        <comment>Title for BGM accordion</comment>
+        <translation>Hintergrundmusik</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="552"/>
+        <source>Looping music track that plays in the background. In .bcstm/.cstm format.</source>
+        <comment>Tooltip that appears in the Background Music accordion.</comment>
+        <translation>Musikschleife die im Hintergrund läuft. In .bcstm/.cstm Format.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="563"/>
+        <source>Cursor</source>
+        <comment>Cursor audio title</comment>
+        <translation>Anzeiger</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="564"/>
+        <source>Sound that plays when you move the cursor.</source>
+        <comment>Tooltip for the cursor audio picker.</comment>
+        <translation>Schall spielt ab als Sie den Anzeiger bewegt.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="570"/>
+        <source>Launch</source>
+        <comment>Launch audio title</comment>
+        <translation>Starten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="571"/>
+        <source>Sound that plays when opening an application.</source>
+        <comment>Tooltip for the launch audio picker.</comment>
+        <translation>Schall die abspielt wenn Sie ein Programm starten.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="577"/>
+        <source>Folder</source>
+        <comment>Folder audio title</comment>
+        <translation>Verzeichnis</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="578"/>
+        <source>Sound that plays when creating a folder.</source>
+        <comment>Tooltip for the folder audio picker.</comment>
+        <translation>Schall spielt ab wenn Sie ein neue Verzeichnis erstellen.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="584"/>
+        <source>Close</source>
+        <comment>Close audio title</comment>
+        <translation>Beenden</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="585"/>
+        <source>Sound that plays when closing an application.</source>
+        <comment>Tooltip for the close sound audio picker.</comment>
+        <translation>Schall spielt ab wenn Sie ein Programm beenden.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="591"/>
+        <source>Frame 0</source>
+        <comment>Frame 0 audio title</comment>
+        <translation>Rahmen 0</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="592"/>
+        <location filename="../src/dock/audiowidget.cpp" line="599"/>
+        <location filename="../src/dock/audiowidget.cpp" line="606"/>
+        <source>Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type.</source>
+        <comment>Tooltip for page scrolling sound audio picker.</comment>
+        <translation>Schall spielt ab wenn Sie zwischen untere Bildschirme scrollen. Gilt für alle Arten von unteres Bildschirm Rahmen.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="598"/>
+        <source>Frame 1</source>
+        <comment>Frame 1 audio title</comment>
+        <translation>Rahmen 1</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="605"/>
+        <source>Frame 2</source>
+        <comment>Frame 2 audio title</comment>
+        <translation>Rahmen 2</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="612"/>
+        <source>Open Lid</source>
+        <comment>Open lid audio title</comment>
+        <translation>Aufmachen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="613"/>
+        <source>Sound that plays when opening the 3DS.</source>
+        <comment>Tooltip for open lid audio picker.</comment>
+        <translation>Schall die abspielt als Sie das 3DS aufmacht.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="618"/>
+        <source>Sound Effects</source>
+        <comment>Title for SFX accordion.</comment>
+        <translation>Soundeffekte</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="618"/>
+        <source>Sound effects for various theme actions. In .bcwav/.cwav format.</source>
+        <comment>Tooltip for SFX accordion.</comment>
+        <translation>Soundeffekte für verschiedene Themenaktionen. In .bcwav/.cwav Format.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="478"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>ColorDialog</name>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="14"/>
+        <source>Select Color</source>
+        <translation>Farbe auswählen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="60"/>
+        <source>Saturation</source>
+        <translation>Sättigung</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="67"/>
+        <source>Hue</source>
+        <translation>Farbwert</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="84"/>
+        <source>Hex</source>
+        <translation>Hex</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="91"/>
+        <source>Blue</source>
+        <translation>Blau</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="128"/>
+        <source>Value</source>
+        <translation>Hellwert</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="135"/>
+        <source>Green</source>
+        <translation>Grün</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="142"/>
+        <source>Alpha</source>
+        <translation>Alpha</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="149"/>
+        <source>Red</source>
+        <translation>Rot</translation>
+    </message>
+</context>
+<context>
+    <name>ColorWidget</name>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="577"/>
+        <source>Dark</source>
+        <comment>Cursor dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="580"/>
+        <source>Main</source>
+        <comment>Cursor main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="583"/>
+        <source>Light</source>
+        <comment>Cursor light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="586"/>
+        <source>Glow</source>
+        <comment>Cursor glow color title</comment>
+        <translation>Beleuchten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="589"/>
+        <source>Cursor</source>
+        <comment>Title for cursor color accordion.</comment>
+        <translation>Anzeiger</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="589"/>
+        <source>Colors for the bottom screen cursor.</source>
+        <comment>Tooltip for cursor color accordion.</comment>
+        <translation>Farbe für untere Bildschirm Anzeiger.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="615"/>
+        <source>Dark</source>
+        <comment>3D folder dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="618"/>
+        <source>Main</source>
+        <comment>3D folder main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="621"/>
+        <source>Light</source>
+        <comment>3D folder light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="624"/>
+        <source>Shadow</source>
+        <comment>3D folder shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="628"/>
+        <source>3D Folder</source>
+        <comment>Title for 3D Folder accordion.</comment>
+        <translation>3D Verzeichnis</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="628"/>
+        <source>Colors for the 3D folder in the top screen.</source>
+        <comment>Tooltip for 3D folder accordion.</comment>
+        <translation>Farbe für das 3D Verzeichnis in obere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="654"/>
+        <source>Dark</source>
+        <comment>File dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="657"/>
+        <source>Main</source>
+        <comment>File main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="660"/>
+        <source>Light</source>
+        <comment>File light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="663"/>
+        <source>Shadow</source>
+        <comment>File shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="667"/>
+        <source>File Frames</source>
+        <comment>Title for file frames accordion.</comment>
+        <translation>Dateirahmen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="667"/>
+        <source>Colors for the frame around the file icons in the bottom screen.</source>
+        <comment>Tooltip for file frames accordion.</comment>
+        <translation>Farbe für den Rahmen um die Dateiicons in untere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="693"/>
+        <source>Dark</source>
+        <comment>Arrow button base dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="696"/>
+        <source>Main</source>
+        <comment>Arrow button base main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="699"/>
+        <source>Light</source>
+        <comment>Arrow button base light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="702"/>
+        <source>Shadow</source>
+        <comment>Arrow button base shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="707"/>
+        <source>Arrow Buttons (Base)</source>
+        <comment>Title for Arrow Buttons (Base) accordion.</comment>
+        <translation>Pfeilknöpfe (Hintergrund)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="707"/>
+        <source>Background colors for the arrow buttons in the bottom screen.</source>
+        <comment>Tooltip for Arrow Buttons (Base) accordion.</comment>
+        <translation>Hintergrundfarbe für die Pfeilknöpfe in untere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="733"/>
+        <source>Border</source>
+        <comment>Border color title</comment>
+        <translation>Rand</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="736"/>
+        <source>Unpressed</source>
+        <comment>Unpressed color title</comment>
+        <translation>Nicht gedrückt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="739"/>
+        <source>Pressed</source>
+        <comment>Pressed color title</comment>
+        <translation>Gedrückt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="742"/>
+        <source>Arrow Buttons (Arrow)</source>
+        <comment>Title for Arrow Buttons (Arrow) accordion.</comment>
+        <translation>Pfeilknöpfe (Pfeil)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="742"/>
+        <source>Colors for the icon on the arrow buttons in the bottom screen.</source>
+        <comment>Tooltip for Arrow Buttons (Arrow) accordion.</comment>
+        <translation>Farbe für die Icons auf der Pfeilknöpfe in untere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="765"/>
+        <source>Open Button</source>
+        <comment>Title for Open button.</comment>
+        <translation>Öffnenknopf</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="769"/>
+        <source>Text Shadow Position</source>
+        <comment>Text shadow position title for open button.</comment>
+        <translation>Textschatten Position</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="775"/>
+        <source>Dark</source>
+        <comment>Open button dark color title.</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="778"/>
+        <source>Main</source>
+        <comment>Open button main color title.</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="781"/>
+        <source>Light</source>
+        <comment>Open button light color title.</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="784"/>
+        <source>Shadow</source>
+        <comment>Open button shadow color title.</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="789"/>
+        <source>Glow</source>
+        <comment>Open button glow color title.</comment>
+        <translation>Beleuchten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="793"/>
+        <source>Text Shadow</source>
+        <comment>Open button text shadow color title.</comment>
+        <translation>Textschatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="796"/>
+        <source>Text Main</source>
+        <comment>Open button text main color title.</comment>
+        <translation>Haupttext</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="799"/>
+        <source>Text Selected</source>
+        <comment>Open button text selected color title.</comment>
+        <translation>Ausgewählte Text</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="802"/>
+        <source>Close Button</source>
+        <comment>Title for Close Button</comment>
+        <translation>Schließenknopf</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="806"/>
+        <source>Text Shadow Position</source>
+        <comment>Text shadow position title for close button.</comment>
+        <translation>Textschatten Position</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="812"/>
+        <source>Dark</source>
+        <comment>Close button dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="815"/>
+        <source>Main</source>
+        <comment>Close button main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="818"/>
+        <source>Light</source>
+        <comment>Close button light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="821"/>
+        <source>Shadow</source>
+        <comment>Close button shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="826"/>
+        <source>Glow</source>
+        <comment>Close button glow color title</comment>
+        <translation>Beleuchten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="830"/>
+        <source>Text Shadow</source>
+        <comment>Close button text shadow color title</comment>
+        <translation>Textschatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="833"/>
+        <source>Text Main</source>
+        <comment>Close button text main color title</comment>
+        <translation>Haupttext</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="836"/>
+        <source>Text Selected</source>
+        <comment>Close button text selected color title</comment>
+        <translation>Ausgewählte Text</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="839"/>
+        <source>Open/Close Buttons</source>
+        <comment>Title for Open/Close Buttons accordion</comment>
+        <translation>Öffnen/Schließenknöpfe</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="839"/>
+        <source>Colors for the bottom buttons in the bottom screen.</source>
+        <comment>Tooltip for Open/Close Buttons accordion</comment>
+        <translation>Farbe für untere Knöpfe in untere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="917"/>
+        <source>Main</source>
+        <comment>Game text main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="920"/>
+        <source>Light</source>
+        <comment>Game text light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="924"/>
+        <source>Shadow</source>
+        <comment>Game text shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="929"/>
+        <source>Text</source>
+        <comment>Game text text color title</comment>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="932"/>
+        <source>Game Text</source>
+        <comment>Title for game text accordion</comment>
+        <translation>Spieltext</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="932"/>
+        <source>Colors for the tooltip that appears above bottom screen icons on the highest zoom level.</source>
+        <comment>Tooltip for game text accordion</comment>
+        <translation>Farbe für den Tooltip der über den untere Bildschirmicons auf höchste Dateiskalierung erscheint.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="959"/>
+        <source>Dark</source>
+        <comment>Folder view dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="962"/>
+        <source>Main</source>
+        <comment>Folder view main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="965"/>
+        <source>Light</source>
+        <comment>Folder view light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="968"/>
+        <source>Shadow</source>
+        <comment>Folder view shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="972"/>
+        <source>Folder View</source>
+        <comment>Title for folder view accordion.</comment>
+        <translation>Verzeichnisansicht</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="972"/>
+        <source>Colors for the bottom screen when you open a folder.</source>
+        <comment>Tooltip for folder view accordion.</comment>
+        <translation>Farbe für untere Bildschirm als Sie ein Verzeichnis öffnen.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="999"/>
+        <source>Text Shadow Position</source>
+        <comment>Text shadow position for folder back button.</comment>
+        <translation>Textschatten Position</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1005"/>
+        <source>Dark</source>
+        <comment>Folder back button dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1008"/>
+        <source>Main</source>
+        <comment>Folder back button main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1011"/>
+        <source>Light</source>
+        <comment>Folder back button light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1014"/>
+        <source>Shadow</source>
+        <comment>Folder back button shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1019"/>
+        <source>Glow</source>
+        <comment>Folder back button glow color title</comment>
+        <translation>Beleuchten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1023"/>
+        <source>Text Shadow</source>
+        <comment>Folder back button text shadow color title</comment>
+        <translation>Textschatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1026"/>
+        <source>Text Main</source>
+        <comment>Folder back button text main color title</comment>
+        <translation>Haupttext</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1029"/>
+        <source>Text Selected</source>
+        <comment>Folder back button text selected color title</comment>
+        <translation>Ausgewählte Text</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1032"/>
+        <source>Folder Back Button</source>
+        <comment>Title for folder back button accordion.</comment>
+        <translation>Verzeichnis Zurückknopf</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1032"/>
+        <source>Colors for the folder view back button.</source>
+        <comment>Tooltip for folder back button accordion.</comment>
+        <translation>Farbe für den Verzeichnisansicht Zurückknopf.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1075"/>
+        <source>Main</source>
+        <comment>Top corner button main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1078"/>
+        <source>Light</source>
+        <comment>Top corner button light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1082"/>
+        <source>Shadow</source>
+        <comment>Top corner button shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1085"/>
+        <source>Text</source>
+        <comment>Top corner button text color title</comment>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1088"/>
+        <source>Top Corner Buttons</source>
+        <comment>Title for top corner buttons accordion</comment>
+        <translation>Oberer Eckeknopf</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1088"/>
+        <source>Colors for the corner buttons in the top screen.</source>
+        <comment>Tooltip for top corner buttons accordion</comment>
+        <translation>Farbe für Eckeknöpfe in obere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1115"/>
+        <source>Dark</source>
+        <comment>Bottom corner button dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1118"/>
+        <source>Main</source>
+        <comment>Bottom corner button main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1121"/>
+        <source>Light</source>
+        <comment>Bottom corner button light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1124"/>
+        <source>Shadow</source>
+        <comment>Bottom corner button shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1128"/>
+        <source>Icon Main</source>
+        <comment>Bottom corner button icon main color title</comment>
+        <translation>Icon haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1131"/>
+        <source>Icon Light</source>
+        <comment>Bottom corner button icon light color title</comment>
+        <translation>Icon hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1134"/>
+        <source>Icon Text Main</source>
+        <comment>Bottom corner button icon text main color title</comment>
+        <translation>Icontext haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1138"/>
+        <source>Bottom Corner Buttons</source>
+        <comment>Title for bottom corner buttons accordion.</comment>
+        <translation>Unterer Eckeknöpfe</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1138"/>
+        <source>Colors for the corner buttons on the bottom screen.</source>
+        <comment>Tooltip for bottom corner buttons accordion.</comment>
+        <translation>Farbe für die Eckeknöpfe auf der untere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1175"/>
+        <source>Main</source>
+        <comment>Demo text main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1178"/>
+        <source>Text</source>
+        <comment>Demo text text color title</comment>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1181"/>
+        <source>Demo Text</source>
+        <comment>Title for demo text accordion.</comment>
+        <translation>Demotext</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/colorwidget.cpp" line="1181"/>
+        <source>Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected.</source>
+        <comment>Tooltip for demo text accordion.</comment>
+        <translation>Farbe für den Text der erscheint auf der untere Seite von der obere Bildschirm wenn manche Programme in untere Bildschirm ausgewählt sind.</translation>
+    </message>
+</context>
+<context>
+    <name>ConsoleMenu</name>
+    <message>
+        <source>Load Theme Archive (Not Implemented)</source>
+        <translation type="vanished">Themenarchiv laden (Nicht entwickelt)</translation>
+    </message>
+    <message>
+        <source>Deploy</source>
+        <translation type="vanished">Deployen</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="31"/>
+        <source></source>
+        <comment>The three buttons at the bottom of the console. They change when you click on the middle source button. There are three modes: Source 1 - contains options for creating a new theme or loading a theme source file Source 2 - contains options for saving theme source files Deploy - contains options for deploying theme files</comment>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="219"/>
+        <location filename="../src/consolemenu.cpp" line="254"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Deploy Theme Archive</source>
+        <translation type="vanished">Themenarchiv deployen</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="120"/>
+        <location filename="../src/consolemenu.cpp" line="173"/>
+        <source>Theme has unsaved changes</source>
+        <comment>Title for the dialog</comment>
+        <translation>Das Theme hat ungespeicherte Veränderungen</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="108"/>
+        <source>Create New Theme</source>
+        <comment>Display a tooltip when hovering over the New button.</comment>
+        <translation>Neue Theme erstellen</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="110"/>
+        <source>Source</source>
+        <comment>Display a tooltip when hovering over the Source button.</comment>
+        <translation>Quelle</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="112"/>
+        <source>Load Theme Source</source>
+        <comment>Display a tooltip when hovering over the Load button.</comment>
+        <translation>Theme Quelle laden</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="121"/>
+        <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
+        <comment>Asks the user whether or not they want to save the current theme before creating a new theme.</comment>
+        <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie sie speichern vor Sie neue Theme erstellen oder laden?</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="147"/>
+        <source>Save Source File</source>
+        <comment>Display a tooltip when hovering over the save button</comment>
+        <translation>Quelledatei speichern</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="149"/>
+        <source>Save Source File As...</source>
+        <comment>Display a tooltip when hovering over the save as button</comment>
+        <translation>Quelledatei speichern als...</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="154"/>
+        <source>Load Theme Archive (Not Implemented)</source>
+        <comment>Display a tooltip when hovering over the load button (deploy)</comment>
+        <translation>Themenarchiv laden (Nicht entwickelt)</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="156"/>
+        <source>Deploy</source>
+        <comment>Display a tooltip when hovering over the middle button for toggling sections</comment>
+        <translation>Deployen</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="174"/>
+        <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
+        <comment>Asks the user whether or not they want to save the current theme before loading a theme source file.</comment>
+        <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie sie speichern vor Sie neue Theme erstellen oder laden?</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="209"/>
+        <source>Deploying...</source>
+        <comment>Click on the deploy button. Indicates the theme is being deployed in a progress dialog.</comment>
+        <translation>deployen...</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="218"/>
+        <source>Theme Required Fields Missing</source>
+        <comment>Displays a warning message when trying to click on the deploy button and some required fields are missing.</comment>
+        <translation>Theme erförderliche Eingabe fehlt</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="218"/>
+        <source>kame-tools Missing</source>
+        <comment>In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable.</comment>
+        <translation>kame-tools fehlt</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="237"/>
+        <source>Theme Deploy Results</source>
+        <comment>Title of the message that appears after a theme finished deploying</comment>
+        <translation>Theme deployen Ergebnisse</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="825"/>
+        <source>Deploy Theme Archive</source>
+        <comment>Display a tooltip for the deploy theme button</comment>
+        <translation>Themenarchiv deployen</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="864"/>
+        <source>The following properties are missing and required to deploy this theme:</source>
+        <comment>Displays a validation message in the deploy button tooltip</comment>
+        <translation>Die folgende Eigenschaften fehlt, und sind erförderlich, um dieses Theme zu deployen:</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="866"/>
+        <source>Short Title</source>
+        <comment>Name of the short title SMDH field</comment>
+        <translation>Kurztitel</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="867"/>
+        <source>Long Title</source>
+        <comment>Name of the long title SMDH field</comment>
+        <translation>Langtitel</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="868"/>
+        <source>Publisher</source>
+        <comment>Name of the publisher SMDH field</comment>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="869"/>
+        <source>Theme Icon</source>
+        <comment>Name of the SMDH image </comment>
+        <translation>Themenicon</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="870"/>
+        <source>Top Screen Color Texture/Texture Type Image</source>
+        <comment>Indicates one of the top screen variables is not valid</comment>
+        <translation>Obere Bildschirm Farbetexturmodus/Texturmodus Bild</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="871"/>
+        <source>Bottom Screen Texture Type Image</source>
+        <comment>Indicates one of the bottom screen variables is not valid</comment>
+        <translation>Untere Bildschirm Texturmodus Bild</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="921"/>
+        <source>Save Source File...</source>
+        <comment>Dialogue title when choosing to save the theme source file.</comment>
+        <translation>Quelledatei speichern...</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="928"/>
+        <source>Load Source File...</source>
+        <comment>Dialogue title when choosing to load a theme source file.</comment>
+        <translation>Quelledatei laden...</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="935"/>
+        <source>Deploy Theme File...</source>
+        <comment>Dialogue title when choosing to deploy a theme.</comment>
+        <translation>Theme Datei deployen...</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="923"/>
+        <location filename="../src/consolemenu.cpp" line="930"/>
+        <source>Source Files (*.rc)</source>
+        <translation>Quelledatei (*.rc)</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="937"/>
+        <source>Zip Archives (*.zip)</source>
+        <translation>Ziparchive</translation>
+    </message>
+</context>
+<context>
+    <name>ConsolePad</name>
+    <message>
+        <location filename="../src/consolepad.cpp" line="51"/>
+        <source>About Kame Editor</source>
+        <comment>Tooltip for D-Pad up on the left side of the console.</comment>
+        <translation>Über Kame Editor</translation>
+    </message>
+</context>
+<context>
+    <name>ConsoleWidget</name>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="29"/>
+        <source></source>
+        <comment>Console Button - The four buttons on the right side of the console. Hover your cursor over them to see the tooltips. Power Button - Bottom button on the right side of the console. Used to quit the program. Console Joystick - Joystick on the left side of the console. Hover your cursor over it to see its tooltip.</comment>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="50"/>
+        <source>Show/Hide Theme Info Widget</source>
+        <comment>Console Button</comment>
+        <translation>Zeigen/Verstecken Themeninfowidget</translation>
+    </message>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="55"/>
+        <source>Show/Hide Colors Widget</source>
+        <comment>Console Button</comment>
+        <translation>Zeigen/Verstecken Farbewidget</translation>
+    </message>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="60"/>
+        <source>Show/Hide Textures and Screen Appearance Widget</source>
+        <comment>Console Button</comment>
+        <translation>Zeigen/Verstecken Texturen und Bildschirm Erscheinung Widget</translation>
+    </message>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="65"/>
+        <source>Show/Hide Audio Widget</source>
+        <comment>Console Button</comment>
+        <translation>Zeigen/Verstecken Audiowidget</translation>
+    </message>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="74"/>
+        <source>Quit</source>
+        <comment>Power Button</comment>
+        <translation>Beenden</translation>
+    </message>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="79"/>
+        <source>Play/Pause Animations</source>
+        <comment>Console Joystick</comment>
+        <translation>Animationen abspielen/pausieren</translation>
+    </message>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="295"/>
+        <source>Theme has unsaved changes</source>
+        <comment>Title for the dialog</comment>
+        <translation>Theme hat ungespeicherte Veränderungen</translation>
+    </message>
+    <message>
+        <location filename="../src/consolewidget.cpp" line="296"/>
+        <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
+        <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
+        <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie es speichern vor Sie ein neues Theme erstellen?</translation>
+    </message>
+</context>
+<context>
+    <name>GameTextWidget</name>
+    <message>
+        <location filename="../src/preview/gametextwidget.cpp" line="89"/>
+        <source>(New)</source>
+        <comment>Appears in the game text tooltip when the grid zoom level is at its highest and a folder is selected.</comment>
+        <translation>(Neu)</translation>
+    </message>
+</context>
+<context>
+    <name>GridWidget</name>
+    <message>
+        <location filename="../src/preview/gridwidget.cpp" line="67"/>
+        <source>Try interacting with this preview. Use the mouse to click and drag on various elements.</source>
+        <comment>Demo text that appears in the top screen when the first item in the bottom screen is selected.</comment>
+        <translation>Versuchen Sie mit diese Vorschau zu interagieren. Benutzen Sie das Mausanzeiger um auf verschiedene Elemente zu klicken und ziehen.</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/gridwidget.cpp" line="96"/>
+        <source>Turtle Game</source>
+        <comment>Title of the second item in the bottom screen</comment>
+        <translation>Schildkrötenspiel</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/gridwidget.cpp" line="98"/>
+        <source>Some buttons in this preview don&apos;t do anything, but you can still click on them to see their pressed states.</source>
+        <comment>Demo text that belongs to the Turtle Game item.</comment>
+        <translation>Manche Knöpfe hatte in dieser Vorschau keinen Verwendungszweck, aber Sie können noch auf ihr klicken, um die Knöpfe gedrückt zu sehen.</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/gridwidget.cpp" line="100"/>
+        <source>Warning</source>
+        <comment>Title of the third item in the bottom screen.</comment>
+        <translation>Hinweis</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/gridwidget.cpp" line="101"/>
+        <source>This preview may not be 100% accurate. Sorry for any disappointment this may cause.</source>
+        <comment>Demo text that belongs to the Warning item.</comment>
+        <translation>Diese Vorschau darf nicht 100% genau sein. Tut uns Leid, wenn es Ihr nicht gefällt.</translation>
+    </message>
+</context>
+<context>
+    <name>ImagePicker</name>
+    <message>
+        <location filename="../src/dock/imagepicker.cpp" line="33"/>
+        <source>Image Files (*.png *.jpg *.gif *.bmp)</source>
+        <translation>Bilderdatei (*.png *.jpg *.gif *.bmp)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/imagepicker.cpp" line="34"/>
+        <source>Texture Image Selection</source>
+        <comment>Title for image selection dialog</comment>
+        <translation>Texturbild Auswahl</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/imagepicker.cpp" line="55"/>
+        <source>(No file selected)</source>
+        <comment>Displayed near the file selection icon when no file is selected.</comment>
+        <translation>(Keine Datei ausgewählt)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/imagepicker.cpp" line="118"/>
+        <location filename="../src/dock/imagepicker.cpp" line="158"/>
+        <source>(No file selected)</source>
+        <translation>(Keine Datei ausgewählt)</translation>
+    </message>
+</context>
+<context>
+    <name>KameWidget</name>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="36"/>
+        <source>Kame Editor</source>
+        <comment>Application title</comment>
+        <translation>Kame Editor</translation>
+    </message>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="87"/>
+        <source>About</source>
+        <comment>About Dock Widget title</comment>
+        <translation>Über</translation>
+    </message>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="91"/>
+        <source>Theme Info</source>
+        <comment>Theme Info Dock Widget title</comment>
+        <translation>Themeninfo</translation>
+    </message>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="98"/>
+        <source>Audio</source>
+        <comment>Audio Dock Widget title</comment>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="105"/>
+        <source>Textures and Screen Appearance</source>
+        <comment>Textures and Screen Appearance Dock Widget title</comment>
+        <translation>Textur und Bildschirm Erscheinung</translation>
+    </message>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="111"/>
+        <source>Colors</source>
+        <comment>Colors Dock Widget title</comment>
+        <translation>Farbe</translation>
+    </message>
+</context>
+<context>
+    <name>OpenCloseWidget</name>
+    <message>
+        <location filename="../src/preview/openclosewidget.cpp" line="34"/>
+        <source>Close</source>
+        <comment>Bottom screen close button</comment>
+        <translation>Beenden</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/openclosewidget.cpp" line="61"/>
+        <source>Open</source>
+        <comment>Bottom screen open button (when a folder is selected)</comment>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/openclosewidget.cpp" line="64"/>
+        <source>Settings</source>
+        <comment>Bottom screen open button (on the left when a folder is selected)</comment>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/openclosewidget.cpp" line="74"/>
+        <source>Start</source>
+        <comment>Bottom screen open button</comment>
+        <translation>Starten</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/openclosewidget.cpp" line="84"/>
+        <source>Interactive Preview</source>
+        <comment>Bottom screen open/close button (when nothing is selected)</comment>
+        <translation>Interaktive Vorschau</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>Credits</source>
+        <translation type="obsolete">Mitwirkenden</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="obsolete">Über</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/aboutwidget.cpp" line="81"/>
+        <source>Programming and graphics: %1
+Made with Qt5.
+Special Thanks:
+%2</source>
+        <comment>Credits contents</comment>
+        <translation>Programmierung und Grafiken: %1
+Mit Qt5 gemacht.
+Danksagung:
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/aboutwidget.cpp" line="91"/>
+        <source>Credits</source>
+        <comment>Title for Credits accordion in about widget.</comment>
+        <translation>Mitwirkenden</translation>
+    </message>
+</context>
+<context>
+    <name>SMDHWidget</name>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="271"/>
+        <source>Default</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="272"/>
+        <source>Japanese</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Japanisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="273"/>
+        <source>English</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Englisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="274"/>
+        <source>French</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Französisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="275"/>
+        <source>German</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Deutsch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="276"/>
+        <source>Italian</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Italienisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="277"/>
+        <source>Spanish</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Spanisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="278"/>
+        <source>Simplified Chinese</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>vereinfachtes Chinesisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="279"/>
+        <source>Korean</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Koreanisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="280"/>
+        <source>Dutch</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Niederländisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="281"/>
+        <source>Portuguese</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Portugiesisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="282"/>
+        <source>Russian</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>Russisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="283"/>
+        <source>Traditional Chinese</source>
+        <comment>Language selection for SMDH titles/publisher</comment>
+        <translation>traditionelles Chinesisch</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="308"/>
+        <source>Icon</source>
+        <comment>Title for SMDH icon image selection.</comment>
+        <translation>Icon</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="309"/>
+        <source>Icon used for the entry displayed in Anemone 3DS.</source>
+        <comment>Tooltip for SMDH icon image selection.</comment>
+        <translation>Icon die in Eintrag in Anemone 3DS angezeigt wird.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="312"/>
+        <source>Short Title</source>
+        <comment>Title for SMDH short title.</comment>
+        <translation>Kurztitel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="314"/>
+        <source>Long Title</source>
+        <comment>Title for SMDH long title.</comment>
+        <translation>Langtitel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="316"/>
+        <source>Publisher</source>
+        <comment>Title for SMDH publisher.</comment>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="319"/>
+        <source>Required Fields</source>
+        <comment>Title for Theme Info widget required fields accordion.</comment>
+        <translation>Erförderliche Eingaben</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="319"/>
+        <source>Required information metadata.</source>
+        <comment>Tooltip for Theme Info widget required fields accordion.</comment>
+        <translation>Erförderliche Metadaten.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="338"/>
+        <source>Optional Fields</source>
+        <comment>Title for Theme Info widget optional fields accordion.</comment>
+        <translation>Optionale Eingaben</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="338"/>
+        <source>Optional information metadata.</source>
+        <comment>Tooltip for Theme Info widget optional fields accordion.</comment>
+        <translation>Optionale Metadaten.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="346"/>
+        <source>Japan</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>Japan</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="347"/>
+        <source>USA</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>USA</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="348"/>
+        <source>Germany</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>Deutschland</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="349"/>
+        <source>Europe</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>Europa</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="350"/>
+        <source>Portugal</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>Portugal</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="351"/>
+        <source>UK</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>UK</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="352"/>
+        <source>Australia</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>Australien</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="353"/>
+        <source>South Korea</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>Südkorea</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="354"/>
+        <source>Taiwan</source>
+        <comment>Name of the country/region for which the SMDH rating field belongs to.</comment>
+        <translation>Taiwan</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="360"/>
+        <source>Age Limit</source>
+        <comment>Title for age limit in SMDH rating.</comment>
+        <translation>Altersbeschränkung</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="361"/>
+        <source>years</source>
+        <comment>Units for the age limit in SMDH rating.</comment>
+        <translation>Jahren</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="367"/>
+        <source>Active</source>
+        <comment>Option for SMDH rating.</comment>
+        <translation>Aktiv</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="368"/>
+        <source>Rating Pending</source>
+        <comment>Option for SMDH rating.</comment>
+        <translation>Altersfreigabe anstehend</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="369"/>
+        <source>No Age Restriction</source>
+        <comment>Option for SMDH rating.</comment>
+        <translation>Keine Altersbeschränkung</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="376"/>
+        <source>Region</source>
+        <comment>Title for SMDH region.</comment>
+        <translation>Region</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="378"/>
+        <source>Region Free</source>
+        <comment>Option for SMDH region free.</comment>
+        <translation>Regionsfrei</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="381"/>
+        <source>Japan</source>
+        <comment>Region selection for SMDH.</comment>
+        <translation>Japan</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="382"/>
+        <source>North America</source>
+        <comment>Region selection for SMDH.</comment>
+        <translation>Nord Amerika</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="383"/>
+        <source>Europe</source>
+        <comment>Region selection for SMDH.</comment>
+        <translation>Europa</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="384"/>
+        <source>Australia</source>
+        <comment>Region selection for SMDH.</comment>
+        <translation>Australien</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="385"/>
+        <source>China</source>
+        <comment>Region selection for SMDH.</comment>
+        <translation>China</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="386"/>
+        <source>Korea</source>
+        <comment>Region selection for SMDH.</comment>
+        <translation>Korea</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="387"/>
+        <source>Taiwan</source>
+        <comment>Region selection for SMDH.</comment>
+        <translation>Taiwan</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="393"/>
+        <source>Match Maker ID</source>
+        <translation>Match Maker ID</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="397"/>
+        <source>Match Maker BIT ID</source>
+        <translation>Match Maker BIT ID</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="401"/>
+        <source>EULA Version</source>
+        <comment>Label for EULA version in SMDH.</comment>
+        <translation>EULA Version</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="410"/>
+        <source>Flags</source>
+        <comment>Title for flag options in SMDH.</comment>
+        <translation>Flags</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="412"/>
+        <source>Visible</source>
+        <comment>SMDH flag option</comment>
+        <translation>Sichtbar</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="413"/>
+        <source>Autoboot</source>
+        <comment>SMDH flag option</comment>
+        <translation>Autobooten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="414"/>
+        <source>Allow 3D</source>
+        <comment>SMDH flag option</comment>
+        <translation>3D erlauben</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="415"/>
+        <source>Require EULA</source>
+        <comment>SMDH flag option</comment>
+        <translation>EULA erförderlich</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="416"/>
+        <source>Autosave</source>
+        <comment>SMDH flag option</comment>
+        <translation>Autospeichern</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="417"/>
+        <source>Extended Banner</source>
+        <comment>SMDH flag option</comment>
+        <translation>Erweitertes Banner</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="418"/>
+        <source>Rating Required</source>
+        <comment>SMDH flag option</comment>
+        <translation>Altersfreigabe erförderlich</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="419"/>
+        <source>Save Data</source>
+        <comment>SMDH flag option</comment>
+        <translation>Daten speichern</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="420"/>
+        <source>Record Usage</source>
+        <comment>SMDH flag option</comment>
+        <translation>Verwendung aufnehmen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="421"/>
+        <source>No Save Backups</source>
+        <comment>SMDH flag option</comment>
+        <translation>Keine Speicherdaten Sicherungskopie</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="422"/>
+        <source>New 3DS</source>
+        <comment>SMDH flag option</comment>
+        <translation>New 3DS</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="437"/>
+        <source>Optimal Animation Default Frame (for BNR)</source>
+        <comment>Title for SMDH option.</comment>
+        <translation>Optimale Animation Standard Zeitleiste (für BNR)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/smdhwidget.cpp" line="442"/>
+        <source>CEC (StreetPass) ID</source>
+        <comment>Title for SMDH option.</comment>
+        <translation>CEC (StreetPass) ID</translation>
+    </message>
+</context>
+<context>
+    <name>SwatchWidget</name>
+    <message>
+        <location filename="../src/dock/swatchwidget.cpp" line="22"/>
+        <source></source>
+        <comment>Unused Color - Tooltip that appears next to a ! icon in a color swatch. Unknown Color - Tooltip that appears next to a (?) icon in a color swatch.</comment>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/dock/swatchwidget.cpp" line="29"/>
+        <source>This color appears to be unused. You can modify it, and it will be saved into your theme, but it will not appear in the preview and may not show up on your 3DS.</source>
+        <translation>Diese Farbe scheint unbenutzt zu sein. Sie dürfen es bearbeiten, und es wird auch in Ihre Theme gespeichert geworden, aber es wird nicht in Vorschau angezeigt, und darf auch nicht auf Ihre 3DS erscheinen.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/swatchwidget.cpp" line="30"/>
+        <source>It is unknown what this color does exactly, so it will not show up in the preview. It may show up on your 3DS or in other editors.</source>
+        <translation>Es ist unbekannt, was genau diese Farbe wirkt, also ist es nicht im Vorschau angezeit. Es darf aber auf andere Editoren oder auf Ihre 3DS erscheinen.</translation>
+    </message>
+</context>
+<context>
+    <name>TextureWidget</name>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="481"/>
+        <source>Draw Type</source>
+        <comment>Top screen draw type selection</comment>
+        <translation>Rendermodus</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="482"/>
+        <source>Frame Type</source>
+        <comment>Top screen frame type selection</comment>
+        <translation>Rahmenmodus</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="486"/>
+        <source>None</source>
+        <comment>Top screen draw type selection option</comment>
+        <translation>Keine</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="487"/>
+        <source>Color</source>
+        <comment>Top screen draw type selection option</comment>
+        <translation>Farbe</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="488"/>
+        <source>Color Texture</source>
+        <comment>Top screen draw type selection option</comment>
+        <translation>Farbetextur</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="489"/>
+        <source>Texture</source>
+        <comment>Top screen draw type selection option</comment>
+        <translation>Textur</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="494"/>
+        <source>Image</source>
+        <comment>Title for top screen images. Used by top screen frame types TEXTURE and COLOR TEXTURE (main texture).</comment>
+        <translation>Bild</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="495"/>
+        <source>Image file for the top screen background, or the moving tiles pattern for the color texture draw type.</source>
+        <comment>Tooltip for top screen main texture selection.</comment>
+        <translation>Bilddatei für das obere Bildschirm, oder die bewegende Tafelmuster für Farbtexturmodus.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="500"/>
+        <source>Image Extra</source>
+        <comment>Title for top screen ext image. Only used in top screen frame type COLOR TEXTURE.</comment>
+        <translation>Zusätzliches Bild</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="501"/>
+        <source>Image file for the static tiles.</source>
+        <comment>Tooltip for top screen ext texture selection.</comment>
+        <translation>Bilddatei für statische Tafeln.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="509"/>
+        <source>Single</source>
+        <comment>Top screen frame type selection option</comment>
+        <translation>Einzel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="510"/>
+        <source>Fast Scroll</source>
+        <comment>Top screen frame type selection option</comment>
+        <translation>Schnellscrollen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="511"/>
+        <source>Slow Scroll</source>
+        <comment>Top screen frame type selection option</comment>
+        <translation>Langsamscrollen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="524"/>
+        <source>Top Screen</source>
+        <comment>Title for top screen accordion.</comment>
+        <translation>Obere Bildschirm</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="524"/>
+        <source>Textures for the top screen.</source>
+        <comment>Tooltip for top screen accordion.</comment>
+        <translation>Textur für obere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="553"/>
+        <source>Background Color</source>
+        <comment>Top screen background color text in frame types COLOR and COLOR TEXTURE.</comment>
+        <translation>Hintergrundfarbe</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="559"/>
+        <source>Gradient</source>
+        <comment>Top screen gradient text in frame types COLOR and COLOR TEXTURE.</comment>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="564"/>
+        <source>Opacity</source>
+        <comment>Top screen opacity text in frame types COLOR and COLOR TEXTURE.</comment>
+        <translation>Deckkraft</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="570"/>
+        <source>Static Texture Opacity</source>
+        <comment>Top screen static texture opacity in frame types COLOR and COLOR TEXTURE.</comment>
+        <translation>Statische Textur Deckkraft</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="576"/>
+        <source>Gradient Brightness</source>
+        <comment>Top screen gradient brightness in frame types COLOR and COLOR TEXTURE.</comment>
+        <translation>Verlauf Helligkeit</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="597"/>
+        <source>Draw Type</source>
+        <comment>Bottom screen draw type selection</comment>
+        <translation>Rendermodus</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="598"/>
+        <source>Frame Type</source>
+        <comment>Bottom screen frame type selection</comment>
+        <translation>Rahmenmodus</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="602"/>
+        <source>None</source>
+        <comment>Bottom screen draw type selection option</comment>
+        <translation>Keine</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="603"/>
+        <source>Color</source>
+        <comment>Bottom screen draw type selection option</comment>
+        <translation>Farbe</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="604"/>
+        <source>Texture</source>
+        <comment>Bottom screen draw type selection option</comment>
+        <translation>Textur</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="611"/>
+        <source>Image</source>
+        <comment>Title for bottom screen images. Used by bottom screen frame type TEXTURE.</comment>
+        <translation>Bild</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="612"/>
+        <source>Image file for the bottom screen background.</source>
+        <comment>Tooltip for bottom screen texture selection.</comment>
+        <translation>Bilddatei für unterem Bildschirmhintergrund.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="617"/>
+        <source>Single</source>
+        <comment>Bottom screen frame type selection option</comment>
+        <translation>Einzel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="618"/>
+        <source>Fast Scroll</source>
+        <comment>Bottom screen frame type selection option</comment>
+        <translation>Schnellscrollen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="619"/>
+        <source>Slow Scroll</source>
+        <comment>Bottom screen frame type selection option</comment>
+        <translation>Langsamscrollen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="620"/>
+        <source>Page Scroll</source>
+        <comment>Bottom screen frame type selection option</comment>
+        <translation>Seitenscrollen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="621"/>
+        <source>Bounce Scroll</source>
+        <comment>Bottom screen frame type selection option</comment>
+        <translation>Spiegelscrollen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="631"/>
+        <source>Bottom Screen</source>
+        <comment>Title for bottom screen accordion.</comment>
+        <translation>Untere Bildschirm</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="631"/>
+        <source>Textures for the bottom screen.</source>
+        <comment>Tooltip for bottom screen accordion.</comment>
+        <translation>Texturen für untere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="651"/>
+        <source>Inner Frame</source>
+        <comment>Title for inner frame colors in the bottom screen with frame type COLOR.</comment>
+        <translation>Innerrahmen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="655"/>
+        <source>Dark</source>
+        <comment>Bottom screen inner frame dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="658"/>
+        <source>Main</source>
+        <comment>Bottom screen inner frame main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="661"/>
+        <source>Light</source>
+        <comment>Bottom screen inner frame light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="664"/>
+        <source>Shadow</source>
+        <comment>Bottom screen inner frame shadow color title</comment>
+        <translation>Schatten</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="668"/>
+        <source>Background</source>
+        <comment>Title for background colors in the bottom screen with frame type COLOR.</comment>
+        <translation>Hintergrund</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="672"/>
+        <source>Dark</source>
+        <comment>Bottom screen background dark color title</comment>
+        <translation>Dunkel</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="675"/>
+        <source>Main</source>
+        <comment>Bottom screen background main color title</comment>
+        <translation>Haupt</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="678"/>
+        <source>Light</source>
+        <comment>Bottom screen background light color title</comment>
+        <translation>Hell</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="728"/>
+        <source>Open</source>
+        <comment>Title for open folder image selection.</comment>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="730"/>
+        <source>Image for the folder icon when it is opened.</source>
+        <comment>Tooltip for open folder image selection.</comment>
+        <translation>Bild für Verzeichnisicon wenn es öffnet sich.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="734"/>
+        <source>Default</source>
+        <comment>Title for closed folder image selection.</comment>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="736"/>
+        <source>Image for the folder icon when it is closed.</source>
+        <comment>Tooltip for closed folder image selection.</comment>
+        <translation>Bild für Verzeichnisicon wenn es geschlossen ist.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="738"/>
+        <source>Folder Icons</source>
+        <comment>Title for folder icons accordion.</comment>
+        <translation>Verzeichnisicons</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="738"/>
+        <source>Textures for the folder icons in the bottom screen.</source>
+        <comment>Tooltip for folder icons accordion.</comment>
+        <translation>Texturen für die Verzeichnisicons in untere Bildschirm.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="753"/>
+        <source>Large</source>
+        <comment>Title for large file frame image selection.</comment>
+        <translation>Groß</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="755"/>
+        <source>Image for the file icon when bottom screen grid zoom is large enough.</source>
+        <comment>Tooltip for large file frame image selection.</comment>
+        <translation>Bild für das Dateiicon wenn die untere Bildschirm Dateiskalierung groß genug ist.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="759"/>
+        <source>Small</source>
+        <comment>Title for small file frame image selection.</comment>
+        <translation>Klein</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="761"/>
+        <source>Image for the file icon when bottom screen grid zoom is small enough.</source>
+        <comment>Tooltip for small file frame image selection.</comment>
+        <translation>Bild für Dateiicon wenn untere Bildschirm Dateiskalierung klein genug ist.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="763"/>
+        <source>File Icons</source>
+        <comment>Title for file icons accordion.</comment>
+        <translation>Dateiicons</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="763"/>
+        <source>Textures for the file icons in the bottom screen.</source>
+        <comment>Tooltip for file icons accordion.</comment>
+        <translation>Texturen für Dateiicons in untere Bildschirm.</translation>
+    </message>
+</context>
+<context>
+    <name>ThumbnailWidget</name>
+    <message>
+        <source>Incorrect Texture Image Size</source>
+        <translation type="vanished">Falsche Texturbildgroße</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/thumbnailwidget.cpp" line="47"/>
+        <source>Incorrect Texture Image Size</source>
+        <comment>Title for error message.</comment>
+        <translation>Falsche Texturbildgröße</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/thumbnailwidget.cpp" line="47"/>
+        <source>The image you have selected is the wrong dimensions. Please use an image with a resolution of %1 x %2.</source>
+        <comment>This message shows up when you try to select an image in the texture widget that&apos;s not the correct dimensions.</comment>
+        <translation>Das Bild die Sie ausgewählt haben ist das falsche Große. Bitte ein Bild mit %1 x %2 Auflösung verwenden.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/thumbnailwidget.cpp" line="48"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>TopView</name>
+    <message>
+        <source>Internet</source>
+        <translation type="vanished">Internet</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/topview.cpp" line="619"/>
+        <source>Internet</source>
+        <comment>Internet status text in the top screen.</comment>
+        <translation>Internet</translation>
+    </message>
+</context>
+<context>
+    <name>color_widgets::ColorDialog</name>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.cpp" line="56"/>
+        <source>Pick</source>
+        <translation>Auswählen</translation>
+    </message>
+</context>
+</TS>

@@ -226,17 +226,28 @@ void OpenCloseButton::paintEvent(QPaintEvent *) {
 
     p.setFont(font);
 
-    int shift = _isclose ? 11 : 0;
+    int shift = _isclose ? 11 + 15 + 3 : 6;
+
+    QFontMetrics metrics = QFontMetrics(font);
+    qreal scale = std::min(1.0, (buttonWidth - shift - 12) * 1.0 / metrics.width(_text));
+    QRect rect = QRect(shift, 3, buttonWidth - shift - 12, 26);
+
+    p.save();
+    p.translate(rect.center());
+    p.scale(scale, scale);
+    p.translate(QPoint(-rect.center().x() / scale, -rect.center().y()));
 
     if (isDown()) {
         p.setPen(_textselected);
     } else {
         p.setPen(_textshadow);
-        p.drawText(QRect(shift, 3 - _textshadowpos, buttonWidth - shift, 26), Qt::AlignCenter, _text);
+        p.drawText(QRect(shift, 3 - _textshadowpos, (buttonWidth - shift) * 1 / scale, 26), Qt::AlignCenter, _text);
 
         p.setPen(_textmain);
     }
-    p.drawText(QRect(shift, 3, buttonWidth - shift, 26), Qt::AlignCenter, _text);
+
+    p.drawText(QRect(shift, 3, (buttonWidth - shift) * 1.0 / scale, 26), Qt::AlignCenter, _text);
+    p.restore();
 
     if (_isclose) {
         path = QPainterPath();

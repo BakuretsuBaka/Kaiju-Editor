@@ -19,12 +19,18 @@
 
 #include "swatchwidget.h"
 
+/*
+    TRANSLATOR SwatchWidget
 
-const QString SwatchWidget::WARNING_MESSAGE = "This color appears to be unused. You can modify it, and it will be saved into your theme, but it will not appear in the preview and may not show up on your 3DS.";
-const QString SwatchWidget::UNKNOWN_MESSAGE = "It is unknown what this color does exactly, so it will not show up in the preview. It may show up on your 3DS or in other editors.";
+    Unused Color - Tooltip that appears next to a ! icon in a color swatch.
+    Unknown Color - Tooltip that appears next to a (?) icon in a color swatch.
+*/
+const char *SwatchWidget::messages[] = {
+    QT_TRANSLATE_NOOP("SwatchWidget", "This color appears to be unused. You can modify it, and it will be saved into your theme, but it will not appear in the preview and may not show up on your 3DS."),
+    QT_TRANSLATE_NOOP("SwatchWidget", "It is unknown what this color does exactly, so it will not show up in the preview. It may show up on your 3DS or in other editors.")
+};
 
 SwatchWidget::SwatchWidget(QWidget *parent) : QWidget(parent) {
-
     QHBoxLayout *layout = new QHBoxLayout();
 
     _swatch = new ColorSwatch(this);
@@ -44,6 +50,10 @@ SwatchWidget::~SwatchWidget() {
     delete _title;
     delete _indicator;
     delete _swatch;
+}
+
+QString SwatchWidget::message(int index) {
+    return tr(messages[index]);
 }
 
 void SwatchWidget::setTitle(QString value) {

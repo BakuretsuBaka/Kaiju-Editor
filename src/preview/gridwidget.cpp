@@ -64,7 +64,7 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
 
     if (!_isFolder) {
         gridicon->setGameText("Kame Editor");
-        gridicon->setDemoText(tr("Try interacting with this preview. Use the mouse to click and drag on various elements."));
+        gridicon->setDemoText(tr("Try interacting with this preview. Use the mouse to click and drag on various elements.", "Demo text that appears in the top screen when the first item in the bottom screen is selected."));
 
         QPixmap logo = QPixmap(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0]);
         logo.fill(QColor(Qt::transparent));
@@ -93,12 +93,12 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
 
         gridicon->setIcon(logo);
 
-        gridicon2->setGameText("Turtle Game");
+        gridicon2->setGameText(tr("Turtle Game", "Title of the second item in the bottom screen"));
         gridicon2->setIcon(QPixmap(":/resources/preview/game-icon.png"));
-        gridicon2->setDemoText(tr("Some buttons in this preview don't do anything, but you can still click on them to see their pressed states."));
+        gridicon2->setDemoText(tr("Some buttons in this preview don't do anything, but you can still click on them to see their pressed states.", "Demo text that belongs to the Turtle Game item."));
 
-        gridicon3->setGameText("Warning");
-        gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment this may cause."));
+        gridicon3->setGameText(tr("Warning", "Title of the third item in the bottom screen."));
+        gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment this may cause.", "Demo text that belongs to the Warning item."));
 
         QPixmap warning = QPixmap(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0]);
         warning.fill(QColor(Qt::transparent));

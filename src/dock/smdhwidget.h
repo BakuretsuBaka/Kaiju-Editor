@@ -34,9 +34,6 @@ class SMDHWidget : public AccordionWidget {
         explicit SMDHWidget(QWidget *parent = 0);
         ~SMDHWidget();
 
-        static const QStringList LANGUAGES;
-        static const QStringList RATINGS;
-
     public slots:
         void resetFields();
         void loadFields();

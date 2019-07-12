@@ -31,7 +31,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.gif *.bmp)"));
-    _filedialog->setWindowTitle(tr("Texture Image Selection"));
+    _filedialog->setWindowTitle(tr("Texture Image Selection", "Title for image selection dialog"));
     QPixmap pixmap = folder->icon();
     QIcon icon(pixmap);
     _select->setIcon(icon);
@@ -52,7 +52,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _reset->setCursor(Qt::PointingHandCursor);
     _reset->hide();
 
-    _fileinput = new QLabel(tr("(No file selected)"));
+    _fileinput = new QLabel(tr("(No file selected)", "Displayed near the file selection icon when no file is selected."));
     _thumbnail = new ThumbnailWidget();
     _caption = new QLabel("");
     QFont font = QFont("Nimbus Sans", 6);

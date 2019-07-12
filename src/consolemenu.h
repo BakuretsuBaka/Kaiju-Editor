@@ -58,6 +58,7 @@ class ConsoleMenu : public QWidget {
         void showLoadDialog();
         void resetSourceFile();
         void checkKameTools();
+        void init();
 
     protected slots:
         void onLeftButtonClicked();

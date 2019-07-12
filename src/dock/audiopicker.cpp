@@ -28,11 +28,17 @@
 #include "kameaccordion/kameaccordion.h"
 #include "../color.h"
 
+/*
+    TRANSLATOR AudioPicker
+
+    Used to select audio files (BGM, SFX) in the Audio Dock Widget.
+*/
+
 AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(static_cast<Mode>(mode)) {
     _isBcwav = false;
     _playable = true;
     _title = new QLabel();
-    _path = new QLabel(tr("(No file selected)"));
+    _path = new QLabel(tr("(No file selected)", "Displayed when no file in the audio picker is selected."));
     _player = new AdpcmPlayer(this);
     _info = new InfoIcon();
     Folder *folder = new Folder();
@@ -94,7 +100,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
 
     KameAccordion *accordion = new KameAccordion(this);
 
-    ContentPane *header = new ContentPane(tr("Information"));
+    ContentPane *header = new ContentPane(tr("Information", "Title for the audio picker meta data accordion."));
     header->setVisibleIconVisibility(false);
     header->setDarkMode(true);
 
@@ -138,8 +144,8 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
         _loopstart = new QSpinBox();
         _loopend = new QSpinBox();
 
-        QLabel *startlabel = new QLabel(tr("Start"));
-        QLabel *endlabel = new QLabel(tr("End"));
+        QLabel *startlabel = new QLabel(tr("Start", "Loop start text in the audio converter section."));
+        QLabel *endlabel = new QLabel(tr("End", "Loop end text in the audio converter section."));
 
         QHBoxLayout *looplayout = new QHBoxLayout();
 
@@ -269,7 +275,7 @@ void AudioPicker::drawWarning() {
     QIcon icon(warning->icon());
     icon.addPixmap(disabled->icon(), QIcon::Disabled);
     _play->setIcon(icon);
-    _play->setToolTip(tr("vgmstream-cli cannot be found. You will still be able to manage your theme's audio, but Kame Editor cannot preview them."));
+    _play->setToolTip(tr("vgmstream-cli cannot be found. You will still be able to manage your theme's audio, but Kame Editor cannot preview them.", "This warning appears in a tooltip in a ! icon where the play button was if the program cannot find vgmstream-cli."));
 
     delete warning;
     delete disabled;
@@ -444,7 +450,7 @@ void AudioPicker::loadFile(QString path) {
         if (!_isBcwav) {
             if (QFileInfo(path).size() > 3460300.8) {
                 _warning->show();
-                _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy."));
+                _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.", "This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that's over 3.3MB."));
             } else {
                 _warning->hide();
             }
@@ -453,7 +459,7 @@ void AudioPicker::loadFile(QString path) {
         if (readHeader(path)) {
             _player->loadFile(path);
         } else {
-            QMessageBox msgBox(QMessageBox::Warning, tr("Failed to load file"), tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header."), 0, this);
+            QMessageBox msgBox(QMessageBox::Warning, tr("Failed to load file", "Title for the error message"), tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.", "This message appears when users select an audio file that isn't really a WAV."), 0, this);
             msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
             msgBox.exec();
         }
@@ -475,13 +481,13 @@ void AudioPicker::acceptBCWAV(bool value) {
     _isBcwav = value;
     if (_isBcwav) {
         _filedialog->setNameFilters(QStringList() << tr("Nintendo BCWAV Audio Files (*.bcwav *cwav)"));
-        _filedialog->setWindowTitle(tr("SFX File Selection"));
+        _filedialog->setWindowTitle(tr("SFX File Selection", "Dialog title for selecting SFX files."));
     } else if (_mode == Mode::WAV) {
         _filedialog->setNameFilters(QStringList() << tr("WAV Audio Files (*.wav)"));
-        _filedialog->setWindowTitle(tr("WAV Input File Selection"));
+        _filedialog->setWindowTitle(tr("WAV Input File Selection", "Dialog title for selecting WAV files for conversion."));
     } else {
         _filedialog->setNameFilters(QStringList() << tr("Nintendo BCSTM Audio Files (*.bcstm *cstm)"));
-        _filedialog->setWindowTitle(tr("BGM File Selection"));
+        _filedialog->setWindowTitle(tr("BGM File Selection", "Dialog title for selecting BGM files."));
     }
 }
 
@@ -567,7 +573,7 @@ void AudioPicker::updateDuration(qint64 duration) {
     if (_isBcwav) {
         if (duration > 1000) {
             _warning->show();
-            _warning->setToolTip(tr("WARNING: Your selected .bcwav file is over 1 second long. The file will still be included in the theme, but may not play correctly on 3DS hardware."));
+            _warning->setToolTip(tr("WARNING: Your selected .bcwav file is over 1 second long. The file will still be included in the theme, but may not play correctly on 3DS hardware.", "Warns users through a tooltip icon near the title if they try to select a WAV file as an SFX that's too long."));
         } else {
             _warning->hide();
         }

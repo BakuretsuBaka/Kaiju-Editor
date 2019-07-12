@@ -78,17 +78,17 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     QLabel *hash = new QLabel("git hash: " + QString(GIT_VERSION));
     hash->setFont(small);
 
-    QString creditsString = "Programming and graphics: beelzy\n"
+    QString creditsString = QObject::tr("Programming and graphics: %1\n"
             "Made with Qt5.\n"
             "Special Thanks:\n"
-            "Steveice10, usagirei, exelix11, libertyernie, jackoalan, ihaveamac, Theme Plaza, Nintendo Homebrew Discord";
+            "%2", "Credits contents").arg("beelzy").arg("Steveice10, usagirei, exelix11, libertyernie, jackoalan, ihaveamac, Theme Plaza, Nintendo Homebrew Discord");
 
     _creditsContent = new QLabel(creditsString);
     _creditsContent->setWordWrap(true);
 
     KameAccordion *credits = new KameAccordion(this);
 
-    ContentPane *header = new ContentPane("Credits");
+    ContentPane *header = new ContentPane(QObject::tr("Credits", "Title for Credits accordion in about widget."));
     int index = credits->addContentPane(header);
 
     if (index != -1) {

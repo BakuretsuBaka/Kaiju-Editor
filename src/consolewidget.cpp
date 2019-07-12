@@ -26,6 +26,14 @@
 #include "preview/emptyicon.h"
 #include "sourcefile.h"
 
+/*
+    TRANSLATOR ConsoleWidget
+
+    Console Button - The four buttons on the right side of the console. Hover your cursor over them to see the tooltips.
+    Power Button - Bottom button on the right side of the console. Used to quit the program.
+    Console Joystick - Joystick on the left side of the console. Hover your cursor over it to see its tooltip.
+*/
+
 ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _pixmap.load(":/resources/skins/3ds/frame.png");
     resize(_pixmap.size());
@@ -39,18 +47,22 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _smdhbutton = new ConsoleButton(this);
     _smdhbutton->setGeometry(609, 443, _smdhbutton->width(), _smdhbutton->height());
     _smdhbutton->setIcon(":/resources/skins/icons/smdh.png");
+    _smdhbutton->setToolTip(tr("Show/Hide Theme Info Widget", "Console Button"));
 
     _colorsbutton = new ConsoleButton(this);
     _colorsbutton->setGeometry(649, 484, _colorsbutton->width(), _colorsbutton->height());
     _colorsbutton->setIcon(":/resources/skins/icons/colors.png");
+    _colorsbutton->setToolTip(tr("Show/Hide Colors Widget", "Console Button"));
 
     _texturesbutton = new ConsoleButton(this);
     _texturesbutton->setGeometry(609, 523, _texturesbutton->width(), _texturesbutton->height());
     _texturesbutton->setIcon(":/resources/skins/icons/textures.png");
+    _texturesbutton->setToolTip(tr("Show/Hide Textures and Screen Appearance Widget", "Console Button"));
 
     _audiobutton = new ConsoleButton(this);
     _audiobutton->setGeometry(567, 484, _audiobutton->width(), _audiobutton->height());
     _audiobutton->setIcon(":/resources/skins/icons/audio.png");
+    _audiobutton->setToolTip(tr("Show/Hide Audio Widget", "Console Button"));
 
     _consolepad = new ConsolePad(this);
     _consolepad->setGeometry(47, 579, _consolepad->width(), _consolepad->height());
@@ -59,10 +71,12 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     powerbutton->setBase(":/resources/skins/3ds/powerbutton.png", ":/resources/skins/3ds/powerbutton-down.png");
     powerbutton->setGeometry(571, 675, powerbutton->width(), powerbutton->height());
     powerbutton->setIcon(":/resources/skins/icons/power.png");
+    powerbutton->setToolTip(tr("Quit", "Power Button"));
     powerbutton->setCheckable(false);
 
     _animationbutton = new ConsoleJoystick(this);
     _animationbutton->setGeometry(48, 451, _animationbutton->width(), _animationbutton->height());
+    _animationbutton->setToolTip(tr("Play/Pause Animations", "Console Joystick"));
 
     _consolemenu = new ConsoleMenu(this);
 
@@ -278,8 +292,8 @@ void ConsoleWidget::onPowerButton() {
 bool ConsoleWidget::checkQuit() {
     if (SourceFile::recentlyModified) {
         QMessageBox::StandardButton reply;
-        reply = QMessageBox::question(this, tr("Theme has unsaved changes"),
-                tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?"),
+        reply = QMessageBox::question(this, tr("Theme has unsaved changes", "Title for the dialog"),
+                tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before quitting."),
                 QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
         if(reply == QMessageBox::Save) {
             _consolemenu->saveSourceFile();

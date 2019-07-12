@@ -86,7 +86,7 @@ void GameTextWidget::onIconChanged(QWidget *icon) {
         if (isGridIcon) {
             _text = dynamic_cast<GridIcon*>(icon)->gametext();
         } else {
-            _text = QString::number(dynamic_cast<FolderIcon*>(icon)->index()) + " " + tr("(New)");
+            _text = QString::number(dynamic_cast<FolderIcon*>(icon)->index()) + " " + tr("(New)", "Appears in the game text tooltip when the grid zoom level is at its highest and a folder is selected.");
         }
         update();
         if (_showGameText) {
