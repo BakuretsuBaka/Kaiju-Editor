@@ -38,6 +38,7 @@ class KameWidget : public QMainWindow {
         virtual void paintEvent(QPaintEvent * e);
 
         void handleFocus(Qt::ApplicationState state);
+        ConsoleWidget* consolewidget();
 
     signals:
         void windowActive();

@@ -247,6 +247,10 @@ void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {
     connect(this, &KameWidget::windowActive, audioWidget->picker("resume"), &AudioPicker::play);
 }
 
+ConsoleWidget *KameWidget::consolewidget() {
+    return _consoleWidget;
+}
+
 void KameWidget::resizeEvent(QResizeEvent *) {
     setMinimumSize(0, 0);
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);

@@ -16,7 +16,11 @@
 
 #include <QPainter>
 #include <QFontMetrics>
+#include <QGuiApplication>
+#include <QScreen>
+#include <QCursor>
 
+#include "../kamewidget.h"
 #include "colorswatch.h"
 #include "../color.h"
 
@@ -72,6 +76,24 @@ ColorDialog *ColorSwatch::dialog() {
 
 void ColorSwatch::selectColor() {
     emit stateChanged(false);
+    KameWidget *root = dynamic_cast<KameWidget*>(window());
+    QRect rect = _dialog->geometry();
+    QRect parentRect = root->geometry();
+    QRect screen = QGuiApplication::screenAt(QCursor::pos())->geometry();
+    QRect console = root->consolewidget()->geometry();
+    console.moveTo(QPoint(parentRect.x() + console.x(), parentRect.y() + console.y()));
+    QRect bottomRect = root->consolewidget()->bottomview()->geometry();
+    bottomRect.moveTo(QPoint(console.x() + bottomRect.x(), console.y() + bottomRect.y()));
+    int posX = 0;
+    if (bottomRect.x() - screen.x() > screen.x() + screen.width() - bottomRect.x() - bottomRect.width()) {
+        int offsetX = console.x() - screen.x() >= rect.width() ? console.x() : bottomRect.x();
+        posX = offsetX - rect.width();
+    } else {
+        int offsetX = screen.x() + screen.width() - console.x() - console.width() >= rect.width() ? console.x() + console.width() : bottomRect.x() + bottomRect.width();
+        posX = offsetX;
+    }
+    rect.moveTo(QPoint(posX, console.y() + (console.height() - rect.height()) / 2));
+    _dialog->setGeometry(rect);
     _dialog->showColor(_color);
 }
 
