@@ -676,7 +676,7 @@ void TextureWidget::addBottomScreenColors() {
     mainouter->setAccordionWidget(this);
     SwatchWidget *lightouter = new SwatchWidget();
     lightouter->setTitle(tr("Light", "Bottom screen background light color title"));
-    Unknown *unknown = new Unknown();
+    UnknownIcon *unknown = new UnknownIcon();
     lightouter->setIndicator(unknown->icon(), SwatchWidget::message(1));
     lightouter->setAccordionWidget(this);
 

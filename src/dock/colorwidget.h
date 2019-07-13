@@ -107,7 +107,7 @@ class ColorWidget : public AccordionWidget {
         QMap<QString, KameSlider*> _sliders;
         QMap<QString, int> _accordionindex;
         Warning *_warning;
-        Unknown *_unknown;
+        UnknownIcon *_unknown;
 };
 
 #endif // COLORWIDGET_H
