@@ -3,18 +3,12 @@
 ######################################################################
 
 TEMPLATE = app
-TARGET = kame-editor
 INCLUDEPATH += .
 LIBS += -lportaudio
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
 VERSION = 1.0.2
 QMAKE_SUBSTITUTES += src/config.h.in
 CONFIG += c++14
-DESTDIR = build
-OBJECTS_DIR = $$DESTDIR/.obj
-MOC_DIR = $$DESTDIR/.moc
-RCC_DIR = $$DESTDIR/.qrc
-UI_DIR = $$DESTDIR/.ui
 RC_ICONS = resources/icons/kame-editor.ico
 ICON = resources/icons/kame-editor.icns
 TRANSLATIONS += translations/kameeditor_de_DE.ts
@@ -170,3 +164,24 @@ FORMS += src/dock/QtColorWidgets/color_dialog.ui
 
 target.path = /usr/local/bin/
 INSTALLS += target
+
+test {
+    CONFIG += debug
+    QT += testlib
+    TARGET = kame-tests
+
+    HEADERS += test/consolebuttontest.h \
+                test/sourcefiletest.h
+    SOURCES -= src/main.cpp
+    SOURCES += test/main.cpp
+
+    DESTDIR = test/build
+} else {
+    TARGET = kame-editor
+    DESTDIR = build
+}
+
+OBJECTS_DIR = $$DESTDIR/.obj
+MOC_DIR = $$DESTDIR/.moc
+RCC_DIR = $$DESTDIR/.qrc
+UI_DIR = $$DESTDIR/.ui
