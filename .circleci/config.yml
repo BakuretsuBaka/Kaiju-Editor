@@ -120,7 +120,7 @@ workflows:
             - build-kame-tools
             - build-vgmstream
             - build-rstmcpp
-            - test
+            - test:
                 requires:
                     - build-qt5
                     - build-portaudio
