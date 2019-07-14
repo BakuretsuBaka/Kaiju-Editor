@@ -176,6 +176,7 @@ test {
                 test/consolepadtest.h \
                 test/consolewidgettest.h \
                 test/arrowbuttontest.h \
+                test/bottomviewtest.h \
                 test/sourcefiletest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
