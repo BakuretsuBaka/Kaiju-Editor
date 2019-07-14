@@ -1,6 +1,6 @@
 version: 2.1
 jobs:
-    build-qt5:
+    build:
         macos:
             xcode: "10.1.0"
         steps:
@@ -24,10 +24,6 @@ jobs:
                     qmake
                     make -j4
                     sudo make install
-    build-portaudio:
-        macos:
-            xcode: "10.1.0"
-        steps:
             - run:
                 name: build portaudio
                 command: |
@@ -38,10 +34,6 @@ jobs:
                     ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
                     make
                     sudo make install
-    build-kame-tools:
-        macos:
-            xcode: "10.1.0"
-        steps:
             - run:
                 name: build kame-tools
                 command: |
@@ -51,10 +43,6 @@ jobs:
                     git submodule init
                     git submodule update
                     make
-    build-vgmstream:
-        macos:
-            xcode: "10.1.0"
-        steps:
             - run:
                 name: build vgmstream
                 command: |
@@ -62,10 +50,6 @@ jobs:
                     git clone https://github.com/losnoco/vgmstream.git
                     cd vgmstream
                     make vgmstream_cli
-    build-rstmcpp:
-        macos:
-            xcode: "10.1.0"
-        steps:
             - run:
                 name: build rstmcpp
                 command: |
@@ -75,10 +59,16 @@ jobs:
                     git submodule init
                     git submodule update
                     make
-    build-kame-editor:
-        macos:
-            xcode: "10.1.0"
-        steps:
+            - checkout
+            - run:
+                name: unit tests
+                command: |
+                    cd ~/project/test
+                    qmake ../kame-editor.pro "CONFIG += test"
+                    make
+                    ./test/build/kame-tests > results
+            - store_artifacts:
+                path: ~/project/test/test/build/results
             - run:
                 name: build Kame Editor
                 command: |
@@ -96,37 +86,9 @@ jobs:
                     hdiutil create -format UDZO -srcfolder release/ -fs HFS+ release/kame-editor.dmg
             - store_artifacts:
                 path: ~/project/release/kame-editor.dmg
-    test:
-        macos:
-            xcode: "10.1.0"
-        steps:
-            - checkout
-            - run:
-                name: unit tests
-                command: |
-                    cd ~/project/test
-                    qmake ../kame-editor.pro "CONFIG += test"
-                    make
-                    ./test/build/kame-tests > results
-            - store_artifacts:
-                path: ~/project/test/test/build/results
 
 workflows:
     version: 2
     appbundle:
         jobs:
-            - build-qt5
-            - build-portaudio
-            - build-kame-tools
-            - build-vgmstream
-            - build-rstmcpp
-            - test:
-                requires:
-                    - build-qt5
-                    - build-portaudio
-                    - build-kame-tools
-                    - build-vgmstream
-                    - build-rstmcpp
-            - build-kame-editor:
-                requires:
-                    - test
+            - build
