@@ -132,8 +132,10 @@ void AdpcmPlayer::unload() {
 }
 
 void AdpcmPlayer::getLoop() {
-    if (_vgmstream!= nullptr) {
-        delete _vgmstream;
+    if (_vgmstream != nullptr) {
+        _vgmstream->terminate();
+        _vgmstream->close();
+        _vgmstream->deleteLater();
     }
     _vgmstream = new QProcess();
     connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::metadataCallback);
@@ -218,7 +220,7 @@ void AdpcmPlayer::vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscod
     } else {
         _vgmstream->close();
     }
-    delete _vgmstream;
+    _vgmstream->deleteLater();
     _vgmstream = nullptr;
 }
 
