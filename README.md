@@ -58,6 +58,10 @@ On some graphics configurations, [OpenGL](https://stackoverflow.com/questions/53
 
 `kame-editor --no-msaa`
 
+## Unit Tests
+
+Go into the `test` folder and run `qmake ../kame-editor.pro "CONFIG += test"`. Run `make` and then run `test/build/kame-tests` to build and run the tests.
+
 ## Translations
 
 German is the only translation currently available at the moment, and it has room for improvement (my German isn't that great). People are free to offer improvements or add translations for other languages. See the [Qt5 guide](https://doc.qt.io/qt-5/linguist-translators.html) for doing this. You will need Qt Linguist, which you can get [here](https://github.com/lelegard/qtlinguist-installers/releases) to avoid installing the entire Qt framework, which as a translator, you probably won't need if you don't plan to build the program yourself. You can find the translation files in [translations/](https://gitlab.com/beelzy/kame-editor/tree/master/translations).
