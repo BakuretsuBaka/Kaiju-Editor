@@ -19,11 +19,14 @@
 AccordionWidget::AccordionWidget(QWidget * parent) : QObject(parent) {
     _accordion = new KameAccordion(parent);
     _accordion->setMultiActive(true);
+    _dockWidget = nullptr;
 }
 
 AccordionWidget::~AccordionWidget() {
     _accordion->deleteLater();
-    _dockWidget->deleteLater();
+    if (_dockWidget != nullptr) {
+        _dockWidget->deleteLater();
+    }
 }
 
 KameAccordion *AccordionWidget::contents() {
