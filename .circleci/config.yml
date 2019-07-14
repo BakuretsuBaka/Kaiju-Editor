@@ -1,6 +1,6 @@
 version: 2.1
 jobs:
-    build:
+    build-qt5:
         macos:
             xcode: "10.1.0"
         steps:
@@ -24,6 +24,10 @@ jobs:
                     qmake
                     make -j4
                     sudo make install
+    build-portaudio:
+        macos:
+            xcode: "10.1.0"
+        steps:
             - run:
                 name: build portaudio
                 command: |
@@ -34,6 +38,10 @@ jobs:
                     ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
                     make
                     sudo make install
+    build-kame-tools:
+        macos:
+            xcode: "10.1.0"
+        steps:
             - run:
                 name: build kame-tools
                 command: |
@@ -43,6 +51,10 @@ jobs:
                     git submodule init
                     git submodule update
                     make
+    build-vgmstream:
+        macos:
+            xcode: "10.1.0"
+        steps:
             - run:
                 name: build vgmstream
                 command: |
@@ -50,6 +62,10 @@ jobs:
                     git clone https://github.com/losnoco/vgmstream.git
                     cd vgmstream
                     make vgmstream_cli
+    build-rstmcpp:
+        macos:
+            xcode: "10.1.0"
+        steps:
             - run:
                 name: build rstmcpp
                 command: |
@@ -59,7 +75,10 @@ jobs:
                     git submodule init
                     git submodule update
                     make
-            - checkout
+    build-kame-editor:
+        macos:
+            xcode: "10.1.0"
+        steps:
             - run:
                 name: build Kame Editor
                 command: |
@@ -69,77 +88,45 @@ jobs:
                     cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
                     cp /tmp/vgmstream/cli/vgmstream-cli build/kame-editor.app/Contents/MacOS/
                     cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
-                    macdeployqt build/kame-editor.app/ -dmg
+                    macdeployqt build/kame-editor.app/
+                    mkdir release
+                    cp -r build/kame-editor.app release/
+                    cp LICENSE.txt release/
+                    ln -s /Applications release/Applications
+                    hdiutil create -format UDZO -srcfolder release/ -fs HFS+ release/kame-editor.dmg
             - store_artifacts:
-                path: ~/project/build/kame-editor.dmg
-    build-debs:
-        docker:
-            - image: circleci/buildpack-deps:bionic
+                path: ~/project/release/kame-editor.dmg
+    test:
+        macos:
+            xcode: "10.1.0"
         steps:
-            - run:
-                name: "install qt5"
-                command: sudo apt-get install qt5-default
-            - run:
-                name: "install portaudio"
-                command: sudo apt-get install portaudio19-dev
-            - run:
-                name: build kame-tools
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/kame-tools.git
-                    cd kame-tools
-                    git submodule init
-                    git submodule update
-                    make
-            - run:
-                name: build vgmstream
-                command: |
-                    cd /tmp
-                    git clone https://github.com/losnoco/vgmstream.git
-                    cd vgmstream
-                    make vgmstream_cli
-            - run:
-                name: build rstmcpp
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/rstmcpp.git
-                    cd rstmcpp
-                    git submodule init
-                    git submodule update
-                    make
             - checkout
             - run:
-                name: build Kame Editor
+                name: unit tests
                 command: |
-                    cd ~/project/
-                    qmake
-                    make -j18
-                    objcopy --strip-unneeded --strip-debug build/kame-editor
-                    ./buildicons.sh
-            - run:
-                name: package Kame Editor
-                command: |
-                    cd ~/project/
-                    mkdir -p kame-editor_version/debian
-                    mkdir -p kame-editor_version/usr/bin
-                    mkdir -p kame-editor_version/usr/share/applications
-                    mkdir -p kame-editor_version/usr/share/icons/hicolor
-                    mkdir -p kame-editor_version/usr/share/doc/kame-editor
-                    cp .circleci/deb/control kame-editor_version/debian/
-                    cp build/kame-editor kame-editor_version/usr/bin/
-                    cp /tmp/kame-tools/output/linux-x86_64/kame-tools kame-editor_version/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/kame-tools
-                    cp /tmp/rstmcpp/rstmcpp kame-editor_version/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version/usr/bin/
-                    cp kame-editor.desktop kame-editor_version/usr/share/applications/
-                    cp .circleci/deb/copyright kame-editor_version/usr/share/doc/kame-editor/
-                    #cp .circleci/deb/changelog kame-editor_version/debian/
-                    cp -a icons/. kame-editor_version/usr/share/icons/hicolor
-                    #fakeroot dpkg-deb --build kame-editor_version
+                    cd ~/project/test
+                    qmake ../kame-editor.pro "CONFIG += test"
+                    make
+                    ./test/build/kame-tests > results
+            - store_artifacts:
+                path: ~/project/test/test/build/results
 
 workflows:
     version: 2
     appbundle:
         jobs:
-            - build
+            - build-qt5
+            - build-portaudio
+            - build-kame-tools
+            - build-vgmstream
+            - build-rstmcpp
+            - test
+                requires:
+                    - build-qt5
+                    - build-portaudio
+                    - build-kame-tools
+                    - build-vgmstream
+                    - build-rstmcpp
+            - build-kame-editor:
+                requires:
+                    - test
