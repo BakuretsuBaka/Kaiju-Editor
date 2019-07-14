@@ -181,6 +181,7 @@ test {
                 test/previewtest.h \
                 test/topviewtest.h \
                 test/colorwidgettest.h \
+                test/kameslidertest.h \
                 test/sourcefiletest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
