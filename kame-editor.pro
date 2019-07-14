@@ -178,6 +178,7 @@ test {
                 test/arrowbuttontest.h \
                 test/bottomviewtest.h \
                 test/gridwidgettest.h \
+                test/previewtest.h \
                 test/sourcefiletest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
