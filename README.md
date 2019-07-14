@@ -5,10 +5,12 @@ A 3DS theme editor made in Qt5
 ![screenshot](https://gitlab.com/beelzy/kame-editor/raw/master/screenshot.png)
 
 This is the frontend for the command line tool, [kame-tools](https://gitlab.com/beelzy/kame-tools). This is still very much a work in progress, but you can at least make themes with all the graphical functionality provided by kame-tools. Experimental audio support is now included.
-There are currently some release candidates for 1.0.0. They are now currently available for macOS 10.12+ and Debian/Ubuntu&ast; on [Bitbucket](https://bitbucket.org/beelzy/kame-editor/downloads/) and for Archlinux in the [AUR](https://aur.archlinux.org/packages/kame-editor-git/). Linux users of other distros are welcome to contribute their own builds. See the section below on building and packaging considerations for more details.
+There are currently some release builds available for macOS 10.12+, Windows 64-bit&ast; and Debian/Ubuntu&ast;&ast; on [Bitbucket](https://bitbucket.org/beelzy/kame-editor/downloads/) and for Archlinux in the [AUR](https://aur.archlinux.org/packages/kame-editor-git/). Linux users of other distros are welcome to contribute their own builds. See the section below on building and packaging considerations for more details.
 Theoretically, it should be possible to build Kame Editor on Windows since Qt5 is supposed to be cross-platform, but I don't really have a good way of testing such builds.
 
-&ast; The .deb builds were made with [fpm](https://github.com/jordansissel/fpm), which are not intended to be used to create [official packages](https://github.com/jordansissel/fpm/issues/409), but rather for developers who are not users from those distros. So I can't guarantee that it will work correctly or not.
+&ast; Windows builds are provided by other contributors who were nice enough to put the time and effort in getting it to work. The builds are provided as-is in the hopes that they will be useful to whoever is using them, and so long as these contributors are around to help, any Windows specific bugs may be considered, but I myself would be unable to look at them personally. I don't have the expertise or experience in this area to do so.
+
+&ast;&ast; The .deb builds were made with [fpm](https://github.com/jordansissel/fpm), which are not intended to be used to create [official packages](https://github.com/jordansissel/fpm/issues/409), but rather for developers who are not users from those distros. So I can't guarantee that it will work correctly or not.
 
 ## Features
 

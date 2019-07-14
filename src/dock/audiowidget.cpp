@@ -424,7 +424,7 @@ void AudioWidget::convertFinished(int exitCode, QProcess::ExitStatus exitStatus)
     disconnect(_converter, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::convertFinished);
     _progress->setValue(78);
     QString format = _format == Format::BCSTM ? "BCSTM" : "BCWAV";
-    QMessageBox msgBox(QMessageBox::NoIcon, tr("Audio Conversion Results", "Title for the messagebox displaying the results."), tr("%s file successfully converted.", "Message to display when audio conversion succeeds.").arg(format), 0, _accordion);
+    QMessageBox msgBox(QMessageBox::NoIcon, tr("Audio Conversion Results", "Title for the messagebox displaying the results."), tr("%1 file successfully converted.", "Message to display when audio conversion succeeds.").arg(format), 0, _accordion);
     if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
         msgBox.setText(tr("Audio conversion failed.", "Messagebox gets displayed when audio conversion fails."));
     } else {

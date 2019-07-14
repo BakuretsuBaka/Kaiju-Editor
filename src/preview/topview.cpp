@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
+#define GL_GLEXT_PROTOTYPES
 #include <QOpenGLFunctions>
 #include <QOpenGLContext>
 #include <QTimer>
@@ -46,6 +47,8 @@ const QColor TopView::DEFAULT_DEMO_MAIN_COLOR = QColor("#F4F4F4");
 const QColor TopView::DEFAULT_DEMO_TEXTMAIN_COLOR = QColor("#4D4D4D");
 
 TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
+    _tileshader = nullptr;
+    _textureshader = nullptr;
     _demoscrollpos = DEMO_OFFSET;
     _scrollpos = 0;
     _scrollenabled = false;
@@ -388,14 +391,15 @@ void TopView::resizeGL(int, int height) {
 
 void TopView::paintGL() {
     makeCurrent();
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glEnable(GL_DEPTH_TEST);
-    glEnable(GL_CULL_FACE);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    QOpenGLFunctions glFuncs(QOpenGLContext::currentContext());
+    glFuncs.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glFuncs.glEnable(GL_DEPTH_TEST);
+    glFuncs.glEnable(GL_CULL_FACE);
+    glFuncs.glEnable(GL_BLEND);
+    glFuncs.glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    glClearColor(0, 0, 0, 1);
-    glColorMask(1, 1, 1, 0);
+    glFuncs.glClearColor(0, 0, 0, 1);
+    glFuncs.glColorMask(1, 1, 1, 0);
 
     QMatrix4x4 mMatrix;
     QMatrix4x4 vMatrix;
@@ -415,7 +419,7 @@ void TopView::paintGL() {
         }
         _textureshader->setUniformValue(_texturetimeid, posX);
 
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glFuncs.glDrawArrays(GL_TRIANGLES, 0, 6);
         _textureshader->release();
     } else {
         _tileshader->bind();
@@ -434,24 +438,24 @@ void TopView::paintGL() {
             _tileshader->setUniformValue(_timeid, timeDelta);
         }
 
-        glActiveTexture(GL_TEXTURE0);
+        glFuncs.glActiveTexture(GL_TEXTURE0);
         _texture->bind();
         _tileshader->setUniformValue("image", 0);
 
-        glActiveTexture(GL_TEXTURE1);
+        glFuncs.glActiveTexture(GL_TEXTURE1);
         _textureext->bind();
         _tileshader->setUniformValue("ext", 1);
 
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glFuncs.glDrawArrays(GL_TRIANGLES, 0, 6);
 
         _tileshader->release();
         
-        glActiveTexture(GL_TEXTURE0);
+        glFuncs.glActiveTexture(GL_TEXTURE0);
     }
 
-    glDisable(GL_CULL_FACE);
-    glDisable(GL_DEPTH_TEST);
-    glDisable(GL_BLEND);
+    glFuncs.glDisable(GL_CULL_FACE);
+    glFuncs.glDisable(GL_DEPTH_TEST);
+    glFuncs.glDisable(GL_BLEND);
 
     QPainter p(this);
     drawForeground(&p);

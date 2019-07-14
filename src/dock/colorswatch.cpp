@@ -77,6 +77,9 @@ ColorDialog *ColorSwatch::dialog() {
 void ColorSwatch::selectColor() {
     emit stateChanged(false);
     KameWidget *root = dynamic_cast<KameWidget*>(window());
+    if (root == nullptr) {
+        root = dynamic_cast<KameWidget*>(window()->parent());
+    }
     QRect rect = _dialog->geometry();
     QRect parentRect = root->geometry();
     QRect screen = QGuiApplication::screenAt(QCursor::pos())->geometry();
