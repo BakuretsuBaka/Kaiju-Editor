@@ -158,10 +158,15 @@ Danksagung:
         <translation>Audiokonvertierung Ergebnisse</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="427"/>
         <source>%s file successfully converted.</source>
         <comment>Message to display when audio conversion succeeds.</comment>
-        <translation>%s Datei erfolgreich konvertiert.</translation>
+        <translation type="vanished">%s Datei erfolgreich konvertiert.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="427"/>
+        <source>%1 file successfully converted.</source>
+        <comment>Message to display when audio conversion succeeds.</comment>
+        <translation>%1 Datei erfolgreich konvertiert.</translation>
     </message>
     <message>
         <location filename="../src/dock/audiowidget.cpp" line="429"/>
@@ -1372,19 +1377,34 @@ Danksagung:
         <translation type="obsolete">Über</translation>
     </message>
     <message>
-        <location filename="../src/dock/aboutwidget.cpp" line="81"/>
         <source>Programming and graphics: %1
 Made with Qt5.
 Special Thanks:
 %2</source>
         <comment>Credits contents</comment>
-        <translation>Programmierung und Grafiken: %1
+        <translation type="vanished">Programmierung und Grafiken: %1
 Mit Qt5 gemacht.
 Danksagung:
 %2</translation>
     </message>
     <message>
-        <location filename="../src/dock/aboutwidget.cpp" line="91"/>
+        <location filename="../src/dock/aboutwidget.cpp" line="81"/>
+        <source>Programming and graphics: %1
+Made with Qt5 and PortAudio.
+Other frameworks and libraries:
+%2
+Special Thanks:
+%3</source>
+        <comment>Credits contents</comment>
+        <translation>Programmierung und Grafiken: %1
+Mit Qt5 gemacht.
+Andere Abhängikeiten und Bibliotheke:
+%2
+Danksagung:
+%3</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/aboutwidget.cpp" line="93"/>
         <source>Credits</source>
         <comment>Title for Credits accordion in about widget.</comment>
         <translation>Mitwirkenden</translation>
@@ -2146,7 +2166,7 @@ Danksagung:
         <translation type="vanished">Internet</translation>
     </message>
     <message>
-        <location filename="../src/preview/topview.cpp" line="619"/>
+        <location filename="../src/preview/topview.cpp" line="623"/>
         <source>Internet</source>
         <comment>Internet status text in the top screen.</comment>
         <translation>Internet</translation>
