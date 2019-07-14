@@ -1,7 +1,6 @@
 #include "multitests.h"
 #include "../src/consolewidget.h"
 #include "../src/preview/preview.h"
-#include "../src/sourcefile.h"
 
 class ConsoleWidgetTest : public QObject {
     Q_OBJECT
@@ -18,8 +17,6 @@ class ConsoleWidgetTest : public QObject {
             ConsoleWidget widget;
 
             QCOMPARE(widget.checkQuit(), true);
-
-            SourceFile::recentlyModified = true;
         };
 };
 
