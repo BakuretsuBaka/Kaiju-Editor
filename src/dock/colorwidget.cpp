@@ -47,6 +47,7 @@ ColorWidget::~ColorWidget() {
     for(auto map : _swatches.keys()) {
         qDeleteAll(_swatches[map]);
     }
+    _swatches.clear();
 
     qDeleteAll(_sliders);
 }
