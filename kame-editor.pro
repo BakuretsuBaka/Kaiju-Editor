@@ -174,6 +174,7 @@ test {
 
     HEADERS += test/consolebuttontest.h \
                 test/consolepadtest.h \
+                test/consolewidgettest.h \
                 test/sourcefiletest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
