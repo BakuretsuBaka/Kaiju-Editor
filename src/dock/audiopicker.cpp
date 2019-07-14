@@ -447,6 +447,8 @@ void AudioPicker::loadFile(QString path) {
     _play->setChecked(false);
     if (_mode == Mode::ADPCM) {
         _player->loadFile(path);
+        disableControls();
+        _select->setEnabled(false);
         if (!_isBcwav) {
             if (QFileInfo(path).size() > 3460300.8) {
                 _warning->show();
@@ -458,6 +460,8 @@ void AudioPicker::loadFile(QString path) {
     } else {
         if (readHeader(path)) {
             _player->loadFile(path);
+            disableControls();
+            _select->setEnabled(false);
         } else {
             QMessageBox msgBox(QMessageBox::Warning, tr("Failed to load file", "Title for the error message"), tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.", "This message appears when users select an audio file that isn't really a WAV."), 0, this);
             msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
@@ -545,6 +549,7 @@ void AudioPicker::onFileLoaded() {
     dynamic_cast<ContentPane*>(_description->parent()->parent()->parent())->setMaximumHeight(descriptionRect.height());
 
     enableControls();
+    _select->setEnabled(true);
 }
 
 void AudioPicker::enableControls() {
