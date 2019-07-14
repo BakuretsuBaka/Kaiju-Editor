@@ -173,6 +173,7 @@ test {
     TARGET = kame-tests
 
     HEADERS += test/consolebuttontest.h \
+                test/consolepadtest.h \
                 test/sourcefiletest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
