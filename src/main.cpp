@@ -110,7 +110,8 @@ int main(int argc, char *argv[]) {
             "QFrame, ContentPane {outline: none; border: none;}"
             "KameDockWidget {"
             "titlebar-normal-icon: url(:/resources/dock/floatbutton.png);"
-            "titlebar-close-icon: url(:/resources/dock/closebutton.png);}"
+            "titlebar-close-icon: url(:/resources/dock/closebutton.png);"
+            "color: " + Color::MAIN.name() + ";}"
             "KameDockWidget::title {background: " + Color::BLACK.name() + ";}"
             "KameDockWidget::close-button {background: transparent; border: none;}"
             "KameDockWidget::close-button:hover, KameDockWidget::float-button:hover {"
@@ -149,6 +150,8 @@ int main(int argc, char *argv[]) {
             "KameDockWidget QPushButton:pressed {background-color: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
             "KameDockWidget QPushButton:disabled {border-color:#33513F; color:#33513F;}"
             "ConsolePad QPushButton {background: none; border: none; outline: none;}"
+            "QDockWidget QScrollArea {background: " + Color::DARK.name() + ";}"
+            "QWidget {color: " + Color::MAIN.name() + ";}"
             );
 
     return a.exec();
