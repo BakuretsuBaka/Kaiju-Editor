@@ -6,6 +6,7 @@
 * Add unit tests
 * Color dialog no longer covers the preview window when it opens
 * Use more QStylesheet colors
+* Prevent loading another wav in the audio converter if a wav is already loading
 
 ## 1.0.2
 
