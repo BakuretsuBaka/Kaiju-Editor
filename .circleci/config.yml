@@ -71,10 +71,10 @@ jobs:
                 command: |
                     cd ~/project/test
                     qmake ../kame-editor.pro "CONFIG += test"
-                    make
+                    make -j4
                     ./test/build/kame-tests > results
             - store_artifacts:
-                path: ~/project/results
+                path: ~/project/test/results
             - run:
                 name: bundle Kame Editor
                 command: |

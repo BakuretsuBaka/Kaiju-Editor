@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+* Make code compatible with MinGW
+* Add unit tests
+* Color dialog no longer covers the preview window when it opens
+* Use more QStylesheet colors
+
 ## 1.0.2
 
 * Certain textures are previewed with a black background if they contain transparency (this is what the 3DS does anyways; the image will still appear as is without any background in the image picker thumbnail).
