@@ -27,14 +27,14 @@ class KameSliderTest : public QObject {
             QCOMPARE(slider.value(), 0);
 
             slider.setValue(0.05);
-            qFuzzyCompare(slider.value(), 0.05);
+            QVERIFY(qFuzzyCompare(slider.value(), 0.05f));
         };
 
         void setRange() {
             KameSlider slider;
 
             slider.setRange(-10, 10);
-           slider.setValue(0.75);
+            slider.setValue(0.75);
             QCOMPARE(slider.value(), 0.75);
 
         };

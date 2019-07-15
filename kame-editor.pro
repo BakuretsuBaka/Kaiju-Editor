@@ -169,6 +169,7 @@ INSTALLS += target
 
 test {
     CONFIG += debug
+    CONFIG -= app_bundle
     QT += testlib
     TARGET = kame-tests
 

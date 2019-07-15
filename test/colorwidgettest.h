@@ -124,9 +124,9 @@ class ColorWidgetTest : public QObject {
 
             colorwidget.load();
 
-            qFuzzyCompare(colorwidget.slider("open")->value(), 13.0 / 20);
-            qFuzzyCompare(colorwidget.slider("close")->value(), 13.0 / 20);
-            qFuzzyCompare(colorwidget.slider("folderbackbutton")->value(), 13.0 / 20);
+            QVERIFY(qFuzzyCompare(colorwidget.slider("open")->value(), 13.0f / 20.0f));
+            QVERIFY(qFuzzyCompare(colorwidget.slider("close")->value(), 13.0f / 20.0f));
+            QVERIFY(qFuzzyCompare(colorwidget.slider("folderbackbutton")->value(), 13.0f / 20.0f));
 
             QCOMPARE(SourceFile::opencolors["textshadowpos"], 3.0);
             QCOMPARE(SourceFile::closecolors["textshadowpos"], 3.0);
