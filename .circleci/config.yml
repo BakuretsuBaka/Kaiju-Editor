@@ -74,7 +74,7 @@ jobs:
                     make
                     ./test/build/kame-tests > results
             - store_artifacts:
-                path: ~/project/test/test/build/results
+                path: ~/project/results
             - run:
                 name: bundle Kame Editor
                 command: |
