@@ -61,6 +61,12 @@ jobs:
                     make
             - checkout
             - run:
+                name: build Kame Editor
+                command: |
+                    cd ~/project
+                    qmake
+                    make -j4
+            - run:
                 name: unit tests
                 command: |
                     cd ~/project/test
@@ -70,11 +76,9 @@ jobs:
             - store_artifacts:
                 path: ~/project/test/test/build/results
             - run:
-                name: build Kame Editor
+                name: bundle Kame Editor
                 command: |
                     cd ~/project
-                    qmake
-                    make -j4
                     cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
                     cp /tmp/vgmstream/cli/vgmstream-cli build/kame-editor.app/Contents/MacOS/
                     cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
