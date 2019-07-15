@@ -83,13 +83,13 @@ jobs:
                     cp /tmp/vgmstream/cli/vgmstream-cli build/kame-editor.app/Contents/MacOS/
                     cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
                     macdeployqt build/kame-editor.app/
-                    mkdir release
-                    cp -r build/kame-editor.app release/
-                    cp LICENSE.txt release/
-                    ln -s /Applications release/Applications
-                    hdiutil create -format UDZO -srcfolder release/ -fs HFS+ release/kame-editor.dmg
+                    mkdir Kame\ Editor
+                    cp -a build/kame-editor.app/ Kame\ Editor/kame-editor.app/
+                    cp LICENSE.txt Kame\ Editor/
+                    ln -s /Applications Kame\ Editor/Applications
+                    hdiutil create -format UDZO -srcfolder Kame\ Editor/ -fs HFS+ kame-editor.dmg
             - store_artifacts:
-                path: ~/project/release/kame-editor.dmg
+                path: ~/project/kame-editor.dmg
 
 workflows:
     version: 2
