@@ -25,6 +25,7 @@
 #include "preview/preview.h"
 #include "preview/emptyicon.h"
 #include "sourcefile.h"
+#include "kamewidget.h"
 
 /*
     TRANSLATOR ConsoleWidget
@@ -285,6 +286,7 @@ void ConsoleWidget::paintEvent(QPaintEvent *) {
 
 void ConsoleWidget::onPowerButton() {
     if (checkQuit()) {
+        dynamic_cast<KameWidget*>(parent())->saveWindowState();
         QApplication::quit();
     }
 }

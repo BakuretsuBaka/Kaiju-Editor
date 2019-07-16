@@ -40,6 +40,8 @@ class KameWidget : public QMainWindow {
         void handleFocus(Qt::ApplicationState state);
         ConsoleWidget* consolewidget();
 
+        void saveWindowState();
+
     signals:
         void windowActive();
         void windowInactive();

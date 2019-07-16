@@ -19,6 +19,8 @@
 #include <QVBoxLayout>
 #include <QFontDatabase>
 #include <QListWidget>
+#include <QApplication>
+#include <QScreen>
 
 #include "kamewidget.h"
 #include "sourcefile.h"
@@ -40,6 +42,9 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
     setDockNestingEnabled(true);
     setTabPosition(Qt::AllDockWidgetAreas, QTabWidget::North);
+
+    QRect screen = QGuiApplication::screenAt(QCursor::pos())->geometry();
+    setGeometry(x(), y(), std::min(1600, screen.width()), height());
 
     SourceFile::reset();
 
@@ -82,15 +87,23 @@ void KameWidget::handleFocus(Qt::ApplicationState state) {
     }
 }
 
+void KameWidget::saveWindowState() {
+    QSettings settings("beelzy", "kame-editor");
+    settings.setValue("kamewidget/geometry", saveGeometry());
+    settings.setValue("kamewidget/windowState", saveState());
+}
+
 void KameWidget::createDockWidgets() {
     _aboutWidget = new AboutWidget();
     _aboutDockWidget = new KameDockWidget(_aboutWidget, tr("About", "About Dock Widget title"), this);
     addDockWidget(Qt::LeftDockWidgetArea, _aboutDockWidget);
+    _aboutDockWidget->setObjectName("about");
 
     _smdhWidget = new SMDHWidget();
     _smdhDockWidget = new KameDockWidget(_smdhWidget->contents(), tr("Theme Info", "Theme Info Dock Widget title"), this);
 
     addDockWidget(Qt::LeftDockWidgetArea, _smdhDockWidget);
+    _smdhDockWidget->setObjectName("smdh");
 
     _smdhWidget->setDockWidget(_smdhDockWidget);
 
@@ -98,20 +111,27 @@ void KameWidget::createDockWidgets() {
     _audioDockWidget = new KameDockWidget(_audioWidget->contents(), tr("Audio", "Audio Dock Widget title"), this);
 
     addDockWidget(Qt::LeftDockWidgetArea, _audioDockWidget);
+    _audioDockWidget->setObjectName("audio");
 
     _audioWidget->setDockWidget(_audioDockWidget);
 
     _textureWidget = new TextureWidget();
     _textureDockWidget = new KameDockWidget(_textureWidget->contents(), tr("Textures and Screen Appearance", "Textures and Screen Appearance Dock Widget title"), this);
     addDockWidget(Qt::RightDockWidgetArea, _textureDockWidget);
+    _textureDockWidget->setObjectName("texture");
 
     _textureWidget->setDockWidget(_textureDockWidget);
 
     _colorWidget = new ColorWidget();
     _colorDockWidget = new KameDockWidget(_colorWidget->contents(), tr("Colors", "Colors Dock Widget title"), this);
     addDockWidget(Qt::RightDockWidgetArea, _colorDockWidget);
+    _colorDockWidget->setObjectName("color");
 
     _colorWidget->setDockWidget(_colorDockWidget);
+
+    QSettings settings("beelzy", "kame-editor");
+    restoreGeometry(settings.value("kamewidget/geometry").toByteArray());
+    restoreState(settings.value("kamewidget/windowState").toByteArray());
 
     connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _smdhWidget, &SMDHWidget::resetFields);
@@ -258,6 +278,7 @@ void KameWidget::resizeEvent(QResizeEvent *) {
 
 void KameWidget::closeEvent(QCloseEvent *event) {
     if (_consoleWidget->checkQuit()) {
+        saveWindowState();
         event->accept();
     } else {
         event->ignore();
