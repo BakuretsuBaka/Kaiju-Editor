@@ -25,7 +25,7 @@ class ConsolePadTest : public QObject {
             ConsolePad pad;
 
             QCOMPARE(pad.up()->isCheckable(), true);
-            QCOMPARE(pad.up()->isChecked(), true);
+            QCOMPARE(pad.up()->isChecked(), false);
             QCOMPARE(pad.up()->isEnabled(), true);
         };
 
@@ -34,7 +34,7 @@ class ConsolePadTest : public QObject {
 
             QCOMPARE(pad.down()->isCheckable(), true);
             QCOMPARE(pad.down()->isChecked(), false);
-            QCOMPARE(pad.down()->isEnabled(), false);
+            QCOMPARE(pad.down()->isEnabled(), true);
         };
 
         void left() {

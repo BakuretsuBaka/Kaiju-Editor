@@ -61,12 +61,16 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
     connect(_consoleWidget->pad()->up(), &QAbstractButton::toggled, _aboutDockWidget, &QWidget::setVisible);
     connect(_aboutDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedUp);
+    connect(_consoleWidget->pad()->down(), &QAbstractButton::toggled, _settingsDockWidget, &QWidget::setVisible);
+    connect(_settingsDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedDown);
 }
 
 KameWidget::~KameWidget() {
     delete _consoleWidget;
     _aboutDockWidget->deleteLater();
     _aboutWidget->deleteLater();
+    _settingsDockWidget->deleteLater();
+    _settingsWidget->deleteLater();
     _colorDockWidget->deleteLater();
     _colorWidget->deleteLater();
     _smdhDockWidget->deleteLater();
@@ -88,7 +92,7 @@ void KameWidget::handleFocus(Qt::ApplicationState state) {
 }
 
 void KameWidget::saveWindowState() {
-    QSettings settings("beelzy", "kame-editor");
+    QSettings settings;
     settings.setValue("kamewidget/geometry", saveGeometry());
     settings.setValue("kamewidget/windowState", saveState());
 }
@@ -98,6 +102,12 @@ void KameWidget::createDockWidgets() {
     _aboutDockWidget = new KameDockWidget(_aboutWidget, tr("About", "About Dock Widget title"), this);
     addDockWidget(Qt::LeftDockWidgetArea, _aboutDockWidget);
     _aboutDockWidget->setObjectName("about");
+
+    _settingsWidget = new SettingsWidget();
+    _settingsDockWidget = new KameDockWidget(_settingsWidget, tr("Settings", "Kame Editor configuration"), this);
+    addDockWidget(Qt::LeftDockWidgetArea, _settingsDockWidget);
+    _settingsDockWidget->setObjectName("settings");
+    _settingsDockWidget->setFloating(true);
 
     _smdhWidget = new SMDHWidget();
     _smdhDockWidget = new KameDockWidget(_smdhWidget->contents(), tr("Theme Info", "Theme Info Dock Widget title"), this);
@@ -129,9 +139,16 @@ void KameWidget::createDockWidgets() {
 
     _colorWidget->setDockWidget(_colorDockWidget);
 
-    QSettings settings("beelzy", "kame-editor");
+    QSettings settings;
     restoreGeometry(settings.value("kamewidget/geometry").toByteArray());
     restoreState(settings.value("kamewidget/windowState").toByteArray());
+
+    _consoleWidget->pad()->up()->setChecked(_aboutDockWidget->isVisible());
+    _consoleWidget->pad()->down()->setChecked(_settingsDockWidget->isVisible());
+    _consoleWidget->smdhButton()->setChecked(_smdhDockWidget->isVisible());
+    _consoleWidget->audioButton()->setChecked(_audioDockWidget->isVisible());
+    _consoleWidget->texturesButton()->setChecked(_textureDockWidget->isVisible());
+    _consoleWidget->colorsButton()->setChecked(_colorDockWidget->isVisible());
 
     connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _smdhWidget, &SMDHWidget::resetFields);

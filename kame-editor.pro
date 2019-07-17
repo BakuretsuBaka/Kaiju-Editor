@@ -53,6 +53,7 @@ HEADERS += src/kamewidget.h \
            src/dock/swatchwidget.h \
            src/dock/kameslider.h \
            src/dock/aboutwidget.h \
+           src/dock/settingswidget.h \
            src/dock/texturewidget.h \
            src/dock/thumbnailwidget.h \
            src/dock/imagepicker.h \
@@ -67,6 +68,7 @@ HEADERS += src/kamewidget.h \
            src/dock/icons/speaker.h \
            src/dock/icons/warning.h \
            src/dock/icons/unknown.h \
+           src/dock/icons/restart.h \
            src/dock/kameaccordion/eyeicon.h \
            src/dock/kameaccordion/clickableframe.h \
            src/dock/kameaccordion/contentpane.h \
@@ -126,6 +128,7 @@ SOURCES += src/main.cpp \
            src/dock/smdhwidget.cpp \
            src/dock/audiopicker.cpp \
            src/dock/audiowidget.cpp \
+           src/dock/settingswidget.cpp \
            src/dock/kameaccordion/eyeicon.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
            src/dock/kameaccordion/contentpane.cpp \

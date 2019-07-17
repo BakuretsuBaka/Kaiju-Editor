@@ -40,7 +40,6 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
 
     _up = new QPushButton(_container);
     _up->setCheckable(true);
-    _up->setChecked(true);
     _up->resize(iconsize);
     _up->setFixedSize(iconsize);
 
@@ -54,7 +53,6 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
     
     _down = new QPushButton(_container);
     _down->setCheckable(true);
-    //_down->setChecked(true);
     _down->resize(iconsize);
 
     _down->setGeometry(32, 63, _down->width(), _down->height());
@@ -67,7 +65,6 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
 
     _left = new QPushButton(_container);
     _left->setCheckable(true);
-    //_left->setChecked(true);
     _left->resize(iconsize);
 
     _left->setGeometry(0, 32, _left->width(), _left->height());
@@ -79,7 +76,6 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
 
     _right = new QPushButton(_container);
     _right->setCheckable(true);
-    //_right->setChecked(true);
     _right->resize(iconsize);
 
     _right->setGeometry(62, 32, _right->width(), _right->height());
@@ -87,7 +83,6 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
     _right->setIcon(icon);
     _right->setIconSize(iconsize);
 
-    _down->setEnabled(false);
     _left->setEnabled(false);
     _right->setEnabled(false);
 }

@@ -27,6 +27,7 @@
 #include "dock/texturewidget.h"
 #include "dock/kamedockwidget.h"
 #include "dock/aboutwidget.h"
+#include "dock/settingswidget.h"
 
 class KameWidget : public QMainWindow {
     Q_OBJECT
@@ -60,12 +61,14 @@ class KameWidget : public QMainWindow {
         QPixmap _pixmap;
         QPoint _dragPosition;
         KameDockWidget *_aboutDockWidget;
+        KameDockWidget *_settingsDockWidget;
         KameDockWidget *_smdhDockWidget;
         KameDockWidget *_colorDockWidget;
         KameDockWidget *_textureDockWidget;
         KameDockWidget *_audioDockWidget;
 
         AboutWidget *_aboutWidget;
+        SettingsWidget *_settingsWidget;
         ColorWidget *_colorWidget;
         SMDHWidget *_smdhWidget;
         TextureWidget *_textureWidget;

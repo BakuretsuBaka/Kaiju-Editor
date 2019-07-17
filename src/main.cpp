@@ -42,9 +42,17 @@ int main(int argc, char *argv[]) {
     QSurfaceFormat::setDefaultFormat(fmt);
 
     QApplication a(argc, argv);
+    QCoreApplication::setApplicationName("kame-editor");
+    QCoreApplication::setOrganizationName("beelzy");
+
+    QString locale = QLocale::system().name();
+    QSettings settings;
+    if (settings.contains("locale")) {
+        locale = settings.value("locale").toString();
+    }
 
     QTranslator translator;
-    translator.load("kameeditor_" + QLocale::system().name(), ":/translations/");
+    translator.load("kameeditor_" + locale, ":/translations/");
     a.installTranslator(&translator);
 
     qputenv("PATH", qgetenv("PATH") + ":" + QCoreApplication::applicationDirPath().toLocal8Bit());
