@@ -32,16 +32,28 @@ class SettingsWidget : public QFrame {
 
         static const QStringList LOCALE;
 
+    signals:
+        void deployPathUpdated();
+
+    public slots:
+        void updatePath();
+        void resetPath();
+
     protected:
         QPixmap restartIcon();
         QHBoxLayout *restartLayout(QLabel *label);
         void saveSettings();
         void enableSave(int index);
+        void selectPath();
 
     private:
         QComboBox *_languageselect;
         QComboBox *_skinselect;
+        QPushButton *_deployselect;
+        QLabel *_deploylabel;
         QPushButton *_savebutton;
+
+        QString _deploypath;
 };
 
 #endif // SETTINGSWIDGET_H

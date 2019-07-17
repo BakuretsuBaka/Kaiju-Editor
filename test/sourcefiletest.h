@@ -197,6 +197,7 @@ class SourceFileTest : public QObject {
             QVERIFY(SourceFile::sfxes["frame2"].isEmpty());
             QVERIFY(SourceFile::sfxes["resume"].isEmpty());
 
+            QVERIFY(SourceFile::deploypath.isEmpty());
         };
 };
 

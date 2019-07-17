@@ -107,6 +107,8 @@ namespace SourceFile {
     extern QString bgm;
     extern QMap<QString, QString> sfxes;
 
+    extern QString deploypath;
+
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern void reset();

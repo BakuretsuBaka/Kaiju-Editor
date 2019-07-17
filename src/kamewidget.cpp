@@ -151,10 +151,14 @@ void KameWidget::createDockWidgets() {
     _consoleWidget->colorsButton()->setChecked(_colorDockWidget->isVisible());
 
     connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
+
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _settingsWidget, &SettingsWidget::resetPath);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _smdhWidget, &SMDHWidget::resetFields);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _textureWidget, &TextureWidget::reset);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _colorWidget, &ColorWidget::reset);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _audioWidget, &AudioWidget::reset);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _settingsWidget, &SettingsWidget::updatePath);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::deployPathSelected, _settingsWidget, &SettingsWidget::updatePath);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _smdhWidget, &SMDHWidget::loadFields);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _textureWidget, &TextureWidget::load);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _colorWidget, &ColorWidget::load);

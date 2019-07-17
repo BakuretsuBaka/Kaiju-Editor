@@ -17,20 +17,23 @@
 #include <QVBoxLayout>
 #include <QComboBox>
 #include <QSettings>
+#include <QFileDialog>
 
 #include "settingswidget.h"
 #include "icons/restart.h"
+#include "icons/folder.h"
+#include "../sourcefile.h"
 
 const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE";
 
 SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     QVBoxLayout *layout = new QVBoxLayout();
 
-    QLabel *language = new QLabel(tr("Language: "));
+    QLabel *language = new QLabel(tr("Language: ", "Language selection title"));
     QHBoxLayout *languagelayout = restartLayout(language);
 
     _languageselect = new QComboBox();
-    _languageselect->addItems(QStringList() << tr("English") << tr("German"));
+    _languageselect->addItems(QStringList() << tr("English", "Language option") << tr("German", "Language option"));
 
     int localeIndex = std::max(LOCALE.indexOf(QLocale::system().name()), 0);
     QSettings settings;
@@ -39,9 +42,27 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     }
     _languageselect->setCurrentIndex(localeIndex);
 
-    QLabel *skin = new QLabel(tr("Console Skin: "));
+    QLabel *skin = new QLabel(tr("Console Skin: ", "Title for selecting console appearance."));
     _skinselect = new QComboBox();
-    _skinselect->addItems(QStringList() << tr("3DS"));
+    _skinselect->addItems(QStringList() << tr("3DS", "Console skin option"));
+
+    QLabel *deploy = new QLabel(tr("Deploy Path: ", "Title for deploy path"));
+    _deployselect = new QPushButton();
+    Folder *folder = new Folder();
+    QIcon icon(folder->icon());
+    _deployselect->setIcon(icon);
+    _deployselect->setIconSize(folder->icon().rect().size());
+
+    _deployselect->setObjectName("select");
+    _deployselect->setStyleSheet(folder->selectStyle());
+    _deployselect->setCursor(Qt::PointingHandCursor);
+
+    _deploylabel = new QLabel();
+    resetPath();
+
+    QHBoxLayout *deploylayout = new QHBoxLayout();
+    deploylayout->addWidget(_deployselect);
+    deploylayout->addWidget(_deploylabel, 1);
 
     _savebutton = new QPushButton();
     _savebutton->setText(tr("Save"));
@@ -51,17 +72,23 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(_languageselect);
     layout->addWidget(skin);
     layout->addWidget(_skinselect);
+    layout->addWidget(deploy);
+    layout->addLayout(deploylayout);
     layout->addWidget(_savebutton);
 
     setLayout(layout);
 
     connect(_savebutton, &QAbstractButton::clicked, this, &SettingsWidget::saveSettings);
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
+    connect(_deployselect, &QAbstractButton::clicked, this, &SettingsWidget::selectPath);
 }
 
 SettingsWidget::~SettingsWidget() {
     delete _languageselect;
     delete _skinselect;
+    delete _deploylabel;
+    delete _deployselect;
+    delete _savebutton;
 }
 
 QPixmap SettingsWidget::restartIcon() {
@@ -89,6 +116,34 @@ void SettingsWidget::enableSave(int) {
 void SettingsWidget::saveSettings() {
     QSettings settings;
     settings.setValue("locale", LOCALE[_languageselect->currentIndex()]);
+    SourceFile::deploypath = _deploypath;
     _savebutton->setText(tr("Saved"));
     _savebutton->setEnabled(false);
+}
+
+void SettingsWidget::selectPath() {
+    QFileDialog *dialog = new QFileDialog();
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setNameFilters(QStringList() << tr("Zip archive (*.zip)"));
+    dialog->setWindowTitle(tr("Select deploy path", "Title for file dialog to select deploy path"));
+    dialog->setDefaultSuffix("zip");
+
+    if (dialog->exec()) {
+        _deploypath = dialog->selectedFiles().first();
+        _deploylabel->setText(_deploypath);
+    }
+    SourceFile::recentlyModified = true;
+    enableSave(0);
+}
+
+void SettingsWidget::resetPath() {
+    _deploylabel->setText(tr("(No file selected)", "Tooltip that shows up when no destination has been selected for the deploy path."));
+}
+
+void SettingsWidget::updatePath() {
+    if (SourceFile::deploypath.isEmpty()) {
+        resetPath();
+    } else {
+        _deploylabel->setText(SourceFile::deploypath);
+    }
 }

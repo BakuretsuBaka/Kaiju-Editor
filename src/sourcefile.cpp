@@ -176,6 +176,8 @@ namespace SourceFile {
 
     QMap<QString, QString> sfxes = QMap<QString, QString>();
 
+    QString deploypath = "";
+
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
         return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
@@ -370,5 +372,7 @@ namespace SourceFile {
         sfxes["frame1"] = "";
         sfxes["frame2"] = "";
         sfxes["resume"] = "";
+
+        deploypath = "";
     }
 }

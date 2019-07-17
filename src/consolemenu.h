@@ -45,6 +45,7 @@ class ConsoleMenu : public QWidget {
     signals:
         void resetSource();
         void sourceLoaded();
+        void deployPathSelected();
 
     protected:
         void updateSaveButton();
