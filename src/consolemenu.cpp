@@ -405,91 +405,115 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::fileicons[1] = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("textures/filesmall.image", "").toString()));
 
     // Load colors
-    SourceFile::cursorcolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.dark", "0x").toString());
-    SourceFile::cursorcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.main", "0x").toString());
-    SourceFile::cursorcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.light", "0x").toString());
-    SourceFile::cursorcolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.glow", "0x").toString());
+    SourceFile::cursorcolorEnabled = !_sourcefile->contains("colors/cursorcolor.dark.hidden");
+    QString hiddenString = SourceFile::cursorcolorEnabled ? "" : ".hidden";
+    SourceFile::cursorcolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.dark" + hiddenString, "0x").toString());
+    SourceFile::cursorcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.main" + hiddenString, "0x").toString());
+    SourceFile::cursorcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.light" + hiddenString, "0x").toString());
+    SourceFile::cursorcolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/cursorcolor.glow" + hiddenString, "0x").toString());
 
-    SourceFile::foldercolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.dark", "0x").toString());
-    SourceFile::foldercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.main", "0x").toString());
-    SourceFile::foldercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.light", "0x").toString());
-    SourceFile::foldercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.shadow", "0x").toString());
+    SourceFile::foldercolorEnabled = !_sourcefile->contains("colors/foldercolor.dark.hidden");
+    hiddenString = SourceFile::foldercolorEnabled ? "" : ".hidden";
+    SourceFile::foldercolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.dark" + hiddenString, "0x").toString());
+    SourceFile::foldercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.main" + hiddenString, "0x").toString());
+    SourceFile::foldercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.light" + hiddenString, "0x").toString());
+    SourceFile::foldercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/foldercolor.shadow" + hiddenString, "0x").toString());
 
-    SourceFile::filecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.dark", "0x").toString());
-    SourceFile::filecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.main", "0x").toString());
-    SourceFile::filecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.light", "0x").toString());
-    SourceFile::filecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.shadow", "0x").toString());
+    SourceFile::filecolorEnabled = !_sourcefile->contains("colors/filecolor.dark.hidden");
+    hiddenString = SourceFile::filecolorEnabled ? "" : ".hidden";
+    SourceFile::filecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.dark" + hiddenString, "0x").toString());
+    SourceFile::filecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.main" + hiddenString, "0x").toString());
+    SourceFile::filecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.light" + hiddenString, "0x").toString());
+    SourceFile::filecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/filecolor.shadow" + hiddenString, "0x").toString());
 
-    SourceFile::opencolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/open.dark", "0x").toString());
-    SourceFile::opencolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/open.main", "0x").toString());
-    SourceFile::opencolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/open.light", "0x").toString());
-    SourceFile::opencolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.glow", "0x").toString());
-    SourceFile::opencolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.shadow", "0x").toString());
+    SourceFile::openclosecolorEnabled = !_sourcefile->contains("colors/open.dark.hidden");
+    hiddenString = SourceFile::openclosecolorEnabled ? "" : ".hidden";
+    SourceFile::opencolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/open.dark" + hiddenString, "0x").toString());
+    SourceFile::opencolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/open.main" + hiddenString, "0x").toString());
+    SourceFile::opencolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/open.light" + hiddenString, "0x").toString());
+    SourceFile::opencolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.glow" + hiddenString, "0x").toString());
+    SourceFile::opencolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.shadow" + hiddenString, "0x").toString());
 
-    SourceFile::opencolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textshadow", "0x").toString());
-    SourceFile::opencolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textmain", "0x").toString());
-    SourceFile::opencolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textselected", "0x").toString());
+    SourceFile::opencolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textshadow" + hiddenString, "0x").toString());
+    SourceFile::opencolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textmain" + hiddenString, "0x").toString());
+    SourceFile::opencolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/open.textselected" + hiddenString, "0x").toString());
 
-    SourceFile::opencolors["textshadowpos"] = _sourcefile->value("colors/open.textshadowpos", 0).toFloat();
+    SourceFile::opencolors["textshadowpos"] = _sourcefile->value("colors/open.textshadowpos" + hiddenString, 0).toFloat();
 
-    SourceFile::closecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/close.dark", "0x").toString());
-    SourceFile::closecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/close.main", "0x").toString());
-    SourceFile::closecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/close.light", "0x").toString());
-    SourceFile::closecolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.glow", "0x").toString());
-    SourceFile::closecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.shadow", "0x").toString());
+    SourceFile::closecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/close.dark" + hiddenString, "0x").toString());
+    SourceFile::closecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/close.main" + hiddenString, "0x").toString());
+    SourceFile::closecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/close.light" + hiddenString, "0x").toString());
+    SourceFile::closecolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.glow" + hiddenString, "0x").toString());
+    SourceFile::closecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.shadow" + hiddenString, "0x").toString());
 
-    SourceFile::closecolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textshadow", "0x").toString());
-    SourceFile::closecolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textmain", "0x").toString());
-    SourceFile::closecolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textselected", "0x").toString());
+    SourceFile::closecolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textshadow" + hiddenString, "0x").toString());
+    SourceFile::closecolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textmain" + hiddenString, "0x").toString());
+    SourceFile::closecolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/close.textselected" + hiddenString, "0x").toString());
 
-    SourceFile::closecolors["textshadowpos"] = _sourcefile->value("colors/close.textshadowpos", 0).toFloat();
+    SourceFile::closecolors["textshadowpos"] = _sourcefile->value("colors/close.textshadowpos" + hiddenString, 0).toFloat();
 
-    SourceFile::folderbackbuttoncolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.dark", "0x").toString());
-    SourceFile::folderbackbuttoncolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.main", "0x").toString());
-    SourceFile::folderbackbuttoncolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.light", "0x").toString());
-    SourceFile::folderbackbuttoncolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.glow", "0x").toString());
-    SourceFile::folderbackbuttoncolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.shadow", "0x").toString());
+    SourceFile::folderbackbuttoncolorEnabled = !_sourcefile->contains("colors/folderarrowcolor.dark.hidden");
+    hiddenString = SourceFile::folderbackbuttoncolorEnabled ? "" : ".hidden";
+    SourceFile::folderbackbuttoncolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.dark" + hiddenString, "0x").toString());
+    SourceFile::folderbackbuttoncolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.main" + hiddenString, "0x").toString());
+    SourceFile::folderbackbuttoncolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.light" + hiddenString, "0x").toString());
+    SourceFile::folderbackbuttoncolors["glow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.glow" + hiddenString, "0x").toString());
+    SourceFile::folderbackbuttoncolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.shadow" + hiddenString, "0x").toString());
 
-    SourceFile::folderbackbuttoncolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textshadow", "0x").toString());
-    SourceFile::folderbackbuttoncolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textmain", "0x").toString());
-    SourceFile::folderbackbuttoncolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textselected", "0x").toString());
+    SourceFile::folderbackbuttoncolors["textshadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textshadow" + hiddenString, "0x").toString());
+    SourceFile::folderbackbuttoncolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textmain" + hiddenString, "0x").toString());
+    SourceFile::folderbackbuttoncolors["textselected"] = SourceFile::hexToColor(_sourcefile->value("colors/folderarrowcolor.textselected" + hiddenString, "0x").toString());
 
-    SourceFile::folderbackbuttoncolors["textshadowpos"] = _sourcefile->value("colors/folderarrowcolor.textshadowpos", 0).toFloat();
+    SourceFile::folderbackbuttoncolors["textshadowpos"] = _sourcefile->value("colors/folderarrowcolor.textshadowpos" + hiddenString, 0).toFloat();
 
-    SourceFile::arrowbuttonbasecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.dark", "0x").toString());
-    SourceFile::arrowbuttonbasecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.main", "0x").toString());
-    SourceFile::arrowbuttonbasecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.light", "0x").toString());
-    SourceFile::arrowbuttonbasecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.shadow", "0x").toString());
+    SourceFile::arrowbuttonbasecolorEnabled = !_sourcefile->contains("colors/arrowbuttoncolor.dark.hidden");
+    hiddenString = SourceFile::arrowbuttonbasecolorEnabled ? "" : ".hidden";
+    SourceFile::arrowbuttonbasecolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.dark" + hiddenString, "0x").toString());
+    SourceFile::arrowbuttonbasecolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.main" + hiddenString, "0x").toString());
+    SourceFile::arrowbuttonbasecolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.light" + hiddenString, "0x").toString());
+    SourceFile::arrowbuttonbasecolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowbuttoncolor.shadow" + hiddenString, "0x").toString());
 
-    SourceFile::arrowbuttonarrowcolors["border"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.border", "0x").toString());
-    SourceFile::arrowbuttonarrowcolors["unpressed"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.unpressed", "0x").toString());
-    SourceFile::arrowbuttonarrowcolors["pressed"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.pressed", "0x").toString());
+    SourceFile::arrowbuttonarrowcolorEnabled = !_sourcefile->contains("colors/arrowcolor.border.hidden");
+    hiddenString = SourceFile::arrowbuttonarrowcolorEnabled ? "" : ".hidden";
+    SourceFile::arrowbuttonarrowcolors["border"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.border" + hiddenString, "0x").toString());
+    SourceFile::arrowbuttonarrowcolors["unpressed"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.unpressed" + hiddenString, "0x").toString());
+    SourceFile::arrowbuttonarrowcolors["pressed"] = SourceFile::hexToColor(_sourcefile->value("colors/arrowcolor.pressed" + hiddenString, "0x").toString());
 
-    SourceFile::bottomcornercolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.dark", "0x").toString());
-    SourceFile::bottomcornercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.main", "0x").toString());
-    SourceFile::bottomcornercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.light", "0x").toString());
-    SourceFile::bottomcornercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.shadow", "0x").toString());
-    SourceFile::bottomcornercolors["iconmain"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.iconmain", "0x").toString());
-    SourceFile::bottomcornercolors["iconlight"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.iconlight", "0x").toString());
-    SourceFile::bottomcornercolors["icontextmain"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.icontextmain", "0x").toString());
+    SourceFile::bottomcornercolorEnabled = !_sourcefile->contains("colors/bottomcornerbuttoncolor.dark.hidden");
+    hiddenString = SourceFile::bottomcornercolorEnabled ? "" : ".hidden";
+    SourceFile::bottomcornercolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.dark" + hiddenString, "0x").toString());
+    SourceFile::bottomcornercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.main" + hiddenString, "0x").toString());
+    SourceFile::bottomcornercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.light" + hiddenString, "0x").toString());
+    SourceFile::bottomcornercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.shadow" + hiddenString, "0x").toString());
+    SourceFile::bottomcornercolors["iconmain"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.iconmain" + hiddenString, "0x").toString());
+    SourceFile::bottomcornercolors["iconlight"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.iconlight" + hiddenString, "0x").toString());
+    SourceFile::bottomcornercolors["icontextmain"] = SourceFile::hexToColor(_sourcefile->value("colors/bottomcornerbuttoncolor.icontextmain" + hiddenString, "0x").toString());
 
-    SourceFile::topcornercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.main", "0x").toString());
-    SourceFile::topcornercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.light", "0x").toString());
-    SourceFile::topcornercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.shadow", "0x").toString());
-    SourceFile::topcornercolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.textmain", "0x").toString());
+    SourceFile::topcornercolorEnabled = !_sourcefile->contains("colors/topcornerbuttoncolor.main.hidden");
+    hiddenString = SourceFile::topcornercolorEnabled ? "" : ".hidden";
+    SourceFile::topcornercolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.main" + hiddenString, "0x").toString());
+    SourceFile::topcornercolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.light" + hiddenString, "0x").toString());
+    SourceFile::topcornercolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.shadow" + hiddenString, "0x").toString());
+    SourceFile::topcornercolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/topcornerbuttoncolor.textmain" + hiddenString, "0x").toString());
 
-    SourceFile::folderviewcolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.dark", "0x").toString());
-    SourceFile::folderviewcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.main", "0x").toString());
-    SourceFile::folderviewcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.light", "0x").toString());
-    SourceFile::folderviewcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.shadow", "0x").toString());
+    SourceFile::folderviewcolorEnabled = !_sourcefile->contains("colors/folderbgcolor.dark.hidden");
+    hiddenString = SourceFile::folderviewcolorEnabled ? "" : ".hidden";
+    SourceFile::folderviewcolors["dark"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.dark" + hiddenString, "0x").toString());
+    SourceFile::folderviewcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.main" + hiddenString, "0x").toString());
+    SourceFile::folderviewcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.light" + hiddenString, "0x").toString());
+    SourceFile::folderviewcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.shadow" + hiddenString, "0x").toString());
 
-    SourceFile::gametextcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.main", "0x").toString());
-    SourceFile::gametextcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.light", "0x").toString());
-    SourceFile::gametextcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.shadow", "0x").toString());
-    SourceFile::gametextcolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.textmain", "0x").toString());
+    SourceFile::gametextcolorEnabled = !_sourcefile->contains("colors/gametext.main.hidden");
+    hiddenString = SourceFile::gametextcolorEnabled ? "" : ".hidden";
+    SourceFile::gametextcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.main" + hiddenString, "0x").toString());
+    SourceFile::gametextcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.light" + hiddenString, "0x").toString());
+    SourceFile::gametextcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.shadow" + hiddenString, "0x").toString());
+    SourceFile::gametextcolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.textmain" + hiddenString, "0x").toString());
 
-    SourceFile::demotextcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/demotextcolor.main", "0x").toString());
-    SourceFile::demotextcolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/demotextcolor.textmain", "0x").toString());
+    SourceFile::demotextcolorEnabled = !_sourcefile->contains("colors/demotextcolor.main.hidden");
+    hiddenString = SourceFile::demotextcolorEnabled ? "" : ".hidden";
+    SourceFile::demotextcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/demotextcolor.main" + hiddenString, "0x").toString());
+    SourceFile::demotextcolors["textmain"] = SourceFile::hexToColor(_sourcefile->value("colors/demotextcolor.textmain" + hiddenString, "0x").toString());
 
     //Load audio
     SourceFile::bgm = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("audio/bgm", "").toString()));
@@ -671,109 +695,133 @@ void ConsoleMenu::saveSourceFile() {
 
         // Save colors
         _sourcefile->beginGroup("colors");
+        QString hiddenString = ".hidden";
         if (SourceFile::cursorcolorEnabled) {
-            _sourcefile->setValue("cursorcolor.dark", SourceFile::colorToHex(SourceFile::cursorcolors["dark"], QColor::HexRgb));
-            _sourcefile->setValue("cursorcolor.main", SourceFile::colorToHex(SourceFile::cursorcolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("cursorcolor.light", SourceFile::colorToHex(SourceFile::cursorcolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("cursorcolor.glow", SourceFile::colorToHex(SourceFile::cursorcolors["glow"], QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("cursorcolor.dark" + hiddenString, SourceFile::colorToHex(SourceFile::cursorcolors["dark"], QColor::HexRgb));
+        _sourcefile->setValue("cursorcolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::cursorcolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("cursorcolor.light" + hiddenString, SourceFile::colorToHex(SourceFile::cursorcolors["light"], QColor::HexRgb));
+        _sourcefile->setValue("cursorcolor.glow" + hiddenString, SourceFile::colorToHex(SourceFile::cursorcolors["glow"], QColor::HexRgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::foldercolorEnabled) {
-            _sourcefile->setValue("foldercolor.dark", SourceFile::colorToHex(SourceFile::foldercolors["dark"], QColor::HexRgb));
-            _sourcefile->setValue("foldercolor.main", SourceFile::colorToHex(SourceFile::foldercolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("foldercolor.light", SourceFile::colorToHex(SourceFile::foldercolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("foldercolor.shadow", SourceFile::colorToHex(SourceFile::foldercolors["shadow"], QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("foldercolor.dark" + hiddenString, SourceFile::colorToHex(SourceFile::foldercolors["dark"], QColor::HexRgb));
+        _sourcefile->setValue("foldercolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::foldercolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("foldercolor.light" + hiddenString, SourceFile::colorToHex(SourceFile::foldercolors["light"], QColor::HexRgb));
+        _sourcefile->setValue("foldercolor.shadow" + hiddenString, SourceFile::colorToHex(SourceFile::foldercolors["shadow"], QColor::HexRgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::filecolorEnabled) {
-            _sourcefile->setValue("filecolor.dark", SourceFile::colorToHex(SourceFile::filecolors["dark"], QColor::HexRgb));
-            _sourcefile->setValue("filecolor.main", SourceFile::colorToHex(SourceFile::filecolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("filecolor.light", SourceFile::colorToHex(SourceFile::filecolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("filecolor.shadow", SourceFile::colorToHex(SourceFile::filecolors["shadow"], QColor::HexArgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("filecolor.dark" + hiddenString, SourceFile::colorToHex(SourceFile::filecolors["dark"], QColor::HexRgb));
+        _sourcefile->setValue("filecolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::filecolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("filecolor.light" + hiddenString, SourceFile::colorToHex(SourceFile::filecolors["light"], QColor::HexRgb));
+        _sourcefile->setValue("filecolor.shadow" + hiddenString, SourceFile::colorToHex(SourceFile::filecolors["shadow"], QColor::HexArgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::openclosecolorEnabled) {
-            _sourcefile->setValue("open.textshadowpos", QString::number(SourceFile::opencolors["textshadowpos"].toFloat()));
-            _sourcefile->setValue("open.dark", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["dark"]), QColor::HexRgb));
-            _sourcefile->setValue("open.main", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["main"]), QColor::HexRgb));
-            _sourcefile->setValue("open.light", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["light"]), QColor::HexRgb));
-            _sourcefile->setValue("open.glow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["glow"]), QColor::HexRgb));
-            _sourcefile->setValue("open.shadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["shadow"]), QColor::HexArgb));
-            _sourcefile->setValue("open.textshadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textshadow"]), QColor::HexRgb));
-            _sourcefile->setValue("open.textmain", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textmain"]), QColor::HexRgb));
-            _sourcefile->setValue("open.textselected", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textselected"]), QColor::HexRgb));
-
-            _sourcefile->setValue("close.textshadowpos", QString::number(SourceFile::closecolors["textshadowpos"].toFloat()));
-            _sourcefile->setValue("close.dark", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["dark"]), QColor::HexRgb));
-            _sourcefile->setValue("close.main", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["main"]), QColor::HexRgb));
-            _sourcefile->setValue("close.light", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["light"]), QColor::HexRgb));
-            _sourcefile->setValue("close.glow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["glow"]), QColor::HexRgb));
-            _sourcefile->setValue("close.shadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["shadow"]), QColor::HexArgb));
-            _sourcefile->setValue("close.textshadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textshadow"]), QColor::HexRgb));
-            _sourcefile->setValue("close.textmain", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textmain"]), QColor::HexRgb));
-            _sourcefile->setValue("close.textselected", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textselected"]), QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("open.textshadowpos" + hiddenString, QString::number(SourceFile::opencolors["textshadowpos"].toFloat()));
+        _sourcefile->setValue("open.dark" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["dark"]), QColor::HexRgb));
+        _sourcefile->setValue("open.main" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["main"]), QColor::HexRgb));
+        _sourcefile->setValue("open.light" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["light"]), QColor::HexRgb));
+        _sourcefile->setValue("open.glow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["glow"]), QColor::HexRgb));
+        _sourcefile->setValue("open.shadow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["shadow"]), QColor::HexArgb));
+        _sourcefile->setValue("open.textshadow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textshadow"]), QColor::HexRgb));
+        _sourcefile->setValue("open.textmain" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textmain"]), QColor::HexRgb));
+        _sourcefile->setValue("open.textselected" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::opencolors["textselected"]), QColor::HexRgb));
 
+        _sourcefile->setValue("close.textshadowpos" + hiddenString, QString::number(SourceFile::closecolors["textshadowpos"].toFloat()));
+        _sourcefile->setValue("close.dark" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["dark"]), QColor::HexRgb));
+        _sourcefile->setValue("close.main" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["main"]), QColor::HexRgb));
+        _sourcefile->setValue("close.light" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["light"]), QColor::HexRgb));
+        _sourcefile->setValue("close.glow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["glow"]), QColor::HexRgb));
+        _sourcefile->setValue("close.shadow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["shadow"]), QColor::HexArgb));
+        _sourcefile->setValue("close.textshadow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textshadow"]), QColor::HexRgb));
+        _sourcefile->setValue("close.textmain" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textmain"]), QColor::HexRgb));
+        _sourcefile->setValue("close.textselected" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::closecolors["textselected"]), QColor::HexRgb));
+
+        hiddenString = ".hidden";
         if (SourceFile::folderbackbuttoncolorEnabled) {
-            _sourcefile->setValue("folderarrowcolor.textshadowpos", QString::number(SourceFile::folderbackbuttoncolors["textshadowpos"].toFloat()));
-            _sourcefile->setValue("folderarrowcolor.dark", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["dark"]), QColor::HexRgb));
-            _sourcefile->setValue("folderarrowcolor.main", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["main"]), QColor::HexRgb));
-            _sourcefile->setValue("folderarrowcolor.light", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["light"]), QColor::HexRgb));
-            _sourcefile->setValue("folderarrowcolor.glow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["glow"]), QColor::HexRgb));
-            _sourcefile->setValue("folderarrowcolor.shadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["shadow"]), QColor::HexArgb));
-            _sourcefile->setValue("folderarrowcolor.textshadow", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textshadow"]), QColor::HexRgb));
-            _sourcefile->setValue("folderarrowcolor.textmain", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textmain"]), QColor::HexRgb));
-            _sourcefile->setValue("folderarrowcolor.textselected", SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textselected"]), QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("folderarrowcolor.textshadowpos", QString::number(SourceFile::folderbackbuttoncolors["textshadowpos"].toFloat()));
+        _sourcefile->setValue("folderarrowcolor.dark" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["dark"]), QColor::HexRgb));
+        _sourcefile->setValue("folderarrowcolor.main" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["main"]), QColor::HexRgb));
+        _sourcefile->setValue("folderarrowcolor.light" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["light"]), QColor::HexRgb));
+        _sourcefile->setValue("folderarrowcolor.glow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["glow"]), QColor::HexRgb));
+        _sourcefile->setValue("folderarrowcolor.shadow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["shadow"]), QColor::HexArgb));
+        _sourcefile->setValue("folderarrowcolor.textshadow" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textshadow"]), QColor::HexRgb));
+        _sourcefile->setValue("folderarrowcolor.textmain" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textmain"]), QColor::HexRgb));
+        _sourcefile->setValue("folderarrowcolor.textselected" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["textselected"]), QColor::HexRgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::arrowbuttonbasecolorEnabled) {
-            _sourcefile->setValue("arrowbuttoncolor.dark", SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["dark"], QColor::HexRgb));
-            _sourcefile->setValue("arrowbuttoncolor.main", SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("arrowbuttoncolor.light", SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("arrowbuttoncolor.shadow", SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["shadow"], QColor::HexArgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("arrowbuttoncolor.dark" + hiddenString, SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["dark"], QColor::HexRgb));
+        _sourcefile->setValue("arrowbuttoncolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("arrowbuttoncolor.light" + hiddenString, SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["light"], QColor::HexRgb));
+        _sourcefile->setValue("arrowbuttoncolor.shadow" + hiddenString, SourceFile::colorToHex(SourceFile::arrowbuttonbasecolors["shadow"], QColor::HexArgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::arrowbuttonarrowcolorEnabled) {
-            _sourcefile->setValue("arrowcolor.border", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["border"], QColor::HexRgb));
-            _sourcefile->setValue("arrowcolor.unpressed", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["unpressed"], QColor::HexRgb));
-            _sourcefile->setValue("arrowcolor.pressed", SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["pressed"], QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("arrowcolor.border" + hiddenString, SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["border"], QColor::HexRgb));
+        _sourcefile->setValue("arrowcolor.unpressed" + hiddenString, SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["unpressed"], QColor::HexRgb));
+        _sourcefile->setValue("arrowcolor.pressed" + hiddenString, SourceFile::colorToHex(SourceFile::arrowbuttonarrowcolors["pressed"], QColor::HexRgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::bottomcornercolorEnabled) {
-            _sourcefile->setValue("bottomcornerbuttoncolor.dark", SourceFile::colorToHex(SourceFile::bottomcornercolors["dark"], QColor::HexRgb));
-            _sourcefile->setValue("bottomcornerbuttoncolor.main", SourceFile::colorToHex(SourceFile::bottomcornercolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("bottomcornerbuttoncolor.light", SourceFile::colorToHex(SourceFile::bottomcornercolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("bottomcornerbuttoncolor.shadow", SourceFile::colorToHex(SourceFile::bottomcornercolors["shadow"], QColor::HexRgb));
-            _sourcefile->setValue("bottomcornerbuttoncolor.iconmain", SourceFile::colorToHex(SourceFile::bottomcornercolors["iconmain"], QColor::HexRgb));
-            _sourcefile->setValue("bottomcornerbuttoncolor.iconlight", SourceFile::colorToHex(SourceFile::bottomcornercolors["iconlight"], QColor::HexRgb));
-            _sourcefile->setValue("bottomcornerbuttoncolor.icontextmain", SourceFile::colorToHex(SourceFile::bottomcornercolors["icontextmain"], QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("bottomcornerbuttoncolor.dark" + hiddenString, SourceFile::colorToHex(SourceFile::bottomcornercolors["dark"], QColor::HexRgb));
+        _sourcefile->setValue("bottomcornerbuttoncolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::bottomcornercolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("bottomcornerbuttoncolor.light" + hiddenString, SourceFile::colorToHex(SourceFile::bottomcornercolors["light"], QColor::HexRgb));
+        _sourcefile->setValue("bottomcornerbuttoncolor.shadow" + hiddenString, SourceFile::colorToHex(SourceFile::bottomcornercolors["shadow"], QColor::HexRgb));
+        _sourcefile->setValue("bottomcornerbuttoncolor.iconmain" + hiddenString, SourceFile::colorToHex(SourceFile::bottomcornercolors["iconmain"], QColor::HexRgb));
+        _sourcefile->setValue("bottomcornerbuttoncolor.iconlight" + hiddenString, SourceFile::colorToHex(SourceFile::bottomcornercolors["iconlight"], QColor::HexRgb));
+        _sourcefile->setValue("bottomcornerbuttoncolor.icontextmain" + hiddenString, SourceFile::colorToHex(SourceFile::bottomcornercolors["icontextmain"], QColor::HexRgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::topcornercolorEnabled) {
-            _sourcefile->setValue("topcornerbuttoncolor.main", SourceFile::colorToHex(SourceFile::topcornercolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("topcornerbuttoncolor.light", SourceFile::colorToHex(SourceFile::topcornercolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("topcornerbuttoncolor.shadow", SourceFile::colorToHex(SourceFile::topcornercolors["shadow"], QColor::HexRgb));
-            _sourcefile->setValue("topcornerbuttoncolor.textmain", SourceFile::colorToHex(SourceFile::topcornercolors["textmain"], QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("topcornerbuttoncolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::topcornercolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("topcornerbuttoncolor.light" + hiddenString, SourceFile::colorToHex(SourceFile::topcornercolors["light"], QColor::HexRgb));
+        _sourcefile->setValue("topcornerbuttoncolor.shadow" + hiddenString, SourceFile::colorToHex(SourceFile::topcornercolors["shadow"], QColor::HexRgb));
+        _sourcefile->setValue("topcornerbuttoncolor.textmain" + hiddenString, SourceFile::colorToHex(SourceFile::topcornercolors["textmain"], QColor::HexRgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::folderviewcolorEnabled) {
-            _sourcefile->setValue("folderbgcolor.dark", SourceFile::colorToHex(SourceFile::folderviewcolors["dark"], QColor::HexRgb));
-            _sourcefile->setValue("folderbgcolor.main", SourceFile::colorToHex(SourceFile::folderviewcolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("folderbgcolor.light", SourceFile::colorToHex(SourceFile::folderviewcolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("folderbgcolor.shadow", SourceFile::colorToHex(SourceFile::folderviewcolors["shadow"], QColor::HexArgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("folderbgcolor.dark" + hiddenString, SourceFile::colorToHex(SourceFile::folderviewcolors["dark"], QColor::HexRgb));
+        _sourcefile->setValue("folderbgcolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::folderviewcolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("folderbgcolor.light" + hiddenString, SourceFile::colorToHex(SourceFile::folderviewcolors["light"], QColor::HexRgb));
+        _sourcefile->setValue("folderbgcolor.shadow" + hiddenString, SourceFile::colorToHex(SourceFile::folderviewcolors["shadow"], QColor::HexArgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::gametextcolorEnabled) {
-            _sourcefile->setValue("gametext.main", SourceFile::colorToHex(SourceFile::gametextcolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("gametext.light", SourceFile::colorToHex(SourceFile::gametextcolors["light"], QColor::HexRgb));
-            _sourcefile->setValue("gametext.shadow", SourceFile::colorToHex(SourceFile::gametextcolors["shadow"], QColor::HexArgb));
-            _sourcefile->setValue("gametext.textmain", SourceFile::colorToHex(SourceFile::gametextcolors["textmain"], QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("gametext.main" + hiddenString, SourceFile::colorToHex(SourceFile::gametextcolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("gametext.light" + hiddenString, SourceFile::colorToHex(SourceFile::gametextcolors["light"], QColor::HexRgb));
+        _sourcefile->setValue("gametext.shadow" + hiddenString, SourceFile::colorToHex(SourceFile::gametextcolors["shadow"], QColor::HexArgb));
+        _sourcefile->setValue("gametext.textmain" + hiddenString, SourceFile::colorToHex(SourceFile::gametextcolors["textmain"], QColor::HexRgb));
 
+        hiddenString = ".hidden";
         if (SourceFile::demotextcolorEnabled) {
-            _sourcefile->setValue("demotextcolor.main", SourceFile::colorToHex(SourceFile::demotextcolors["main"], QColor::HexRgb));
-            _sourcefile->setValue("demotextcolor.textmain", SourceFile::colorToHex(SourceFile::demotextcolors["textmain"], QColor::HexRgb));
+            hiddenString = "";
         }
+        _sourcefile->setValue("demotextcolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::demotextcolors["main"], QColor::HexRgb));
+        _sourcefile->setValue("demotextcolor.textmain" + hiddenString, SourceFile::colorToHex(SourceFile::demotextcolors["textmain"], QColor::HexRgb));
         _sourcefile->endGroup();
 
         // Save audio

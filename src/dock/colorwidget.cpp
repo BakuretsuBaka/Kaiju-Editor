@@ -65,7 +65,7 @@ void ColorWidget::load() {
 
     for (auto swatch : _swatches["cursor"].keys()) {
         if (SourceFile::cursorcolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::cursorcolorEnabled;
             _swatches["cursor"][swatch]->swatch()->setColor(SourceFile::cursorcolors[swatch]);
         } else {
             _swatches["cursor"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -79,7 +79,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["folder"].keys()) {
         if (SourceFile::foldercolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::foldercolorEnabled;
             _swatches["folder"][swatch]->swatch()->setColor(SourceFile::foldercolors[swatch]);
         } else {
             _swatches["folder"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -93,7 +93,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["file"].keys()) {
         if (SourceFile::filecolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::filecolorEnabled;
             _swatches["file"][swatch]->swatch()->setColor(SourceFile::filecolors[swatch]);
         } else {
             _swatches["file"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -110,7 +110,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["open"].keys()) {
         if (qvariant_cast<QColor>(SourceFile::opencolors[swatch]).isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::openclosecolorEnabled;
             _swatches["open"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::opencolors[swatch]));
         } else {
             _swatches["open"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -118,7 +118,7 @@ void ColorWidget::load() {
     }
     for (auto swatch : _swatches["close"].keys()) {
         if (qvariant_cast<QColor>(SourceFile::closecolors[swatch]).isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::openclosecolorEnabled;
             _swatches["close"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::closecolors[swatch]));
         } else {
             _swatches["close"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -134,7 +134,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["folderbackbutton"].keys()) {
         if (qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors[swatch]).isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::folderbackbuttoncolorEnabled;
             _swatches["folderbackbutton"][swatch]->swatch()->setColor(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors[swatch]));
         } else {
             _swatches["folderbackbutton"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -148,7 +148,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["arrowbuttonbase"].keys()) {
         if (SourceFile::arrowbuttonbasecolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::arrowbuttonbasecolorEnabled;
             _swatches["arrowbuttonbase"][swatch]->swatch()->setColor(SourceFile::arrowbuttonbasecolors[swatch]);
         } else {
             _swatches["arrowbuttonbase"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -162,7 +162,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["arrowbuttonarrow"].keys()) {
         if (SourceFile::arrowbuttonarrowcolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::arrowbuttonarrowcolorEnabled;
             _swatches["arrowbuttonarrow"][swatch]->swatch()->setColor(SourceFile::arrowbuttonarrowcolors[swatch]);
         } else {
             _swatches["arrowbuttonarrow"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -176,7 +176,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["bottomcorner"].keys()) {
         if (SourceFile::bottomcornercolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::bottomcornercolorEnabled;
             _swatches["bottomcorner"][swatch]->swatch()->setColor(SourceFile::bottomcornercolors[swatch]);
         } else {
             _swatches["bottomcorner"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -190,7 +190,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["topcorner"].keys()) {
         if (SourceFile::topcornercolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::topcornercolorEnabled;
             _swatches["topcorner"][swatch]->swatch()->setColor(SourceFile::topcornercolors[swatch]);
         } else {
             _swatches["topcorner"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -204,7 +204,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["folderview"].keys()) {
         if (SourceFile::folderviewcolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::folderviewcolorEnabled;
             _swatches["folderview"][swatch]->swatch()->setColor(SourceFile::folderviewcolors[swatch]);
         } else {
             _swatches["folderview"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -218,7 +218,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["gametext"].keys()) {
         if (SourceFile::gametextcolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::gametextcolorEnabled;
             _swatches["gametext"][swatch]->swatch()->setColor(SourceFile::gametextcolors[swatch]);
         } else {
             _swatches["gametext"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -232,7 +232,7 @@ void ColorWidget::load() {
     showDefault = true;
     for (auto swatch : _swatches["demotext"].keys()) {
         if (SourceFile::demotextcolors[swatch].isValid()) {
-            showDefault = false;
+            showDefault = !SourceFile::demotextcolorEnabled;
             _swatches["demotext"][swatch]->swatch()->setColor(SourceFile::demotextcolors[swatch]);
         } else {
             _swatches["demotext"][swatch]->swatch()->setColor(QColor(Qt::transparent));
