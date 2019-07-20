@@ -43,6 +43,7 @@ class SettingsWidget : public QFrame {
         QPixmap restartIcon();
         QHBoxLayout *restartLayout(QLabel *label);
         void saveSettings();
+        void resetSettings();
         void enableSave(int index);
         void selectPath();
 
@@ -52,6 +53,7 @@ class SettingsWidget : public QFrame {
         QPushButton *_deployselect;
         QLabel *_deploylabel;
         QPushButton *_savebutton;
+        QPushButton *_resetbutton;
 
         QString _deploypath;
 };

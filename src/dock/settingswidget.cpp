@@ -68,6 +68,10 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _savebutton->setText(tr("Save"));
     _savebutton->setEnabled(false);
 
+    _resetbutton = new QPushButton();
+    _resetbutton->setText(tr("Reset"));
+    _resetbutton->setEnabled(false);
+
     layout->addLayout(languagelayout);
     layout->addWidget(_languageselect);
     layout->addWidget(skin);
@@ -75,10 +79,12 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(deploy);
     layout->addLayout(deploylayout);
     layout->addWidget(_savebutton);
+    layout->addWidget(_resetbutton);
 
     setLayout(layout);
 
     connect(_savebutton, &QAbstractButton::clicked, this, &SettingsWidget::saveSettings);
+    connect(_resetbutton, &QAbstractButton::clicked, this, &SettingsWidget::resetSettings);
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
     connect(_deployselect, &QAbstractButton::clicked, this, &SettingsWidget::selectPath);
 }
@@ -89,6 +95,7 @@ SettingsWidget::~SettingsWidget() {
     delete _deploylabel;
     delete _deployselect;
     delete _savebutton;
+    delete _resetbutton;
 }
 
 QPixmap SettingsWidget::restartIcon() {
@@ -111,6 +118,7 @@ QHBoxLayout *SettingsWidget::restartLayout(QLabel *label) {
 void SettingsWidget::enableSave(int) {
     _savebutton->setEnabled(true);
     _savebutton->setText(tr("Save"));
+    _resetbutton->setEnabled(true);
 }
 
 void SettingsWidget::saveSettings() {
@@ -119,6 +127,18 @@ void SettingsWidget::saveSettings() {
     SourceFile::deploypath = _deploypath;
     _savebutton->setText(tr("Saved"));
     _savebutton->setEnabled(false);
+}
+
+void SettingsWidget::resetSettings() {
+    _deploypath = SourceFile::deploypath;
+    if (_deploypath.isEmpty()) {
+        resetPath();
+    }
+    QSettings settings;
+    int index = LOCALE.indexOf(settings.value("locale").toString());
+    _languageselect->setCurrentIndex(index);
+    _savebutton->setEnabled(false);
+    _resetbutton->setEnabled(false);
 }
 
 void SettingsWidget::selectPath() {

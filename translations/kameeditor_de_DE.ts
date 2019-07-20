@@ -1095,79 +1095,79 @@ Danksagung:
         <translation>Themedeployen ist beendet.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="839"/>
+        <location filename="../src/consolemenu.cpp" line="887"/>
         <source>Deploy Theme Archive</source>
         <comment>Display a tooltip for the deploy theme button</comment>
         <translation>Themenarchiv deployen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="878"/>
+        <location filename="../src/consolemenu.cpp" line="926"/>
         <source>The following properties are missing and required to deploy this theme:</source>
         <comment>Displays a validation message in the deploy button tooltip</comment>
         <translation>Die folgende Eigenschaften fehlt, und sind erförderlich, um dieses Theme zu deployen:</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="880"/>
+        <location filename="../src/consolemenu.cpp" line="928"/>
         <source>Short Title</source>
         <comment>Name of the short title SMDH field</comment>
         <translation>Kurztitel</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="881"/>
+        <location filename="../src/consolemenu.cpp" line="929"/>
         <source>Long Title</source>
         <comment>Name of the long title SMDH field</comment>
         <translation>Langtitel</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="882"/>
+        <location filename="../src/consolemenu.cpp" line="930"/>
         <source>Publisher</source>
         <comment>Name of the publisher SMDH field</comment>
         <translation>Hersteller</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="883"/>
+        <location filename="../src/consolemenu.cpp" line="931"/>
         <source>Theme Icon</source>
         <comment>Name of the SMDH image </comment>
         <translation>Themenicon</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="884"/>
+        <location filename="../src/consolemenu.cpp" line="932"/>
         <source>Top Screen Color Texture/Texture Type Image</source>
         <comment>Indicates one of the top screen variables is not valid</comment>
         <translation>Obere Bildschirm Farbetexturmodus/Texturmodus Bild</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="885"/>
+        <location filename="../src/consolemenu.cpp" line="933"/>
         <source>Bottom Screen Texture Type Image</source>
         <comment>Indicates one of the bottom screen variables is not valid</comment>
         <translation>Untere Bildschirm Texturmodus Bild</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="935"/>
+        <location filename="../src/consolemenu.cpp" line="983"/>
         <source>Save Source File...</source>
         <comment>Dialogue title when choosing to save the theme source file.</comment>
         <translation>Quelledatei speichern...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="942"/>
+        <location filename="../src/consolemenu.cpp" line="990"/>
         <source>Load Source File...</source>
         <comment>Dialogue title when choosing to load a theme source file.</comment>
         <translation>Quelledatei laden...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="949"/>
+        <location filename="../src/consolemenu.cpp" line="997"/>
         <source>Deploy Theme File...</source>
         <comment>Dialogue title when choosing to deploy a theme.</comment>
         <translation>Theme Datei deployen...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="937"/>
-        <location filename="../src/consolemenu.cpp" line="944"/>
+        <location filename="../src/consolemenu.cpp" line="985"/>
+        <location filename="../src/consolemenu.cpp" line="992"/>
         <source>Source Files (*.rc)</source>
         <translation>Quelledatei (*.rc)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="951"/>
+        <location filename="../src/consolemenu.cpp" line="999"/>
         <source>Zip Archives (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
@@ -1226,13 +1226,13 @@ Danksagung:
         <translation>Animationen abspielen/pausieren</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="297"/>
+        <location filename="../src/consolewidget.cpp" line="298"/>
         <source>Theme has unsaved changes</source>
         <comment>Title for the dialog</comment>
         <translation>Theme hat ungespeicherte Veränderungen</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="298"/>
+        <location filename="../src/consolewidget.cpp" line="299"/>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie es speichern vor Sie ein neues Theme erstellen?</translation>
@@ -1861,32 +1861,42 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/dock/settingswidget.cpp" line="68"/>
-        <location filename="../src/dock/settingswidget.cpp" line="113"/>
+        <location filename="../src/dock/settingswidget.cpp" line="120"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="105"/>
+        <location filename="../src/dock/settingswidget.cpp" line="72"/>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/settingswidget.cpp" line="112"/>
         <source>Requires restart to take effect.</source>
         <translation>Neustart ist erförderlich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="120"/>
+        <location filename="../src/dock/settingswidget.cpp" line="128"/>
         <source>Saved</source>
         <translation>Gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="127"/>
+        <location filename="../src/dock/settingswidget.cpp" line="147"/>
         <source>Zip archive (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="128"/>
+        <location filename="../src/dock/settingswidget.cpp" line="148"/>
         <source>Select deploy path</source>
+        <comment>Title for file dialog to select deploy path</comment>
         <translation>Deploypfad auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="140"/>
+        <source>Select deploy path</source>
+        <translation type="vanished">Deploypfad auswählen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/settingswidget.cpp" line="160"/>
         <source>(No file selected)</source>
         <comment>Tooltip that shows up when no destination has been selected for the deploy path.</comment>
         <translation>(Keine Datei ausgewählt)</translation>
@@ -2275,10 +2285,16 @@ Danksagung:
         <translation type="vanished">Internet</translation>
     </message>
     <message>
-        <location filename="../src/preview/topview.cpp" line="623"/>
+        <location filename="../src/preview/topview.cpp" line="773"/>
         <source>Internet</source>
         <comment>Internet status text in the top screen.</comment>
         <translation>Internet</translation>
+    </message>
+    <message>
+        <location filename="../src/preview/topview.cpp" line="906"/>
+        <source>(New)</source>
+        <comment>Appears in the folder tooltip in the top screen when a folder is selected.</comment>
+        <translation>(Neu)</translation>
     </message>
 </context>
 <context>
