@@ -105,6 +105,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     connect(_bottomwidget->gridwidget(), &GridWidget::scrollPositionChanged, _bottomview, &BottomView::onScrollPositionChange);
     connect(_bottomwidget->gridwidget(), &GridWidget::pageScroll, _bottomview, &BottomView::onPageScroll);
     connect(_bottomwidget->gridwidget(), &GridWidget::zoomLevelChanged, _bottomview, &BottomView::onZoomLevelChanged);
+    connect(_bottomwidget, &BottomWidget::folderStateChanged, _topview, &TopView::onFolderStateChanged);
 
     connect(powerbutton, &QAbstractButton::clicked, this, &ConsoleWidget::onPowerButton);
 

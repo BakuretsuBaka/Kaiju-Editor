@@ -89,6 +89,7 @@ void BottomWidget::onFolderOpen() {
     disconnectGrid();
 
     _folderwidget->grid()->updateZoomLevel();
+    emit folderStateChanged(true);
 }
 
 void BottomWidget::onFolderClose() {
@@ -100,6 +101,7 @@ void BottomWidget::onFolderClose() {
 
     _gridcursor->restoreCursorPosition();
     _gridwidget->updateZoomLevel();
+    emit folderStateChanged(false);
 }
 
 void BottomWidget::setArrowDarkColor(QColor value) {

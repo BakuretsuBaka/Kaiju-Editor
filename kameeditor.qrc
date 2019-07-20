@@ -27,6 +27,11 @@
     <file>resources/shaders/tileFragmentShader.fsh</file>
     <file>resources/shaders/textureFragmentShader.fsh</file>
     <file>resources/shaders/topVertexShader.vsh</file>
+    <file>resources/shaders/modelFragmentShader.fsh</file>
+    <file>resources/shaders/modelVertexShader.vsh</file>
+
+    <file>resources/meshes/folder.obj</file>
+    <file>resources/meshes/file.obj</file>
 
     <file>resources/defaults/topExt.png</file>
 

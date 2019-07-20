@@ -25,6 +25,7 @@ Theoretically, it should be possible to build Kame Editor on Windows since Qt5 i
 * Generates a preview image when themes are deployed
 * Supports previewing and managing audio
 * Provides a converter for converting wav files to the appropriate format required for themes
+* Displays a 3D folder in the preview when a folder is selected
 
 ## Building
 
@@ -77,6 +78,7 @@ German is the only translation currently available at the moment, and it has roo
 
 * [portaudio](http://www.portaudio.com) by Ross Bencina and Phil Burk, MIT
 * [miniz](https://github.com/richgel999/miniz) by richgel999, MIT
+* [tinyobjloader](https://github.com/syoyo/tinyobjloader) by Syoyo Fujita, MIT
 
 ### Fonts
 
@@ -87,15 +89,17 @@ German is the only translation currently available at the moment, and it has roo
 - [topExt.png](https://github.com/usagirei/3DS-Theme-Editor/blob/master/ThemeEditor.WPF/Resources/TOPALT_DEFMASK.png) by usagirei, MIT
 - [battery.png](https://github.com/exelix11/YATA-PLUS/blob/master/Resources/HudBatBase_01.png) by exelix, ISC
 
+### Meshes
+
+- [folder.obj](https://github.com/usagirei/3DS-Theme-Editor/blob/master/ThemeEditor.WPF/Resources/folder.obj) by usagirei, MIT
+- [file.obj](https://github.com/usagirei/3DS-Theme-Editor/blob/master/ThemeEditor.WPF/Resources/file.obj) by usagirei, MIT
+
 All other graphics and other assets were made specifically for this program.
 
 ## Roadmap
 
 * Color Management
-* Settings Widget
 * Alternate 3DS skins
-* Translations
-* 3D folder view
 
 ## License
 

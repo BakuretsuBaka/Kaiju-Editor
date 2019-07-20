@@ -179,17 +179,23 @@ void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
     connect(colorWidget, &ColorWidget::cursorColorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::updateColors);
 
     connect(colorWidget->colorDialog("folder", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderDarkColor);
+    connect(colorWidget->colorDialog("folder", "dark"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFolderDarkColor);
     connect(colorWidget->colorDialog("folder", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderMainColor);
+    connect(colorWidget->colorDialog("folder", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFolderMainColor);
     connect(colorWidget->colorDialog("folder", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderLightColor);
+    connect(colorWidget->colorDialog("folder", "light"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFolderLightColor);
     // unused?
     //connect(colorWidget->colorDialog("folder", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderShadowColor);
     connect(colorWidget, &ColorWidget::folderColorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::updateFolderColors);
+    connect(colorWidget, &ColorWidget::folderColorChanged, _consoleWidget->topview(), &TopView::updateFolderColors);
 
     connect(colorWidget->colorDialog("file", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileDarkColor);
     connect(colorWidget->colorDialog("file", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileMainColor);
+    connect(colorWidget->colorDialog("file", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFileColor);
     connect(colorWidget->colorDialog("file", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileLightColor);
     connect(colorWidget->colorDialog("file", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileShadowColor);
     connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::updateFileColors);
+    connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->topview(), &TopView::updateFileColors);
 
     connect(colorWidget->colorDialog("open", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setDarkColor);
     connect(colorWidget->colorDialog("open", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setMainColor);

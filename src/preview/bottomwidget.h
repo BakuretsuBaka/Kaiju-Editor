@@ -43,6 +43,9 @@ class BottomWidget : public QFrame {
         OpenCloseWidget *openclosewidget();
         GameTextWidget *gametextwidget();
 
+    signals:
+        void folderStateChanged(bool open);
+
     public slots:
         void onFolderOpen();
         void onFolderClose();

@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
+#include <math.h>
 #define GL_GLEXT_PROTOTYPES
 #include <QOpenGLFunctions>
 #include <QOpenGLContext>
@@ -21,11 +22,13 @@
 #include <QDateTime>
 #include <QPainter>
 #include <QPainterPath>
-#include <QDebug>
 
 #include "topview.h"
 #include "gridicon.h"
+#include "gridwidget.h"
 #include "preview.h"
+#include "foldericon.h"
+#include "objloader.h"
 #include "../sourcefile.h"
 
 // 410 / 64
@@ -70,6 +73,13 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _texture = new QOpenGLTexture(_textureimage);
     _textureext = new QOpenGLTexture(_textureextimage);
 
+    ObjLoader *loader = new ObjLoader();
+    _foldervertices = loader->load(":/resources/meshes/folder.obj");
+
+    _filevertices = loader->load(":/resources/meshes/file.obj");
+
+    _showFolder = false;
+
     _battery = new QImage(":/resources/preview/battery.png");
 
     _demotimer = new QTimer(this);
@@ -98,7 +108,7 @@ void TopView::initializeGL() {
     connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &TopView::cleanup);
 
     glEnable(GL_DEPTH_TEST);
-    glEnable(GL_CULL_FACE);
+    //glEnable(GL_CULL_FACE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -106,6 +116,8 @@ void TopView::initializeGL() {
 
     _color = DEFAULT_COLOR;
     updateColors(true);
+    updateFolderColors(true);
+    updateFileColors(true);
     updateDemoColors(true);
 
     _tileshader = new QOpenGLShaderProgram;
@@ -118,6 +130,11 @@ void TopView::initializeGL() {
     _textureshader->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/resources/shaders/topVertexShader.vsh");
     _textureshader->addShaderFromSourceFile(QOpenGLShader::Fragment, ":/resources/shaders/textureFragmentShader.fsh");
     _textureshader->link();
+
+    _foldershader = new QOpenGLShaderProgram;
+    _foldershader->addShaderFromSourceFile(QOpenGLShader::Vertex, ":/resources/shaders/modelVertexShader.vsh");
+    _foldershader->addShaderFromSourceFile(QOpenGLShader::Fragment, ":/resources/shaders/modelFragmentShader.fsh");
+    _foldershader->link();
 
     GLfloat w = 1.0f;
     GLfloat h = GLfloat(Preview::TOP_SCREEN_HEIGHT) / GLfloat(Preview::TOP_SCREEN_WIDTH);
@@ -142,9 +159,50 @@ void TopView::initializeGL() {
 
     _textureshader->release();
 
+    _foldershader->bind();
+
+    _foldermainid = _foldershader->uniformLocation("maincolor");
+    _folderdarkid = _foldershader->uniformLocation("dark");
+    _folderlightid = _foldershader->uniformLocation("light");
+
+    _foldershader->release();
+
     _vbo.create();
     _tvbo.create();
+    _fvbo.create();
+    _filevbo.create();
     _vao.create();
+    _fvao.create();
+    _filevao.create();
+
+    _fvbo.bind();
+    _fvbo.allocate(_foldervertices.constData(), _foldervertices.size() * 3 * sizeof(GLfloat));
+
+    QOpenGLVertexArrayObject::Binder fvaoBinder(&_fvao);
+
+    QOpenGLFunctions *f = QOpenGLContext::currentContext()->functions();
+    f->glBindBuffer(GL_ARRAY_BUFFER, _fvbo.bufferId());
+    f->glEnableVertexAttribArray(0);
+    f->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), 0);
+
+    f->glEnableVertexAttribArray(1);
+    f->glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+
+    _fvbo.release();
+
+    _filevbo.bind();
+    _filevbo.allocate(_filevertices.constData(), _filevertices.size() * 3 * sizeof(GLfloat));
+
+    QOpenGLVertexArrayObject::Binder filevaoBinder(&_filevao);
+
+    f->glBindBuffer(GL_ARRAY_BUFFER, _filevbo.bufferId());
+    f->glEnableVertexAttribArray(0);
+    f->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), 0);
+
+    f->glEnableVertexAttribArray(1);
+    f->glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+
+    _filevbo.release();
 
     connect(_timer, SIGNAL(timeout()), this, SLOT(update()));
     _timer->setInterval(75);
@@ -346,6 +404,46 @@ void TopView::updateColors(bool defaultValue) {
     update();
 }
 
+void TopView::setFolderMainColor(QColor value) {
+    _foldermain = value;
+    checkUpdate();
+}
+
+void TopView::setFolderDarkColor(QColor value) {
+    _folderdark = value;
+    checkUpdate();
+}
+
+void TopView::setFolderLightColor(QColor value) {
+    _folderlight = Preview::colormix(_foldermain, value);
+    checkUpdate();
+}
+
+void TopView::updateFolderColors(bool defaultValue) {
+    if (defaultValue) {
+        _foldermain = FolderIcon::DEFAULT_FOLDER_MAIN;
+        _folderlight = Preview::colormix(FolderIcon::DEFAULT_FOLDER_MAIN, FolderIcon::DEFAULT_FOLDER_LIGHT);
+        _folderdark = FolderIcon::DEFAULT_FOLDER_DARK;
+    } else {
+        _foldermain = SourceFile::foldercolors["main"];
+        _folderlight = Preview::colormix(SourceFile::foldercolors["light"], _foldermain);
+        _folderdark = SourceFile::foldercolors["dark"];
+    }
+}
+
+void TopView::setFileColor(QColor value) {
+    _filecolor = value;
+    checkUpdate();
+}
+
+void TopView::updateFileColors(bool defaultValue) {
+    if (defaultValue) {
+        _filecolor = GridWidget::DEFAULT_FILE_MAIN;
+    } else {
+        _filecolor = SourceFile::filecolors["main"];
+    }
+}
+
 void TopView::setDemoMainColor(QColor value) {
     _demomain = value;
     checkUpdate();
@@ -386,6 +484,9 @@ void TopView::resizeGL(int, int height) {
     _pMatrix.setToIdentity();
     _pMatrix.ortho(-0.5f, 0.5f, -0.5f * h, 0.5f * h, -3.0f, 1000.0f);
 
+    _matrix3D.setToIdentity();
+    _matrix3D.perspective(30.0, (float) Preview::TOP_SCREEN_WIDTH / (float) Preview::TOP_SCREEN_HEIGHT, 0.001, 10);
+
     glViewport(0, 0, Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
 }
 
@@ -393,8 +494,7 @@ void TopView::paintGL() {
     makeCurrent();
     QOpenGLFunctions glFuncs(QOpenGLContext::currentContext());
     glFuncs.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glFuncs.glEnable(GL_DEPTH_TEST);
-    glFuncs.glEnable(GL_CULL_FACE);
+    //glFuncs.glEnable(GL_CULL_FACE);
     glFuncs.glEnable(GL_BLEND);
     glFuncs.glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -403,6 +503,27 @@ void TopView::paintGL() {
 
     QMatrix4x4 mMatrix;
     QMatrix4x4 vMatrix;
+    QMatrix4x4 folderVMatrix;
+    QMatrix4x4 folderMMatrix;
+
+    QMatrix4x4 cameraTransformation;
+    float rotation = 0;
+    float bounce = 1;
+    if (_animated) {
+        QDateTime date = QDateTime::currentDateTime();
+        date.setTimeSpec(Qt::OffsetFromUTC);
+        rotation = -fmod((date.time().second() + date.time().msec() / 1000.0) * 60, 360);
+        bounce = (sin(2 * ((date.time().minute() % 6) * 60 + date.time().second() + date.time().msec() / 1000.0)) + 1) / 2;
+    }
+
+    QVector3D cameraPosition = cameraTransformation * QVector3D(0, 0, 2.5);
+    QVector3D cameraUpDirection = cameraTransformation * QVector3D(0, 1, 0);
+
+    folderVMatrix.lookAt(cameraPosition, QVector3D(0, 0, 0), cameraUpDirection);
+
+    folderMMatrix.rotate(rotation, 0, 1, 0);
+    folderMMatrix.scale(0.09);
+    folderMMatrix.translate(0, bounce - 1, 0);
 
     QOpenGLVertexArrayObject::Binder vaoBinder(&_vao);
 
@@ -453,7 +574,36 @@ void TopView::paintGL() {
         glFuncs.glActiveTexture(GL_TEXTURE0);
     }
 
-    glFuncs.glDisable(GL_CULL_FACE);
+    _vao.release();
+
+    if (_showFolder) {
+        glFuncs.glEnable(GL_DEPTH_TEST);
+        QOpenGLVertexArrayObject::Binder fvaoBinder(&_fvao);
+
+        _foldershader->bind();
+        _foldershader->setUniformValue("mvpMatrix", _matrix3D * folderVMatrix * folderMMatrix);
+        _foldershader->setUniformValue("mMatrix", folderMMatrix);
+        _foldershader->setUniformValue(_foldermainid, _foldermain);
+        _foldershader->setUniformValue(_folderdarkid, _folderdark);
+        _foldershader->setUniformValue(_folderlightid, _folderlight);
+
+        glDrawArrays(GL_TRIANGLES, 0, _foldervertices.size());
+
+        _fvao.release();
+        QOpenGLVertexArrayObject::Binder filevaoBinder(&_filevao);
+
+        _foldershader->setUniformValue(_foldermainid, _filecolor);
+        _foldershader->setUniformValue(_folderdarkid, _filecolor);
+        _foldershader->setUniformValue(_folderlightid, _filecolor);
+
+        glDrawArrays(GL_TRIANGLES, 0, _filevertices.size());
+
+        _foldershader->release();
+
+        _filevao.release();
+    }
+
+    //glFuncs.glDisable(GL_CULL_FACE);
     glFuncs.glDisable(GL_DEPTH_TEST);
     glFuncs.glDisable(GL_BLEND);
 
@@ -702,6 +852,27 @@ void TopView::drawText(QPainter *p) {
     p->drawText(QRect(_demoscrollpos, Preview::TOP_SCREEN_HEIGHT - 20, scrollWidth, 20), Qt::AlignVCenter, _text);
 }
 
+void TopView::drawFolderLabel(QPainter *p) {
+    QColor shadow1 = QColor("#20000000");
+    Preview::drawRoundedRectShadow(*p, shadow1, QRect(88, 163, 232, 54), QPointF(14, 14), 4);
+
+    QPainterPath path;
+
+    path.addRoundedRect(92, 166, 224, 46, 10, 10);
+
+    p->setBrush(QColor(Qt::white));
+    p->setPen(QColor(Qt::transparent));
+
+    p->drawPath(path);
+
+    QFont font = QFont("Nimbus Sans", 10);
+
+    p->setFont(font);
+    p->setPen(QColor(Qt::black));
+    p->setBrush(QColor(Qt::black));
+    p->drawText(QRect(92, 166, 224, 46), Qt::AlignCenter, _foldertitle);
+}
+
 void TopView::drawForeground(QPainter *p) {
     p->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
 
@@ -710,13 +881,18 @@ void TopView::drawForeground(QPainter *p) {
     } else {
         drawText(p);
     }
+    if (_showFolder) {
+        drawFolderLabel(p);
+    }
     drawStatus(p);
 }
 
 void TopView::onIconChange(QWidget *icon) {
     GridIcon *gridIcon = dynamic_cast<GridIcon*>(icon);
+    FolderIcon *folderIcon = dynamic_cast<FolderIcon*>(icon);
     _demoscrollpos = DEMO_OFFSET;
     _scrollenabled = false;
+    _showFolder = false;
 
     if (gridIcon != nullptr) {
         _demotimer->start();
@@ -725,11 +901,20 @@ void TopView::onIconChange(QWidget *icon) {
             update();
         }
     } else {
+        if (folderIcon != nullptr) {
+            _showFolder = true;
+            _foldertitle = QString::number(folderIcon->index()) + " " + tr("(New)", "Appears in the folder tooltip in the top screen when a folder is selected.");
+        }
         _text = "";
         if (_drawtype == DrawType::TEXTURE) {
             _timer->stop();
         }
     }
+    checkUpdate();
+}
+
+void TopView::onFolderStateChanged(bool open) {
+    _showFolder = !open;
     checkUpdate();
 }
 
@@ -764,15 +949,23 @@ void TopView::cleanup() {
         return;
     }
 
+    if (_foldershader == nullptr) {
+        return;
+    }
+
     makeCurrent();
     _vbo.destroy();
     _tvbo.destroy();
+    _fvbo.destroy();
+    _filevbo.destroy();
     delete _timer;
     delete _texture;
     delete _textureext;
     delete _tileshader;
     delete _textureshader;
+    delete _foldershader;
     _tileshader = 0;
     _textureshader = 0;
+    _foldershader = 0;
     doneCurrent();
 }

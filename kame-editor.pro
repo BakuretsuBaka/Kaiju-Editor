@@ -45,6 +45,7 @@ HEADERS += src/kamewidget.h \
            src/sourcefile.h \
            src/color.h \
            src/miniz.h \
+           src/tiny_obj_loader.h \
            src/dock/kamedockwidget.h \
            src/dock/overlaywidget.h \
            src/dock/accordionwidget.h \
@@ -102,7 +103,8 @@ HEADERS += src/kamewidget.h \
            src/preview/cursoroverlay.h \
            src/preview/cursorwidget.h \
            src/preview/gametextwidget.h \
-           src/preview/adpcmplayer.h
+           src/preview/adpcmplayer.h \
+           src/preview/objloader.h
 SOURCES += src/main.cpp \
            src/kamewidget.cpp \
            src/consolewidget.cpp \
@@ -160,7 +162,8 @@ SOURCES += src/main.cpp \
            src/preview/cursoroverlay.cpp \
            src/preview/cursorwidget.cpp \
            src/preview/gametextwidget.cpp \
-           src/preview/adpcmplayer.cpp
+           src/preview/adpcmplayer.cpp \
+           src/preview/objloader.cpp
 RESOURCES += kameeditor.qrc \
            translations/translations.qrc \
            color_widgets.qrc

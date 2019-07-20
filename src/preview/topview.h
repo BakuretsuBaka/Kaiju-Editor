@@ -78,6 +78,7 @@ class TopView : public QOpenGLWidget {
 
     public slots:
         void onIconChange(QWidget *icon);
+        void onFolderStateChanged(bool open);
         void onScrollPositionChange(int pos);
         void onPageScroll(QPointF start, QPointF end);
         void enableScrolling();
@@ -87,6 +88,14 @@ class TopView : public QOpenGLWidget {
         void setShadowColor(QColor value);
         void setTextMainColor(QColor value);
         void updateColors(bool defaultValue);
+
+        void setFolderMainColor(QColor value);
+        void setFolderDarkColor(QColor value);
+        void setFolderLightColor(QColor value);
+        void updateFolderColors(bool defaultValue);
+
+        void setFileColor(QColor value);
+        void updateFileColors(bool defaultValue);
 
         void setDemoMainColor(QColor value);
         void setDemoTextMainColor(QColor value);
@@ -108,12 +117,19 @@ class TopView : public QOpenGLWidget {
         void drawButtons(QPainter *p);
         void drawStatus(QPainter *p);
         void drawText(QPainter *p);
+        void drawFolderLabel(QPainter *p);
         QMatrix4x4 _pMatrix;
+        QMatrix4x4 _matrix3D;
         QOpenGLShaderProgram *_tileshader;
         QOpenGLShaderProgram *_textureshader;
+        QOpenGLShaderProgram *_foldershader;
         QOpenGLVertexArrayObject _vao;
+        QOpenGLVertexArrayObject _fvao;
+        QOpenGLVertexArrayObject _filevao;
         QOpenGLBuffer _vbo;
         QOpenGLBuffer _tvbo;
+        QOpenGLBuffer _fvbo;
+        QOpenGLBuffer _filevbo;
         QOpenGLTexture *_texture;
         QOpenGLTexture *_textureext;
         QImage *_battery;
@@ -122,6 +138,8 @@ class TopView : public QOpenGLWidget {
         QString _texturepath;
         QString _textureextpath;
         QVector<GLfloat> _vertices;
+        QVector<QVector3D> _foldervertices;
+        QVector<QVector3D> _filevertices;
         QVector<QVector2D> _uv;
         QColor _color;
         QColor _textcolor;
@@ -129,12 +147,20 @@ class TopView : public QOpenGLWidget {
         QColor _shadow;
         QColor _demomain;
         QColor _demotextmain;
+        QColor _foldermain;
+        QColor _folderdark;
+        QColor _folderlight;
+        QColor _filecolor;
         QTimer *_timer;
         QTimer *_demotimer;
         int _colorid;
+        int _foldermainid;
+        int _folderdarkid;
+        int _folderlightid;
         int _timeid;
         int _texturetimeid;
         QString _text;
+        QString _foldertitle;
         bool _scrollenabled;
         GLfloat _scrollpos;
         GLfloat _gradientbrightness;
@@ -145,6 +171,7 @@ class TopView : public QOpenGLWidget {
         int _demoscrollpos;
         bool _animated;
         bool _timeractivated;
+        bool _showFolder;
 
         DrawType _drawtype;
 };
