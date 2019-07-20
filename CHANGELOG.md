@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+* Add 3D folder to top screen
+* Add settings widget
+* Save hidden color values
+* Add a configurable deploy path
+* Save dock widget and window state
+
 ## 1.0.3
 
 * Make code compatible with MinGW
