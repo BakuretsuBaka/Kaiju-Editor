@@ -1863,7 +1863,7 @@ Danksagung:
         <location filename="../src/dock/settingswidget.cpp" line="49"/>
         <source>Autoplay BGM</source>
         <comment>Settings option for enabling autoplaying BGMs</comment>
-        <translation type="unfinished"></translation>
+        <translation>BGM automatisch spielen</translation>
     </message>
     <message>
         <location filename="../src/dock/settingswidget.cpp" line="54"/>
