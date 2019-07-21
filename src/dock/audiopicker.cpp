@@ -550,6 +550,8 @@ void AudioPicker::onFileLoaded() {
 
     enableControls();
     _select->setEnabled(true);
+
+    emit fileLoaded();
 }
 
 void AudioPicker::enableControls() {

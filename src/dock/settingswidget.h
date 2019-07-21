@@ -20,6 +20,7 @@
 #include <QFrame>
 #include <QStringList>
 #include <QComboBox>
+#include <QCheckBox>
 #include <QPushButton>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -34,6 +35,7 @@ class SettingsWidget : public QFrame {
 
     signals:
         void deployPathUpdated();
+        void bgmAutoplayChanged(bool enabled);
 
     public slots:
         void updatePath();
@@ -46,16 +48,19 @@ class SettingsWidget : public QFrame {
         void resetSettings();
         void enableSave(int index);
         void selectPath();
+        void toggleBGMAutoplay(bool enabled);
 
     private:
         QComboBox *_languageselect;
         QComboBox *_skinselect;
         QPushButton *_deployselect;
         QLabel *_deploylabel;
+        QCheckBox *_bgmautoplay;
         QPushButton *_savebutton;
         QPushButton *_resetbutton;
 
         QString _deploypath;
+        bool _isbgmautoplay;
 };
 
 #endif // SETTINGSWIDGET_H

@@ -46,6 +46,11 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _skinselect = new QComboBox();
     _skinselect->addItems(QStringList() << tr("3DS", "Console skin option"));
 
+    _bgmautoplay = new QCheckBox(tr("Autoplay BGM", "Settings option for enabling autoplaying BGMs"));
+    if (settings.contains("bgmautoplay") && settings.value("bgmautoplay").toBool()) {
+        _bgmautoplay->setChecked(true);
+    }
+
     QLabel *deploy = new QLabel(tr("Deploy Path: ", "Title for deploy path"));
     _deployselect = new QPushButton();
     Folder *folder = new Folder();
@@ -76,6 +81,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(_languageselect);
     layout->addWidget(skin);
     layout->addWidget(_skinselect);
+    layout->addWidget(_bgmautoplay);
     layout->addWidget(deploy);
     layout->addLayout(deploylayout);
     layout->addWidget(_savebutton);
@@ -87,6 +93,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_resetbutton, &QAbstractButton::clicked, this, &SettingsWidget::resetSettings);
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
     connect(_deployselect, &QAbstractButton::clicked, this, &SettingsWidget::selectPath);
+    connect(_bgmautoplay, &QCheckBox::toggled, this, &SettingsWidget::toggleBGMAutoplay);
 }
 
 SettingsWidget::~SettingsWidget() {
@@ -125,8 +132,11 @@ void SettingsWidget::saveSettings() {
     QSettings settings;
     settings.setValue("locale", LOCALE[_languageselect->currentIndex()]);
     SourceFile::deploypath = _deploypath;
+    settings.setValue("bgmautoplay", _isbgmautoplay);
+    emit bgmAutoplayChanged(_isbgmautoplay);
     _savebutton->setText(tr("Saved"));
     _savebutton->setEnabled(false);
+    _resetbutton->setEnabled(false);
 }
 
 void SettingsWidget::resetSettings() {
@@ -137,6 +147,8 @@ void SettingsWidget::resetSettings() {
     QSettings settings;
     int index = LOCALE.indexOf(settings.value("locale").toString());
     _languageselect->setCurrentIndex(index);
+    _isbgmautoplay = settings.contains("bgmautoplay") ? settings.value("bgmautoplay").toBool() : false;
+    _bgmautoplay->setChecked(_isbgmautoplay);
     _savebutton->setEnabled(false);
     _resetbutton->setEnabled(false);
 }
@@ -166,4 +178,9 @@ void SettingsWidget::updatePath() {
     } else {
         _deploylabel->setText(SourceFile::deploypath);
     }
+}
+
+void SettingsWidget::toggleBGMAutoplay(bool enabled) {
+    _isbgmautoplay = enabled;
+    enableSave(0);
 }

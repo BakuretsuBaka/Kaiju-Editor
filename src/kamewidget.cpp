@@ -164,6 +164,8 @@ void KameWidget::createDockWidgets() {
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _colorWidget, &ColorWidget::load);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _audioWidget, &AudioWidget::load);
 
+    connect(_settingsWidget, &SettingsWidget::bgmAutoplayChanged, _audioWidget, &AudioWidget::enableBGMAutoplay);
+
     connectColorWidget(_colorWidget);
 
     connectTextureWidget(_textureWidget);

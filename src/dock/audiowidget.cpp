@@ -16,6 +16,7 @@
 
 #include <portaudio.h>
 #include <QMessageBox>
+#include <QSettings>
 
 #include "audiowidget.h"
 #include "icons/folder.h"
@@ -150,6 +151,14 @@ void AudioWidget::restoreAll() {
         if (_state[key]) {
             _sfxes[key]->play();
         }
+    }
+}
+
+void AudioWidget::enableBGMAutoplay(bool enabled) {
+    if (enabled) {
+        connect(_bgm, &AudioPicker::fileLoaded, _bgm, &AudioPicker::play);
+    } else {
+        disconnect(_bgm, &AudioPicker::fileLoaded, _bgm, &AudioPicker::play);
     }
 }
 
@@ -556,6 +565,11 @@ void AudioWidget::addBGM() {
 
     connect(_bgm, &AudioPicker::stateChanged, this, &AudioWidget::bgmChanged);
     connect(_bgm, &AudioPicker::muteChanged, this, &AudioWidget::toggleBGM);
+
+    QSettings settings;
+    if (settings.contains("bgmautoplay") && settings.value("bgmautoplay").toBool()) {
+        connect(_bgm, &AudioPicker::fileLoaded, _bgm, &AudioPicker::play);
+    }
 }
 
 void AudioWidget::addSFX() {
