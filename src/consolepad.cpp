@@ -59,6 +59,7 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
     _down->setCursor(Qt::PointingHandCursor);
     _down->setIcon(icon);
     _down->setIconSize(iconsize);
+    _down->setToolTip(tr("Settings", "Tooltip for D-Pad down on the left side of the console"));
 
     icon = makeStripe(QRect(12, 16, 34, 32), false);
     iconsize = icon.availableSizes()[0];
