@@ -41,6 +41,12 @@ class AudioPicker : public QWidget {
             WAV
         };
 
+        enum class WavError {
+            INVALID,
+            WRONGBPS,
+            NOERROR
+        };
+
         void setTitle(QString value);
         void setTooltip(QString value);
         bool isMuted();
@@ -84,7 +90,7 @@ class AudioPicker : public QWidget {
 
     protected slots:
         void onFileLoaded();
-        bool readHeader(QString path);
+        WavError readHeader(QString path);
         void enableControls();
         void disableControls();
         void updateTrackbar(qint64 position);

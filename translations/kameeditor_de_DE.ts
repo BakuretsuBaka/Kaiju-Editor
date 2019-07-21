@@ -23,7 +23,7 @@ Danksagung:
 <context>
     <name>AudioPicker</name>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="507"/>
+        <location filename="../src/dock/audiopicker.cpp" line="511"/>
         <source>(No file selected)</source>
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
@@ -70,58 +70,75 @@ Danksagung:
         <translation>HINWEIS: Ihre ausgewählte bcstm Datei ist über 3.3MB zu groß. Bitte die Datei optimieren vor Sie es hinzufügen, sonst ist es während das Deploy verzichten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="466"/>
         <source>Failed to load file</source>
         <comment>Title for the error message</comment>
-        <translation>Dateiladen Fehlgeschlagen</translation>
+        <translation type="vanished">Dateiladen Fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="466"/>
+        <location filename="../src/dock/audiopicker.cpp" line="468"/>
         <source>Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.</source>
         <comment>This message appears when users select an audio file that isn&apos;t really a WAV.</comment>
         <translation>Nicht ein gültige Datei. Die Datei die Sie ausgewählt hat ist entweder kaputt oder hat kein WAV Header.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="467"/>
+        <location filename="../src/dock/audiopicker.cpp" line="468"/>
+        <source>Incompatible bits per sample. The file you have chosen needs to have a bits per sample of 8 or 16.</source>
+        <comment>This message appears when users select a WAV file that doesn&apos;t have 8 or 16 bits per sample.</comment>
+        <translation>Inkompatibel Samplingtiefe. Die Datei die Sie ausgewählt haben muss einen Samplingtiefe von 8 oder 6 haben.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="470"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="487"/>
+        <location filename="../src/dock/audiopicker.cpp" line="491"/>
         <source>Nintendo BCWAV Audio Files (*.bcwav *cwav)</source>
         <translation>Nintendo BCWAV Audiodatei (*.bcwav *cwav)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="488"/>
+        <location filename="../src/dock/audiopicker.cpp" line="492"/>
         <source>SFX File Selection</source>
         <comment>Dialog title for selecting SFX files.</comment>
         <translation>SFXDatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="491"/>
+        <location filename="../src/dock/audiopicker.cpp" line="495"/>
         <source>WAV Input File Selection</source>
         <comment>Dialog title for selecting WAV files for conversion.</comment>
         <translation>WAV Eingabedatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="494"/>
+        <location filename="../src/dock/audiopicker.cpp" line="498"/>
         <source>BGM File Selection</source>
         <comment>Dialog title for selecting BGM files.</comment>
         <translation>BGMDatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="583"/>
+        <location filename="../src/dock/audiopicker.cpp" line="598"/>
         <source>WARNING: Your selected .bcwav file is over 1 second long. The file will still be included in the theme, but may not play correctly on 3DS hardware.</source>
         <comment>Warns users through a tooltip icon near the title if they try to select a WAV file as an SFX that&apos;s too long.</comment>
         <translation>HINWEIS: Ihre ausgewählte bcwav Datei ist über 1 Sekunde zu lang. Die Datei wurde noch in das Theme hinzufügt, aber darf nicht richtig auf das 3DS Gerät abspielen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="490"/>
+        <location filename="../src/dock/audiopicker.cpp" line="494"/>
         <source>WAV Audio Files (*.wav)</source>
         <translation>WAV Audiodatei (*.wav)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="493"/>
+        <location filename="../src/dock/audiopicker.cpp" line="467"/>
+        <source>Failed to load file</source>
+        <comment>Title for WAV loading error message</comment>
+        <translation>Dateiladen Fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="467"/>
+        <source>Wrong Bits per Sample</source>
+        <comment>Title for WAV loading error message</comment>
+        <translation>Falsche Samplingtiefe</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiopicker.cpp" line="497"/>
         <source>Nintendo BCSTM Audio Files (*.bcstm *cstm)</source>
         <translation>Nintendo BCSTM Audiodatei (*.bcstm *cstm)</translation>
     </message>
@@ -988,8 +1005,8 @@ Danksagung:
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="225"/>
-        <location filename="../src/consolemenu.cpp" line="260"/>
+        <location filename="../src/consolemenu.cpp" line="228"/>
+        <location filename="../src/consolemenu.cpp" line="263"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1059,115 +1076,115 @@ Danksagung:
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie sie speichern vor Sie neue Theme erstellen oder laden?</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="215"/>
+        <location filename="../src/consolemenu.cpp" line="217"/>
         <source>Kame Editor</source>
         <comment>Titlebar for deploying progress dialog.</comment>
         <translation>Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="216"/>
+        <location filename="../src/consolemenu.cpp" line="218"/>
         <source>Deploying...</source>
         <comment>Click on the deploy button. Indicates the theme is being deployed in a progress dialog.</comment>
         <translation>deployen...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="224"/>
+        <location filename="../src/consolemenu.cpp" line="227"/>
         <source>Theme Required Fields Missing</source>
         <comment>Displays a warning message when trying to click on the deploy button and some required fields are missing.</comment>
         <translation>Theme erförderliche Eingabe fehlt</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="224"/>
+        <location filename="../src/consolemenu.cpp" line="227"/>
         <source>kame-tools Missing</source>
         <comment>In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable.</comment>
         <translation>kame-tools fehlt</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="243"/>
+        <location filename="../src/consolemenu.cpp" line="246"/>
         <source>Theme Deploy Results</source>
         <comment>Title of the message that appears after a theme finished deploying</comment>
         <translation>Theme deployen Ergebnisse</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="243"/>
+        <location filename="../src/consolemenu.cpp" line="246"/>
         <source>Theme deployed.</source>
         <comment>Message that appears when a theme finishes deploying</comment>
         <translation>Themedeployen ist beendet.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="887"/>
+        <location filename="../src/consolemenu.cpp" line="892"/>
         <source>Deploy Theme Archive</source>
         <comment>Display a tooltip for the deploy theme button</comment>
         <translation>Themenarchiv deployen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="926"/>
+        <location filename="../src/consolemenu.cpp" line="931"/>
         <source>The following properties are missing and required to deploy this theme:</source>
         <comment>Displays a validation message in the deploy button tooltip</comment>
         <translation>Die folgende Eigenschaften fehlt, und sind erförderlich, um dieses Theme zu deployen:</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="928"/>
+        <location filename="../src/consolemenu.cpp" line="933"/>
         <source>Short Title</source>
         <comment>Name of the short title SMDH field</comment>
         <translation>Kurztitel</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="929"/>
+        <location filename="../src/consolemenu.cpp" line="934"/>
         <source>Long Title</source>
         <comment>Name of the long title SMDH field</comment>
         <translation>Langtitel</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="930"/>
+        <location filename="../src/consolemenu.cpp" line="935"/>
         <source>Publisher</source>
         <comment>Name of the publisher SMDH field</comment>
         <translation>Hersteller</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="931"/>
+        <location filename="../src/consolemenu.cpp" line="936"/>
         <source>Theme Icon</source>
         <comment>Name of the SMDH image </comment>
         <translation>Themenicon</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="932"/>
+        <location filename="../src/consolemenu.cpp" line="937"/>
         <source>Top Screen Color Texture/Texture Type Image</source>
         <comment>Indicates one of the top screen variables is not valid</comment>
         <translation>Obere Bildschirm Farbetexturmodus/Texturmodus Bild</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="933"/>
+        <location filename="../src/consolemenu.cpp" line="938"/>
         <source>Bottom Screen Texture Type Image</source>
         <comment>Indicates one of the bottom screen variables is not valid</comment>
         <translation>Untere Bildschirm Texturmodus Bild</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="983"/>
+        <location filename="../src/consolemenu.cpp" line="988"/>
         <source>Save Source File...</source>
         <comment>Dialogue title when choosing to save the theme source file.</comment>
         <translation>Quelledatei speichern...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="990"/>
+        <location filename="../src/consolemenu.cpp" line="995"/>
         <source>Load Source File...</source>
         <comment>Dialogue title when choosing to load a theme source file.</comment>
         <translation>Quelledatei laden...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="997"/>
+        <location filename="../src/consolemenu.cpp" line="1002"/>
         <source>Deploy Theme File...</source>
         <comment>Dialogue title when choosing to deploy a theme.</comment>
         <translation>Theme Datei deployen...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="985"/>
-        <location filename="../src/consolemenu.cpp" line="992"/>
+        <location filename="../src/consolemenu.cpp" line="990"/>
+        <location filename="../src/consolemenu.cpp" line="997"/>
         <source>Source Files (*.rc)</source>
         <translation>Quelledatei (*.rc)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="999"/>
+        <location filename="../src/consolemenu.cpp" line="1004"/>
         <source>Zip Archives (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>

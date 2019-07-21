@@ -458,14 +458,18 @@ void AudioPicker::loadFile(QString path) {
             }
         }
     } else {
-        if (readHeader(path)) {
+        WavError result = readHeader(path);
+        if (result == WavError::NOERROR) {
             _player->loadFile(path);
             disableControls();
             _select->setEnabled(false);
         } else {
-            QMessageBox msgBox(QMessageBox::Warning, tr("Failed to load file", "Title for the error message"), tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.", "This message appears when users select an audio file that isn't really a WAV."), 0, this);
+            QString title = result == WavError::INVALID ? tr("Failed to load file", "Title for WAV loading error message") : tr("Wrong Bits per Sample", "Title for WAV loading error message");
+            QString message = result == WavError::INVALID ? tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.", "This message appears when users select an audio file that isn't really a WAV.") : tr("Incompatible bits per sample. The file you have chosen needs to have a bits per sample of 8 or 16.", "This message appears when users select a WAV file that doesn't have 8 or 16 bits per sample.");
+            QMessageBox msgBox(QMessageBox::Warning, title, message, 0, this);
             msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
             msgBox.exec();
+            path = _path->text();
         }
     }
     _path->setText(path);
@@ -515,7 +519,7 @@ void AudioPicker::play() {
     }
 }
 
-bool AudioPicker::readHeader(QString path) {
+AudioPicker::WavError AudioPicker::readHeader(QString path) {
     QFile m_WAVFile;
     m_WAVFile.setFileName(path);
     m_WAVFile.open(QIODevice::ReadOnly);
@@ -526,10 +530,21 @@ bool AudioPicker::readHeader(QString path) {
     strm = m_WAVFile.read(4);//RIFF
     if (strm != "RIFF") {
         m_WAVFile.close();
-        return false;
+        return WavError::INVALID;
+    }
+    m_WAVFile.read(16);
+    m_WAVFile.read(2);
+    m_WAVFile.read(2);
+    m_WAVFile.read(8);
+    m_WAVFile.read(2);
+    strm = m_WAVFile.read(2);
+    int bps = qFromLittleEndian<quint32>(strm);
+    if (bps != 16 && bps != 8) {
+        m_WAVFile.close();
+        return WavError::WRONGBPS;
     }
     m_WAVFile.close();
-    return true;
+    return WavError::NOERROR;
 }
 
 void AudioPicker::onFileLoaded() {
