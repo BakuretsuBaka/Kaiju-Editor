@@ -578,7 +578,7 @@ void AudioPicker::disableControls() {
 void AudioPicker::updateDuration(qint64 duration) {
     _trackbar->setMaximum(duration);
     if (_isBcwav) {
-        if (duration > 1000) {
+        if (_player->toMSecs(duration) > 1000) {
             _warning->show();
             _warning->setToolTip(tr("WARNING: Your selected .bcwav file is over 1 second long. The file will still be included in the theme, but may not play correctly on 3DS hardware.", "Warns users through a tooltip icon near the title if they try to select a WAV file as an SFX that's too long."));
         } else {

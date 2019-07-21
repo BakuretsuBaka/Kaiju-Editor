@@ -37,6 +37,7 @@ class AdpcmPlayer : public QWidget {
         int samples();
         void setLooping(bool value);
         void setVgmstreamAvailable(bool value);
+        long long toMSecs(long long duration);
 
         typedef struct
         {

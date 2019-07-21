@@ -131,6 +131,10 @@ void AdpcmPlayer::unload() {
     _description = "";
 }
 
+long long AdpcmPlayer::toMSecs(long long duration) {
+    return duration * 1000 * 1000 * _wavscale / _samplerate / _samplerate;
+}
+
 void AdpcmPlayer::getLoop() {
     if (_vgmstream != nullptr) {
         _vgmstream->terminate();
