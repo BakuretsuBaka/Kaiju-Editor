@@ -83,7 +83,7 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
             "Other frameworks and libraries:\n"
             "%2\n"
             "Special Thanks:\n"
-            "%3", "Credits contents").arg("beelzy").arg("qAccordion, Qt Color Widgets Color Dialog, miniz").arg("Steveice10, usagirei, exelix11, libertyernie, jackoalan, ihaveamac, luigoalma, Theme Plaza, Nintendo Homebrew Discord");
+            "%3", "Credits contents").arg("beelzy").arg("qAccordion, Qt Color Widgets Color Dialog, miniz, tinyobjloader").arg("Steveice10, usagirei, exelix11, libertyernie, jackoalan, ihaveamac, luigoalma, Theme Plaza, Nintendo Homebrew Discord");
 
     _creditsContent = new QLabel(creditsString);
     _creditsContent->setWordWrap(true);
