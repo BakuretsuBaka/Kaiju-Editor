@@ -108,7 +108,7 @@ void TopView::initializeGL() {
     connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &TopView::cleanup);
 
     glEnable(GL_DEPTH_TEST);
-    //glEnable(GL_CULL_FACE);
+    glEnable(GL_CULL_FACE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -494,7 +494,7 @@ void TopView::paintGL() {
     makeCurrent();
     QOpenGLFunctions glFuncs(QOpenGLContext::currentContext());
     glFuncs.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    //glFuncs.glEnable(GL_CULL_FACE);
+    glFuncs.glEnable(GL_CULL_FACE);
     glFuncs.glEnable(GL_BLEND);
     glFuncs.glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -603,7 +603,7 @@ void TopView::paintGL() {
         _filevao.release();
     }
 
-    //glFuncs.glDisable(GL_CULL_FACE);
+    glFuncs.glDisable(GL_CULL_FACE);
     glFuncs.glDisable(GL_DEPTH_TEST);
     glFuncs.glDisable(GL_BLEND);
 
