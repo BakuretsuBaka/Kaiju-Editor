@@ -37,7 +37,7 @@ class ConsoleMenu : public QWidget {
             DEPLOY
         };
 
-        void saveSourceFile();
+        bool saveSourceFile();
 
     public slots:
         void checkSourceFile();

@@ -199,27 +199,30 @@ void ConsoleMenu::onRightButtonClicked() {
                         _deploypath = _filedialog->selectedFiles().first();
                         SourceFile::deploypath = _deploypath;
                         emit deployPathSelected();
+                    } else {
+                        return;
                     }
-                    saveSourceFile();
                 }
-                connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
-                _kametools->start("kame-tools", QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath);
-                QProgressBar *bar = new QProgressBar();
-                QPalette pal = bar->palette();
-                pal.setColor(QPalette::Highlight, Color::MAIN);
-                bar->setPalette(pal);
-                if (_progress != nullptr) {
-                    delete _progress;
+                if (saveSourceFile()) {
+                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
+                    _kametools->start("kame-tools", QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath);
+                    QProgressBar *bar = new QProgressBar();
+                    QPalette pal = bar->palette();
+                    pal.setColor(QPalette::Highlight, Color::MAIN);
+                    bar->setPalette(pal);
+                    if (_progress != nullptr) {
+                        delete _progress;
+                    }
+                    _progress = new QProgressDialog();
+                    _progress->setWindowTitle(tr("Kame Editor", "Titlebar for deploying progress dialog."));
+                    _progress->setLabelText(tr("Deploying...", "Click on the deploy button. Indicates the theme is being deployed in a progress dialog."));
+                    _progress->setBar(bar);
+                    _progress->setWindowModality(Qt::WindowModal);
+                    _progress->setRange(0, 0);
+                    _progress->setMinimumDuration(0);
+                    _progress->setCancelButton(0);
+                    _progress->setValue(1);
                 }
-                _progress = new QProgressDialog();
-                _progress->setWindowTitle(tr("Kame Editor", "Titlebar for deploying progress dialog."));
-                _progress->setLabelText(tr("Deploying...", "Click on the deploy button. Indicates the theme is being deployed in a progress dialog."));
-                _progress->setBar(bar);
-                _progress->setWindowModality(Qt::WindowModal);
-                _progress->setRange(0, 0);
-                _progress->setMinimumDuration(0);
-                _progress->setCancelButton(0);
-                _progress->setValue(1);
             } else {
                 QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing", "Displays a warning message when trying to click on the deploy button and some required fields are missing.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateMessage, 0, this);
                 msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
@@ -533,7 +536,7 @@ void ConsoleMenu::loadSourceFile() {
     checkSourceFile();
 }
 
-void ConsoleMenu::saveSourceFile() {
+bool ConsoleMenu::saveSourceFile() {
     if (_filepath.isEmpty()) {
         setSaveDialog();
         if (_filedialog->exec()) {
@@ -870,7 +873,9 @@ void ConsoleMenu::saveSourceFile() {
         }
         _sourcefile->sync();
         SourceFile::recentlyModified = false;
+        return true;
     }
+    return false;
 }
 
 void ConsoleMenu::checkSourceFile() {
