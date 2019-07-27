@@ -27,10 +27,13 @@ class ConsoleButton : public QAbstractButton {
         explicit ConsoleButton(QWidget *parent = 0);
 
         void setIcon(QString path);
-        void setBase(QString base, QString down);
+        void setBasePath(QString base, QString down);
+        void setBase(QString base);
+        void setSkinId(QString value);
 
     public slots:
         void updateChecked(bool isVisible);
+        void updateSkin();
 
     protected:
         void paintEvent(QPaintEvent *event);
@@ -42,6 +45,8 @@ class ConsoleButton : public QAbstractButton {
         QPixmap _icon;
         QImage _iconon;
         QImage _iconoff;
+        QString _base;
+        QString _skinid;
 };
 
 #endif // CONSOLEBUTTON_H

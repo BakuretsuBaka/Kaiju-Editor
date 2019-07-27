@@ -25,12 +25,16 @@ class ConsoleJoystick : public QAbstractButton {
     public:
         explicit ConsoleJoystick(QWidget *parent = 0);
 
+        void setSkinId(QString value);
+        void updateSkin();
+
     protected:
         void paintEvent(QPaintEvent *event);
         void mouseMoveEvent(QMouseEvent *event);
 
     private:
         QPixmap _base;
+        QString _skinid;
 };
 
 #endif // CONSOLEJOYSTICK_H

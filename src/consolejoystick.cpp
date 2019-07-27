@@ -20,13 +20,23 @@
 #include "consolejoystick.h"
 
 ConsoleJoystick::ConsoleJoystick(QWidget * parent) : QAbstractButton(parent) {
-    _base.load(":/resources/skins/3ds/joystick.png");
-    QSize size = QSize(_base.width() + 8, _base.height());
-    resize(size);
-    setFixedSize(size);
+    _skinid = "3ds";
+    updateSkin();
     setCheckable(true);
     setChecked(true);
     setCursor(Qt::PointingHandCursor);
+}
+
+void ConsoleJoystick::setSkinId(QString value) {
+    _skinid = value;
+    updateSkin();
+}
+
+void ConsoleJoystick::updateSkin() {
+    _base.load(":/resources/skins/" + _skinid + "/joystick.png");
+    QSize size = QSize(_base.width() + 8, _base.height());
+    resize(size);
+    setFixedSize(size);
 }
 
 void ConsoleJoystick::mouseMoveEvent(QMouseEvent *event) {
@@ -50,14 +60,18 @@ void ConsoleJoystick::paintEvent(QPaintEvent *) {
     p.setPen(QColor("#736D6A"));
     p.setBrush(QColor(Qt::transparent));
     if (isChecked()) {
-        p.drawRect(36, 36, 5, 15);
-        p.drawRect(44, 36, 5, 15);
+        int offsetX = (_base.width() - 13) / 2;
+        int offsetY = (_base.height() - 15) / 2;
+        p.drawRect(offsetX, offsetY, 5, 15);
+        p.drawRect(offsetX + 8, offsetY, 5, 15);
     } else {
+        int offsetX = (_base.width() - 10) / 2;
+        int offsetY = (_base.height() - 14) / 2;
         QPainterPath path;
-        path.moveTo(39, 36);
-        path.lineTo(49, 43);
-        path.lineTo(39, 50);
-        path.lineTo(39, 36);
+        path.moveTo(offsetX, offsetY);
+        path.lineTo(offsetX + 10, offsetY + 7);
+        path.lineTo(offsetX, offsetY + 14);
+        path.lineTo(offsetX, offsetY);
         p.drawPath(path);
     }
 }

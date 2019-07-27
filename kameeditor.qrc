@@ -17,6 +17,28 @@
     <file>resources/skins/3ds/pad-left.png</file>
     <file>resources/skins/3ds/pad-right.png</file>
     <file>resources/skins/3ds/pad-up.png</file>
+    <file>resources/skins/3ds.conf</file>
+
+    <file>resources/skins/2ds/frame.png</file>
+    <file>resources/skins/2ds/buttonbase.png</file>
+    <file>resources/skins/2ds/buttonbase-down.png</file>
+    <file>resources/skins/2ds/button-source.png</file>
+    <file>resources/skins/2ds/button-deploy.png</file>
+    <file>resources/skins/2ds/button-new.png</file>
+    <file>resources/skins/2ds/button-load.png</file>
+    <file>resources/skins/2ds/button-save.png</file>
+    <file>resources/skins/2ds/button-saveas.png</file>
+    <file>resources/skins/2ds/powerbutton.png</file>
+    <file>resources/skins/2ds/powerbutton-down.png</file>
+    <file>resources/skins/2ds/joystick.png</file>
+    <file>resources/skins/2ds/pad.png</file>
+    <file>resources/skins/2ds/pad-down.png</file>
+    <file>resources/skins/2ds/pad-left.png</file>
+    <file>resources/skins/2ds/pad-right.png</file>
+    <file>resources/skins/2ds/pad-up.png</file>
+    <file>resources/skins/2ds/menubase.png</file>
+    <file>resources/skins/2ds/menubase-down.png</file>
+    <file>resources/skins/2ds.conf</file>
 
     <file>resources/skins/icons/colors.png</file>
     <file>resources/skins/icons/textures.png</file>

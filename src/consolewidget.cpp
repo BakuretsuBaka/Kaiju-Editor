@@ -36,65 +36,48 @@
 */
 
 ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
-    _pixmap.load(":/resources/skins/3ds/frame.png");
-    resize(_pixmap.size());
-    setFixedSize(_pixmap.size());
-
+    QSettings settings;
+    _skinid = settings.value("skin", "3ds").toString();
     _widget = new QWidget(this);
 
-    _widget->resize(_pixmap.size());
-    _widget->setFixedSize(_pixmap.size());
-
     _smdhbutton = new ConsoleButton(this);
-    _smdhbutton->setGeometry(609, 443, _smdhbutton->width(), _smdhbutton->height());
     _smdhbutton->setIcon(":/resources/skins/icons/smdh.png");
     _smdhbutton->setToolTip(tr("Show/Hide Theme Info Widget", "Console Button"));
 
     _colorsbutton = new ConsoleButton(this);
-    _colorsbutton->setGeometry(649, 484, _colorsbutton->width(), _colorsbutton->height());
     _colorsbutton->setIcon(":/resources/skins/icons/colors.png");
     _colorsbutton->setToolTip(tr("Show/Hide Colors Widget", "Console Button"));
 
     _texturesbutton = new ConsoleButton(this);
-    _texturesbutton->setGeometry(609, 523, _texturesbutton->width(), _texturesbutton->height());
     _texturesbutton->setIcon(":/resources/skins/icons/textures.png");
     _texturesbutton->setToolTip(tr("Show/Hide Textures and Screen Appearance Widget", "Console Button"));
 
     _audiobutton = new ConsoleButton(this);
-    _audiobutton->setGeometry(567, 484, _audiobutton->width(), _audiobutton->height());
     _audiobutton->setIcon(":/resources/skins/icons/audio.png");
     _audiobutton->setToolTip(tr("Show/Hide Audio Widget", "Console Button"));
 
     _consolepad = new ConsolePad(this);
-    _consolepad->setGeometry(47, 579, _consolepad->width(), _consolepad->height());
 
-    ConsoleButton *powerbutton = new ConsoleButton(this);
-    powerbutton->setBase(":/resources/skins/3ds/powerbutton.png", ":/resources/skins/3ds/powerbutton-down.png");
-    powerbutton->setGeometry(571, 675, powerbutton->width(), powerbutton->height());
-    powerbutton->setIcon(":/resources/skins/icons/power.png");
-    powerbutton->setToolTip(tr("Quit", "Power Button"));
-    powerbutton->setCheckable(false);
+    _powerbutton = new ConsoleButton(this);
+    _powerbutton->setBase("powerbutton");
+    _powerbutton->setIcon(":/resources/skins/icons/power.png");
+    _powerbutton->setToolTip(tr("Quit", "Power Button"));
+    _powerbutton->setCheckable(false);
 
     _animationbutton = new ConsoleJoystick(this);
-    _animationbutton->setGeometry(48, 451, _animationbutton->width(), _animationbutton->height());
     _animationbutton->setToolTip(tr("Play/Pause Animations", "Console Joystick"));
 
     _consolemenu = new ConsoleMenu(this);
 
-    _consolemenu->setGeometry(176, 697, 371, 20);
-
     _topview = new TopView(_widget);
-    _topview->setGeometry(161, 84, Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
-    _topview->raise();
 
-    _bottomview = new BottomView(_widget);
-    _bottomview->setGeometry(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
-    _bottomview->raise();
+    _bottomview = new BottomView(this);
+    _bottomview->setGeometry(0, 0, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
-    _bottomview->show();
+    _bottomwidget = new BottomWidget(this);
+    _bottomwidget->setGeometry(0, 0, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
-    _bottomwidget = new BottomWidget(_widget);
-    _bottomwidget->setGeometry(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
+    updateSkin();
 
     connect(_animationbutton, &QAbstractButton::toggled, _topview, &TopView::setAnimated);
     connect(_animationbutton, &QAbstractButton::toggled, _bottomwidget->cursor(), &CursorWidget::setAnimated);
@@ -107,7 +90,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     connect(_bottomwidget->gridwidget(), &GridWidget::zoomLevelChanged, _bottomview, &BottomView::onZoomLevelChanged);
     connect(_bottomwidget, &BottomWidget::folderStateChanged, _topview, &TopView::onFolderStateChanged);
 
-    connect(powerbutton, &QAbstractButton::clicked, this, &ConsoleWidget::onPowerButton);
+    connect(_powerbutton, &QAbstractButton::clicked, this, &ConsoleWidget::onPowerButton);
 
     _bottomwidget->gridwidget()->setScreenIndex(0);
 
@@ -121,6 +104,58 @@ ConsoleWidget::~ConsoleWidget() {
     delete _topview;
     delete _bottomview;
     delete _widget;
+    delete _powerbutton;
+}
+
+void ConsoleWidget::setSkinId(QString value) {
+    _skinid = value;
+    updateSkin();
+}
+
+void ConsoleWidget::updateSkin() {
+    _smdhbutton->setSkinId(_skinid);
+    _colorsbutton->setSkinId(_skinid);
+    _texturesbutton->setSkinId(_skinid);
+    _audiobutton->setSkinId(_skinid);
+    _animationbutton->setSkinId(_skinid);
+    _powerbutton->setSkinId(_skinid);
+    _consolepad->setSkinId(_skinid);
+    _consolemenu->setSkinId(_skinid);
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+    _pixmap.load(":/resources/skins/" + _skinid + "/frame.png");
+    resize(_pixmap.size());
+    setFixedSize(_pixmap.size());
+
+    _widget->resize(_pixmap.size());
+    _widget->setFixedSize(_pixmap.size());
+
+    _smdhbutton->setGeometry(skin.value("buttons/smdhbutton.x", 0).toInt(), skin.value("buttons/smdhbutton.y", 0).toInt(), _smdhbutton->width(), _smdhbutton->height());
+
+    _colorsbutton->setGeometry(skin.value("buttons/colorsbutton.x", 0).toInt(), skin.value("buttons/colorsbutton.y", 0).toInt(), _colorsbutton->width(), _colorsbutton->height());
+
+    _texturesbutton->setGeometry(skin.value("buttons/texturesbutton.x", 0).toInt(), skin.value("buttons/texturesbutton.y", 0).toInt(), _texturesbutton->width(), _texturesbutton->height());
+
+    _audiobutton->setGeometry(skin.value("buttons/audiobutton.x", 0).toInt(), skin.value("buttons/audiobutton.y", 0).toInt(), _audiobutton->width(), _audiobutton->height());
+
+    _consolepad->setGeometry(skin.value("dpad/x", 0).toInt(), skin.value("dpad/y", 0).toInt(), _consolepad->width(), _consolepad->height());
+
+    _powerbutton->setGeometry(skin.value("buttons/power.x", 0).toInt(), skin.value("buttons/power.y", 0).toInt(), _powerbutton->width(), _powerbutton->height());
+    _powerbutton->raise();
+
+    _animationbutton->setGeometry(skin.value("buttons/joystick.x", 0).toInt(), skin.value("buttons/joystick.y", 0).toInt(), _animationbutton->width(), _animationbutton->height());
+
+    _consolemenu->setGeometry(skin.value("menu/x", 0).toInt(), skin.value("menu/y", 0).toInt(), skin.value("menu/width", 0).toInt(), skin.value("menu/height", 0).toInt());
+
+    _topview->setGeometry(skin.value("buttons/topscreen.x", 0).toInt(), skin.value("buttons/topscreen.y", 0).toInt(), Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
+    _topview->raise();
+
+    _bottomview->move(skin.value("buttons/bottomscreen.x", 0).toInt(), skin.value("buttons/bottomscreen.y", 0).toInt());
+    _bottomview->raise();
+
+    _bottomview->show();
+
+    _bottomwidget->move(skin.value("buttons/bottomscreen.x", 0).toInt(), skin.value("buttons/bottomscreen.y", 0).toInt());
+    _bottomwidget->raise();
 }
 
 TopView *ConsoleWidget::topview() {

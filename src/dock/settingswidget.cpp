@@ -25,6 +25,7 @@
 #include "../sourcefile.h"
 
 const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE";
+const QStringList SettingsWidget::SKIN = QStringList() << "3ds" << "2ds";
 
 SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     QVBoxLayout *layout = new QVBoxLayout();
@@ -44,7 +45,13 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 
     QLabel *skin = new QLabel(tr("Console Skin: ", "Title for selecting console appearance."));
     _skinselect = new QComboBox();
-    _skinselect->addItems(QStringList() << tr("3DS", "Console skin option"));
+    _skinselect->addItems(QStringList() << tr("3DS", "Console skin option") << tr("2DS", "Console skin option"));
+
+    int skinIndex = 0;
+    if (settings.contains("skin")) {
+        skinIndex = SKIN.indexOf(settings.value("skin").toString());
+    }
+    _skinselect->setCurrentIndex(skinIndex);
 
     _bgmautoplay = new QCheckBox(tr("Autoplay BGM", "Settings option for enabling autoplaying BGMs"));
     if (settings.contains("bgmautoplay") && settings.value("bgmautoplay").toBool()) {
@@ -92,6 +99,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_savebutton, &QAbstractButton::clicked, this, &SettingsWidget::saveSettings);
     connect(_resetbutton, &QAbstractButton::clicked, this, &SettingsWidget::resetSettings);
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
+    connect(_skinselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::selectSkin);
     connect(_deployselect, &QAbstractButton::clicked, this, &SettingsWidget::selectPath);
     connect(_bgmautoplay, &QCheckBox::toggled, this, &SettingsWidget::toggleBGMAutoplay);
 }
@@ -133,6 +141,7 @@ void SettingsWidget::saveSettings() {
     settings.setValue("locale", LOCALE[_languageselect->currentIndex()]);
     SourceFile::deploypath = _deploypath;
     settings.setValue("bgmautoplay", _isbgmautoplay);
+    settings.setValue("skin", SKIN[_skinselect->currentIndex()]);
     emit bgmAutoplayChanged(_isbgmautoplay);
     _savebutton->setText(tr("Saved"));
     _savebutton->setEnabled(false);
@@ -147,10 +156,13 @@ void SettingsWidget::resetSettings() {
     QSettings settings;
     int index = LOCALE.indexOf(settings.value("locale").toString());
     _languageselect->setCurrentIndex(index);
+    index = SKIN.indexOf(settings.value("skin").toString());
+    _skinselect->setCurrentIndex(index);
     _isbgmautoplay = settings.contains("bgmautoplay") ? settings.value("bgmautoplay").toBool() : false;
     _bgmautoplay->setChecked(_isbgmautoplay);
     _savebutton->setEnabled(false);
     _resetbutton->setEnabled(false);
+    emit skinChanged(settings.value("skin").toString());
 }
 
 void SettingsWidget::selectPath() {
@@ -165,6 +177,11 @@ void SettingsWidget::selectPath() {
         _deploylabel->setText(_deploypath);
     }
     SourceFile::recentlyModified = true;
+    enableSave(0);
+}
+
+void SettingsWidget::selectSkin(int index) {
+    emit skinChanged(SKIN[index]);
     enableSave(0);
 }
 

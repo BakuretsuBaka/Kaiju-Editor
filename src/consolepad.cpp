@@ -18,71 +18,33 @@
 #include <QDockWidget>
 #include <QMainWindow>
 #include <QMouseEvent>
+#include <QSettings>
 
 #include "consolepad.h"
 
 ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
-    _base.load(":/resources/skins/3ds/pad.png");
-    _baseup.load(":/resources/skins/3ds/pad-up.png");
-    _basedown.load(":/resources/skins/3ds/pad-down.png");
-    _baseleft.load(":/resources/skins/3ds/pad-left.png");
-    _baseright.load(":/resources/skins/3ds/pad-right.png");
-
-    resize(_base.size());
-    setFixedSize(_base.size());
-
     _container = new QFrame(this);
-    _container->resize(_base.size());
-    _container->setFixedSize(_base.size());
-    
-    QIcon icon = makeStripe(QRect(16, 12, 32, 34), true);
-    QSize iconsize = icon.availableSizes()[0];
 
     _up = new QPushButton(_container);
     _up->setCheckable(true);
-    _up->resize(iconsize);
-    _up->setFixedSize(iconsize);
-
-    _up->setGeometry(32, 0, _up->width(), _up->height());
-    _up->setCursor(Qt::PointingHandCursor);
-    _up->setIcon(icon);
-    _up->setIconSize(iconsize);
     _up->setToolTip(tr("About Kame Editor", "Tooltip for D-Pad up on the left side of the console."));
+    _up->setCursor(Qt::PointingHandCursor);
 
-    icon = makeStripe(QRect(16, 4, 32, 34), true);
-    
     _down = new QPushButton(_container);
     _down->setCheckable(true);
-    _down->resize(iconsize);
-
-    _down->setGeometry(32, 63, _down->width(), _down->height());
-    _down->setCursor(Qt::PointingHandCursor);
-    _down->setIcon(icon);
-    _down->setIconSize(iconsize);
     _down->setToolTip(tr("Settings", "Tooltip for D-Pad down on the left side of the console"));
-
-    icon = makeStripe(QRect(12, 16, 34, 32), false);
-    iconsize = icon.availableSizes()[0];
+    _down->setCursor(Qt::PointingHandCursor);
 
     _left = new QPushButton(_container);
     _left->setCheckable(true);
-    _left->resize(iconsize);
-
-    _left->setGeometry(0, 32, _left->width(), _left->height());
     _left->setCursor(Qt::PointingHandCursor);
-    _left->setIcon(icon);
-    _left->setIconSize(iconsize);
-
-    icon = makeStripe(QRect(4, 16, 34, 32), false);
 
     _right = new QPushButton(_container);
     _right->setCheckable(true);
-    _right->resize(iconsize);
-
-    _right->setGeometry(62, 32, _right->width(), _right->height());
     _right->setCursor(Qt::PointingHandCursor);
-    _right->setIcon(icon);
-    _right->setIconSize(iconsize);
+
+    _skinid = "3ds";
+    updateSkin();
 
     _left->setEnabled(false);
     _right->setEnabled(false);
@@ -94,6 +56,62 @@ ConsolePad::~ConsolePad() {
     delete _left;
     delete _right;
     delete _container;
+}
+
+void ConsolePad::setSkinId(QString value) {
+    _skinid = value;
+    updateSkin();
+}
+
+void ConsolePad::updateSkin() {
+    _base.load(":/resources/skins/" + _skinid + "/pad.png");
+    _baseup.load(":/resources/skins/" + _skinid + "/pad-up.png");
+    _basedown.load(":/resources/skins/" + _skinid + "/pad-down.png");
+    _baseleft.load(":/resources/skins/" + _skinid + "/pad-left.png");
+    _baseright.load(":/resources/skins/" + _skinid + "/pad-right.png");
+
+    resize(_base.size());
+    setFixedSize(_base.size());
+
+    _container->resize(_base.size());
+    _container->setFixedSize(_base.size());
+
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+
+    QIcon icon = makeStripe(QRect(skin.value("dpad/width").toInt() / 2, skin.value("dpad/stripe.offset").toInt(), skin.value("dpad/width").toInt(), skin.value("dpad/height").toInt()), true);
+    QSize iconsize = icon.availableSizes()[0];
+
+    _up->resize(iconsize);
+    _up->setFixedSize(iconsize);
+
+    _up->setGeometry((_base.width() - skin.value("dpad/width").toInt()) / 2, 0, _up->width(), _up->height());
+    _up->setIcon(icon);
+    _up->setIconSize(iconsize);
+
+    icon = makeStripe(QRect(skin.value("dpad/width").toInt() / 2, skin.value("dpad/height").toInt() - skin.value("dpad/stripe.offset").toInt() - skin.value("dpad/stripe.height").toInt(), skin.value("dpad/width").toInt(), skin.value("dpad/height").toInt()), true);
+
+    _down->resize(iconsize);
+
+    _down->setGeometry((_base.width() - skin.value("dpad/width").toInt()) / 2, _base.height() - skin.value("dpad/height").toInt(), _down->width(), _down->height());
+    _down->setIcon(icon);
+    _down->setIconSize(iconsize);
+
+    icon = makeStripe(QRect(skin.value("dpad/stripe.offset").toInt(), skin.value("dpad/width").toInt() / 2, skin.value("dpad/height").toInt(), skin.value("dpad/width").toInt()), false);
+    iconsize = icon.availableSizes()[0];
+
+    _left->resize(iconsize);
+
+    _left->setGeometry(0, (_base.height() - skin.value("dpad/width").toInt()) / 2, _left->width(), _left->height());
+    _left->setIcon(icon);
+    _left->setIconSize(iconsize);
+
+    icon = makeStripe(QRect(skin.value("dpad/height").toInt() - skin.value("dpad/stripe.height").toInt() - skin.value("dpad/stripe.offset").toInt(), skin.value("dpad/width").toInt() / 2, skin.value("dpad/height").toInt(), skin.value("dpad/width").toInt()), false);
+
+    _right->resize(iconsize);
+
+    _right->setGeometry(_base.width() - skin.value("dpad/height").toInt(), (_base.height() - skin.value("dpad/width").toInt()) / 2, _right->width(), _right->height());
+    _right->setIcon(icon);
+    _right->setIconSize(iconsize);
 }
 
 QPushButton *ConsolePad::up() {
@@ -123,12 +141,13 @@ QIcon ConsolePad::makeStripe(QRect rect, bool isVertical) {
     p.begin(&on);
     p.setRenderHints(QPainter::Antialiasing);
 
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
     QPainterPath path;
     path.moveTo(rect.x(), rect.y());
     if (isVertical) {
-        path.lineTo(rect.x(), rect.y() + 16);
+        path.lineTo(rect.x(), rect.y() + skin.value("dpad/stripe.height").toInt());
     } else {
-        path.lineTo(rect.x() + 16, rect.y());
+        path.lineTo(rect.x() + skin.value("dpad/stripe.height").toInt(), rect.y());
     }
 
     QPen pen = QPen(QColor(Qt::white));

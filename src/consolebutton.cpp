@@ -22,20 +22,32 @@
 #include "consolebutton.h"
 
 ConsoleButton::ConsoleButton(QWidget * parent) : QAbstractButton(parent) {
-    _normal.load(":/resources/skins/3ds/buttonbase.png");
-    _pressed.load(":/resources/skins/3ds/buttonbase-down.png");
-    resize(_normal.size());
-    setFixedSize(_normal.size());
+    _skinid = "3ds";
+    setBase("buttonbase");
     setCheckable(true);
     setChecked(true);
     setCursor(Qt::PointingHandCursor);
 }
 
-void ConsoleButton::setBase(QString base, QString down) {
+void ConsoleButton::setBasePath(QString base, QString down) {
     _normal.load(base);
     _pressed.load(down);
     resize(_normal.size());
     setFixedSize(_normal.size());
+}
+
+void ConsoleButton::setBase(QString base) {
+    _base = base;
+    updateSkin();
+}
+
+void ConsoleButton::setSkinId(QString value) {
+    _skinid = value;
+    updateSkin();
+}
+
+void ConsoleButton::updateSkin() {
+    setBasePath(":/resources/skins/" + _skinid + "/" + _base + ".png", ":/resources/skins/" + _skinid + "/" + _base + "-down.png");
 }
 
 void ConsoleButton::setIcon(QString path) {
@@ -81,6 +93,8 @@ void ConsoleButton::paintEvent(QPaintEvent *) {
     QImage icon = isChecked() || !isCheckable() ? _iconon : _iconoff;
 
     float posy = 0;
+    float iconX = (width() - icon.width()) / 2.0;
+    float iconY = (height() - icon.height()) / 2.0;
 
     if (isDown()) {
         p.drawPixmap(0, 0, width(), height(), _pressed);
@@ -89,7 +103,7 @@ void ConsoleButton::paintEvent(QPaintEvent *) {
         p.drawPixmap(0, 0, width(), height(), _normal);
     }
 
-    p.drawImage(0, posy, icon);
+    p.drawImage(iconX, iconY + posy, icon);
 }
 
 void ConsoleButton::mouseMoveEvent(QMouseEvent *event) {

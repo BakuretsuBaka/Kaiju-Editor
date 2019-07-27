@@ -38,6 +38,8 @@ class ConsoleMenu : public QWidget {
         };
 
         bool saveSourceFile();
+        void setSkinId(QString value);
+        void updateSkin();
 
     public slots:
         void checkSourceFile();
@@ -60,6 +62,8 @@ class ConsoleMenu : public QWidget {
         void resetSourceFile();
         void checkKameTools();
         void init();
+        void drawOptionButton(QPushButton *button, QString icon, int index, bool warning=false);
+        void mouseMoveEvent(QMouseEvent *event);
 
     protected slots:
         void onLeftButtonClicked();
@@ -68,6 +72,7 @@ class ConsoleMenu : public QWidget {
         void handleDeploy(int exitcode, QProcess::ExitStatus exitstatus);
         void kameToolsSuccess(int exitcode, QProcess::ExitStatus exitstatus);
         void kameToolsError(QProcess::ProcessError error);
+        QPixmap combineIcons(QPixmap button, QPixmap option);
 
     private:
         QPushButton *_leftButton;
@@ -88,6 +93,7 @@ class ConsoleMenu : public QWidget {
 
         bool _isvalid;
         bool _kametoolsFound;
+        QString _skinid;
 };
 
 #endif // CONSOLEMENU_H

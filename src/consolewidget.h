@@ -57,6 +57,9 @@ class ConsoleWidget : public QFrame {
         void onTopDrawTypeChanged(QString path);
         void onBottomDrawTypeChanged(QString path);
 
+        void updateSkin();
+        void setSkinId(QString value);
+
     protected:
         void paintEvent(QPaintEvent *event);
 
@@ -73,9 +76,11 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *_texturesbutton;
         ConsoleButton *_audiobutton;
         ConsoleJoystick *_animationbutton;
+        ConsoleButton *_powerbutton;
         ConsolePad *_consolepad;
         ConsoleMenu *_consolemenu;
         QPixmap _pixmap;
+        QString _skinid;
 };
 
 #endif // CONSOLEWIDGET_H

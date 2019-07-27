@@ -32,10 +32,12 @@ class SettingsWidget : public QFrame {
         ~SettingsWidget();
 
         static const QStringList LOCALE;
+        static const QStringList SKIN;
 
     signals:
         void deployPathUpdated();
         void bgmAutoplayChanged(bool enabled);
+        void skinChanged(QString skin);
 
     public slots:
         void updatePath();
@@ -48,6 +50,7 @@ class SettingsWidget : public QFrame {
         void resetSettings();
         void enableSave(int index);
         void selectPath();
+        void selectSkin(int index);
         void toggleBGMAutoplay(bool enabled);
 
     private:

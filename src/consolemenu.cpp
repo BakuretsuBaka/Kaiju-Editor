@@ -55,29 +55,22 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
 
     _leftButton = new QPushButton();
     _leftButton->setFlat(true);
-    _leftButton->setIconSize(QSize(371 / 3, 20));
-    _leftButton->setIcon(QIcon(":/resources/skins/3ds/button-new.png"));
     _leftButton->setCursor(Qt::PointingHandCursor);
 
     _middleButton = new QPushButton();
     _middleButton->setFlat(true);
-    _middleButton->setIconSize(QSize(371 / 3, 20));
-    _middleButton->setIcon(QIcon(":/resources/skins/3ds/button-source.png"));
     _middleButton->setCursor(Qt::PointingHandCursor);
 
     _rightButton = new QPushButton();
     _rightButton->setFlat(true);
-    _rightButton->setIconSize(QSize(371 / 3, 20));
-    _rightButton->setIcon(QIcon(":/resources/skins/3ds/button-load.png"));
     _rightButton->setCursor(Qt::PointingHandCursor);
 
     init();
 
-    layout->addWidget(_leftButton, 1, Qt::AlignCenter);
-    layout->addWidget(_middleButton, 1, Qt::AlignCenter);
-    layout->addWidget(_rightButton, 1, Qt::AlignCenter);
-
     setLayout(layout);
+
+    _skinid = "3ds";
+    updateSkin();
 
     connect(_leftButton, &QAbstractButton::clicked, this, &ConsoleMenu::onLeftButtonClicked);
     connect(_middleButton, &QAbstractButton::clicked, this, &ConsoleMenu::onMiddleButtonClicked);
@@ -102,14 +95,89 @@ ConsoleMenu::~ConsoleMenu() {
     }
 }
 
+void ConsoleMenu::setSkinId(QString value) {
+    _skinid = value;
+    updateSkin();
+}
+
+void ConsoleMenu::updateSkin() {
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+    skin.setIniCodec("UTF-8");
+
+    int width = skin.value("menu/width", 0).toInt();
+    int height = skin.value("menu/height", 0).toInt();
+    setFixedSize(width, height);
+    QString leftOption = _state == State::SOURCE ? "new" : _state == State::SOURCEMORE ? "save" : "load";
+    QString rightOption = _state == State::SOURCE ? "load" : _state == State::DEPLOY ? "save" : "saveas";
+    QString middleOption = _state == State::DEPLOY ? "deploy" : "source";
+
+    if (skin.value("menu/type").toString() == "row") {
+        _leftButton->setIconSize(QSize(width / 3, height));
+        _leftButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + leftOption + ".png"));
+
+        _middleButton->setIconSize(QSize(width / 3, height));
+        _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + middleOption +".png"));
+
+        _rightButton->setIconSize(QSize(width / 3, height));
+        if (_state != State::DEPLOY) {
+            _rightButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + rightOption + ".png"));
+        }
+
+        dynamic_cast<QHBoxLayout*>(layout())->addWidget(_leftButton, 1, Qt::AlignCenter);
+        dynamic_cast<QHBoxLayout*>(layout())->addWidget(_middleButton, 1, Qt::AlignCenter);
+        dynamic_cast<QHBoxLayout*>(layout())->addWidget(_rightButton, 1, Qt::AlignCenter);
+    } else if (skin.value("menu/type").toString() == "detached") {
+        QHBoxLayout *hlayout = dynamic_cast<QHBoxLayout*>(layout());
+        hlayout->removeWidget(_leftButton);
+        drawOptionButton(_leftButton, leftOption, 1);
+
+        hlayout->removeWidget(_rightButton);
+        if (_state != State::DEPLOY) {
+            drawOptionButton(_rightButton, rightOption, 2);
+        }
+
+        _middleButton->setIconSize(QSize(skin.value("menu/home.width", 0).toInt(), skin.value("menu/home.height", 0).toInt()));
+        _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + middleOption + ".png"));
+        hlayout->removeWidget(_middleButton);
+        _middleButton->setGeometry(skin.value("menu/home.x", 0).toInt(), skin.value("menu/home.y", 0).toInt(), skin.value("menu/home.width", 0).toInt(), skin.value("menu/home.height", 0).toInt());
+    }
+    if (_state == State::DEPLOY) {
+        updateSaveButton();
+    }
+}
+
 void ConsoleMenu::init() {
-    _leftButton->setIcon(QIcon(":/resources/skins/3ds/button-new.png"));
-    _leftButton->setEnabled(true);
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+
+    if (skin.value("menu/type").toString() == "row") {
+        _leftButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-new.png"));
+        _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-source.png"));
+        _rightButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-load.png"));
+    } else if (skin.value("menu/type").toString() == "detached") {
+        drawOptionButton(_leftButton, "new", 1);
+        drawOptionButton(_rightButton, "load", 2);
+
+        _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-source.png"));
+    }
     _leftButton->setToolTip(tr("Create New Theme", "Display a tooltip when hovering over the New button."));
-    _middleButton->setIcon(QIcon(":/resources/skins/3ds/button-source.png"));
     _middleButton->setToolTip(tr("Source", "Display a tooltip when hovering over the Source button."));
-    _rightButton->setIcon(QIcon(":/resources/skins/3ds/button-load.png"));
     _rightButton->setToolTip(tr("Load Theme Source", "Display a tooltip when hovering over the Load button."));
+
+    _leftButton->setEnabled(true);
+}
+
+void ConsoleMenu::drawOptionButton(QPushButton *button, QString iconpath, int index, bool warning) {
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+    QPixmap optionsButton = QPixmap(":/resources/skins/" + _skinid + "/menubase.png");
+    QPixmap optionsButtonDown = QPixmap(":/resources/skins/" + _skinid + "/menubase-down.png");
+    int optionsHeight = skin.value("menu/options.height").toInt();
+    QString path = ":/resources/skins/" + _skinid + "/button-" + iconpath + ".png";
+    QPixmap pixmap = warning ? warningTexture(path) : QPixmap(path);
+    button->setIconSize(QSize(optionsButton.width() + pixmap.width(), optionsHeight));
+    QIcon icon(combineIcons(optionsButton, pixmap));
+    icon.addPixmap(combineIcons(optionsButtonDown, pixmap), QIcon::Active);
+    button->setIcon(icon);
+    button->setGeometry(skin.value("menu/option" + QString::number(index) + ".x", 0).toInt(), skin.value("menu/option" + QString::number(index) + ".y", 0).toInt(), optionsButton.width() + pixmap.width(), optionsHeight);
 }
 
 void ConsoleMenu::onLeftButtonClicked() {
@@ -140,19 +208,30 @@ void ConsoleMenu::onLeftButtonClicked() {
 }
 
 void ConsoleMenu::onMiddleButtonClicked() {
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
     switch(_state) {
         case State::SOURCE:
-            _leftButton->setIcon(QIcon(":/resources/skins/3ds/button-save.png"));
+            if (skin.value("menu/type").toString() == "row") {
+                _leftButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-save.png"));
+                _rightButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-saveas.png"));
+            } else {
+                drawOptionButton(_leftButton, "save", 1);
+                drawOptionButton(_rightButton, "saveas", 2);
+            }
             _leftButton->setEnabled(true);
             _leftButton->setToolTip(tr("Save Source File", "Display a tooltip when hovering over the save button"));
-            _rightButton->setIcon(QIcon(":/resources/skins/3ds/button-saveas.png"));
             _rightButton->setToolTip(tr("Save Source File As...", "Display a tooltip when hovering over the save as button"));
             break;
         case State::SOURCEMORE:
-            _leftButton->setIcon(QIcon(disabledTexture(":/resources/skins/3ds/button-load.png")));
+            if (skin.value("menu/type").toString() == "row") {
+                _leftButton->setIcon(QIcon(disabledTexture(":/resources/skins/" + _skinid + "/button-load.png")));
+                _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-deploy.png"));
+            } else {
+                drawOptionButton(_leftButton, "load", 1);
+                _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-deploy.png"));
+            }
             _leftButton->setEnabled(false);
             _leftButton->setToolTip(tr("Load Theme Archive (Not Implemented)", "Display a tooltip when hovering over the load button (deploy)"));
-            _middleButton->setIcon(QIcon(":/resources/skins/3ds/button-deploy.png"));
             _middleButton->setToolTip(tr("Deploy", "Display a tooltip when hovering over the middle button for toggling sections"));
             updateSaveButton();
             break;
@@ -886,12 +965,22 @@ void ConsoleMenu::checkSourceFile() {
 }
 
 void ConsoleMenu::updateSaveButton() {
-    QString path = ":/resources/skins/3ds/button-save.png";
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+    QString path = ":/resources/skins/" + _skinid + "/button-save.png";
+    bool isRow = skin.value("menu/type").toString() == "row";
     if (_isvalid && _kametoolsFound) {
-        _rightButton->setIcon(QIcon(path));
+        if (isRow) {
+            _rightButton->setIcon(QIcon(path));
+        } else {
+            drawOptionButton(_rightButton, "save", 2);
+        }
         _rightButton->setToolTip(tr("Deploy Theme Archive", "Display a tooltip for the deploy theme button"));
     } else {
-        _rightButton->setIcon(QIcon(warningTexture(path)));
+        if (isRow) {
+            _rightButton->setIcon(QIcon(warningTexture(path)));
+        } else {
+            drawOptionButton(_rightButton, "save", 2, true);
+        }
         _rightButton->setToolTip(_validateMessage);
     }
 }
@@ -940,6 +1029,18 @@ bool ConsoleMenu::validateSourceFile() {
     }
 
     return (foundShortTitle && foundLongTitle && foundPublisher && foundIcon && !invalidTopTexture && !invalidBottomTexture);
+}
+
+QPixmap ConsoleMenu::combineIcons(QPixmap button, QPixmap option) {
+    int maxHeight = std::max(button.height(), option.height());
+    QPixmap combined = QPixmap(button.width() + option.width(), maxHeight);
+    combined.fill(QColor(Qt::transparent));
+    QPainter p;
+    p.begin(&combined);
+    p.drawPixmap(0, (maxHeight - button.height()) / 2, button);
+    p.drawPixmap(button.width(), (maxHeight - option.height()) / 2, option);
+    p.end();
+    return combined;
 }
 
 QPixmap ConsoleMenu::disabledTexture(QString path) {
@@ -1002,4 +1103,14 @@ void ConsoleMenu::setDeployDialog() {
     _filedialog->setWindowTitle(tr("Deploy Theme File...", "Dialogue title when choosing to deploy a theme."));
     _filedialog->setDefaultSuffix("zip");
     _filedialog->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
+}
+
+void ConsoleMenu::mouseMoveEvent(QMouseEvent *event) {
+    if (_leftButton->underMouse() || _rightButton->underMouse() || _middleButton->underMouse()) {
+        event->accept();
+        _leftButton->clearFocus();
+        _rightButton->clearFocus();
+    } else {
+        event->ignore();
+    }
 }

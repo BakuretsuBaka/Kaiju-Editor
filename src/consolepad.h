@@ -29,6 +29,9 @@ class ConsolePad : public QWidget {
         explicit ConsolePad(QWidget *parent = 0);
         ~ConsolePad();
 
+        void updateSkin();
+        void setSkinId(QString value);
+
         QPushButton *up();
         QPushButton *down();
         QPushButton *left();
@@ -57,6 +60,7 @@ class ConsolePad : public QWidget {
         QPushButton *_down;
         QPushButton *_left;
         QPushButton *_right;
+        QString _skinid;
 };
 
 #endif // CONSOLEPAD_H
