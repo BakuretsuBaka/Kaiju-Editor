@@ -34,6 +34,7 @@ void ConsoleButton::setBasePath(QString base, QString down) {
     _pressed.load(down);
     resize(_normal.size());
     setFixedSize(_normal.size());
+    updateIcon();
 }
 
 void ConsoleButton::setBase(QString base) {
@@ -53,26 +54,32 @@ void ConsoleButton::updateSkin() {
 void ConsoleButton::setIcon(QString path) {
     _icon.load(path);
 
-    QImage off(_icon.width(), _icon.height(), QImage::Format_ARGB32_Premultiplied);
-    off.fill(QColor("#BDBDBD"));
+    updateIcon();
+}
 
-    QImage on(_icon.width(), _icon.height(), QImage::Format_ARGB32_Premultiplied);
-    on.fill(QColor(Qt::white));
+void ConsoleButton::updateIcon() {
+    if (!_icon.isNull()) {
+        QImage off(_normal.width(), _normal.height(), QImage::Format_ARGB32_Premultiplied);
+        off.fill(QColor("#BDBDBD"));
 
-    _iconoff = _icon.toImage();
-    _iconon = _icon.toImage();
+        QImage on(_normal.width(), _normal.height(), QImage::Format_ARGB32_Premultiplied);
+        on.fill(QColor(Qt::white));
 
-    QPainter p;
+        _iconoff = _icon.toImage().scaled(_normal.width(), _normal.height(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        _iconon = _icon.toImage().scaled(_normal.width(), _normal.height(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
 
-    p.begin(&_iconoff);
-    p.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    p.drawImage(0, 0, off);
-    p.end();
+        QPainter p;
 
-    p.begin(&_iconon);
-    p.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    p.drawImage(0, 0, on);
-    p.end();
+        p.begin(&_iconoff);
+        p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        p.drawImage(0, 0, off);
+        p.end();
+
+        p.begin(&_iconon);
+        p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        p.drawImage(0, 0, on);
+        p.end();
+    }
 }
 
 void ConsoleButton::updateChecked(bool isVisible) {

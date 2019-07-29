@@ -38,6 +38,7 @@ class ConsoleButton : public QAbstractButton {
     protected:
         void paintEvent(QPaintEvent *event);
         void mouseMoveEvent(QMouseEvent *event);
+        void updateIcon();
 
     private:
         QPixmap _normal;

@@ -112,8 +112,11 @@ void ConsoleMenu::updateSkin() {
     QString middleOption = _state == State::DEPLOY ? "deploy" : "source";
 
     if (skin.value("menu/type").toString() == "row") {
+        QString leftpath = ":/resources/skins/" + _skinid + "/button-" + leftOption + ".png";
+        QIcon lefticon = QIcon(leftpath);
+        lefticon.addPixmap(disabledTexture(leftpath), QIcon::Disabled);
         _leftButton->setIconSize(QSize(width / 3, height));
-        _leftButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + leftOption + ".png"));
+        _leftButton->setIcon(lefticon);
 
         _middleButton->setIconSize(QSize(width / 3, height));
         _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + middleOption +".png"));
@@ -129,7 +132,7 @@ void ConsoleMenu::updateSkin() {
     } else if (skin.value("menu/type").toString() == "detached") {
         QHBoxLayout *hlayout = dynamic_cast<QHBoxLayout*>(layout());
         hlayout->removeWidget(_leftButton);
-        drawOptionButton(_leftButton, leftOption, 1);
+        drawOptionButton(_leftButton, leftOption, 1, false, _state == State::DEPLOY);
 
         hlayout->removeWidget(_rightButton);
         if (_state != State::DEPLOY) {
@@ -166,13 +169,17 @@ void ConsoleMenu::init() {
     _leftButton->setEnabled(true);
 }
 
-void ConsoleMenu::drawOptionButton(QPushButton *button, QString iconpath, int index, bool warning) {
+void ConsoleMenu::drawOptionButton(QPushButton *button, QString iconpath, int index, bool warning, bool disabled) {
     QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
     QPixmap optionsButton = QPixmap(":/resources/skins/" + _skinid + "/menubase.png");
     QPixmap optionsButtonDown = QPixmap(":/resources/skins/" + _skinid + "/menubase-down.png");
+    if (disabled) {
+        optionsButton = disabledTexture(":/resources/skins/" + _skinid + "/menubase.png");
+        optionsButtonDown = disabledTexture(":/resources/skins/" + _skinid + "/menubase-down.png");
+    }
     int optionsHeight = skin.value("menu/options.height").toInt();
     QString path = ":/resources/skins/" + _skinid + "/button-" + iconpath + ".png";
-    QPixmap pixmap = warning ? warningTexture(path) : QPixmap(path);
+    QPixmap pixmap = warning ? warningTexture(path) : disabled ? disabledTexture(path) : QPixmap(path);
     button->setIconSize(QSize(optionsButton.width() + pixmap.width(), optionsHeight));
     QIcon icon(combineIcons(optionsButton, pixmap));
     icon.addPixmap(combineIcons(optionsButtonDown, pixmap), QIcon::Active);
@@ -181,6 +188,7 @@ void ConsoleMenu::drawOptionButton(QPushButton *button, QString iconpath, int in
 }
 
 void ConsoleMenu::onLeftButtonClicked() {
+    _leftButton->clearFocus();
     switch(_state) {
         case State::SOURCE:
             if (SourceFile::recentlyModified) {
@@ -224,10 +232,13 @@ void ConsoleMenu::onMiddleButtonClicked() {
             break;
         case State::SOURCEMORE:
             if (skin.value("menu/type").toString() == "row") {
-                _leftButton->setIcon(QIcon(disabledTexture(":/resources/skins/" + _skinid + "/button-load.png")));
+                QString loadpath = ":/resources/skins/" + _skinid + "/button-load.png";
+                QIcon icon = QIcon(loadpath);
+                icon.addPixmap(disabledTexture(loadpath), QIcon::Disabled);
+                _leftButton->setIcon(icon);
                 _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-deploy.png"));
             } else {
-                drawOptionButton(_leftButton, "load", 1);
+                drawOptionButton(_leftButton, "load", 1, false, true);
                 _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-deploy.png"));
             }
             _leftButton->setEnabled(false);
@@ -245,6 +256,7 @@ void ConsoleMenu::onMiddleButtonClicked() {
 }
 
 void ConsoleMenu::onRightButtonClicked() {
+    _rightButton->clearFocus();
     switch(_state) {
         case State::SOURCE:
             if (SourceFile::recentlyModified) {
@@ -1058,6 +1070,8 @@ QPixmap ConsoleMenu::disabledTexture(QString path) {
 }
 
 QPixmap ConsoleMenu::warningTexture(QString path) {
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+
     QPixmap pixmap = QPixmap(path);
     QPixmap result = QPixmap(pixmap.width() + 20, pixmap.height());
     result.fill(Qt::transparent);
@@ -1077,7 +1091,7 @@ QPixmap ConsoleMenu::warningTexture(QString path) {
     ppath = ppath.subtracted(text);
 
     painter.setPen(QColor(Qt::transparent));
-    painter.setBrush(QColor(Qt::white));
+    painter.setBrush(QColor(skin.value("menu/color", QColor(Qt::white)).toString()));
     painter.drawPath(ppath);
     painter.end();
 

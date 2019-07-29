@@ -62,7 +62,7 @@ class ConsoleMenu : public QWidget {
         void resetSourceFile();
         void checkKameTools();
         void init();
-        void drawOptionButton(QPushButton *button, QString icon, int index, bool warning=false);
+        void drawOptionButton(QPushButton *button, QString icon, int index, bool warning=false, bool disabled=false);
         void mouseMoveEvent(QMouseEvent *event);
 
     protected slots:
