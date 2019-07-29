@@ -25,7 +25,7 @@
 #include "../sourcefile.h"
 
 const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE";
-const QStringList SettingsWidget::SKIN = QStringList() << "3ds" << "2ds";
+const QStringList SettingsWidget::SKIN = QStringList() << "3ds" << "2ds" << "3dsxl";
 
 SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     QVBoxLayout *layout = new QVBoxLayout();
@@ -45,7 +45,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 
     QLabel *skin = new QLabel(tr("Console Skin: ", "Title for selecting console appearance."));
     _skinselect = new QComboBox();
-    _skinselect->addItems(QStringList() << tr("3DS", "Console skin option") << tr("2DS", "Console skin option"));
+    _skinselect->addItems(QStringList() << tr("3DS", "Console skin option") << tr("2DS", "Console skin option") << tr("3DS XL", "Console skin option"));
 
     int skinIndex = 0;
     if (settings.contains("skin")) {

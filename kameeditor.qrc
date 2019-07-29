@@ -40,6 +40,25 @@
     <file>resources/skins/2ds/menubase-down.png</file>
     <file>resources/skins/2ds.conf</file>
 
+    <file>resources/skins/3dsxl/frame.png</file>
+    <file>resources/skins/3dsxl/buttonbase.png</file>
+    <file>resources/skins/3dsxl/buttonbase-down.png</file>
+    <file>resources/skins/3dsxl/button-source.png</file>
+    <file>resources/skins/3dsxl/button-deploy.png</file>
+    <file>resources/skins/3dsxl/button-new.png</file>
+    <file>resources/skins/3dsxl/button-load.png</file>
+    <file>resources/skins/3dsxl/button-save.png</file>
+    <file>resources/skins/3dsxl/button-saveas.png</file>
+    <file>resources/skins/3dsxl/powerbutton.png</file>
+    <file>resources/skins/3dsxl/powerbutton-down.png</file>
+    <file>resources/skins/3dsxl/joystick.png</file>
+    <file>resources/skins/3dsxl/pad.png</file>
+    <file>resources/skins/3dsxl/pad-down.png</file>
+    <file>resources/skins/3dsxl/pad-left.png</file>
+    <file>resources/skins/3dsxl/pad-right.png</file>
+    <file>resources/skins/3dsxl/pad-up.png</file>
+    <file>resources/skins/3dsxl.conf</file>
+
     <file>resources/skins/icons/colors.png</file>
     <file>resources/skins/icons/textures.png</file>
     <file>resources/skins/icons/smdh.png</file>
