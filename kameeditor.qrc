@@ -80,6 +80,27 @@
     <file>resources/skins/new3dsxl/menubase-down.png</file>
     <file>resources/skins/new3dsxl.conf</file>
 
+    <file>resources/skins/new2dsxl/frame.png</file>
+    <file>resources/skins/new2dsxl/buttonbase.png</file>
+    <file>resources/skins/new2dsxl/buttonbase-down.png</file>
+    <file>resources/skins/new2dsxl/button-source.png</file>
+    <file>resources/skins/new2dsxl/button-deploy.png</file>
+    <file>resources/skins/new2dsxl/button-new.png</file>
+    <file>resources/skins/new2dsxl/button-load.png</file>
+    <file>resources/skins/new2dsxl/button-save.png</file>
+    <file>resources/skins/new2dsxl/button-saveas.png</file>
+    <file>resources/skins/new2dsxl/powerbutton.png</file>
+    <file>resources/skins/new2dsxl/powerbutton-down.png</file>
+    <file>resources/skins/new2dsxl/joystick.png</file>
+    <file>resources/skins/new2dsxl/pad.png</file>
+    <file>resources/skins/new2dsxl/pad-down.png</file>
+    <file>resources/skins/new2dsxl/pad-left.png</file>
+    <file>resources/skins/new2dsxl/pad-right.png</file>
+    <file>resources/skins/new2dsxl/pad-up.png</file>
+    <file>resources/skins/new2dsxl/menubase.png</file>
+    <file>resources/skins/new2dsxl/menubase-down.png</file>
+    <file>resources/skins/new2dsxl.conf</file>
+
     <file>resources/skins/icons/colors.png</file>
     <file>resources/skins/icons/textures.png</file>
     <file>resources/skins/icons/smdh.png</file>
