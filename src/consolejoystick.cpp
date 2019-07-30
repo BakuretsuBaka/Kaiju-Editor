@@ -57,7 +57,7 @@ void ConsoleJoystick::paintEvent(QPaintEvent *) {
         p.translate(4, 0);
     }
 
-    p.setPen(QColor("#736D6A"));
+    p.setPen(QColor("#40000000"));
     p.setBrush(QColor(Qt::transparent));
     if (isChecked()) {
         int offsetX = (_base.width() - 13) / 2;
