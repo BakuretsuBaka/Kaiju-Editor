@@ -38,6 +38,8 @@
     <file>resources/skins/2ds/pad-up.png</file>
     <file>resources/skins/2ds/menubase.png</file>
     <file>resources/skins/2ds/menubase-down.png</file>
+    <file>resources/skins/2ds/homebase.png</file>
+    <file>resources/skins/2ds/homebase-down.png</file>
     <file>resources/skins/2ds.conf</file>
 
     <file>resources/skins/3dsxl/frame.png</file>
@@ -78,6 +80,8 @@
     <file>resources/skins/new3dsxl/pad-up.png</file>
     <file>resources/skins/new3dsxl/menubase.png</file>
     <file>resources/skins/new3dsxl/menubase-down.png</file>
+    <file>resources/skins/new3dsxl/homebase.png</file>
+    <file>resources/skins/new3dsxl/homebase-down.png</file>
     <file>resources/skins/new3dsxl.conf</file>
 
     <file>resources/skins/new2dsxl/frame.png</file>
@@ -99,6 +103,8 @@
     <file>resources/skins/new2dsxl/pad-up.png</file>
     <file>resources/skins/new2dsxl/menubase.png</file>
     <file>resources/skins/new2dsxl/menubase-down.png</file>
+    <file>resources/skins/new2dsxl/homebase.png</file>
+    <file>resources/skins/new2dsxl/homebase-down.png</file>
     <file>resources/skins/new2dsxl.conf</file>
 
     <file>resources/skins/icons/colors.png</file>

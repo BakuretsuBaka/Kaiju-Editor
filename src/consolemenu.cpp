@@ -139,10 +139,8 @@ void ConsoleMenu::updateSkin() {
             drawOptionButton(_rightButton, rightOption, 2);
         }
 
-        _middleButton->setIconSize(QSize(skin.value("menu/home.width", 0).toInt(), skin.value("menu/home.height", 0).toInt()));
-        _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + middleOption + ".png"));
         hlayout->removeWidget(_middleButton);
-        _middleButton->setGeometry(skin.value("menu/home.x", 0).toInt(), skin.value("menu/home.y", 0).toInt(), skin.value("menu/home.width", 0).toInt(), skin.value("menu/home.height", 0).toInt());
+        drawHomeButton(middleOption);
     }
     if (_state == State::DEPLOY) {
         updateSaveButton();
@@ -160,7 +158,7 @@ void ConsoleMenu::init() {
         drawOptionButton(_leftButton, "new", 1);
         drawOptionButton(_rightButton, "load", 2);
 
-        _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-source.png"));
+        drawHomeButton("source");
     }
     _leftButton->setToolTip(tr("Create New Theme", "Display a tooltip when hovering over the New button."));
     _middleButton->setToolTip(tr("Source", "Display a tooltip when hovering over the Source button."));
@@ -185,6 +183,19 @@ void ConsoleMenu::drawOptionButton(QPushButton *button, QString iconpath, int in
     icon.addPixmap(combineIcons(optionsButtonDown, pixmap), QIcon::Active);
     button->setIcon(icon);
     button->setGeometry(skin.value("menu/option" + QString::number(index) + ".x", 0).toInt(), skin.value("menu/option" + QString::number(index) + ".y", 0).toInt(), optionsButton.width() + pixmap.width(), optionsHeight);
+}
+
+void ConsoleMenu::drawHomeButton(QString iconpath) {
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+    QPixmap homeButton = QPixmap(":/resources/skins/" + _skinid + "/homebase.png");
+    QPixmap homeButtonDown = QPixmap(":/resources/skins/" + _skinid + "/homebase-down.png");
+    QPixmap homeIcon = QPixmap(":/resources/skins/" + _skinid + "/button-" + iconpath + ".png");
+    QIcon icon(overlayIcons(homeButton, homeIcon));
+    icon.addPixmap(overlayIcons(homeButtonDown, homeIcon, 1), QIcon::Active);
+
+    _middleButton->setIconSize(QSize(skin.value("menu/home.width", 0).toInt(), skin.value("menu/home.height", 0).toInt()));
+    _middleButton->setIcon(icon);
+    _middleButton->setGeometry(skin.value("menu/home.x", 0).toInt(), skin.value("menu/home.y", 0).toInt(), skin.value("menu/home.width", 0).toInt(), skin.value("menu/home.height", 0).toInt());
 }
 
 void ConsoleMenu::onLeftButtonClicked() {
@@ -216,6 +227,7 @@ void ConsoleMenu::onLeftButtonClicked() {
 }
 
 void ConsoleMenu::onMiddleButtonClicked() {
+    _middleButton->clearFocus();
     QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
     switch(_state) {
         case State::SOURCE:
@@ -239,7 +251,7 @@ void ConsoleMenu::onMiddleButtonClicked() {
                 _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-deploy.png"));
             } else {
                 drawOptionButton(_leftButton, "load", 1, false, true);
-                _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-deploy.png"));
+                drawHomeButton("deploy");
             }
             _leftButton->setEnabled(false);
             _leftButton->setToolTip(tr("Load Theme Archive (Not Implemented)", "Display a tooltip when hovering over the load button (deploy)"));
@@ -1055,6 +1067,17 @@ QPixmap ConsoleMenu::combineIcons(QPixmap button, QPixmap option) {
     return combined;
 }
 
+QPixmap ConsoleMenu::overlayIcons(QPixmap button, QPixmap icon, int offsetY) {
+    QPixmap overlay = QPixmap(button.width(), button.height());
+    overlay.fill(QColor(Qt::transparent));
+    QPainter p;
+    p.begin(&overlay);
+    p.drawPixmap(0, 0, button);
+    p.drawPixmap((button.width() - icon.width()) / 2, (button.height() - icon.height()) / 2 + offsetY, icon);
+    p.end();
+    return overlay;
+}
+
 QPixmap ConsoleMenu::disabledTexture(QString path) {
     QPixmap pixmap = QPixmap(path);
     QPixmap result = QPixmap(pixmap.width(), pixmap.height());
@@ -1124,6 +1147,7 @@ void ConsoleMenu::mouseMoveEvent(QMouseEvent *event) {
         event->accept();
         _leftButton->clearFocus();
         _rightButton->clearFocus();
+        _middleButton->clearFocus();
     } else {
         event->ignore();
     }
