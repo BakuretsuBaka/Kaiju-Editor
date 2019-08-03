@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+* Update credits
+* Add BGM autoplay settings option
+* Improve console menu functionality
+* Fix long SFX warning duration
+* Add warning about unsupported WAV bps (16 and 8 bit only because rstmcpp does not have encoding for anything else)
+* Add skins for other 3DS consoles
+
 ## 1.1.0
 
 * Add 3D folder to top screen
