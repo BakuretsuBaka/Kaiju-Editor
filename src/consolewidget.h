@@ -20,6 +20,7 @@
 #include <QWidget>
 #include <QFrame>
 #include <QPixmap>
+#include <QSizeGrip>
 
 #include "consolebutton.h"
 #include "consolepad.h"
@@ -79,6 +80,7 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *_powerbutton;
         ConsolePad *_consolepad;
         ConsoleMenu *_consolemenu;
+        QSizeGrip *_sizegrip;
         QPixmap _pixmap;
         QString _skinid;
 };

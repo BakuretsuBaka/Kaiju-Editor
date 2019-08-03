@@ -15,7 +15,6 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QPainter>
-#include <QSizeGrip>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
@@ -77,6 +76,8 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _bottomwidget = new BottomWidget(this);
     _bottomwidget->setGeometry(0, 0, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
+    _sizegrip = new QSizeGrip(_widget);
+
     updateSkin();
 
     connect(_animationbutton, &QAbstractButton::toggled, _topview, &TopView::setAnimated);
@@ -93,16 +94,13 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     connect(_powerbutton, &QAbstractButton::clicked, this, &ConsoleWidget::onPowerButton);
 
     _bottomwidget->gridwidget()->setScreenIndex(0);
-
-    QSizeGrip *sizeGrip = new QSizeGrip(_widget);
-
-    sizeGrip->setGeometry(_pixmap.size().width() - 20, _pixmap.size().height() - 20, 20, 20);
 }
 
 ConsoleWidget::~ConsoleWidget() {
     delete _animationbutton;
     delete _topview;
     delete _bottomview;
+    delete _sizegrip;
     delete _widget;
     delete _powerbutton;
 }
@@ -128,6 +126,8 @@ void ConsoleWidget::updateSkin() {
 
     _widget->resize(_pixmap.size());
     _widget->setFixedSize(_pixmap.size());
+
+    _sizegrip->setGeometry(_pixmap.size().width() - 20, _pixmap.size().height() - 20, 20, 20);
 
     _smdhbutton->setGeometry(skin.value("buttons/smdhbutton.x", 0).toInt(), skin.value("buttons/smdhbutton.y", 0).toInt(), _smdhbutton->width(), _smdhbutton->height());
 
