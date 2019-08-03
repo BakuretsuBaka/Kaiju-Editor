@@ -132,9 +132,6 @@ QVector<QVector3D> ObjLoader::load(QString filepath) {
             }
             for (int k = 0; k < 3; k++) {
                 vertices.push_back(QVector3D(v[k][0], v[k][1], v[k][2]));
-                if (k == 0 && f == 0) {
-                    qDebug() << "first normal" << n[0][0] << n[0][1] << n[0][2];
-                }
                 vertices.push_back(QVector3D(n[k][0], n[k][1], n[k][2]));
             }
         }
