@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+* Don't use reserved NOERROR enums
+* Update translations
+
 ## 1.2.0
 
 * Update credits
