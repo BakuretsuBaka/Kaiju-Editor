@@ -4,6 +4,7 @@
 
 * Don't use reserved NOERROR enums
 * Update translations
+* Fix New 2DS XL frame
 
 ## 1.2.0
 
