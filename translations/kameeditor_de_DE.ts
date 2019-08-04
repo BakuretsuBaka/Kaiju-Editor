@@ -1005,8 +1005,8 @@ Danksagung:
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="228"/>
-        <location filename="../src/consolemenu.cpp" line="263"/>
+        <location filename="../src/consolemenu.cpp" line="331"/>
+        <location filename="../src/consolemenu.cpp" line="366"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1015,176 +1015,176 @@ Danksagung:
         <translation type="vanished">Themenarchiv deployen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="120"/>
-        <location filename="../src/consolemenu.cpp" line="173"/>
+        <location filename="../src/consolemenu.cpp" line="207"/>
+        <location filename="../src/consolemenu.cpp" line="276"/>
         <source>Theme has unsaved changes</source>
         <comment>Title for the dialog</comment>
         <translation>Das Theme hat ungespeicherte Veränderungen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="108"/>
+        <location filename="../src/consolemenu.cpp" line="163"/>
         <source>Create New Theme</source>
         <comment>Display a tooltip when hovering over the New button.</comment>
         <translation>Neue Theme erstellen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="110"/>
+        <location filename="../src/consolemenu.cpp" line="164"/>
         <source>Source</source>
         <comment>Display a tooltip when hovering over the Source button.</comment>
         <translation>Quelle</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="112"/>
+        <location filename="../src/consolemenu.cpp" line="165"/>
         <source>Load Theme Source</source>
         <comment>Display a tooltip when hovering over the Load button.</comment>
         <translation>Theme Quelle laden</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="121"/>
+        <location filename="../src/consolemenu.cpp" line="208"/>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before creating a new theme.</comment>
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie sie speichern vor Sie neue Theme erstellen oder laden?</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="147"/>
+        <location filename="../src/consolemenu.cpp" line="242"/>
         <source>Save Source File</source>
         <comment>Display a tooltip when hovering over the save button</comment>
         <translation>Quelledatei speichern</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="149"/>
+        <location filename="../src/consolemenu.cpp" line="243"/>
         <source>Save Source File As...</source>
         <comment>Display a tooltip when hovering over the save as button</comment>
         <translation>Quelledatei speichern als...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="154"/>
+        <location filename="../src/consolemenu.cpp" line="257"/>
         <source>Load Theme Archive (Not Implemented)</source>
         <comment>Display a tooltip when hovering over the load button (deploy)</comment>
         <translation>Themenarchiv laden (Nicht entwickelt)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="156"/>
+        <location filename="../src/consolemenu.cpp" line="258"/>
         <source>Deploy</source>
         <comment>Display a tooltip when hovering over the middle button for toggling sections</comment>
         <translation>Deployen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="174"/>
+        <location filename="../src/consolemenu.cpp" line="277"/>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before loading a theme source file.</comment>
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie sie speichern vor Sie neue Theme erstellen oder laden?</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="217"/>
+        <location filename="../src/consolemenu.cpp" line="320"/>
         <source>Kame Editor</source>
         <comment>Titlebar for deploying progress dialog.</comment>
         <translation>Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="218"/>
+        <location filename="../src/consolemenu.cpp" line="321"/>
         <source>Deploying...</source>
         <comment>Click on the deploy button. Indicates the theme is being deployed in a progress dialog.</comment>
         <translation>deployen...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="227"/>
+        <location filename="../src/consolemenu.cpp" line="330"/>
         <source>Theme Required Fields Missing</source>
         <comment>Displays a warning message when trying to click on the deploy button and some required fields are missing.</comment>
         <translation>Theme erförderliche Eingabe fehlt</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="227"/>
+        <location filename="../src/consolemenu.cpp" line="330"/>
         <source>kame-tools Missing</source>
         <comment>In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable.</comment>
         <translation>kame-tools fehlt</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="246"/>
+        <location filename="../src/consolemenu.cpp" line="349"/>
         <source>Theme Deploy Results</source>
         <comment>Title of the message that appears after a theme finished deploying</comment>
         <translation>Theme deployen Ergebnisse</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="246"/>
+        <location filename="../src/consolemenu.cpp" line="349"/>
         <source>Theme deployed.</source>
         <comment>Message that appears when a theme finishes deploying</comment>
         <translation>Themedeployen ist beendet.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="892"/>
+        <location filename="../src/consolemenu.cpp" line="1001"/>
         <source>Deploy Theme Archive</source>
         <comment>Display a tooltip for the deploy theme button</comment>
         <translation>Themenarchiv deployen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="931"/>
+        <location filename="../src/consolemenu.cpp" line="1044"/>
         <source>The following properties are missing and required to deploy this theme:</source>
         <comment>Displays a validation message in the deploy button tooltip</comment>
         <translation>Die folgende Eigenschaften fehlt, und sind erförderlich, um dieses Theme zu deployen:</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="933"/>
+        <location filename="../src/consolemenu.cpp" line="1046"/>
         <source>Short Title</source>
         <comment>Name of the short title SMDH field</comment>
         <translation>Kurztitel</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="934"/>
+        <location filename="../src/consolemenu.cpp" line="1047"/>
         <source>Long Title</source>
         <comment>Name of the long title SMDH field</comment>
         <translation>Langtitel</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="935"/>
+        <location filename="../src/consolemenu.cpp" line="1048"/>
         <source>Publisher</source>
         <comment>Name of the publisher SMDH field</comment>
         <translation>Hersteller</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="936"/>
+        <location filename="../src/consolemenu.cpp" line="1049"/>
         <source>Theme Icon</source>
         <comment>Name of the SMDH image </comment>
         <translation>Themenicon</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="937"/>
+        <location filename="../src/consolemenu.cpp" line="1050"/>
         <source>Top Screen Color Texture/Texture Type Image</source>
         <comment>Indicates one of the top screen variables is not valid</comment>
         <translation>Obere Bildschirm Farbetexturmodus/Texturmodus Bild</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="938"/>
+        <location filename="../src/consolemenu.cpp" line="1051"/>
         <source>Bottom Screen Texture Type Image</source>
         <comment>Indicates one of the bottom screen variables is not valid</comment>
         <translation>Untere Bildschirm Texturmodus Bild</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="988"/>
+        <location filename="../src/consolemenu.cpp" line="1126"/>
         <source>Save Source File...</source>
         <comment>Dialogue title when choosing to save the theme source file.</comment>
         <translation>Quelledatei speichern...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="995"/>
+        <location filename="../src/consolemenu.cpp" line="1133"/>
         <source>Load Source File...</source>
         <comment>Dialogue title when choosing to load a theme source file.</comment>
         <translation>Quelledatei laden...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1002"/>
+        <location filename="../src/consolemenu.cpp" line="1140"/>
         <source>Deploy Theme File...</source>
         <comment>Dialogue title when choosing to deploy a theme.</comment>
         <translation>Theme Datei deployen...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="990"/>
-        <location filename="../src/consolemenu.cpp" line="997"/>
+        <location filename="../src/consolemenu.cpp" line="1128"/>
+        <location filename="../src/consolemenu.cpp" line="1135"/>
         <source>Source Files (*.rc)</source>
         <translation>Quelledatei (*.rc)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1004"/>
+        <location filename="../src/consolemenu.cpp" line="1142"/>
         <source>Zip Archives (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
@@ -1192,13 +1192,13 @@ Danksagung:
 <context>
     <name>ConsolePad</name>
     <message>
-        <location filename="../src/consolepad.cpp" line="50"/>
+        <location filename="../src/consolepad.cpp" line="30"/>
         <source>About Kame Editor</source>
         <comment>Tooltip for D-Pad up on the left side of the console.</comment>
         <translation>Über Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/consolepad.cpp" line="62"/>
+        <location filename="../src/consolepad.cpp" line="35"/>
         <source>Settings</source>
         <comment>Tooltip for D-Pad down on the left side of the console</comment>
         <translation>Einstellungen</translation>
@@ -1213,49 +1213,49 @@ Danksagung:
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="51"/>
+        <location filename="../src/consolewidget.cpp" line="44"/>
         <source>Show/Hide Theme Info Widget</source>
         <comment>Console Button</comment>
         <translation>Zeigen/Verstecken Themeninfowidget</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="56"/>
+        <location filename="../src/consolewidget.cpp" line="48"/>
         <source>Show/Hide Colors Widget</source>
         <comment>Console Button</comment>
         <translation>Zeigen/Verstecken Farbewidget</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="61"/>
+        <location filename="../src/consolewidget.cpp" line="52"/>
         <source>Show/Hide Textures and Screen Appearance Widget</source>
         <comment>Console Button</comment>
         <translation>Zeigen/Verstecken Texturen und Bildschirm Erscheinung Widget</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="66"/>
+        <location filename="../src/consolewidget.cpp" line="56"/>
         <source>Show/Hide Audio Widget</source>
         <comment>Console Button</comment>
         <translation>Zeigen/Verstecken Audiowidget</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="75"/>
+        <location filename="../src/consolewidget.cpp" line="63"/>
         <source>Quit</source>
         <comment>Power Button</comment>
         <translation>Beenden</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="80"/>
+        <location filename="../src/consolewidget.cpp" line="67"/>
         <source>Play/Pause Animations</source>
         <comment>Console Joystick</comment>
         <translation>Animationen abspielen/pausieren</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="298"/>
+        <location filename="../src/consolewidget.cpp" line="333"/>
         <source>Theme has unsaved changes</source>
         <comment>Title for the dialog</comment>
         <translation>Theme hat ungespeicherte Veränderungen</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="299"/>
+        <location filename="../src/consolewidget.cpp" line="334"/>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie es speichern vor Sie ein neues Theme erstellen?</translation>
@@ -1847,75 +1847,99 @@ Danksagung:
         <translation type="vanished">3DS</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="32"/>
+        <location filename="../src/dock/settingswidget.cpp" line="33"/>
         <source>Language: </source>
         <comment>Language selection title</comment>
         <translation>Sprache: </translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="36"/>
+        <location filename="../src/dock/settingswidget.cpp" line="37"/>
         <source>English</source>
         <comment>Language option</comment>
         <translation>Englisch</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="36"/>
+        <location filename="../src/dock/settingswidget.cpp" line="37"/>
         <source>German</source>
         <comment>Language option</comment>
         <translation>Deutsch</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="45"/>
+        <location filename="../src/dock/settingswidget.cpp" line="46"/>
         <source>Console Skin: </source>
         <comment>Title for selecting console appearance.</comment>
         <translation>Konsolenstil: </translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="47"/>
+        <location filename="../src/dock/settingswidget.cpp" line="48"/>
         <source>3DS</source>
         <comment>Console skin option</comment>
         <translation>3DS</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="49"/>
+        <location filename="../src/dock/settingswidget.cpp" line="48"/>
+        <source>2DS</source>
+        <comment>Console skin option</comment>
+        <translation>2DS</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/settingswidget.cpp" line="48"/>
+        <source>3DS XL</source>
+        <comment>Console skin option</comment>
+        <translation>3DS XL</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/settingswidget.cpp" line="48"/>
+        <source>New 3DS XL</source>
+        <comment>Console skin option</comment>
+        <translation>New 3DS XL</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/settingswidget.cpp" line="48"/>
+        <source>New 2DS XL</source>
+        <comment>Console skin option</comment>
+        <translation>New 2DS XL</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/settingswidget.cpp" line="56"/>
         <source>Autoplay BGM</source>
         <comment>Settings option for enabling autoplaying BGMs</comment>
         <translation>BGM automatisch spielen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="54"/>
+        <location filename="../src/dock/settingswidget.cpp" line="61"/>
         <source>Deploy Path: </source>
         <comment>Title for deploy path</comment>
         <translation>Deploypfad: </translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="73"/>
-        <location filename="../src/dock/settingswidget.cpp" line="127"/>
+        <location filename="../src/dock/settingswidget.cpp" line="80"/>
+        <location filename="../src/dock/settingswidget.cpp" line="135"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="77"/>
+        <location filename="../src/dock/settingswidget.cpp" line="84"/>
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="119"/>
+        <location filename="../src/dock/settingswidget.cpp" line="127"/>
         <source>Requires restart to take effect.</source>
         <translation>Neustart ist erförderlich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="137"/>
+        <location filename="../src/dock/settingswidget.cpp" line="146"/>
         <source>Saved</source>
         <translation>Gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="159"/>
+        <location filename="../src/dock/settingswidget.cpp" line="171"/>
         <source>Zip archive (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="160"/>
+        <location filename="../src/dock/settingswidget.cpp" line="172"/>
         <source>Select deploy path</source>
         <comment>Title for file dialog to select deploy path</comment>
         <translation>Deploypfad auswählen</translation>
@@ -1925,7 +1949,7 @@ Danksagung:
         <translation type="vanished">Deploypfad auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="172"/>
+        <location filename="../src/dock/settingswidget.cpp" line="189"/>
         <source>(No file selected)</source>
         <comment>Tooltip that shows up when no destination has been selected for the deploy path.</comment>
         <translation>(Keine Datei ausgewählt)</translation>
