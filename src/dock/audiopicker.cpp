@@ -459,7 +459,7 @@ void AudioPicker::loadFile(QString path) {
         }
     } else {
         WavError result = readHeader(path);
-        if (result == WavError::NOERROR) {
+        if (result == WavError::NOWAVERROR) {
             _player->loadFile(path);
             disableControls();
             _select->setEnabled(false);
@@ -544,7 +544,7 @@ AudioPicker::WavError AudioPicker::readHeader(QString path) {
         return WavError::WRONGBPS;
     }
     m_WAVFile.close();
-    return WavError::NOERROR;
+    return WavError::NOWAVERROR;
 }
 
 void AudioPicker::onFileLoaded() {

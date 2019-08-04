@@ -44,7 +44,7 @@ class AudioPicker : public QWidget {
         enum class WavError {
             INVALID,
             WRONGBPS,
-            NOERROR
+            NOWAVERROR
         };
 
         void setTitle(QString value);
