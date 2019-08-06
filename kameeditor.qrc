@@ -135,6 +135,8 @@
     <file>resources/dock/arrowright.png</file>
     <file>resources/dock/arrowleft.png</file>
 
+    <file>resources/docs/keyvisual.png</file>
+
     <file>resources/fonts/NimbusSans-Regular.otf</file>
 
     <file>resources/icons/icon-64x64.png</file>

@@ -1203,6 +1203,12 @@ Danksagung:
         <comment>Tooltip for D-Pad down on the left side of the console</comment>
         <translation>Einstellungen</translation>
     </message>
+    <message>
+        <location filename="../src/consolepad.cpp" line="44"/>
+        <source>Help</source>
+        <comment>Tooltip for displaying help overlay</comment>
+        <translation>Hilfe</translation>
+    </message>
 </context>
 <context>
     <name>ConsoleWidget</name>
@@ -1216,25 +1222,25 @@ Danksagung:
         <location filename="../src/consolewidget.cpp" line="44"/>
         <source>Show/Hide Theme Info Widget</source>
         <comment>Console Button</comment>
-        <translation>Zeigen/Verstecken Themeninfowidget</translation>
+        <translation>Themeninfowidget zeigen/verstecken</translation>
     </message>
     <message>
         <location filename="../src/consolewidget.cpp" line="48"/>
         <source>Show/Hide Colors Widget</source>
         <comment>Console Button</comment>
-        <translation>Zeigen/Verstecken Farbewidget</translation>
+        <translation>Farbewidget zeigen/verstecken</translation>
     </message>
     <message>
         <location filename="../src/consolewidget.cpp" line="52"/>
         <source>Show/Hide Textures and Screen Appearance Widget</source>
         <comment>Console Button</comment>
-        <translation>Zeigen/Verstecken Texturen und Bildschirm Erscheinung Widget</translation>
+        <translation>Texturen und Bildschirm Erscheinung Widget zeigen/verstecken</translation>
     </message>
     <message>
         <location filename="../src/consolewidget.cpp" line="56"/>
         <source>Show/Hide Audio Widget</source>
         <comment>Console Button</comment>
-        <translation>Zeigen/Verstecken Audiowidget</translation>
+        <translation>Audiowidget zeigen/verstecken</translation>
     </message>
     <message>
         <location filename="../src/consolewidget.cpp" line="63"/>
@@ -1304,6 +1310,129 @@ Danksagung:
     </message>
 </context>
 <context>
+    <name>HelpWidget</name>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="31"/>
+        <source>Help</source>
+        <comment>Title for help overlay</comment>
+        <translation>Hilfe</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="36"/>
+        <source>All interactive elements on the console frame have help tooltips.</source>
+        <comment>Console tooltip hint in help overlay.</comment>
+        <translation>Alle interaktive Elemente auf das Konsolerahmen haben Tooltips.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="39"/>
+        <source>1) Menu Options</source>
+        <comment>Help overlay description</comment>
+        <translation>1) Menü Optionen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="40"/>
+        <source>2) Change Menu Options</source>
+        <comment>Help overlay description</comment>
+        <translation>2) Menü Optionen wechseln</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="41"/>
+        <source>3) 3DS Top Screen Preview</source>
+        <comment>Help overlay description</comment>
+        <translation>3) 3DS obere Bildschirm Vorschau</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="42"/>
+        <source>4) 3DS Bottom Screen Preview</source>
+        <comment>Help overlay description</comment>
+        <translation>4) 3DS untere Bildschirm Vorschau</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="43"/>
+        <source>5) Show/Hide Theme Info Dock Widget</source>
+        <comment>Help overlay description</comment>
+        <translation>5) Themeninfowidget zeigen/verstecken</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="44"/>
+        <source>6) Show/Hide Colors Dock Widget</source>
+        <comment>Help overlay description</comment>
+        <translation>6) Farbewidget zeigen/verstecken</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="45"/>
+        <source>7) Show/Hide Textures and Screen Appearance Dock Widget</source>
+        <comment>Help overlay description</comment>
+        <translation>7) Texturen und Bildschirm Erscheinung Widget zeigen/verstecken</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="46"/>
+        <source>8) Show/Hide Audio Dock Widget</source>
+        <comment>Help overlay description</comment>
+        <translation>8) Audiowidget zeigen/verstecken</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="47"/>
+        <source>9) Quit Application</source>
+        <comment>Help overlay description</comment>
+        <translation>9) Programm beenden</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="48"/>
+        <source>10) Show/Hide Application Information</source>
+        <comment>Help overlay description</comment>
+        <translation>10) Programminfo zeigen/verstecken</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="49"/>
+        <source>11) Show/Hide This Help Overlay</source>
+        <comment>Help overlay description</comment>
+        <translation>11) Dieses Hilfefenster zeigen/verstecken</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="50"/>
+        <source>12) Show/Hide Settings Widget</source>
+        <comment>Help overlay description</comment>
+        <translation>12) Einstellungenwidget zeigen/verstecken</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="51"/>
+        <source>13) Play/Pause Preview Animations</source>
+        <comment>Help overlay description</comment>
+        <translation>13) Vorschau Animationen spielen/stoppen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="52"/>
+        <source>14) Dock Widgets can be docked or tabbed</source>
+        <comment>Help overlay description</comment>
+        <translation>14) Dockwidgets dürfen als Dock oder Tab angezeigt geworden</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="53"/>
+        <source>15) Dockable regions indicated with a dotted line</source>
+        <comment>Help overlay description</comment>
+        <translation>15) Dockbare Stelle sind mit gepunktete Linien markiert</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="54"/>
+        <source>16) Hover over (i) icons for help tooltips</source>
+        <comment>Help overlay description</comment>
+        <translation>16) Anzeiger über (i) Icons für Tooltiphilfe</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="55"/>
+        <source>17) Show Custom/Default Styles</source>
+        <comment>Help overlay description</comment>
+        <translation>17) Custom/Standard Stile anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/helpwidget.cpp" line="71"/>
+        <source>Close</source>
+        <comment>Close button in help overlay</comment>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
     <name>ImagePicker</name>
     <message>
         <location filename="../src/dock/imagepicker.cpp" line="33"/>
@@ -1332,43 +1461,43 @@ Danksagung:
 <context>
     <name>KameWidget</name>
     <message>
-        <location filename="../src/kamewidget.cpp" line="38"/>
+        <location filename="../src/kamewidget.cpp" line="39"/>
         <source>Kame Editor</source>
         <comment>Application title</comment>
         <translation>Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="102"/>
+        <location filename="../src/kamewidget.cpp" line="107"/>
         <source>About</source>
         <comment>About Dock Widget title</comment>
         <translation>Über</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="107"/>
+        <location filename="../src/kamewidget.cpp" line="112"/>
         <source>Settings</source>
         <comment>Kame Editor configuration</comment>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="113"/>
+        <location filename="../src/kamewidget.cpp" line="118"/>
         <source>Theme Info</source>
         <comment>Theme Info Dock Widget title</comment>
         <translation>Themeninfo</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="121"/>
+        <location filename="../src/kamewidget.cpp" line="126"/>
         <source>Audio</source>
         <comment>Audio Dock Widget title</comment>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="129"/>
+        <location filename="../src/kamewidget.cpp" line="134"/>
         <source>Textures and Screen Appearance</source>
         <comment>Textures and Screen Appearance Dock Widget title</comment>
         <translation>Textur und Bildschirm Erscheinung</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="136"/>
+        <location filename="../src/kamewidget.cpp" line="141"/>
         <source>Colors</source>
         <comment>Colors Dock Widget title</comment>
         <translation>Farbe</translation>
@@ -1724,101 +1853,101 @@ Danksagung:
         <translation>Taiwan</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="393"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="394"/>
         <source>Match Maker ID</source>
         <translation>Match Maker ID</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="397"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="398"/>
         <source>Match Maker BIT ID</source>
         <translation>Match Maker BIT ID</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="401"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="402"/>
         <source>EULA Version</source>
         <comment>Label for EULA version in SMDH.</comment>
         <translation>EULA Version</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="410"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="411"/>
         <source>Flags</source>
         <comment>Title for flag options in SMDH.</comment>
         <translation>Flags</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="412"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="413"/>
         <source>Visible</source>
         <comment>SMDH flag option</comment>
         <translation>Sichtbar</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="413"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="414"/>
         <source>Autoboot</source>
         <comment>SMDH flag option</comment>
         <translation>Autobooten</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="414"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="415"/>
         <source>Allow 3D</source>
         <comment>SMDH flag option</comment>
         <translation>3D erlauben</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="415"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="416"/>
         <source>Require EULA</source>
         <comment>SMDH flag option</comment>
         <translation>EULA erförderlich</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="416"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="417"/>
         <source>Autosave</source>
         <comment>SMDH flag option</comment>
         <translation>Autospeichern</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="417"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="418"/>
         <source>Extended Banner</source>
         <comment>SMDH flag option</comment>
         <translation>Erweitertes Banner</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="418"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="419"/>
         <source>Rating Required</source>
         <comment>SMDH flag option</comment>
         <translation>Altersfreigabe erförderlich</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="419"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="420"/>
         <source>Save Data</source>
         <comment>SMDH flag option</comment>
         <translation>Daten speichern</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="420"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="421"/>
         <source>Record Usage</source>
         <comment>SMDH flag option</comment>
         <translation>Verwendung aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="421"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="422"/>
         <source>No Save Backups</source>
         <comment>SMDH flag option</comment>
         <translation>Keine Speicherdaten Sicherungskopie</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="422"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="423"/>
         <source>New 3DS</source>
         <comment>SMDH flag option</comment>
         <translation>New 3DS</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="437"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="438"/>
         <source>Optimal Animation Default Frame (for BNR)</source>
         <comment>Title for SMDH option.</comment>
         <translation>Optimale Animation Standard Zeitleiste (für BNR)</translation>
     </message>
     <message>
-        <location filename="../src/dock/smdhwidget.cpp" line="442"/>
+        <location filename="../src/dock/smdhwidget.cpp" line="443"/>
         <source>CEC (StreetPass) ID</source>
         <comment>Title for SMDH option.</comment>
         <translation>CEC (StreetPass) ID</translation>

@@ -62,6 +62,8 @@ HEADERS += src/kamewidget.h \
            src/dock/smdhwidget.h \
            src/dock/audiopicker.h \
            src/dock/audiowidget.h \
+           src/dock/helpwidget.h \
+           src/dock/staticlist.h \
            src/dock/icons/folder.h \
            src/dock/icons/arrow.h \
            src/dock/icons/cross.h \
@@ -131,6 +133,8 @@ SOURCES += src/main.cpp \
            src/dock/audiopicker.cpp \
            src/dock/audiowidget.cpp \
            src/dock/settingswidget.cpp \
+           src/dock/helpwidget.cpp \
+           src/dock/staticlist.cpp \
            src/dock/kameaccordion/eyeicon.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
            src/dock/kameaccordion/contentpane.cpp \

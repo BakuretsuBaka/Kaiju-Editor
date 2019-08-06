@@ -41,13 +41,13 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
 
     _right = new QPushButton(_container);
     _right->setCheckable(true);
+    _right->setToolTip(tr("Help", "Tooltip for displaying help overlay"));
     _right->setCursor(Qt::PointingHandCursor);
 
     _skinid = "3ds";
     updateSkin();
 
     _left->setEnabled(false);
-    _right->setEnabled(false);
 }
 
 ConsolePad::~ConsolePad() {
@@ -201,9 +201,13 @@ void ConsolePad::updateCheckedLeft(bool isVisible) {
 }
 
 void ConsolePad::updateCheckedRight(bool isVisible) {
-    QDockWidget *dockWidget = dynamic_cast<QDockWidget*>(QObject::sender());
-    QMainWindow *main = dynamic_cast<QMainWindow*>(dockWidget->parentWidget());
-    bool isAvailable = updateChecked(isVisible, dockWidget, main);
+    QWidget *widget = dynamic_cast<QWidget*>(QObject::sender());
+    bool isAvailable = widget->isVisible();
+    QDockWidget *dockWidget = dynamic_cast<QDockWidget*>(widget);
+    if (dockWidget != nullptr) {
+        QMainWindow *main = dynamic_cast<QMainWindow*>(dockWidget->parentWidget());
+        isAvailable = updateChecked(isVisible, dockWidget, main);
+    }
     bool oldState = _right->blockSignals(true);
     _right->setChecked(isAvailable);
     _right->blockSignals(oldState);

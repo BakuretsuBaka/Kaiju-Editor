@@ -27,6 +27,7 @@
 #include "color.h"
 #include "dock/kameaccordion/kameaccordion.h"
 #include "dock/kameslider.h"
+#include "dock/helpwidget.h"
 
 KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWindowHint|Qt::WindowSystemMenuHint) {
     Q_INIT_RESOURCE(kameeditor);
@@ -50,6 +51,8 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 
     createDockWidgets();
 
+    HelpWidget *helpwidget = new HelpWidget(this);
+
     connect(_consoleWidget->smdhButton(), &QAbstractButton::toggled, _smdhDockWidget, &QWidget::setVisible);
     connect(_smdhDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->smdhButton(), &ConsoleButton::updateChecked);
     connect(_consoleWidget->colorsButton(), &QAbstractButton::toggled, _colorDockWidget, &QWidget::setVisible);
@@ -63,6 +66,8 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     connect(_aboutDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedUp);
     connect(_consoleWidget->pad()->down(), &QAbstractButton::toggled, _settingsDockWidget, &QWidget::setVisible);
     connect(_settingsDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedDown);
+    connect(_consoleWidget->pad()->right(), &QAbstractButton::toggled, helpwidget, &QWidget::setVisible);
+    connect(helpwidget, &HelpWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedRight);
 }
 
 KameWidget::~KameWidget() {
