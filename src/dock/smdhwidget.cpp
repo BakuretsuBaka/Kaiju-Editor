@@ -387,6 +387,7 @@ void SMDHWidget::addOptionalFields() {
             << tr("Taiwan", "Region selection for SMDH."));
     _region->setModel(_regionModel);
 
+    _region->setEditTriggers(QAbstractItemView::NoEditTriggers);
     _region->setSelectionMode(QAbstractItemView::ExtendedSelection);
     _region->setAlternatingRowColors(true);
 
