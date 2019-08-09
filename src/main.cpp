@@ -160,6 +160,7 @@ int main(int argc, char *argv[]) {
             "ConsolePad QPushButton {background: none; border: none; outline: none;}"
             "QDockWidget QScrollArea {background: " + Color::DARK.name() + ";}"
             "QWidget {color: " + Color::MAIN.name() + ";}"
+            "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}"
             );
 
     return a.exec();

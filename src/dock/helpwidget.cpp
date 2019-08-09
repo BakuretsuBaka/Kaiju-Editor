@@ -24,9 +24,7 @@
 #include "helpwidget.h"
 #include "staticlist.h"
 
-HelpWidget::HelpWidget(QWidget * parent) : QDialog(parent) {
-    _mouseMoveAllowed = false;
-    setModal(false);
+HelpWidget::HelpWidget(QWidget * parent) : InfoDialog(parent) {
     setWindowTitle(tr("Help", "Title for help overlay"));
     QPixmap pixmap(":/resources/docs/keyvisual.png");
     QLabel *keyvisual = new QLabel();
@@ -67,50 +65,19 @@ HelpWidget::HelpWidget(QWidget * parent) : QDialog(parent) {
     StaticList *list2 = new StaticList();
     list2->setModel(model2);
 
-    QPushButton *_closebutton = new QPushButton(tr("Close", "Close button in help overlay"));
-    _closebutton->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-
     QHBoxLayout *listlayout = new QHBoxLayout();
     listlayout->setContentsMargins(0, 0, 0, 0);
     listlayout->setSpacing(0);
     listlayout->addWidget(list, 1);
     listlayout->addWidget(list2, 1);
 
-    QVBoxLayout *layout = new QVBoxLayout();
-    layout->addWidget(keyvisual);
-    layout->addWidget(tooltips);
-    layout->addLayout(listlayout);
-    layout->addWidget(_closebutton);
-
-    setLayout(layout);
-
-    connect(_closebutton, &QAbstractButton::clicked, this, &QDialog::accept);
-}
-
-HelpWidget::~HelpWidget() {
+    addWidget(keyvisual);
+    addWidget(tooltips);
+    addLayout(listlayout);
 }
 
 void HelpWidget::setVisible(bool value) {
     QWidget::setVisible(value);
 
     emit visibilityChanged(value);
-}
-
-void HelpWidget::mousePressEvent(QMouseEvent *event) {
-    if (event->button() == Qt::LeftButton && !_closebutton->underMouse()) {
-        _mouseMoveAllowed = true;
-        _mouseCoords = event->pos();
-    } else {
-        _mouseMoveAllowed = false;
-    }
-}
-
-void HelpWidget::mouseMoveEvent(QMouseEvent *event) {
-    if (_mouseMoveAllowed && !_closebutton->underMouse()) {
-        move(event->globalPos().x() - _mouseCoords.x(), event->globalPos().y() - _mouseCoords.y());
-    }
-}
-
-void HelpWidget::mouseReleaseEvent(QMouseEvent *) {
-    _mouseMoveAllowed = false;
 }

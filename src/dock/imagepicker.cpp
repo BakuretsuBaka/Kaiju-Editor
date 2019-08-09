@@ -23,6 +23,7 @@
 
 ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _title = new QLabel();
+    _infodialog = new InfoDialog(this);
     _infoicon = new InfoIcon();
     _select = new QPushButton();
     _reset = new QPushButton();
@@ -83,6 +84,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
 
     connect(_select, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
     connect(_thumbnail, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
+    connect(_infoicon, &QAbstractButton::clicked, _infodialog, &InfoDialog::show);
 
     delete folder;
     delete cross;
@@ -97,6 +99,7 @@ ImagePicker::~ImagePicker() {
     delete _infoicon;
     delete _caption;
     delete _filedialog;
+    delete _infodialog;
 }
 
 void ImagePicker::setAccordionWidget(AccordionWidget *widget) {
@@ -109,6 +112,11 @@ void ImagePicker::setTitle(QString value) {
 
 void ImagePicker::setTooltip(QString value) {
     _infoicon->setToolTip(value);
+}
+
+void ImagePicker::setInfoDialog(QString value, QString title, int minWidth) {
+    _infodialog->setWindowTitle(title);
+    _infodialog->addHtml(value, minWidth);
 }
 
 void ImagePicker::setDimensions(QSize size) {

@@ -626,7 +626,7 @@ void ColorWidget::addFolderColors() {
     shadow->setIndicator(_warning->icon(), SwatchWidget::message(0));
     shadow->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("3D Folder", "Title for 3D Folder accordion."), tr("Colors for the 3D folder in the top screen.", "Tooltip for 3D folder accordion."), true);
+    int index = createGroup(_accordion, tr("3D Folder", "Title for 3D Folder accordion."), tr("Colors for the 3D folder in the top screen. Click for more details.", "Tooltip for 3D folder accordion."), true);
     _accordionindex["folder"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(dark);
@@ -634,6 +634,11 @@ void ColorWidget::addFolderColors() {
     folder->layout()->addWidget(light);
     folder->layout()->addWidget(shadow);
     _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
+    //: 3D folder color detailed help
+    _accordion->getContentPane(index)->setHeaderInfoDialog("<h3>" + tr("3D Folder Colors", "Title for 3D folder color detailed help") + "</h3><p><img src=\":resources/docs/3dfolder.png\"></img></p><ol><li>"
+            + tr("Top Screen Preview") + "</li>"
+                "<li>" + tr("Default Folder Colors (Only visible when folder textures are not used)") + "</li>"
+                "<li>" + tr("Opened Folder Colors (Only visible when folder textures are not used)") + "</li></ol>", tr("3D Folder Colors Help", "Window title for 3D folder colors detailed help"));
 
     QMap<QString, SwatchWidget*> foldermap;
     foldermap["dark"] = dark;
@@ -665,7 +670,7 @@ void ColorWidget::addFileColors() {
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
 
-    int index = createGroup(_accordion, tr("File Frames", "Title for file frames accordion."), tr("Colors for the frame around the file icons in the bottom screen.", "Tooltip for file frames accordion."), true);
+    int index = createGroup(_accordion, tr("File Frames", "Title for file frames accordion."), tr("Colors for the frame around the file icons in the bottom screen. Click for more details.", "Tooltip for file frames accordion."), true);
     _accordionindex["file"] = index;
     QFrame *file = getContent(_accordion, index);
     file->layout()->addWidget(dark);
@@ -673,6 +678,11 @@ void ColorWidget::addFileColors() {
     file->layout()->addWidget(light);
     file->layout()->addWidget(shadow);
     _accordion->getContentPane(index)->setMaximumHeight(file->sizeHint().height());
+    //: File frames color detailed help
+    _accordion->getContentPane(index)->setHeaderInfoDialog("<h3>" + tr("File Frames Colors", "Title for file frames color detailed help") + "</h3><p><img src=\":resources/docs/fileframes.png\"></img></p><ol><li>" + tr(
+                "Top Screen Preview") + "</li>"
+                "<li>" + tr("Folder File Colors (Default and Opened)") + "</li>"
+                "<li>" + tr("File Frame Colors (Only visible on zoom levels where the corresponding large or small file textures are not used)") + "</li></ol>", tr("File Frames Colors Help", "Window title for file frames colors detailed help"));
 
     QMap<QString, SwatchWidget*> filemap;
     filemap["dark"] = dark;
@@ -930,7 +940,7 @@ void ColorWidget::addGameTextColors() {
     textmain->setTitle(tr("Text", "Game text text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Game Text", "Title for game text accordion"), tr("Colors for the tooltip that appears above bottom screen icons on the highest zoom level.", "Tooltip for game text accordion"), true);
+    int index = createGroup(_accordion, tr("Game Text", "Title for game text accordion"), tr("Colors for the tooltip that appears above bottom screen icons on the highest zoom level. Click for more details.", "Tooltip for game text accordion"), true);
     _accordionindex["gametext"] = index;
     QFrame *gametext = getContent(_accordion, index);
     gametext->layout()->addWidget(main);
@@ -938,6 +948,10 @@ void ColorWidget::addGameTextColors() {
     gametext->layout()->addWidget(shadow);
     gametext->layout()->addWidget(textmain);
     _accordion->getContentPane(index)->setMaximumHeight(gametext->sizeHint().height());
+    //: Game text colors detailed help
+    _accordion->getContentPane(index)->setHeaderInfoDialog("<h3>" + tr("Game Text Colors", "Title for game text color detailed help") + "</h3><p><img src=\":resources/docs/gametext.png\"></img></p><ol><li>"
+            + tr("Game Text") + "</li>"
+                "<li>" + tr("Only visible on the largest zoom level. Click to change it.") + "</li></ol>", tr("Game Text Colors Help", "Window title for game text colors detailed help"));
 
     QMap<QString, SwatchWidget*> gametextmap;
     gametextmap["main"] = main;
@@ -970,7 +984,7 @@ void ColorWidget::addFolderViewColors() {
     bgshadow->setAccordionWidget(this);
     bgshadow->setShowAlpha(true);
 
-    int index = createGroup(_accordion, tr("Folder View", "Title for folder view accordion."), tr("Colors for the bottom screen when you open a folder.", "Tooltip for folder view accordion."), true);
+    int index = createGroup(_accordion, tr("Folder View", "Title for folder view accordion."), tr("Colors for the bottom screen when you open a folder. Click for more details.", "Tooltip for folder view accordion."), true);
     _accordionindex["folderview"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(bgdark);
@@ -978,6 +992,9 @@ void ColorWidget::addFolderViewColors() {
     folder->layout()->addWidget(bglight);
     folder->layout()->addWidget(bgshadow);
     _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
+    //: Folder view and back button colors detailed help
+    _accordion->getContentPane(index)->setHeaderInfoDialog("<h3>" + tr("Displaying Folder View and Back Button Colors", "Title for folder view and back button colors detailed help") + "</h3><p><img src=\":resources/docs/folderview.png\"></img></p><ol><li>" + tr("Select any folder.") + "</li>"
+                "<li>" + tr("Click on the open button.") + "</li></ol>", tr("Folder View and Back Button Colors Help", "Window title for folder view and back button colors detailed help"));
 
     QMap<QString, SwatchWidget*> folderviewmap;
     folderviewmap["dark"] = bgdark;
@@ -1030,7 +1047,7 @@ void ColorWidget::addFolderBackButtonColors() {
     textselected->setTitle(tr("Text Selected", "Folder back button text selected color title"));
     textselected->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Folder Back Button", "Title for folder back button accordion."), tr("Colors for the folder view back button.", "Tooltip for folder back button accordion."), true);
+    int index = createGroup(_accordion, tr("Folder Back Button", "Title for folder back button accordion."), tr("Colors for the folder view back button. Click for more details.", "Tooltip for folder back button accordion."), true);
     _accordionindex["folderbackbutton"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(textshadowpos);
@@ -1043,6 +1060,8 @@ void ColorWidget::addFolderBackButtonColors() {
     folder->layout()->addWidget(textmain);
     folder->layout()->addWidget(textselected);
     _accordion->getContentPane(index)->setMaximumHeight(folder->sizeHint().height());
+    _accordion->getContentPane(index)->setHeaderInfoDialog("<h3>" + tr("Displaying Folder View and Back Button Colors", "Title for folder view and back button colors detailed help") + "</h3><p><img src=\":resources/docs/folderview.png\"></img></p><ol><li>" + tr("Select any folder.") + "</li>"
+                "<li>" + tr("Click on the open button.") + "</li></ol>", tr("Folder View and Back Button Colors Help", "Window title for folder view and back button colors detailed help"));
 
     QMap<QString, SwatchWidget*> backbuttonmap;
     backbuttonmap["dark"] = dark;
@@ -1086,7 +1105,7 @@ void ColorWidget::addTopCornerButtonColors() {
     textmain->setTitle(tr("Text", "Top corner button text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Top Corner Buttons", "Title for top corner buttons accordion"), tr("Colors for the corner buttons in the top screen.", "Tooltip for top corner buttons accordion"), true);
+    int index = createGroup(_accordion, tr("Top Corner Buttons", "Title for top corner buttons accordion"), tr("Colors for the corner buttons in the top screen. Click for more details.", "Tooltip for top corner buttons accordion"), true);
     _accordionindex["topcorner"] = index;
     QFrame *topcorner = getContent(_accordion, index);
     topcorner->layout()->addWidget(main);
@@ -1094,6 +1113,10 @@ void ColorWidget::addTopCornerButtonColors() {
     topcorner->layout()->addWidget(shadow);
     topcorner->layout()->addWidget(textmain);
     _accordion->getContentPane(index)->setMaximumHeight(topcorner->sizeHint().height());
+    //: Top corner button colors detailed help
+    _accordion->getContentPane(index)->setHeaderInfoDialog("<h3>" + tr("Top Corner Button Colors", "Title for top corner button colors detailed help") + "</h3><p><img src=\":resources/docs/topcorner.png\"></img></p><ol><li>"
+            + tr("Top Corner Buttons") + "</li>"
+                "<li>" + tr("In this preview, select any folder or empty slot to see them.") + "</li></ol>", tr("Top Corner Button Colors Help", "Window title for top corner button colors detailed help"));
 
     QMap<QString, SwatchWidget*> topcornermap;
     topcornermap["main"] = main;
@@ -1179,12 +1202,16 @@ void ColorWidget::addDemoTextColors() {
     textmain->setTitle(tr("Text", "Demo text text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Demo Text", "Title for demo text accordion."), tr("Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected.", "Tooltip for demo text accordion."), true);
+    int index = createGroup(_accordion, tr("Demo Text", "Title for demo text accordion."), tr("Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected. Click for more details.", "Tooltip for demo text accordion."), true);
     _accordionindex["demotext"] = index;
     QFrame *demo = getContent(_accordion, index);
     demo->layout()->addWidget(main);
     demo->layout()->addWidget(textmain);
     _accordion->getContentPane(index)->setMaximumHeight(demo->sizeHint().height());
+    //: Demo text colors detailed help
+    _accordion->getContentPane(index)->setHeaderInfoDialog("<h3>" + tr("Demo Text Colors", "Title for demo text color detailed help") + "</h3><p><img src=\":resources/docs/demotext.png\"></img></p><ol><li>"
+            + tr("Demo Text") + "</li>"
+                "<li>" + tr("Only appears when certain items are selected. In this preview, any file icon will have a demo text, but not every app on a real device has a demo text.") + "</li></ol>", tr("Demo Text Colors Help", "Window title for demo text colors detailed help"));
 
     QMap<QString, SwatchWidget*> demotextmap;
     demotextmap["main"] = main;

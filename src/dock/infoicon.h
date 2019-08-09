@@ -26,7 +26,6 @@ class InfoIcon : public QAbstractButton {
 
     protected:
         void paintEvent(QPaintEvent *event);
-        void mousePressEvent(QMouseEvent *event);
 };
 
 #endif // INFOICON_H

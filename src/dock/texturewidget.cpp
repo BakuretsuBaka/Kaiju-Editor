@@ -492,7 +492,15 @@ void TextureWidget::addTopScreenTextures() {
     _toptexture = new ImagePicker();
     _toptexture->setAccordionWidget(this);
     _toptexture->setTitle(tr("Image", "Title for top screen images. Used by top screen frame types TEXTURE and COLOR TEXTURE (main texture)."));
-    _toptexture->setTooltip(tr("Image file for the top screen background, or the moving tiles pattern for the color texture draw type.", "Tooltip for top screen main texture selection."));
+    _toptexture->setTooltip(tr("Image file for the top screen background, or the moving tiles pattern for the color texture draw type. Click for more details.", "Tooltip for top screen main texture selection."));
+    //: Top screen texture detailed help
+    _toptexture->setInfoDialog("<h3>" + tr("Top Screen with Texture Draw Type", "Title caption for detailed top texture help") + "</h3><p><img src=\":resources/docs/toptexture-single.png\"></img><br><img src=\":/resources/docs/toptexture-scroll.png\"></img></p><ol><li>" + tr("Frame Type Single") + "</li>"
+                "<li>" + tr("Frame Type Fast Scroll or Slow Scroll") + "</li>"
+                "<li>" + tr("Single Frame Image Dimensions") + "</li>"
+                "<li>" + tr("Single Frame Visible Region (green = visible, gray = not visible)") + "</li>"
+                "<li>" + tr("Scrolling Frames Image Dimensions") + "</li>"
+                "<li>" + tr("Scrolling Frames Visible Region (green = visible, gray = not visible)") + "</li></ol><h3>" + tr("Top Screen with Color Texture Draw Type", "Title caption for detailed top texture help") + "</h3>" +
+            tr("Tiling images are grayscale images where white is used to represent opaque pixels, and black is used for transparent pixels. For best results, do not use images with transparent pixels.", "Detailed information about top color textures."), tr("Top Screen Texture Help", "Title for detailed top texture help"), 512);
     _toptexture->setDimensions(QSize(512, 256));
 
     _toptextureext= new ImagePicker();
@@ -513,10 +521,22 @@ void TextureWidget::addTopScreenTextures() {
 
     _topframegroup = new QWidget();
 
+    InfoIcon *frameinfo = new InfoIcon();
+    //: Top frame type tooltip explanation
+    frameinfo->setToolTip("<ul>"
+                "<li>" + tr("Single - Display texture as is") + "</li>"
+                "<li>" + tr("Fast Scroll - A longer texture scrolls over the screen") + "</li>"
+                "<li>" + tr("Slow Scroll - Same as fast scroll, but scrolling speed is reduced to 0.8x") + "</li></ul>");
+
+    QHBoxLayout *frametitlelayout = new QHBoxLayout();
+    frametitlelayout->addWidget(topframelabel);
+    frametitlelayout->addWidget(frameinfo);
+    frametitlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
+
     QVBoxLayout *topframelayout = new QVBoxLayout();
     topframelayout->setContentsMargins(0, 0, 0, 0);
 
-    topframelayout->addWidget(topframelabel);
+    topframelayout->addLayout(frametitlelayout);
     topframelayout->addWidget(_topframetype);
 
     _topframegroup->setLayout(topframelayout);
@@ -609,7 +629,17 @@ void TextureWidget::addBottomScreenTextures() {
     _bottomtexture = new ImagePicker();
     _bottomtexture->setAccordionWidget(this);
     _bottomtexture->setTitle(tr("Image", "Title for bottom screen images. Used by bottom screen frame type TEXTURE."));
-    _bottomtexture->setTooltip(tr("Image file for the bottom screen background.", "Tooltip for bottom screen texture selection."));
+    _bottomtexture->setTooltip(tr("Image file for the bottom screen background. Click for more details.", "Tooltip for bottom screen texture selection."));
+    //: Bottom screen texture detailed help
+    _bottomtexture->setInfoDialog("<h3>" + tr("Bottom Screen with Texture Draw Type", "Title caption for detailed bottom texture help") + "</h3><p><img src=\":resources/docs/bottomtexture-single.png\"></img><br><img src=\":/resources/docs/bottomtexture-scroll.png\"></img></p><ol><li>" + tr("Frame Type Single") + "</li>"
+                "<li>" + tr("Frame Type Fast Scroll, Slow Scroll, Page Scroll or Bounce Scroll") + "</li>"
+                "<li>" + tr("Single Frame Image Dimensions") + "</li>"
+                "<li>" + tr("Single Frame Visible Region (green = visible, gray = not visible)") + "</li>"
+                "<li>" + tr("Page or Bounce Scroll Frame 0 (within the dotted lines)") + "</li>"
+                "<li>" + tr("Page or Bounce Scroll Frame 1 (within the dotted lines)") + "</li>"
+                "<li>" + tr("Page or Bounce Scroll Frame 2 (within the dotted lines)") + "</li>"
+                "<li>" + tr("Scrolling Frames Image Dimensions") + "</li>"
+                "<li>" + tr("Scrolling Frames Visible Region (green = visible, gray = not visible)") + "</li></ol>", tr("Bottom Screen Texture Help", "Title for detailed bottom texture help"), 512);
     _bottomtexture->setDimensions(QSize(512, 256));
 
     _bottomframetype = new QComboBox();
@@ -623,7 +653,21 @@ void TextureWidget::addBottomScreenTextures() {
 
     _bottomframegroup = new QWidget();
 
-    bottomframelayout->addWidget(bottomframelabel);
+    InfoIcon *frameinfo = new InfoIcon();
+    frameinfo->setToolTip("<ul>"
+            //: Bottom frame type explanation
+            "<li>" + tr("Single - Display texture as is") + "</li>"
+            "<li>" + tr("Fast Scroll - A longer texture scrolls over the screen") + "</li>"
+                "<li>" + tr("Slow Scroll - Same as fast scroll, but scrolling speed is reduced to 0.8x") + "</li>"
+                "<li>" + tr("Page Scroll - Scrolling/dragging through the bottom screen causes a frame animation to play. The order of the frames is 0, 1, 2, 0, 1, 2...") + "</li>"
+                "<li>" + tr("Bounce Scroll - Same as Page Scroll, but the order of the frames is 0, 1, 2, 1, 0...") + "</li></ul>");
+
+    QHBoxLayout *frametitlelayout = new QHBoxLayout();
+    frametitlelayout->addWidget(bottomframelabel);
+    frametitlelayout->addWidget(frameinfo);
+    frametitlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
+
+    bottomframelayout->addLayout(frametitlelayout);
     bottomframelayout->addWidget(_bottomframetype);
 
     _bottomframegroup->setLayout(bottomframelayout);
@@ -727,13 +771,21 @@ void TextureWidget::addFolderTextures() {
     _folderopen->setAccordionWidget(this);
     _folderopen->setTitle(tr("Open", "Title for open folder image selection."));
     _folderopen->setDimensions(QSize(128, 64));
-    _folderopen->setTooltip(tr("Image for the folder icon when it is opened.", "Tooltip for open folder image selection."));
+    _folderopen->setTooltip(tr("Image for the folder icon when it is opened. Click for more details.", "Tooltip for open folder image selection."));
+    //: Open folder texture detailed help
+    _folderopen->setInfoDialog("<h3>" + tr("Folder Texture: Opened", "Title caption for detailed folder texture help.") + "</h3><p><img src=\":/resources/docs/folder-open.png\"></img></p><ol><li>"
+            + tr("Folder Foreground Texture (green)") + "</li>"
+                "<li>" + tr("Folder Background Texture (gray)") + "</li></ol>" + tr("Exact templates can be found at https://gitlab.io/beelzy/kame-editor.", "Opened folder texture detailed help note"), tr("Folder Texture Help", "Window title for folder texture detailed help"));
 
     _folderclose = new ImagePicker();
     _folderclose->setAccordionWidget(this);
     _folderclose->setTitle(tr("Default", "Title for closed folder image selection."));
     _folderclose->setDimensions(QSize(128, 64));
-    _folderclose->setTooltip(tr("Image for the folder icon when it is closed.", "Tooltip for closed folder image selection."));
+    _folderclose->setTooltip(tr("Image for the folder icon when it is closed. Click for more details.", "Tooltip for closed folder image selection."));
+    //: Default folder texture detailed help
+    _folderclose->setInfoDialog("<h3>" + tr("Folder Texture: Default", "Title caption for detailed folder texture help.") + "</h3><p><img src=\":/resources/docs/folder-close.png\"></img></p><ol><li>"
+            + tr("Folder Foreground Texture (green)") + "</li>"
+                "<li>" + tr("Folder Background Texture (gray)") + "</li></ol>" + tr("Exact templates can be found at https://gitlab.io/beelzy/kame-editor.", "Default folder texture detailed help note"), tr("Folder Texture Help", "Window title for folder texture detailed help"));
 
     int index = createGroup(_accordion, tr("Folder Icons", "Title for folder icons accordion."), tr("Textures for the folder icons in the bottom screen.", "Tooltip for folder icons accordion."), true);
     QFrame *folder = getContent(_accordion, index);
@@ -752,13 +804,21 @@ void TextureWidget::addFileTextures() {
     _filelarge->setAccordionWidget(this);
     _filelarge->setTitle(tr("Large", "Title for large file frame image selection."));
     _filelarge->setDimensions(QSize(64, 128));
-    _filelarge->setTooltip(tr("Image for the file icon when bottom screen grid zoom is large enough.", "Tooltip for large file frame image selection."));
+    _filelarge->setTooltip(tr("Image for the file icon when bottom screen grid zoom is large enough. Click for more details.", "Tooltip for large file frame image selection."));
+    //: Large file icon detailed help
+    _filelarge->setInfoDialog("<h3>" + tr("Large File Icon", "Title caption for large file icon detailed help.") + "</h3><p><img src=\":/resources/docs/large-icon.png\"></img></p><ol><li>"
+            + tr("Icon Frame Region (gray)") + "</li>"
+                "<li>" + tr("Icon Region (green)") + "</li></ol>" + tr("The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.", "Large file icon detailed help note"), tr("Large File Icon Help", "Window title for large file icon detailed help"));
 
     _filesmall = new ImagePicker();
     _filesmall->setAccordionWidget(this);
     _filesmall->setTitle(tr("Small", "Title for small file frame image selection."));
     _filesmall->setDimensions(QSize(32, 64));
     _filesmall->setTooltip(tr("Image for the file icon when bottom screen grid zoom is small enough.", "Tooltip for small file frame image selection."));
+    //: Small file icon detailed help
+    _filesmall->setInfoDialog("<h3>" + tr("Small File Icon", "Title caption for small file icon detailed help.") + "</h3><p><img src=\":/resources/docs/small-icon.png\"></img></p><ol><li>"
+            + tr("Icon Frame Region (gray)") + "</li>"
+                "<li>" + tr("Icon Region (green)") + "</li></ol>" + tr("The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.", "Small file icon detailed help note"), tr("Small File Icon Help", "Window title for small file icon detailed help"));
 
     int index = createGroup(_accordion, tr("File Icons", "Title for file icons accordion."), tr("Textures for the file icons in the bottom screen.", "Tooltip for file icons accordion."), true);
     QFrame *file = getContent(_accordion, index);

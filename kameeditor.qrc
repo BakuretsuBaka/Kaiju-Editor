@@ -136,6 +136,22 @@
     <file>resources/dock/arrowleft.png</file>
 
     <file>resources/docs/keyvisual.png</file>
+    <file>resources/docs/toptexture-single.png</file>
+    <file>resources/docs/toptexture-scroll.png</file>
+    <file>resources/docs/bottomtexture-single.png</file>
+    <file>resources/docs/bottomtexture-scroll.png</file>
+    <file>resources/docs/folder-close.png</file>
+    <file>resources/docs/folder-open.png</file>
+    <file>resources/docs/large-icon.png</file>
+    <file>resources/docs/small-icon.png</file>
+    <file>resources/docs/3dfolder.png</file>
+    <file>resources/docs/fileframes.png</file>
+    <file>resources/docs/gametext.png</file>
+    <file>resources/docs/demotext.png</file>
+    <file>resources/docs/folderview.png</file>
+    <file>resources/docs/topcorner.png</file>
+    <file>resources/docs/sfx1.png</file>
+    <file>resources/docs/sfx2.png</file>
 
     <file>resources/fonts/NimbusSans-Regular.otf</file>
 

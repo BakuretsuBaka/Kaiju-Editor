@@ -17,31 +17,18 @@
 #ifndef HELPWIDGET_H
 #define HELPWIDGET_H
 
-#include <QDialog>
-#include <QPushButton>
+#include "infodialog.h"
 
-class HelpWidget : public QDialog {
+class HelpWidget : public InfoDialog {
     Q_OBJECT
     public:
         explicit HelpWidget(QWidget *parent = 0);
-        ~HelpWidget();
 
     public slots:
         void setVisible(bool value);
 
     signals:
         void visibilityChanged(bool value);
-
-    protected:
-        void mousePressEvent(QMouseEvent *event);
-        void mouseMoveEvent(QMouseEvent *event);
-        void mouseReleaseEvent(QMouseEvent *event);
-
-    private:
-        QPushButton *_closebutton;
-
-        QPoint _mouseCoords;
-        bool _mouseMoveAllowed;
 };
 
 #endif // HELPWIDGET_H

@@ -17,6 +17,7 @@
 #include "contentpane.h"
 #include "../icons/arrow.h"
 #include "../../color.h"
+#include "../infodialog.h"
 
 ContentPane::ContentPane(QString header, QWidget *parent) : QWidget(parent)
 {
@@ -129,6 +130,14 @@ void ContentPane::setHeaderTooltip(const QString &tooltip)
 }
 
 QString ContentPane::getHeaderTooltip() { return this->header->toolTip(); }
+
+void ContentPane::setHeaderInfoDialog(QString content, QString title, int minWidth) {
+    InfoDialog *infodialog = new InfoDialog(this);
+    infodialog->setWindowTitle(title);
+    infodialog->addHtml(content, minWidth);
+
+    connect(this->header->info(), &QAbstractButton::clicked, infodialog, &InfoDialog::show);
+}
 
 void ContentPane::setVisibleIconVisibility(bool value) {
     if (value) {

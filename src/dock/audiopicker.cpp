@@ -27,6 +27,7 @@
 #include "icons/warning.h"
 #include "kameaccordion/kameaccordion.h"
 #include "../color.h"
+#include "infodialog.h"
 
 /*
     TRANSLATOR AudioPicker
@@ -222,6 +223,18 @@ void AudioPicker::setTitle(QString value) {
 
 void AudioPicker::setTooltip(QString value) {
     _info->setToolTip(value);
+}
+
+void AudioPicker::setInfoDialog(QString content, QString title, int minWidth, int maxWidth) {
+    InfoDialog *infodialog = new InfoDialog(this);
+    infodialog->setWindowTitle(title);
+    infodialog->addHtml(content, minWidth, maxWidth);
+
+    connect(_info, &QAbstractButton::clicked, infodialog, &InfoDialog::show);
+}
+
+InfoIcon *AudioPicker::info() {
+    return _info;
 }
 
 void AudioPicker::setPlayable(bool value) {

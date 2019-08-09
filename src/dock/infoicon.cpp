@@ -22,6 +22,7 @@
 
 InfoIcon::InfoIcon(QWidget *parent) : QAbstractButton(parent) {
     setFixedSize(16, 16);
+    setCursor(Qt::PointingHandCursor);
 }
 
 void InfoIcon::paintEvent(QPaintEvent *) {
@@ -39,8 +40,4 @@ void InfoIcon::paintEvent(QPaintEvent *) {
     p.setBrush(Color::LIGHT);
     p.drawEllipse(7, 3, 2, 2);
     p.drawRect(7, 7, 2, 6);
-}
-
-void InfoIcon::mousePressEvent(QMouseEvent *event) {
-    event->ignore();
 }

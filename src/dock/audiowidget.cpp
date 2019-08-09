@@ -23,6 +23,7 @@
 #include "icons/warning.h"
 #include "../sourcefile.h"
 #include "../color.h"
+#include "infodialog.h"
 
 AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
     _bgmstate = false;
@@ -491,7 +492,7 @@ void AudioWidget::convertFinished(int exitCode, QProcess::ExitStatus exitStatus)
 void AudioWidget::addConverter() {
     _input = new AudioPicker(0, static_cast<int>(AudioPicker::Mode::WAV));
     _input->setTitle(tr("Source File", "Title for the audio converter input file."));
-    _input->setTooltip(tr("Source WAV file to convert. Loop values are in samples.", "Tooltip that appears when hovering over the title icon for the coverter."));
+    _input->setTooltip(tr("Source WAV file to convert. Loop values are in samples. Please note that WAV files must be in 8 or 16-bit encoding. For best results, use stereo channel WAVs. You can make the necessary conversions in programs like Audacity or ffmpeg.", "Tooltip that appears when hovering over the title icon for the coverter."));
     _input->setAccordionWidget(this);
 
     QLabel *destlabel = new QLabel(tr("Destination:", "Text indicating where the output selection for the audio converter apppears."));
@@ -573,6 +574,16 @@ void AudioWidget::addBGM() {
 }
 
 void AudioWidget::addSFX() {
+    //: SFX detailed help
+    InfoDialog *infodialog = new InfoDialog(_accordion);
+
+    infodialog->setWindowTitle(tr("SFX Help", "Window title for SFX detailed help"));
+    infodialog->addHtml("<h3>" + tr("Triggering Sound Effects", "Title for sfx detailed help") + "</h3><p><img src=\":/resources/docs/sfx1.png\"></img> <img src=\":/resources/docs/sfx2.png\"></img></p><ol><li>" + tr(
+            "Launch") + "</li>"
+            "<li>" + tr("Close") + "</li>"
+            "<li>" + tr("Folder (On real devices, the folder SFX can also be played while clicking on certain buttons, not just for creating folders.)") + "</li>"
+            "<li>" + tr("Frame 0 - 2 (Plays while scrolling/dragging)") + "</li></ol>", 490);
+
     AudioPicker *cursor = new AudioPicker();
     cursor->setTitle(tr("Cursor", "Cursor audio title"));
     cursor->setTooltip(tr("Sound that plays when you move the cursor.", "Tooltip for the cursor audio picker."));
@@ -582,49 +593,55 @@ void AudioWidget::addSFX() {
 
     AudioPicker *launch = new AudioPicker();
     launch->setTitle(tr("Launch", "Launch audio title"));
-    launch->setTooltip(tr("Sound that plays when opening an application.", "Tooltip for the launch audio picker."));
+    launch->setTooltip(tr("Sound that plays when opening an application. Click for more details.", "Tooltip for the launch audio picker."));
     launch->setAccordionWidget(this);
     launch->acceptBCWAV(true);
     launch->enableLooping(false);
+    connect(launch->info(), &QAbstractButton::clicked, infodialog, &InfoDialog::show);
 
     AudioPicker *folder = new AudioPicker();
     folder->setTitle(tr("Folder", "Folder audio title"));
-    folder->setTooltip(tr("Sound that plays when creating a folder.", "Tooltip for the folder audio picker."));
+    folder->setTooltip(tr("Sound that plays when creating a folder. Click for more details.", "Tooltip for the folder audio picker."));
     folder->setAccordionWidget(this);
     folder->acceptBCWAV(true);
     folder->enableLooping(false);
+    connect(folder->info(), &QAbstractButton::clicked, infodialog, &InfoDialog::show);
 
     AudioPicker *close = new AudioPicker();
     close->setTitle(tr("Close", "Close audio title"));
-    close->setTooltip(tr("Sound that plays when closing an application.", "Tooltip for the close sound audio picker."));
+    close->setTooltip(tr("Sound that plays when closing an application. Click for more details.", "Tooltip for the close sound audio picker."));
     close->setAccordionWidget(this);
     close->acceptBCWAV(true);
     close->enableLooping(false);
+    connect(close->info(), &QAbstractButton::clicked, infodialog, &InfoDialog::show);
 
     AudioPicker *frame0 = new AudioPicker();
     frame0->setTitle(tr("Frame 0", "Frame 0 audio title"));
-    frame0->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type.", "Tooltip for page scrolling sound audio picker."));
+    frame0->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type. Click for more details.", "Tooltip for page scrolling sound audio picker."));
     frame0->setAccordionWidget(this);
     frame0->acceptBCWAV(true);
     frame0->enableLooping(false);
+    connect(frame0->info(), &QAbstractButton::clicked, infodialog, &InfoDialog::show);
 
     AudioPicker *frame1 = new AudioPicker();
     frame1->setTitle(tr("Frame 1", "Frame 1 audio title"));
-    frame1->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type.", "Tooltip for page scrolling sound audio picker."));
+    frame1->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type. Click for more details.", "Tooltip for page scrolling sound audio picker."));
     frame1->setAccordionWidget(this);
     frame1->acceptBCWAV(true);
     frame1->enableLooping(false);
+    connect(frame1->info(), &QAbstractButton::clicked, infodialog, &InfoDialog::show);
 
     AudioPicker *frame2 = new AudioPicker();
     frame2->setTitle(tr("Frame 2", "Frame 2 audio title"));
-    frame2->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type.", "Tooltip for page scrolling sound audio picker."));
+    frame2->setTooltip(tr("Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type. Click for more details.", "Tooltip for page scrolling sound audio picker."));
     frame2->setAccordionWidget(this);
     frame2->acceptBCWAV(true);
     frame2->enableLooping(false);
+    connect(frame2->info(), &QAbstractButton::clicked, infodialog, &InfoDialog::show);
 
     AudioPicker *resume = new AudioPicker();
     resume->setTitle(tr("Open Lid", "Open lid audio title"));
-    resume->setTooltip(tr("Sound that plays when opening the 3DS.", "Tooltip for open lid audio picker."));
+    resume->setTooltip(tr("Sound that plays when opening the 3DS. In this preview, it will play when Kame Editor receives focus.", "Tooltip for open lid audio picker."));
     resume->setAccordionWidget(this);
     resume->acceptBCWAV(true);
     resume->enableLooping(false);

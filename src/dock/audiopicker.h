@@ -49,6 +49,7 @@ class AudioPicker : public QWidget {
 
         void setTitle(QString value);
         void setTooltip(QString value);
+        void setInfoDialog(QString content, QString title="", int minWidth = 256, int maxWidth=QWIDGETSIZE_MAX);
         bool isMuted();
         void enableLooping(bool value);
         void setAccordionWidget(AccordionWidget *widget);
@@ -59,6 +60,7 @@ class AudioPicker : public QWidget {
         bool loopEditEnabled();
         void invokeLoopEdit(bool value);
         void setPlayable(bool value);
+        InfoIcon *info();
 
     signals:
         void stateChanged(bool value);

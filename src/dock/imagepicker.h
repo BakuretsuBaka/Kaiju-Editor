@@ -24,6 +24,7 @@
 
 #include "thumbnailwidget.h"
 #include "accordionwidget.h"
+#include "infodialog.h"
 
 class ImagePicker : public QWidget {
     Q_OBJECT
@@ -34,6 +35,7 @@ class ImagePicker : public QWidget {
         void setAccordionWidget(AccordionWidget *widget);
         void setTitle(QString value);
         void setTooltip(QString value);
+        void setInfoDialog(QString value, QString title = "", int minWidth = 256);
         void setDimensions(QSize size);
         void setImage(QString path, bool isUser = true);
         void setClearable(bool value);
@@ -59,6 +61,7 @@ class ImagePicker : public QWidget {
         QString _filepath;
         QFileDialog *_filedialog;
         QPushButton *_reset;
+        InfoDialog *_infodialog;
 };
 
 #endif // IMAGEPICKER_H

@@ -203,6 +203,8 @@ public:
      */
     QString getHeaderTooltip();
 
+    void setHeaderInfoDialog(QString content, QString title="", int minWidth=256);
+
     void setVisibleIconVisibility(bool value);
     void setDarkMode(bool value);
 
