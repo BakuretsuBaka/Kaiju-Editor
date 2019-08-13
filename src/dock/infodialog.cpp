@@ -55,7 +55,7 @@ void InfoDialog::addHtml(QString html, int minWidth, int maxWidth) {
     info->setWordWrap(true);
     info->setMinimumWidth(minWidth);
     info->setMaximumWidth(maxWidth);
-    info->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    info->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
 
     addWidget(info);
 }

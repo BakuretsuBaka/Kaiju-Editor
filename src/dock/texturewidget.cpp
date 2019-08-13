@@ -631,10 +631,14 @@ void TextureWidget::addBottomScreenTextures() {
     _bottomtexture->setTitle(tr("Image", "Title for bottom screen images. Used by bottom screen frame type TEXTURE."));
     _bottomtexture->setTooltip(tr("Image file for the bottom screen background. Click for more details.", "Tooltip for bottom screen texture selection."));
     //: Bottom screen texture detailed help
-    _bottomtexture->setInfoDialog("<h3>" + tr("Bottom Screen with Texture Draw Type", "Title caption for detailed bottom texture help") + "</h3><p><img src=\":resources/docs/bottomtexture-single.png\"></img><br><img src=\":/resources/docs/bottomtexture-scroll.png\"></img></p><ol><li>" + tr("Frame Type Single") + "</li>"
-                "<li>" + tr("Frame Type Fast Scroll, Slow Scroll, Page Scroll or Bounce Scroll") + "</li>"
+    _bottomtexture->setInfoDialog("<h3>" + tr("Bottom Screen with Texture Draw Type", "Title caption for detailed bottom texture help") + "</h3><p><img src=\":resources/docs/bottomtexture-single.png\"></img><br><img src=\":/resources/docs/bottomtexture-scroll.png\"></img><br><img src=\":/resources/docs/bottomtexture-page.png\"></img></p><ol><li>" + tr("Frame Type Single") + "</li>"
+                "<li>" + tr("Frame Type Fast Scroll or Slow Scroll") + "</li>"
+                "<li>" + tr("Frame Type Page Scroll or Bounce Scroll") + "</li>"
                 "<li>" + tr("Single Frame Image Dimensions") + "</li>"
                 "<li>" + tr("Single Frame Visible Region (green = visible, gray = not visible)") + "</li>"
+                "<li>" + tr("Fast or Slow Scroll Frame Image Dimensions") + "</li>"
+                "<li>" + tr("Fast or Slow Scroll Frame Visible Region (green = visible, gray = not visible)") + "</li>"
+                "<li>" + tr("Offset image left 45 pixels to align with top screen (must also have the same frame type)") + "</li>"
                 "<li>" + tr("Page or Bounce Scroll Frame 0 (within the dotted lines)") + "</li>"
                 "<li>" + tr("Page or Bounce Scroll Frame 1 (within the dotted lines)") + "</li>"
                 "<li>" + tr("Page or Bounce Scroll Frame 2 (within the dotted lines)") + "</li>"

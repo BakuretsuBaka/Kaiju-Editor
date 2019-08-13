@@ -2426,24 +2426,25 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="498"/>
+        <location filename="../src/dock/texturewidget.cpp" line="635"/>
         <source>Frame Type Fast Scroll or Slow Scroll</source>
         <translation>Schnellscrollen oder Langsamscrollen Rahmenmodus</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="499"/>
-        <location filename="../src/dock/texturewidget.cpp" line="636"/>
+        <location filename="../src/dock/texturewidget.cpp" line="637"/>
         <source>Single Frame Image Dimensions</source>
         <translation>Einzelrahmen Bildgröße</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="500"/>
-        <location filename="../src/dock/texturewidget.cpp" line="637"/>
+        <location filename="../src/dock/texturewidget.cpp" line="638"/>
         <source>Single Frame Visible Region (green = visible, gray = not visible)</source>
         <translation>Einzelrahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="501"/>
-        <location filename="../src/dock/texturewidget.cpp" line="641"/>
+        <location filename="../src/dock/texturewidget.cpp" line="645"/>
         <source>Scrolling Frames Image Dimensions</source>
         <translation>Scrollrahmen Bildgröße</translation>
     </message>
@@ -2455,7 +2456,7 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="502"/>
-        <location filename="../src/dock/texturewidget.cpp" line="642"/>
+        <location filename="../src/dock/texturewidget.cpp" line="646"/>
         <source>Scrolling Frames Visible Region (green = visible, gray = not visible)</source>
         <translation>Scrollrahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
     </message>
@@ -2598,34 +2599,33 @@ Danksagung:
         <translation>Untere Bildschirm auf Texturmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="635"/>
         <source>Frame Type Fast Scroll, Slow Scroll, Page Scroll or Bounce Scroll</source>
-        <translation>Schnellscrollen, Langsamscrollen, Seitenscrollen oder Spiegelscrollen Rahmenmodus</translation>
+        <translation type="vanished">Schnellscrollen, Langsamscrollen, Seitenscrollen oder Spiegelscrollen Rahmenmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="638"/>
+        <location filename="../src/dock/texturewidget.cpp" line="642"/>
         <source>Page or Bounce Scroll Frame 0 (within the dotted lines)</source>
         <translation>Seiten oder Spiegelscrollen Rahmen 0 (in gepunkte Linien)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="639"/>
+        <location filename="../src/dock/texturewidget.cpp" line="643"/>
         <source>Page or Bounce Scroll Frame 1 (within the dotted lines)</source>
         <translation>Seiten oder Spiegelscrollen Rahmen 1 (in gepunkte Linien)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="640"/>
+        <location filename="../src/dock/texturewidget.cpp" line="644"/>
         <source>Page or Bounce Scroll Frame 2 (within the dotted lines)</source>
         <translation>Seiten oder Spiegelscrollen Rahmen 2 (in gepunkte Linien)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="642"/>
+        <location filename="../src/dock/texturewidget.cpp" line="646"/>
         <source>Bottom Screen Texture Help</source>
         <comment>Title for detailed bottom texture help</comment>
         <translation>Untere Bildschirm Textur Hilfe</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="527"/>
-        <location filename="../src/dock/texturewidget.cpp" line="659"/>
+        <location filename="../src/dock/texturewidget.cpp" line="663"/>
         <source>Single - Display texture as is</source>
         <extracomment>Top frame type tooltip explanation
 ----------
@@ -2634,116 +2634,136 @@ Bottom frame type explanation</extracomment>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="528"/>
-        <location filename="../src/dock/texturewidget.cpp" line="660"/>
+        <location filename="../src/dock/texturewidget.cpp" line="664"/>
         <source>Fast Scroll - A longer texture scrolls over the screen</source>
         <translation>Schnellscrollen - Langere Textur über den Schirm scrollen</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="529"/>
-        <location filename="../src/dock/texturewidget.cpp" line="661"/>
+        <location filename="../src/dock/texturewidget.cpp" line="665"/>
         <source>Slow Scroll - Same as fast scroll, but scrolling speed is reduced to 0.8x</source>
         <translation>Langsamscrollen - Gleich wie Schnellscrollen, aber scrollgeschwindigkeit ist 0.8x reduziert</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="662"/>
+        <location filename="../src/dock/texturewidget.cpp" line="666"/>
         <source>Page Scroll - Scrolling/dragging through the bottom screen causes a frame animation to play. The order of the frames is 0, 1, 2, 0, 1, 2...</source>
         <translation>Seitenscrollen - Scrollen/zeihen auf den untere Bildschirm zeigt ein Frameanimation. Die Reihenfolge des Rahmens ist 0, 1, 2, 0, 1, 2...</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="663"/>
+        <location filename="../src/dock/texturewidget.cpp" line="667"/>
         <source>Bounce Scroll - Same as Page Scroll, but the order of the frames is 0, 1, 2, 1, 0...</source>
         <translation>Spiegelscrollen - Gleich wie Seitenscrollen, aber die Reihenfolge des Rahmens ist 0, 1, 2, 1, 0, ...</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="777"/>
-        <location filename="../src/dock/texturewidget.cpp" line="787"/>
+        <location filename="../src/dock/texturewidget.cpp" line="781"/>
+        <location filename="../src/dock/texturewidget.cpp" line="791"/>
         <source>Folder Foreground Texture (green)</source>
         <translation>Verzeichnis Vordergrundtextur (grün)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="810"/>
-        <location filename="../src/dock/texturewidget.cpp" line="820"/>
+        <location filename="../src/dock/texturewidget.cpp" line="814"/>
+        <location filename="../src/dock/texturewidget.cpp" line="824"/>
         <source>Icon Frame Region (gray)</source>
         <translation>Iconrahmen Bereich (grau)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="811"/>
-        <location filename="../src/dock/texturewidget.cpp" line="821"/>
+        <location filename="../src/dock/texturewidget.cpp" line="815"/>
+        <location filename="../src/dock/texturewidget.cpp" line="825"/>
         <source>Icon Region (green)</source>
         <translation>Icon Bereich (grün)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="774"/>
+        <location filename="../src/dock/texturewidget.cpp" line="778"/>
         <source>Image for the folder icon when it is opened. Click for more details.</source>
         <comment>Tooltip for open folder image selection.</comment>
         <translation>Bild für Verzeichnisicon wenn es öffnet sich. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="776"/>
+        <location filename="../src/dock/texturewidget.cpp" line="636"/>
+        <source>Frame Type Page Scroll or Bounce Scroll</source>
+        <translation>Seitenscrollen oder Spiegelscrollen Rahmenmodus</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="639"/>
+        <source>Fast or Slow Scroll Frame Image Dimensions</source>
+        <translation>Schnellscrollen oder Langsamscrollen Rahmen Bildgröße</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="640"/>
+        <source>Fast or Slow Scroll Frame Visible Region (green = visible, gray = not visible)</source>
+        <translation>Schnellscrollen oder Langsamscrollen Rahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="641"/>
+        <source>Offset image left 45 pixels to align with top screen (must also have the same frame type)</source>
+        <translation>Bild 45 Pixel Abstand und nach links wiederholen um mit Oberes Bildschirm zu passen (Beide mussen auch der gleiche Rahmenmodus haben)</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="780"/>
         <source>Folder Texture: Opened</source>
         <comment>Title caption for detailed folder texture help.</comment>
         <extracomment>Open folder texture detailed help</extracomment>
         <translation>Verzeichnistextur: Geöffnet</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="778"/>
+        <location filename="../src/dock/texturewidget.cpp" line="782"/>
         <source>Exact templates can be found at https://gitlab.io/beelzy/kame-editor.</source>
         <comment>Opened folder texture detailed help note</comment>
         <translation>Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="778"/>
-        <location filename="../src/dock/texturewidget.cpp" line="788"/>
+        <location filename="../src/dock/texturewidget.cpp" line="782"/>
+        <location filename="../src/dock/texturewidget.cpp" line="792"/>
         <source>Folder Texture Help</source>
         <comment>Window title for folder texture detailed help</comment>
         <translation>Verzeichnistextur Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="778"/>
-        <location filename="../src/dock/texturewidget.cpp" line="788"/>
+        <location filename="../src/dock/texturewidget.cpp" line="782"/>
+        <location filename="../src/dock/texturewidget.cpp" line="792"/>
         <source>Folder Background Texture (gray)</source>
         <translation>Verzeichnis Hintergrundtextur (grau)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="784"/>
+        <location filename="../src/dock/texturewidget.cpp" line="788"/>
         <source>Image for the folder icon when it is closed. Click for more details.</source>
         <comment>Tooltip for closed folder image selection.</comment>
         <translation>Bild für Verzeichnisicon wenn es geschlossen ist. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="786"/>
+        <location filename="../src/dock/texturewidget.cpp" line="790"/>
         <source>Folder Texture: Default</source>
         <comment>Title caption for detailed folder texture help.</comment>
         <extracomment>Default folder texture detailed help</extracomment>
         <translation>Verzeichnistextur: Standard</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="788"/>
+        <location filename="../src/dock/texturewidget.cpp" line="792"/>
         <source>Exact templates can be found at https://gitlab.io/beelzy/kame-editor.</source>
         <comment>Default folder texture detailed help note</comment>
         <translation>Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="807"/>
+        <location filename="../src/dock/texturewidget.cpp" line="811"/>
         <source>Image for the file icon when bottom screen grid zoom is large enough. Click for more details.</source>
         <comment>Tooltip for large file frame image selection.</comment>
         <translation>Bild für das Dateiicon wenn die untere Bildschirm Dateiskalierung groß genug ist. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="809"/>
+        <location filename="../src/dock/texturewidget.cpp" line="813"/>
         <source>Large File Icon</source>
         <comment>Title caption for large file icon detailed help.</comment>
         <extracomment>Large file icon detailed help</extracomment>
         <translation>Großes Dateiicon</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="811"/>
+        <location filename="../src/dock/texturewidget.cpp" line="815"/>
         <source>The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.</source>
         <comment>Large file icon detailed help note</comment>
         <translation>Das 3DS zeigt Iconrahmen mit Rundecken, also Teile von die Ecken dürfen unsichtbar sein. Das Icon ist horizontal gespiegelt, also steht auf das Bild nur die richtige Seite von das Icon. Das Icon darf auch skaliert um verschiedene Dateiskalierungstufe anzupassen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="811"/>
+        <location filename="../src/dock/texturewidget.cpp" line="815"/>
         <source>Large File Icon Help</source>
         <comment>Window title for large file icon detailed help</comment>
         <translation>Großes Dateiicon Hilfe</translation>
@@ -2754,103 +2774,103 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bilddatei für unterem Bildschirmhintergrund.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="647"/>
+        <location filename="../src/dock/texturewidget.cpp" line="651"/>
         <source>Single</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Einzel</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="648"/>
+        <location filename="../src/dock/texturewidget.cpp" line="652"/>
         <source>Fast Scroll</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Schnellscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="649"/>
+        <location filename="../src/dock/texturewidget.cpp" line="653"/>
         <source>Slow Scroll</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Langsamscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="650"/>
+        <location filename="../src/dock/texturewidget.cpp" line="654"/>
         <source>Page Scroll</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Seitenscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="651"/>
+        <location filename="../src/dock/texturewidget.cpp" line="655"/>
         <source>Bounce Scroll</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Spiegelscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="675"/>
+        <location filename="../src/dock/texturewidget.cpp" line="679"/>
         <source>Bottom Screen</source>
         <comment>Title for bottom screen accordion.</comment>
         <translation>Untere Bildschirm</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="675"/>
+        <location filename="../src/dock/texturewidget.cpp" line="679"/>
         <source>Textures for the bottom screen.</source>
         <comment>Tooltip for bottom screen accordion.</comment>
         <translation>Texturen für untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="695"/>
+        <location filename="../src/dock/texturewidget.cpp" line="699"/>
         <source>Inner Frame</source>
         <comment>Title for inner frame colors in the bottom screen with frame type COLOR.</comment>
         <translation>Innerrahmen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="699"/>
+        <location filename="../src/dock/texturewidget.cpp" line="703"/>
         <source>Dark</source>
         <comment>Bottom screen inner frame dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="702"/>
+        <location filename="../src/dock/texturewidget.cpp" line="706"/>
         <source>Main</source>
         <comment>Bottom screen inner frame main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="705"/>
+        <location filename="../src/dock/texturewidget.cpp" line="709"/>
         <source>Light</source>
         <comment>Bottom screen inner frame light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="708"/>
+        <location filename="../src/dock/texturewidget.cpp" line="712"/>
         <source>Shadow</source>
         <comment>Bottom screen inner frame shadow color title</comment>
         <translation>Schatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="712"/>
+        <location filename="../src/dock/texturewidget.cpp" line="716"/>
         <source>Background</source>
         <comment>Title for background colors in the bottom screen with frame type COLOR.</comment>
         <translation>Hintergrund</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="716"/>
+        <location filename="../src/dock/texturewidget.cpp" line="720"/>
         <source>Dark</source>
         <comment>Bottom screen background dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="719"/>
+        <location filename="../src/dock/texturewidget.cpp" line="723"/>
         <source>Main</source>
         <comment>Bottom screen background main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="722"/>
+        <location filename="../src/dock/texturewidget.cpp" line="726"/>
         <source>Light</source>
         <comment>Bottom screen background light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="772"/>
+        <location filename="../src/dock/texturewidget.cpp" line="776"/>
         <source>Open</source>
         <comment>Title for open folder image selection.</comment>
         <translation>Öffnen</translation>
@@ -2861,7 +2881,7 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für Verzeichnisicon wenn es öffnet sich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="782"/>
+        <location filename="../src/dock/texturewidget.cpp" line="786"/>
         <source>Default</source>
         <comment>Title for closed folder image selection.</comment>
         <translation>Standard</translation>
@@ -2872,19 +2892,19 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für Verzeichnisicon wenn es geschlossen ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="790"/>
+        <location filename="../src/dock/texturewidget.cpp" line="794"/>
         <source>Folder Icons</source>
         <comment>Title for folder icons accordion.</comment>
         <translation>Verzeichnisicons</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="790"/>
+        <location filename="../src/dock/texturewidget.cpp" line="794"/>
         <source>Textures for the folder icons in the bottom screen.</source>
         <comment>Tooltip for folder icons accordion.</comment>
         <translation>Texturen für die Verzeichnisicons in untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="805"/>
+        <location filename="../src/dock/texturewidget.cpp" line="809"/>
         <source>Large</source>
         <comment>Title for large file frame image selection.</comment>
         <translation>Groß</translation>
@@ -2895,44 +2915,44 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für das Dateiicon wenn die untere Bildschirm Dateiskalierung groß genug ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="815"/>
+        <location filename="../src/dock/texturewidget.cpp" line="819"/>
         <source>Small</source>
         <comment>Title for small file frame image selection.</comment>
         <translation>Klein</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="817"/>
+        <location filename="../src/dock/texturewidget.cpp" line="821"/>
         <source>Image for the file icon when bottom screen grid zoom is small enough.</source>
         <comment>Tooltip for small file frame image selection.</comment>
         <translation>Bild für Dateiicon wenn untere Bildschirm Dateiskalierung klein genug ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="819"/>
+        <location filename="../src/dock/texturewidget.cpp" line="823"/>
         <source>Small File Icon</source>
         <comment>Title caption for small file icon detailed help.</comment>
         <extracomment>Small file icon detailed help</extracomment>
         <translation>Kleines Dateiicon</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="821"/>
+        <location filename="../src/dock/texturewidget.cpp" line="825"/>
         <source>The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.</source>
         <comment>Small file icon detailed help note</comment>
         <translation>Das 3DS zeigt Iconrahmen mit Rundecken, also Teile von die Ecken dürfen unsichtbar sein. Das Icon ist horizontal gespiegelt, also steht auf das Bild nur die richtige Seite von das Icon. Das Icon darf auch skaliert um verschiedene Dateiskalierungstufe anzupassen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="821"/>
+        <location filename="../src/dock/texturewidget.cpp" line="825"/>
         <source>Small File Icon Help</source>
         <comment>Window title for small file icon detailed help</comment>
         <translation>Kleines Dateiicon Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="823"/>
+        <location filename="../src/dock/texturewidget.cpp" line="827"/>
         <source>File Icons</source>
         <comment>Title for file icons accordion.</comment>
         <translation>Dateiicons</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="823"/>
+        <location filename="../src/dock/texturewidget.cpp" line="827"/>
         <source>Textures for the file icons in the bottom screen.</source>
         <comment>Tooltip for file icons accordion.</comment>
         <translation>Texturen für Dateiicons in untere Bildschirm.</translation>
