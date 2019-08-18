@@ -1,11 +1,11 @@
 Source: kame-editor
 Maintainer: beelzy <schwarzeralptraum@protonmail.ch>
-
+Version: 1.2.1
 Package: kame-editor
 Section: editors
 Priority: optional
 Architecture: amd64
-Depends: ${shlibs:Depends}, qtbase5-dev, libportaudio2
+Depends: qtbase5-dev, libportaudio2
 Description: 3DS Theme Editor made with Qt5
  A homebrew 3DS utility for making full featured 3DS themes. Allows users to specify theme colors, textures and audio.
  Provides an interactive preview of the theme in a 3DS skin and includes an audio converter.

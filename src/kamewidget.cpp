@@ -44,7 +44,11 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     setDockNestingEnabled(true);
     setTabPosition(Qt::AllDockWidgetAreas, QTabWidget::North);
 
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
     QRect screen = QGuiApplication::screenAt(QCursor::pos())->geometry();
+#else
+    QRect screen = QGuiApplication::primaryScreen()->geometry();
+#endif
     setGeometry(x(), y(), std::min(1600, screen.width()), height());
 
     SourceFile::reset();

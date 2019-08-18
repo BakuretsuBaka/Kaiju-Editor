@@ -82,7 +82,11 @@ void ColorSwatch::selectColor() {
     }
     QRect rect = _dialog->geometry();
     QRect parentRect = root->geometry();
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
     QRect screen = QGuiApplication::screenAt(QCursor::pos())->geometry();
+#else
+    QRect screen = QGuiApplication::primaryScreen()->geometry();
+#endif
     QRect console = root->consolewidget()->geometry();
     console.moveTo(QPoint(parentRect.x() + console.x(), parentRect.y() + console.y()));
     QRect bottomRect = root->consolewidget()->bottomview()->geometry();

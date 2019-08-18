@@ -139,12 +139,12 @@ jobs:
                 name: package Kame Editor
                 command: |
                     cd ~/project/
-                    mkdir -p kame-editor_version/debian
+                    mkdir -p kame-editor_version/DEBIAN
                     mkdir -p kame-editor_version/usr/bin
                     mkdir -p kame-editor_version/usr/share/applications
                     mkdir -p kame-editor_version/usr/share/icons/hicolor
                     mkdir -p kame-editor_version/usr/share/doc/kame-editor
-                    cp .circleci/deb/control kame-editor_version/debian/
+                    cp .circleci/deb/control kame-editor_version/DEBIAN/
                     cp build/kame-editor kame-editor_version/usr/bin/
                     cp /tmp/kame-tools/output/linux-x86_64/kame-tools kame-editor_version/usr/bin/
                     objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/kame-tools
@@ -155,7 +155,9 @@ jobs:
                     cp .circleci/deb/copyright kame-editor_version/usr/share/doc/kame-editor/
                     #cp .circleci/deb/changelog kame-editor_version/debian/
                     cp -a icons/. kame-editor_version/usr/share/icons/hicolor
-                    #fakeroot dpkg-deb --build kame-editor_version
+                    fakeroot dpkg-deb --build kame-editor_version
+            - store_artifacts:
+                path: ~/project/kame-editor_version.deb
 
 workflows:
     version: 2
