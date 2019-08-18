@@ -138,6 +138,7 @@ jobs:
             - run:
                 name: package Kame Editor
                 command: |
+                    sudo apt-get install fakeroot
                     cd ~/project/
                     mkdir -p kame-editor_version/DEBIAN
                     mkdir -p kame-editor_version/usr/bin
