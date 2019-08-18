@@ -10,7 +10,7 @@ Theoretically, it should be possible to build Kame Editor on Windows since Qt5 i
 
 &ast; Windows builds are provided by other contributors who were nice enough to put the time and effort in getting it to work. The builds are provided as-is in the hopes that they will be useful to whoever is using them, and so long as these contributors are around to help, any Windows specific bugs may be considered, but I myself would be unable to look at them personally. I don't have the expertise or experience in this area to do so.
 
-&ast;&ast; The .deb builds were made with [fpm](https://github.com/jordansissel/fpm), which are not intended to be used to create [official packages](https://github.com/jordansissel/fpm/issues/409), but rather for developers who are not users from those distros. So I can't guarantee that it will work correctly or not.
+&ast;&ast; The .deb builds are not in any way meant to function as official Debian/Ubuntu packages, so they may not conform to packaging guidelines or even work correctly. If you are interested in seeing an official .deb package for your distro, feel free to create one yourself or try to get a distro maintainer interested in it. See the section below on packaging considerations for more details.
 
 ## Features
 
@@ -52,6 +52,9 @@ Kame-Editor is configured to create shared library builds, which means out of th
 For users who want to bundle Kame Editor as a standalone app, you can use [macdeployqt](https://doc.qt.io/qt-5.9/osx-deployment.html) or [windeployqt](https://doc.qt.io/qt-5/windows-deployment.html) for non-Linux platforms, so that the Qt5 frameworks and portaudio get bundled with the app. Additionally, you should include the tools listed in the build section above in the same location as the kame-editor executable.
 
 I never actually tried building Kame Editor statically, but you're welcome to try it.
+
+### Deb Packages
+There is a circleci configuration for this. See the `build-debs` job in the `.circleci/config.yml` file for more details. This will probably create a working .deb package, but I am not well versed enough in deb packaging to make it conform to particular distro packaging guidelines.
 
 ## Issues
 
