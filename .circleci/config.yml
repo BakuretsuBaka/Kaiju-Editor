@@ -162,4 +162,4 @@ workflows:
     appbundle:
         jobs:
             - build
-            - build-deps
+            - build-debs
