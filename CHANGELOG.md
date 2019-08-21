@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+* Add tooltip hints
+* Disable SMDH region info editing
+* Update translations
+
 ## 1.2.1
 
 * Don't use reserved NOERROR enums
