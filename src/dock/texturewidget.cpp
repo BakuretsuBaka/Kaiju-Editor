@@ -642,8 +642,8 @@ void TextureWidget::addBottomScreenTextures() {
                 "<li>" + tr("Page or Bounce Scroll Frame 0 (within the dotted lines)") + "</li>"
                 "<li>" + tr("Page or Bounce Scroll Frame 1 (within the dotted lines)") + "</li>"
                 "<li>" + tr("Page or Bounce Scroll Frame 2 (within the dotted lines)") + "</li>"
-                "<li>" + tr("Scrolling Frames Image Dimensions") + "</li>"
-                "<li>" + tr("Scrolling Frames Visible Region (green = visible, gray = not visible)") + "</li></ol>", tr("Bottom Screen Texture Help", "Title for detailed bottom texture help"), 512);
+                "<li>" + tr("Page or Bounce Scroll Frames Image Dimensions") + "</li>"
+                "<li>" + tr("Page or Bounce Scroll Frames Visible Region (green = visible, gray = not visible)") + "</li></ol>", tr("Bottom Screen Texture Help", "Title for detailed bottom texture help"), 512);
     _bottomtexture->setDimensions(QSize(512, 256));
 
     _bottomframetype = new QComboBox();
@@ -779,7 +779,7 @@ void TextureWidget::addFolderTextures() {
     //: Open folder texture detailed help
     _folderopen->setInfoDialog("<h3>" + tr("Folder Texture: Opened", "Title caption for detailed folder texture help.") + "</h3><p><img src=\":/resources/docs/folder-open.png\"></img></p><ol><li>"
             + tr("Folder Foreground Texture (green)") + "</li>"
-                "<li>" + tr("Folder Background Texture (gray)") + "</li></ol>" + tr("Exact templates can be found at https://gitlab.io/beelzy/kame-editor.", "Opened folder texture detailed help note"), tr("Folder Texture Help", "Window title for folder texture detailed help"));
+                "<li>" + tr("Folder Background Texture (gray)") + "</li></ol>" + tr("Exact templates can be found at %1.", "Opened folder texture detailed help note").arg("https://gitlab.io/beelzy/kame-editor"), tr("Folder Texture Help", "Window title for folder texture detailed help"));
 
     _folderclose = new ImagePicker();
     _folderclose->setAccordionWidget(this);
@@ -789,7 +789,7 @@ void TextureWidget::addFolderTextures() {
     //: Default folder texture detailed help
     _folderclose->setInfoDialog("<h3>" + tr("Folder Texture: Default", "Title caption for detailed folder texture help.") + "</h3><p><img src=\":/resources/docs/folder-close.png\"></img></p><ol><li>"
             + tr("Folder Foreground Texture (green)") + "</li>"
-                "<li>" + tr("Folder Background Texture (gray)") + "</li></ol>" + tr("Exact templates can be found at https://gitlab.io/beelzy/kame-editor.", "Default folder texture detailed help note"), tr("Folder Texture Help", "Window title for folder texture detailed help"));
+                "<li>" + tr("Folder Background Texture (gray)") + "</li></ol>" + tr("Exact templates can be found at %1.", "Default folder texture detailed help note").arg("https://gitlab.io/beelzy/kame-editor"), tr("Folder Texture Help", "Window title for folder texture detailed help"));
 
     int index = createGroup(_accordion, tr("Folder Icons", "Title for folder icons accordion."), tr("Textures for the folder icons in the bottom screen.", "Tooltip for folder icons accordion."), true);
     QFrame *folder = getContent(_accordion, index);

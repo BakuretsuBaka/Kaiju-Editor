@@ -1720,37 +1720,37 @@ Danksagung:
         <translation>Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="107"/>
+        <location filename="../src/kamewidget.cpp" line="111"/>
         <source>About</source>
         <comment>About Dock Widget title</comment>
         <translation>Über</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="112"/>
+        <location filename="../src/kamewidget.cpp" line="116"/>
         <source>Settings</source>
         <comment>Kame Editor configuration</comment>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="118"/>
+        <location filename="../src/kamewidget.cpp" line="122"/>
         <source>Theme Info</source>
         <comment>Theme Info Dock Widget title</comment>
         <translation>Themeninfo</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="126"/>
+        <location filename="../src/kamewidget.cpp" line="130"/>
         <source>Audio</source>
         <comment>Audio Dock Widget title</comment>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="134"/>
+        <location filename="../src/kamewidget.cpp" line="138"/>
         <source>Textures and Screen Appearance</source>
         <comment>Textures and Screen Appearance Dock Widget title</comment>
         <translation>Textur und Bildschirm Erscheinung</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="141"/>
+        <location filename="../src/kamewidget.cpp" line="145"/>
         <source>Colors</source>
         <comment>Colors Dock Widget title</comment>
         <translation>Farbe</translation>
@@ -2444,7 +2444,6 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="501"/>
-        <location filename="../src/dock/texturewidget.cpp" line="645"/>
         <source>Scrolling Frames Image Dimensions</source>
         <translation>Scrollrahmen Bildgröße</translation>
     </message>
@@ -2456,7 +2455,6 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="502"/>
-        <location filename="../src/dock/texturewidget.cpp" line="646"/>
         <source>Scrolling Frames Visible Region (green = visible, gray = not visible)</source>
         <translation>Scrollrahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
     </message>
@@ -2599,6 +2597,12 @@ Danksagung:
         <translation>Untere Bildschirm auf Texturmodus</translation>
     </message>
     <message>
+        <location filename="../src/dock/texturewidget.cpp" line="792"/>
+        <source>Exact templates can be found at %1.</source>
+        <comment>Default folder texture detailed help note</comment>
+        <translation>Genauer Vorlagen finden Sie am %1.</translation>
+    </message>
+    <message>
         <source>Frame Type Fast Scroll, Slow Scroll, Page Scroll or Bounce Scroll</source>
         <translation type="vanished">Schnellscrollen, Langsamscrollen, Seitenscrollen oder Spiegelscrollen Rahmenmodus</translation>
     </message>
@@ -2645,6 +2649,16 @@ Bottom frame type explanation</extracomment>
         <translation>Langsamscrollen - Gleich wie Schnellscrollen, aber scrollgeschwindigkeit ist 0.8x reduziert</translation>
     </message>
     <message>
+        <location filename="../src/dock/texturewidget.cpp" line="645"/>
+        <source>Page or Bounce Scroll Frames Image Dimensions</source>
+        <translation>Seitenscrollen oder Spiegelscrollen Rahmen Bildgröße</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/texturewidget.cpp" line="646"/>
+        <source>Page or Bounce Scroll Frames Visible Region (green = visible, gray = not visible)</source>
+        <translation>Seitenscrollen oder Spiegelscrollen Rahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
+    </message>
+    <message>
         <location filename="../src/dock/texturewidget.cpp" line="666"/>
         <source>Page Scroll - Scrolling/dragging through the bottom screen causes a frame animation to play. The order of the frames is 0, 1, 2, 0, 1, 2...</source>
         <translation>Seitenscrollen - Scrollen/zeihen auf den untere Bildschirm zeigt ein Frameanimation. Die Reihenfolge des Rahmens ist 0, 1, 2, 0, 1, 2...</translation>
@@ -2659,6 +2673,11 @@ Bottom frame type explanation</extracomment>
         <location filename="../src/dock/texturewidget.cpp" line="791"/>
         <source>Folder Foreground Texture (green)</source>
         <translation>Verzeichnis Vordergrundtextur (grün)</translation>
+    </message>
+    <message>
+        <source>Exact templates can be found at %1</source>
+        <comment>Opened folder texture detailed help note</comment>
+        <translation type="vanished">Genauer Vorlagen finden Sie am %1</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="814"/>
@@ -2706,10 +2725,9 @@ Bottom frame type explanation</extracomment>
         <translation>Verzeichnistextur: Geöffnet</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="782"/>
         <source>Exact templates can be found at https://gitlab.io/beelzy/kame-editor.</source>
         <comment>Opened folder texture detailed help note</comment>
-        <translation>Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
+        <translation type="vanished">Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="782"/>
@@ -2725,6 +2743,12 @@ Bottom frame type explanation</extracomment>
         <translation>Verzeichnis Hintergrundtextur (grau)</translation>
     </message>
     <message>
+        <location filename="../src/dock/texturewidget.cpp" line="782"/>
+        <source>Exact templates can be found at %1.</source>
+        <comment>Opened folder texture detailed help note</comment>
+        <translation>Genauer Vorlagen finden Sie am %1.</translation>
+    </message>
+    <message>
         <location filename="../src/dock/texturewidget.cpp" line="788"/>
         <source>Image for the folder icon when it is closed. Click for more details.</source>
         <comment>Tooltip for closed folder image selection.</comment>
@@ -2738,10 +2762,9 @@ Bottom frame type explanation</extracomment>
         <translation>Verzeichnistextur: Standard</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="792"/>
         <source>Exact templates can be found at https://gitlab.io/beelzy/kame-editor.</source>
         <comment>Default folder texture detailed help note</comment>
-        <translation>Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
+        <translation type="vanished">Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="811"/>
