@@ -191,6 +191,7 @@ img.icon {
 .gallery {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .gallery a {
