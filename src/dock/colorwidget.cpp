@@ -14,16 +14,68 @@
 // You should have received a copy of the GNU General Public License
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
+#include <QPushButton>
+#include <QListView>
+#include <QStandardItemModel>
+#include <QMessageBox>
+
 #include "colorwidget.h"
 #include "../sourcefile.h"
+#include "icons/folder.h"
 
 ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
+    _colorNames = QMap<QString, QString>();
+    _colorNames["cursor"] = tr("Cursor", "Title for cursor color accordion.");
+    _colorNames["folder"] = tr("3D Folder", "Title for 3D Folder accordion.");
+    _colorNames["file"] = tr("File Frames", "Title for file frames accordion.");
+    _colorNames["arrowbuttonbase"] = tr("Arrow Buttons (Base)", "Title for Arrow Buttons (Base) accordion.");
+    _colorNames["arrowbuttonarrow"] = tr("Arrow Buttons (Arrow)", "Title for Arrow Buttons (Arrow) accordion.");
+    _colorNames["openclose"] = tr("Open/Close Buttons", "Title for Open/Close Buttons accordion");
+    _colorNames["gametext"] = tr("Game Text", "Title for game text accordion");
+    _colorNames["folderview"] = tr("Folder View", "Title for folder view accordion.");
+    _colorNames["folderbackbutton"] = tr("Folder Back Button", "Title for folder back button accordion.");
+    _colorNames["topcornerbuttons"] = tr("Top Corner Buttons", "Title for top corner buttons accordion");
+    _colorNames["bottomcornerbuttons"] = tr("Bottom Corner Buttons", "Title for bottom corner buttons accordion.");
+    _colorNames["demotext"] = tr("Demo Text", "Title for demo text accordion.");
+    _validPalettes = QMap<int, QVector<QString>>();
+    _validPalettes[2] = QVector<QString>() << "demotext";
+    _validPalettes[3] = QVector<QString>() << "arrowbuttonarrow";
+    _validPalettes[4] = QVector<QString>() << "cursor" << "folder" << "file" << "arrowbuttonbase" << "gametext" << "topcornerbuttons" << "folderview";
+    _validPalettes[7] = QVector<QString>() << "bottomcornerbuttons";
+
+    _palettes = QMap<QString, QMap<QString, QColor>*>();
+    _palettes["cursor"] = &SourceFile::cursorcolors;
+    _palettes["folder"] = &SourceFile::foldercolors;
+    _palettes["file"] = &SourceFile::filecolors;
+    _palettes["arrowbuttonbase"] = &SourceFile::arrowbuttonbasecolors;
+    _palettes["arrowbuttonarrow"] = &SourceFile::arrowbuttonarrowcolors;
+    _palettes["gametext"] = &SourceFile::gametextcolors;
+    _palettes["folderview"] = &SourceFile::folderviewcolors;
+    _palettes["topcornerbuttons"] = &SourceFile::topcornercolors;
+    _palettes["bottomcornerbuttons"] = &SourceFile::bottomcornercolors;
+    _palettes["demotext"] = &SourceFile::demotextcolors;
+
+    _enabledFlags = QMap<QString, bool*>();
+    _enabledFlags["cursor"] = &SourceFile::cursorcolorEnabled;
+    _enabledFlags["folder"] = &SourceFile::foldercolorEnabled;
+    _enabledFlags["file"] = &SourceFile::filecolorEnabled;
+    _enabledFlags["arrowbuttonbase"] = &SourceFile::arrowbuttonbasecolorEnabled;
+    _enabledFlags["arrowbuttonarrow"] = &SourceFile::arrowbuttonarrowcolorEnabled;
+    _enabledFlags["gametext"] = &SourceFile::gametextcolorEnabled;
+    _enabledFlags["folderview"] = &SourceFile::folderviewcolorEnabled;
+    _enabledFlags["topcornerbuttons"] = &SourceFile::topcornercolorEnabled;
+    _enabledFlags["bottomcornerbuttons"] = &SourceFile::bottomcornercolorEnabled;
+    _enabledFlags["demotext"] = &SourceFile::demotextcolorEnabled;
+    _enabledFlags["folderbackbutton"] = &SourceFile::folderbackbuttoncolorEnabled;
+    _enabledFlags["openclose"] = &SourceFile::openclosecolorEnabled;
+
     _warning = new Warning();
     _unknown = new UnknownIcon();
 
     _sliders = QMap<QString, KameSlider*>();
     _swatches = QMap<QString, QMap<QString, SwatchWidget*>>();
 
+    addPalette();
     addCursorColors();
     addFolderColors();
     addFileColors();
@@ -43,6 +95,11 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
 ColorWidget::~ColorWidget() {
     delete _warning;
     delete _unknown;
+    delete _palettedialog;
+    delete _palette;
+    delete _palettelabel;
+    delete _assignOptions;
+    delete _applyPalette;
 
     for(auto map : _swatches.keys()) {
         qDeleteAll(_swatches[map]);
@@ -50,6 +107,9 @@ ColorWidget::~ColorWidget() {
     _swatches.clear();
 
     qDeleteAll(_sliders);
+
+    qDeleteAll(_palettes);
+    qDeleteAll(_enabledFlags);
 }
 
 ColorDialog *ColorWidget::colorDialog(QString layer, QString name) {
@@ -341,6 +401,150 @@ void ColorWidget::reset() {
     SourceFile::recentlyModified = false;
 }
 
+void ColorWidget::loadPalette() {
+    if (_palettedialog->exec()) {
+        QString path = _palettedialog->selectedFiles().first();
+
+        QString title = tr("Failed to load palette", "Title for loading palette error message");
+        QString message = tr("Not a valid palette. The file you have chosen is either corrupted or does not contain valid palette data.");
+        QMessageBox msgBox(QMessageBox::Warning, title, message, 0, _palette);
+        msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+
+        _assignOptions->clear();
+        _applyPalette->setEnabled(false);
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            msgBox.exec();
+            return;
+        }
+
+        _palette->clear();
+
+        while (!file.atEnd()) {
+            QByteArray line = file.readLine();
+            QColor color = QColor(QString(line).trimmed());
+            if (color.isValid()) {
+                _palette->addSwatch(color);
+            } else {
+                msgBox.exec();
+                _palette->clear();
+                _palettelabel->setText((tr("(No file selected)", "Palette file path text.")));
+                return;
+            }
+        }
+
+        _palettelabel->setText(path);
+        int size = _palette->model()->rowCount();
+        if (_validPalettes.contains(size)) {
+            QVector<QString> validPalette = _validPalettes[size];
+            for (int i = 0; i < validPalette.size(); i++) {
+                _assignOptions->addItem(_colorNames[validPalette[i]], validPalette[i]);
+            }
+            _applyPalette->setEnabled(true);
+        } else if (size == 8) {
+            _assignOptions->addItem(_colorNames["folderbackbutton"], "folderbackbutton");
+            _applyPalette->setEnabled(true);
+        } else if (size == 16) {
+            _assignOptions->addItem(_colorNames["openclose"], "openclose");
+            _applyPalette->setEnabled(true);
+        } else {
+            _assignOptions->addItem(tr("(Not applicable for this palette)", "Combo box warning that the selected palette does not apply to any color sets."));
+        }
+    }
+}
+
+void ColorWidget::applyPalette() {
+    QString key = _assignOptions->currentData().toString();
+
+    bool *flag = _enabledFlags[key];
+    *flag = true;
+    if (key == "openclose") {
+        QMap<QString, QColor> open = SourceFile::toQColorMap(SourceFile::opencolors);
+        QMap<QString, QColor> close = SourceFile::toQColorMap(SourceFile::closecolors);
+
+        int index = applyPaletteColors(&open);
+        applyPaletteColors(&close, index);
+
+        SourceFile::toQVariantMap(open, &SourceFile::opencolors);
+        SourceFile::toQVariantMap(close, &SourceFile::closecolors);
+    } else {
+        QMap<QString, QColor> buttoncolor = SourceFile::toQColorMap(SourceFile::folderbackbuttoncolors);
+        QMap<QString, QColor> *colors = _palettes.contains(key) ? _palettes[key] : &buttoncolor;
+
+        applyPaletteColors(colors);
+
+        if (key == "folderbackbutton") {
+            SourceFile::toQVariantMap(*colors, &SourceFile::folderbackbuttoncolors);
+        }
+    }
+
+    load();
+
+    SourceFile::recentlyModified = true;
+}
+
+int ColorWidget::applyPaletteColors(QMap<QString, QColor> *colors, int offset) {
+    int index = offset;
+    if (colors->contains("dark")) {
+        (*colors)["dark"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("main")) {
+        (*colors)["main"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("light")) {
+        (*colors)["light"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("glow")) {
+        (*colors)["glow"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("shadow")) {
+        (*colors)["shadow"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("textshadow")) {
+        (*colors)["textshadow"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("textmain")) {
+        (*colors)["textmain"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("textselected")) {
+        (*colors)["textselected"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("iconmain")) {
+        (*colors)["iconmain"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("iconlight")) {
+        (*colors)["iconlight"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("icontextmain")) {
+        (*colors)["icontextmain"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("border")) {
+        (*colors)["border"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("unpressed")) {
+        (*colors)["unpressed"] = _palette->swatch(index);
+        index++;
+    }
+    if (colors->contains("pressed")) {
+        (*colors)["pressed"] = _palette->swatch(index);
+        index++;
+    }
+
+    return index;
+}
+
 void ColorWidget::saveCursorColor(bool value) {
     if (value) {
         for (auto swatch : _swatches["cursor"].keys()) {
@@ -573,6 +777,49 @@ void ColorWidget::demoTextVisibilityChanged(bool visible) {
     emit demotextColorChanged(!visible);
 }
 
+void ColorWidget::addPalette() {
+    _palettedialog = new QFileDialog();
+    _palettedialog->setAcceptMode(QFileDialog::AcceptOpen);
+    _palettedialog->setWindowTitle(tr("Load Palette File...", "Dialog title when choosing to load a color palette."));
+    _palettedialog->setDefaultSuffix("pal");
+    _palettedialog->setNameFilters(QStringList() << tr("Palette Files (*.pal)"));
+    _palettelabel = new QLabel(tr("(No file selected)", "Palette file path text."));
+    QPushButton *select = new QPushButton();
+    Folder *folder = new Folder();
+    QPixmap pixmap = folder->icon();
+    select->setIcon(pixmap);
+    select->setIconSize(pixmap.rect().size());
+    select->setObjectName("select");
+    select->setStyleSheet(folder->selectStyle());
+    select->setCursor(Qt::PointingHandCursor);
+    QHBoxLayout *pathlayout = new QHBoxLayout();
+    pathlayout->addWidget(_palettelabel, 1);
+    pathlayout->addWidget(select);
+
+    _palette = new PaletteView();
+
+    QLabel *assign = new QLabel(tr("Assign to:", "Assign to palette text."));
+    _assignOptions = new QComboBox();
+
+    QHBoxLayout *assignLayout = new QHBoxLayout();
+    assignLayout->addWidget(assign);
+    assignLayout->addWidget(_assignOptions, 1);
+
+    _applyPalette = new QPushButton(tr("Apply", "palette accordion apply button text"));
+    _applyPalette->setEnabled(false);
+
+    int index = createGroup(_accordion, tr("Palette Management", "Title for palette accordion."), tr("Color palette management.", "Tooltip for palette accordion."), false);
+    QFrame *palette = getContent(_accordion, index);
+    dynamic_cast<QVBoxLayout*>(palette->layout())->addLayout(pathlayout);
+    palette->layout()->addWidget(_palette);
+    dynamic_cast<QVBoxLayout*>(palette->layout())->addLayout(assignLayout);
+    palette->layout()->addWidget(_applyPalette);
+    _accordion->getContentPane(index)->setMaximumHeight(palette->sizeHint().height());
+    delete folder;
+    connect(select, &QPushButton::clicked, this, &ColorWidget::loadPalette);
+    connect(_applyPalette, &QPushButton::clicked, this, &ColorWidget::applyPalette);
+}
+
 void ColorWidget::addCursorColors() {
     SwatchWidget *dark = new SwatchWidget();
     dark->setTitle(tr("Dark", "Cursor dark color title"));
@@ -587,7 +834,7 @@ void ColorWidget::addCursorColors() {
     glow->setTitle(tr("Glow", "Cursor glow color title"));
     glow->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Cursor", "Title for cursor color accordion."), tr("Colors for the bottom screen cursor.", "Tooltip for cursor color accordion."), true);
+    int index = createGroup(_accordion, _colorNames["cursor"], tr("Colors for the bottom screen cursor.", "Tooltip for cursor color accordion."), true);
     _accordionindex["cursor"] = index;
     QFrame *cursor = getContent(_accordion, index);
     cursor->layout()->addWidget(dark);
@@ -626,7 +873,7 @@ void ColorWidget::addFolderColors() {
     shadow->setIndicator(_warning->icon(), SwatchWidget::message(0));
     shadow->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("3D Folder", "Title for 3D Folder accordion."), tr("Colors for the 3D folder in the top screen. Click for more details.", "Tooltip for 3D folder accordion."), true);
+    int index = createGroup(_accordion, _colorNames["folder"], tr("Colors for the 3D folder in the top screen. Click for more details.", "Tooltip for 3D folder accordion."), true);
     _accordionindex["folder"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(dark);
@@ -670,7 +917,7 @@ void ColorWidget::addFileColors() {
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
 
-    int index = createGroup(_accordion, tr("File Frames", "Title for file frames accordion."), tr("Colors for the frame around the file icons in the bottom screen. Click for more details.", "Tooltip for file frames accordion."), true);
+    int index = createGroup(_accordion, _colorNames["file"], tr("Colors for the frame around the file icons in the bottom screen. Click for more details.", "Tooltip for file frames accordion."), true);
     _accordionindex["file"] = index;
     QFrame *file = getContent(_accordion, index);
     file->layout()->addWidget(dark);
@@ -715,7 +962,7 @@ void ColorWidget::addArrowButtonBaseColors() {
     shadow->setShowAlpha(true);
     shadow->setIndicator(_warning->icon(), SwatchWidget::message(0));
     
-    int index = createGroup(_accordion, tr("Arrow Buttons (Base)", "Title for Arrow Buttons (Base) accordion."), tr("Background colors for the arrow buttons in the bottom screen.", "Tooltip for Arrow Buttons (Base) accordion."), true);
+    int index = createGroup(_accordion, _colorNames["arrowbuttonbase"], tr("Background colors for the arrow buttons in the bottom screen.", "Tooltip for Arrow Buttons (Base) accordion."), true);
     _accordionindex["arrowbuttonbase"] = index;
     QFrame *arrowbutton = getContent(_accordion, index);
     arrowbutton->layout()->addWidget(dark);
@@ -750,7 +997,7 @@ void ColorWidget::addArrowButtonArrowColors() {
     pressed->setTitle(tr("Pressed", "Pressed color title"));
     pressed->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Arrow Buttons (Arrow)", "Title for Arrow Buttons (Arrow) accordion."), tr("Colors for the icon on the arrow buttons in the bottom screen.", "Tooltip for Arrow Buttons (Arrow) accordion."), true);
+    int index = createGroup(_accordion, _colorNames["arrowbuttonarrow"], tr("Colors for the icon on the arrow buttons in the bottom screen.", "Tooltip for Arrow Buttons (Arrow) accordion."), true);
     _accordionindex["arrowbuttonarrow"] = index;
     QFrame *arrowbutton = getContent(_accordion, index);
     arrowbutton->layout()->addWidget(border);
@@ -847,7 +1094,7 @@ void ColorWidget::addOpenCloseColors() {
     closetextselected->setTitle(tr("Text Selected", "Close button text selected color title"));
     closetextselected->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Open/Close Buttons", "Title for Open/Close Buttons accordion"), tr("Colors for the bottom buttons in the bottom screen.", "Tooltip for Open/Close Buttons accordion"), true);
+    int index = createGroup(_accordion, _colorNames["openclose"], tr("Colors for the bottom buttons in the bottom screen.", "Tooltip for Open/Close Buttons accordion"), true);
     _accordionindex["openclose"] = index;
     QFrame *openclose = getContent(_accordion, index);
     openclose->layout()->addWidget(openbutton);
@@ -940,7 +1187,7 @@ void ColorWidget::addGameTextColors() {
     textmain->setTitle(tr("Text", "Game text text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Game Text", "Title for game text accordion"), tr("Colors for the tooltip that appears above bottom screen icons on the highest zoom level. Click for more details.", "Tooltip for game text accordion"), true);
+    int index = createGroup(_accordion, _colorNames["gametext"], tr("Colors for the tooltip that appears above bottom screen icons on the highest zoom level. Click for more details.", "Tooltip for game text accordion"), true);
     _accordionindex["gametext"] = index;
     QFrame *gametext = getContent(_accordion, index);
     gametext->layout()->addWidget(main);
@@ -984,7 +1231,7 @@ void ColorWidget::addFolderViewColors() {
     bgshadow->setAccordionWidget(this);
     bgshadow->setShowAlpha(true);
 
-    int index = createGroup(_accordion, tr("Folder View", "Title for folder view accordion."), tr("Colors for the bottom screen when you open a folder. Click for more details.", "Tooltip for folder view accordion."), true);
+    int index = createGroup(_accordion, _colorNames["folderview"], tr("Colors for the bottom screen when you open a folder. Click for more details.", "Tooltip for folder view accordion."), true);
     _accordionindex["folderview"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(bgdark);
@@ -1047,7 +1294,7 @@ void ColorWidget::addFolderBackButtonColors() {
     textselected->setTitle(tr("Text Selected", "Folder back button text selected color title"));
     textselected->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Folder Back Button", "Title for folder back button accordion."), tr("Colors for the folder view back button. Click for more details.", "Tooltip for folder back button accordion."), true);
+    int index = createGroup(_accordion, _colorNames["folderbackbutton"], tr("Colors for the folder view back button. Click for more details.", "Tooltip for folder back button accordion."), true);
     _accordionindex["folderbackbutton"] = index;
     QFrame *folder = getContent(_accordion, index);
     folder->layout()->addWidget(textshadowpos);
@@ -1105,7 +1352,7 @@ void ColorWidget::addTopCornerButtonColors() {
     textmain->setTitle(tr("Text", "Top corner button text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Top Corner Buttons", "Title for top corner buttons accordion"), tr("Colors for the corner buttons in the top screen. Click for more details.", "Tooltip for top corner buttons accordion"), true);
+    int index = createGroup(_accordion, _colorNames["topcornerbuttons"], tr("Colors for the corner buttons in the top screen. Click for more details.", "Tooltip for top corner buttons accordion"), true);
     _accordionindex["topcorner"] = index;
     QFrame *topcorner = getContent(_accordion, index);
     topcorner->layout()->addWidget(main);
@@ -1159,7 +1406,7 @@ void ColorWidget::addBottomCornerButtonColors() {
     icontextmain->setAccordionWidget(this);
     icontextmain->setIndicator(_unknown->icon(), SwatchWidget::message(1));
 
-    int index = createGroup(_accordion, tr("Bottom Corner Buttons", "Title for bottom corner buttons accordion."), tr("Colors for the corner buttons on the bottom screen.", "Tooltip for bottom corner buttons accordion."), true);
+    int index = createGroup(_accordion, _colorNames["bottomcornerbuttons"], tr("Colors for the corner buttons on the bottom screen.", "Tooltip for bottom corner buttons accordion."), true);
     _accordionindex["bottomcorner"] = index;
     QFrame *bottomcorner = getContent(_accordion, index);
     bottomcorner->layout()->addWidget(dark);
@@ -1202,7 +1449,7 @@ void ColorWidget::addDemoTextColors() {
     textmain->setTitle(tr("Text", "Demo text text color title"));
     textmain->setAccordionWidget(this);
 
-    int index = createGroup(_accordion, tr("Demo Text", "Title for demo text accordion."), tr("Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected. Click for more details.", "Tooltip for demo text accordion."), true);
+    int index = createGroup(_accordion, _colorNames["demotext"], tr("Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected. Click for more details.", "Tooltip for demo text accordion."), true);
     _accordionindex["demotext"] = index;
     QFrame *demo = getContent(_accordion, index);
     demo->layout()->addWidget(main);

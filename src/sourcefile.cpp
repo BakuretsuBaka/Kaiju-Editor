@@ -197,6 +197,22 @@ namespace SourceFile {
         return color;
     }
 
+    QMap<QString, QColor> toQColorMap(QMap<QString, QVariant> map) {
+        QMap<QString, QColor> colormap;
+        for (auto key : map.keys()) {
+            if (key != "textshadowpos") {
+                colormap[key] = map[key].value<QColor>();
+            }
+        }
+        return colormap;
+    }
+
+    void toQVariantMap(QMap<QString, QColor> map, QMap<QString, QVariant> *variant) {
+        for (auto key : map.keys()) {
+            (*variant)[key] = map[key];
+        }
+    }
+
     void reset() {
         for (int i = 0; i < 13; i++) {
             shorttitle[i] = "";

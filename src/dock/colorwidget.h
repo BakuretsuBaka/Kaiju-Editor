@@ -17,9 +17,13 @@
 #ifndef COLORWIDGET_H
 #define COLORWIDGET_H
 
+#include <QFileDialog>
+#include <QComboBox>
+
 #include "accordionwidget.h"
 #include "kameslider.h"
 #include "swatchwidget.h"
+#include "paletteview.h"
 #include "icons/warning.h"
 #include "icons/unknown.h"
 
@@ -52,6 +56,7 @@ class ColorWidget : public AccordionWidget {
         void demotextColorChanged(bool defaultvalue);
 
     protected:
+        void addPalette();
         void addCursorColors();
         void addFolderColors();
         void addFileColors();
@@ -65,7 +70,12 @@ class ColorWidget : public AccordionWidget {
         void addBottomCornerButtonColors();
         void addDemoTextColors();
 
+        int applyPaletteColors(QMap<QString, QColor> *colors, int offset=0);
+
     protected slots:
+        void loadPalette();
+        void applyPalette();
+
         void saveCursorColor(bool value);
         void cursorVisibilityChanged(bool visible);
 
@@ -108,6 +118,17 @@ class ColorWidget : public AccordionWidget {
         QMap<QString, int> _accordionindex;
         Warning *_warning;
         UnknownIcon *_unknown;
+
+        QFileDialog *_palettedialog;
+        PaletteView *_palette;
+        QLabel *_palettelabel;
+
+        QMap<QString, QString> _colorNames;
+        QMap<int, QVector<QString>> _validPalettes;
+        QMap<QString, QMap<QString, QColor>*> _palettes;
+        QMap<QString, bool*> _enabledFlags;
+        QComboBox *_assignOptions;
+        QPushButton *_applyPalette;
 };
 
 #endif // COLORWIDGET_H

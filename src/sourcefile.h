@@ -111,6 +111,8 @@ namespace SourceFile {
 
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
+    extern QMap<QString, QColor> toQColorMap(QMap<QString, QVariant>);
+    extern void toQVariantMap(QMap<QString, QColor>, QMap<QString, QVariant>*);
     extern void reset();
 }
 
