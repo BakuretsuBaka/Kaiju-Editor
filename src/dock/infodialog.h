@@ -21,6 +21,8 @@
 #include <QPushButton>
 
 class InfoDialog : public QDialog {
+    Q_OBJECT
+
     public:
         InfoDialog(QWidget *parent = 0);
         ~InfoDialog();
