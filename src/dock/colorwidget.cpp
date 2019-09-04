@@ -107,9 +107,6 @@ ColorWidget::~ColorWidget() {
     _swatches.clear();
 
     qDeleteAll(_sliders);
-
-    qDeleteAll(_palettes);
-    qDeleteAll(_enabledFlags);
 }
 
 ColorDialog *ColorWidget::colorDialog(QString layer, QString name) {

@@ -193,6 +193,7 @@ test {
                 test/arrowbuttontest.h \
                 test/bottomviewtest.h \
                 test/gridwidgettest.h \
+                test/paletteviewtest.h \
                 test/previewtest.h \
                 test/topviewtest.h \
                 test/colorwidgettest.h \
