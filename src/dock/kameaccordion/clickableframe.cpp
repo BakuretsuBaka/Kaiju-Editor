@@ -105,6 +105,14 @@ EyeIcon* ClickableFrame::visibleIcon() {
     return eyeIcon;
 }
 
+QPushButton* ClickableFrame::loadIcon() {
+    return _loadIcon;
+}
+
+QPushButton* ClickableFrame::saveIcon() {
+    return _saveIcon;
+}
+
 void ClickableFrame::setDarkMode(bool value) {
     darkMode = value;
     QColor green = Color::MAIN;
@@ -141,20 +149,33 @@ void ClickableFrame::initFrame()
     this->layout()->addWidget(nameLabel);
     this->eyeIcon = new EyeIcon();
     this->infoIcon = new InfoIcon();
+    this->_loadIcon = new QPushButton();
+    this->_saveIcon = new QPushButton();
+    Folder *folder = new Folder();
+    Disk *disk = new Disk();
+    QPixmap pixmap = folder->icon();
+    QPixmap save = disk->icon();
+    _loadIcon->setIcon(QIcon(pixmap));
+    _saveIcon->setIcon(QIcon(save));
 
     dynamic_cast<QHBoxLayout *>(this->layout())->addStretch();
 
+    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(this->_loadIcon, 0, Qt::AlignRight);
+    dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(this->_saveIcon, 0, Qt::AlignRight);
     dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(this->infoIcon, 0, Qt::AlignRight);
     dynamic_cast<QHBoxLayout *>(this->layout())->addWidget(this->eyeIcon, 0, Qt::AlignRight);
 
     this->eyeIcon->hide();
     this->infoIcon->hide();
+    this->_loadIcon->hide();
+    this->_saveIcon->hide();
 
     this->setStyleSheet(this->normalStylesheet);
 
     connect(this->eyeIcon, &QAbstractButton::toggled, this, &ClickableFrame::toggleVisibility);
 
     delete arrow;
+    delete folder;
 }
 
 void ClickableFrame::mousePressEvent(QMouseEvent *event)

@@ -292,6 +292,8 @@ public:
      */
     uint getAnimationDuration();
 
+    ClickableFrame *clickableFrame();
+
 signals:
 
     /**

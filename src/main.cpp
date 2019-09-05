@@ -112,6 +112,7 @@ int main(int argc, char *argv[]) {
             "KameAccordion {outline: none; border: none;}"
             "ClickableFrame {background: " + Color::MAIN.name() + "; outline: none; border: none;}"
             "ClickableFrame QLabel {color: " + Color::LIGHT.name() + ";}"
+            "KameDockWidget ClickableFrame QPushButton {border: none; outline: none; margin: 0; padding: 0;}"
             "AudioPicker ClickableFrame {background: none;}"
             "AudioPicker ClickableFrame QLabel {color: " + Color::MAIN.name() + ";}"
             "AudioPicker ContentPane .QFrame {background-color: " + Color::BLACK.name() + ";}"

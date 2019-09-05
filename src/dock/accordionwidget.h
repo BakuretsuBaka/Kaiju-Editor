@@ -34,7 +34,7 @@ class AccordionWidget : public QObject {
         void onAvailabilityChanged(bool isEnabled);
 
     protected:
-        int createGroup(KameAccordion *accordion, QString title, QString tooltip, bool visibilityIcon);
+        int createGroup(KameAccordion *accordion, QString title, QString tooltip, bool visibilityIcon, bool restoreOptions=false);
         QFrame *getContent(KameAccordion *accordion, int index);
         KameAccordion *_accordion;
 

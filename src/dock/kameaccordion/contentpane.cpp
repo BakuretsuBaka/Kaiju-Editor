@@ -218,6 +218,10 @@ void ContentPane::closeContentPane()
     this->active = false;
 }
 
+ClickableFrame *ContentPane::clickableFrame() {
+    return this->header;
+}
+
 void ContentPane::initDefaults(QString header)
 {
     this->active = false;

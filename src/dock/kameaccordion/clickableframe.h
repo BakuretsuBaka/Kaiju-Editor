@@ -21,10 +21,13 @@
 #include <QGraphicsView>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPushButton>
 #include <QMouseEvent>
 #include <QString>
 #include "../infoicon.h"
 #include "eyeicon.h"
+#include "../icons/folder.h"
+#include "../icons/disk.h"
 
 /**
  * @brief The ClickableFrame class
@@ -104,6 +107,8 @@ public:
 
     InfoIcon *info();
     EyeIcon *visibleIcon();
+    QPushButton *loadIcon();
+    QPushButton *saveIcon();
     void setDarkMode(bool value);
     bool darkmode();
 
@@ -138,6 +143,8 @@ private:
     QLabel *nameLabel;
     InfoIcon *infoIcon;
     EyeIcon *eyeIcon;
+    QPushButton *_loadIcon;
+    QPushButton *_saveIcon;
 
     QString hoverStylesheet;
     QString normalStylesheet;

@@ -71,10 +71,13 @@ class ColorWidget : public AccordionWidget {
         void addDemoTextColors();
 
         int applyPaletteColors(QMap<QString, QColor> *colors, int offset=0);
+        void savePaletteFile(QTextStream *stream, QString swatch);
 
     protected slots:
         void loadPalette();
         void applyPalette();
+        void paletteQuickLoad();
+        void savePalette();
 
         void saveCursorColor(bool value);
         void cursorVisibilityChanged(bool visible);

@@ -33,10 +33,16 @@ KameAccordion *AccordionWidget::contents() {
     return _accordion;
 }
 
-int AccordionWidget::createGroup(KameAccordion *accordion, QString title, QString tooltip, bool visibilityIcon) {
+int AccordionWidget::createGroup(KameAccordion *accordion, QString title, QString tooltip, bool visibilityIcon, bool restoreOptions) {
     ContentPane *header = new ContentPane(title);
     header->setHeaderTooltip(tooltip);
     header->setVisibleIconVisibility(visibilityIcon);
+    if (restoreOptions) {
+        header->clickableFrame()->loadIcon()->show();
+        header->clickableFrame()->saveIcon()->show();
+        header->clickableFrame()->loadIcon()->setToolTip(tr("Quick load palette", "tooltip for accordion quick load palette"));
+        header->clickableFrame()->saveIcon()->setToolTip(tr("Save colors to palette", "tooltip for accordion save palette"));
+    }
     int index = accordion->addContentPane(header);
 
     if (index != -1) {
