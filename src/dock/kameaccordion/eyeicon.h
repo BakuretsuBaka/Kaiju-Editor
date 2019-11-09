@@ -17,9 +17,9 @@
 #ifndef EYEICON_H
 #define EYEICON_H
 
-#include <QAbstractButton>
+#include <QCheckBox>
 
-class EyeIcon : public QAbstractButton {
+class EyeIcon : public QCheckBox {
     Q_OBJECT
     public:
         explicit EyeIcon(QWidget *parent = 0);

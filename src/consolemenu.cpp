@@ -610,6 +610,7 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::folderviewcolors["shadow"] = SourceFile::hexToColor(_sourcefile->value("colors/folderbgcolor.shadow" + hiddenString, "0x").toString());
 
     SourceFile::gametextcolorEnabled = !_sourcefile->contains("colors/gametext.main.hidden");
+    SourceFile::gametextcolorHidden = _sourcefile->value("flags/gametext.hidden", false).toBool();
     hiddenString = SourceFile::gametextcolorEnabled ? "" : ".hidden";
     SourceFile::gametextcolors["main"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.main" + hiddenString, "0x").toString());
     SourceFile::gametextcolors["light"] = SourceFile::hexToColor(_sourcefile->value("colors/gametext.light" + hiddenString, "0x").toString());
@@ -929,6 +930,10 @@ bool ConsoleMenu::saveSourceFile() {
         _sourcefile->setValue("demotextcolor.main" + hiddenString, SourceFile::colorToHex(SourceFile::demotextcolors["main"], QColor::HexRgb));
         _sourcefile->setValue("demotextcolor.textmain" + hiddenString, SourceFile::colorToHex(SourceFile::demotextcolors["textmain"], QColor::HexRgb));
         _sourcefile->endGroup();
+
+        if (SourceFile::gametextcolorHidden) {
+            _sourcefile->setValue("flags/gametext.hidden", 1);
+        }
 
         // Save audio
 

@@ -88,7 +88,7 @@ CursorWidget::CursorWidget(QWidget *parent) : QAbstractButton(parent) {
 }
 
 CursorWidget::~CursorWidget() {
-    delete _animation;
+    //_animation->deleteLater();
 }
 
 void CursorWidget::setAnimated(bool value) {

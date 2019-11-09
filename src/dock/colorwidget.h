@@ -52,7 +52,7 @@ class ColorWidget : public AccordionWidget {
         void bottomcornerColorChanged(bool defaultvalue);
         void topcornerColorChanged(bool defaultvalue);
         void folderviewColorChanged(bool defaultvalue);
-        void gametextColorChanged(bool defaultvalue);
+        void gametextColorChanged(int state);
         void demotextColorChanged(bool defaultvalue);
 
     protected:
@@ -110,7 +110,7 @@ class ColorWidget : public AccordionWidget {
         void folderViewVisibilityChanged(bool visible);
 
         void saveGameTextColor(bool value);
-        void gameTextVisibilityChanged(bool visible);
+        void gameTextVisibilityChanged(int state);
 
         void saveDemoTextColor(bool value);
         void demoTextVisibilityChanged(bool visible);

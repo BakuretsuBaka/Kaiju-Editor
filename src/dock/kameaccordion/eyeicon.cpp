@@ -19,8 +19,9 @@
 
 #include "eyeicon.h"
 #include "../../color.h"
+#include "../icons/cross.h"
 
-EyeIcon::EyeIcon(QWidget *parent) : QAbstractButton(parent) {
+EyeIcon::EyeIcon(QWidget *parent) : QCheckBox(parent) {
     setFixedSize(16, 16);
     setCheckable(true);
     setChecked(true);
@@ -38,10 +39,9 @@ void EyeIcon::paintEvent(QPaintEvent *) {
     pen.setWidth(1.5);
     pen.setCosmetic(true);
 
-    if (!isChecked()) {
+    if (!isChecked() || (isTristate() && checkState() == Qt::PartiallyChecked)) {
         path.cubicTo(QPointF(4, 10), QPointF(12, 10), QPointF(15, 8));
     } else {
-
         path.cubicTo(QPointF(6, 2), QPointF(10, 2), QPointF(15, 8));
         path.cubicTo(QPointF(10, 14), QPointF(6, 14), QPointF(1, 8));
 
@@ -57,4 +57,10 @@ void EyeIcon::paintEvent(QPaintEvent *) {
 
     p.setPen(pen);
     p.drawPath(path);
+
+    if (isTristate() && !isChecked()) {
+        Cross *cross = new Cross();
+        p.drawPixmap(0, 0, 16, 16, cross->icon());
+        delete cross;
+    }
 }

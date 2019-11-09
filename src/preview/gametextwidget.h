@@ -45,7 +45,7 @@ class GameTextWidget : public QFrame {
         void onZoomLevelChanged(int zoom, QMargins margins);
         void setMainColor(QColor value);
         void setTextMainColor(QColor value);
-        void updateColors(bool defaultValue);
+        void updateColors(int state);
 
     protected:
         void paintEvent(QPaintEvent *event);

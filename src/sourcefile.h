@@ -99,6 +99,7 @@ namespace SourceFile {
     extern QMap<QString, QColor>folderviewcolors;
 
     extern bool gametextcolorEnabled;
+    extern bool gametextcolorHidden;
     extern QMap<QString, QColor>gametextcolors;
 
     extern bool demotextcolorEnabled;

@@ -175,6 +175,7 @@ class SourceFileTest : public QObject {
             QCOMPARE(SourceFile::folderviewcolors["shadow"], QColor());
 
             QCOMPARE(SourceFile::gametextcolorEnabled, false);
+            QCOMPARE(SourceFile::gametextcolorHidden, false);
 
             QCOMPARE(SourceFile::gametextcolors["main"], QColor());
             QCOMPARE(SourceFile::gametextcolors["light"], QColor());

@@ -282,9 +282,10 @@ void ColorWidget::load() {
         }
     }
     SourceFile::gametextcolorEnabled = !showDefault;
-    _accordion->getContentPane(_accordionindex["gametext"])->setIconVisibility(!showDefault);
+    Qt::CheckState state = SourceFile::gametextcolorHidden ? Qt::Unchecked : showDefault ? Qt::PartiallyChecked : Qt::Checked;
+    _accordion->getContentPane(_accordionindex["gametext"])->setIconState(state);
 
-    emit gametextColorChanged(showDefault);
+    emit gametextColorChanged(state);
 
     showDefault = true;
     for (auto swatch : _swatches["demotext"].keys()) {
@@ -385,8 +386,8 @@ void ColorWidget::reset() {
         _swatches["gametext"][swatch]->swatch()->setColor(QColor(Qt::transparent));
     }
 
-    _accordion->getContentPane(_accordionindex["gametext"])->setIconVisibility(false);
-    emit gametextColorChanged(true);
+    _accordion->getContentPane(_accordionindex["gametext"])->setIconState(Qt::PartiallyChecked);
+    emit gametextColorChanged(1);
 
     for (auto swatch : _swatches["demotext"].keys()) {
         _swatches["demotext"][swatch]->swatch()->setColor(QColor(Qt::transparent));
@@ -777,7 +778,8 @@ void ColorWidget::saveGameTextColor(bool value) {
         SourceFile::recentlyModified = true;
     }
     _accordion->getContentPane(_accordionindex["gametext"])->setIconVisibility(true);
-    emit gametextColorChanged(false);
+
+    emit gametextColorChanged(SourceFile::gametextcolorHidden ? 0 : 2);
 }
 
 void ColorWidget::saveDemoTextColor(bool value) {
@@ -844,9 +846,10 @@ void ColorWidget::folderViewVisibilityChanged(bool visible) {
     emit folderviewColorChanged(!visible);
 }
 
-void ColorWidget::gameTextVisibilityChanged(bool visible) {
-    SourceFile::gametextcolorEnabled = visible;
-    emit gametextColorChanged(!visible);
+void ColorWidget::gameTextVisibilityChanged(int state) {
+    SourceFile::gametextcolorEnabled = state == Qt::Checked;
+    SourceFile::gametextcolorHidden = state == Qt::Unchecked;
+    emit gametextColorChanged(state);
 }
 
 void ColorWidget::demoTextVisibilityChanged(bool visible) {
@@ -1298,6 +1301,7 @@ void ColorWidget::addGameTextColors() {
     _accordion->getContentPane(index)->setHeaderInfoDialog("<h3>" + tr("Game Text Colors", "Title for game text color detailed help") + "</h3><p><img src=\":resources/docs/gametext.png\"></img></p><ol><li>"
             + tr("Game Text") + "</li>"
                 "<li>" + tr("Only visible on the largest zoom level. Click to change it.") + "</li></ol>", tr("Game Text Colors Help", "Window title for game text colors detailed help"));
+    _accordion->getContentPane(index)->clickableFrame()->visibleIcon()->setTristate(true);
     _accordion->getContentPane(index)->clickableFrame()->loadIcon()->setObjectName("gametext");
     _accordion->getContentPane(index)->clickableFrame()->saveIcon()->setObjectName("gametext");
 
@@ -1314,7 +1318,7 @@ void ColorWidget::addGameTextColors() {
     connect(shadow->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveGameTextColor);
     connect(textmain->swatch(), &ColorSwatch::stateChanged, this, &ColorWidget::saveGameTextColor);
 
-    connect(_accordion->getContentPane(index), &ContentPane::visibilityToggled, this, &ColorWidget::gameTextVisibilityChanged);
+    connect(_accordion->getContentPane(index), &ContentPane::visibilityStateChanged, this, &ColorWidget::gameTextVisibilityChanged);
     connect(_accordion->getContentPane(index)->clickableFrame()->loadIcon(), &QAbstractButton::clicked, this, &ColorWidget::paletteQuickLoad);
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }

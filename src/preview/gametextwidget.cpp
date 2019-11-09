@@ -108,14 +108,15 @@ void GameTextWidget::setTextMainColor(QColor value) {
     update();
 }
 
-void GameTextWidget::updateColors(bool defaultValue) {
-    if (defaultValue) {
+void GameTextWidget::updateColors(int state) {
+    if (state == Qt::PartiallyChecked) {
         _main = DEFAULT_MAIN_COLOR;
         _textmain = DEFAULT_TEXTMAIN_COLOR;
     } else {
         _main = SourceFile::gametextcolors["main"];
         _textmain = SourceFile::gametextcolors["textmain"];
     }
+    setVisible(!(state == Qt::Unchecked && _showGameText));
     update();
 }
 

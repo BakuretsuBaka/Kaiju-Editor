@@ -310,6 +310,7 @@ signals:
     void isInactive();
 
     void visibilityToggled(bool value);
+    void visibilityStateChanged(int state);
 
 public slots:
 
@@ -347,6 +348,7 @@ public slots:
     void closeContentPane();
 
     void setIconVisibility(bool visible);
+    void setIconState(Qt::CheckState);
 
 private:
     // yeah we are friends. this is important to keep openContentPane and

@@ -131,6 +131,7 @@ public slots:
     void setIcon(const QPixmap &icon);
 
     void toggleVisibility(bool visible);
+    void changeVisibilityState(int state);
 
     /**
      * @brief Set icon position

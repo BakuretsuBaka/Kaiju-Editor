@@ -167,6 +167,7 @@ namespace SourceFile {
     QMap<QString, QColor> gametextcolors = QMap<QString, QColor>();
 
     bool gametextcolorEnabled = false;
+    bool gametextcolorHidden = false;
 
     QMap<QString, QColor> demotextcolors = QMap<QString, QColor>();
 
@@ -364,6 +365,7 @@ namespace SourceFile {
         folderviewcolors["shadow"] = QColor();
 
         gametextcolorEnabled = false;
+        gametextcolorHidden = false;
 
         gametextcolors = QMap<QString, QColor>();
         gametextcolors["main"] = QColor();

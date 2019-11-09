@@ -52,6 +52,10 @@ void ClickableFrame::toggleVisibility(bool visible) {
     this->setNormalStylesheet(this->normalStylesheet);
 }
 
+void ClickableFrame::changeVisibilityState(int state) {
+    this->toggleVisibility(state == Qt::Checked);
+}
+
 void ClickableFrame::setTrigger(ClickableFrame::TRIGGER tr)
 {
     this->headerTrigger = tr;
@@ -173,6 +177,7 @@ void ClickableFrame::initFrame()
     this->setStyleSheet(this->normalStylesheet);
 
     connect(this->eyeIcon, &QAbstractButton::toggled, this, &ClickableFrame::toggleVisibility);
+    connect(this->eyeIcon, &QCheckBox::stateChanged, this, &ClickableFrame::changeVisibilityState);
 
     delete arrow;
     delete folder;

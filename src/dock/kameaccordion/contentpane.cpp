@@ -258,6 +258,7 @@ void ContentPane::initHeaderFrame(QString header)
     QObject::connect(this->header, &ClickableFrame::triggered, this,
                      &ContentPane::headerTriggered);
     QObject::connect(this->header->visibleIcon(), &QAbstractButton::toggled, this, &ContentPane::visibilityToggled);
+    QObject::connect(this->header->visibleIcon(), &QCheckBox::stateChanged, this, &ContentPane::visibilityStateChanged);
 
     delete arrow;
 }
@@ -315,6 +316,11 @@ void ContentPane::headerTriggered(QPoint pos)
 void ContentPane::setIconVisibility(bool visible) {
     this->header->visibleIcon()->setChecked(visible);
     this->header->toggleVisibility(visible);
+}
+
+void ContentPane::setIconState(Qt::CheckState state) {
+    this->header->visibleIcon()->setCheckState(state);
+    this->header->changeVisibilityState(state);
 }
 
 void ContentPane::paintEvent(QPaintEvent *event)
