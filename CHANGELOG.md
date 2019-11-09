@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3
+
+* Implement color palette management
+* Add missing hidden game text option
+* Add optional small icon to SMDH optional section
+
 ## 1.2.2
 
 * Add tooltip hints
