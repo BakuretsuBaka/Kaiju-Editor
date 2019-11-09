@@ -102,7 +102,8 @@ All other graphics and other assets were made specifically for this program.
 ## Roadmap
 
 * Color Management
-* Alternate 3DS skins
+* Autosave
+* Import Feature
 
 ## License
 
