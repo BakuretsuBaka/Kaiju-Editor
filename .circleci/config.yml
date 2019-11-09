@@ -117,6 +117,7 @@ jobs:
                     cd /tmp
                     git clone https://github.com/losnoco/vgmstream.git
                     cd vgmstream
+                    git checkout r1050-2579-gcce259d4 --force
                     make vgmstream_cli
             - run:
                 name: build rstmcpp
