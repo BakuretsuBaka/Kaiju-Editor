@@ -36,6 +36,7 @@ namespace SourceFile {
     extern QString publisher[13];
 
     extern QString smdhIconPath;
+    extern QString smdhSmallIconPath;
 
     extern QMap<QString, QVariant> ratings[9];
     extern bool isRegionFree;

@@ -43,6 +43,7 @@ SMDHWidget::~SMDHWidget() {
     delete _pending;
     delete _noage;
     delete _iconpicker;
+    delete _smalliconpicker;
     delete _regionfree;
     QItemSelectionModel *m = _region->selectionModel();
     _region->setSelectionModel(0);
@@ -66,6 +67,12 @@ void SMDHWidget::loadFields() {
         _iconpicker->setImage(SourceFile::smdhIconPath);
     } else {
         _iconpicker->reset();
+    }
+    QFileInfo smallFileInfo(SourceFile::smdhSmallIconPath);
+    if (!smallFileInfo.isDir() && smallFileInfo.exists()) {
+        _smalliconpicker->setImage(SourceFile::smdhSmallIconPath);
+    } else {
+        _smalliconpicker->reset();
     }
     _shorttitle->setText(SourceFile::shorttitle[_shorttitleLocale]);
     _longtitle->setText(SourceFile::longtitle[_longtitleLocale]);
@@ -109,6 +116,7 @@ void SMDHWidget::resetFields() {
     _shorttitle->setText("");
     _longtitle->setText("");
     _publisher->setText("");
+    _smalliconpicker->reset();
     disconnectRatings();
     _agelimit->setValue(0);
     _active->setChecked(false);
@@ -169,6 +177,11 @@ void SMDHWidget::publisherChanged(const QString &text) {
 void SMDHWidget::iconChanged(bool) {
     SourceFile::smdhIconPath = _iconpicker->filepath();
     emit smdhRequiredFieldsChanged();
+    SourceFile::recentlyModified = true;
+}
+
+void SMDHWidget::smallIconChanged(bool) {
+    SourceFile::smdhSmallIconPath = _smalliconpicker->filepath();
     SourceFile::recentlyModified = true;
 }
 
@@ -335,6 +348,13 @@ void SMDHWidget::addRequiredFields() {
 }
 
 void SMDHWidget::addOptionalFields() {
+    _smalliconpicker = new ImagePicker();
+    _smalliconpicker->setAccordionWidget(this);
+    _smalliconpicker->setTitle(tr("Small Icon", "Title for SMDH small icon image selection."));
+    _smalliconpicker->setTooltip(tr("Small icon used for the entry displayed in Anemone 3DS.", "Tooltip for SMDH small icon image selection."));
+    _smalliconpicker->setDimensions(QSize(24, 24));
+    _smalliconpicker->setClearable(true);
+
     int index = createGroup(_accordion, tr("Optional Fields", "Title for Theme Info widget optional fields accordion."), tr("Optional information metadata.", "Tooltip for Theme Info widget optional fields accordion."), false);
 
     QFont font = QFont("Nimbus Sans", 11);
@@ -443,6 +463,7 @@ void SMDHWidget::addOptionalFields() {
     QLabel *streetpassLabel = new QLabel(tr("CEC (StreetPass) ID", "Title for SMDH option."));
     _streetpass = new QLineEdit();
 
+    optional->layout()->addWidget(_smalliconpicker);
     optional->layout()->addWidget(ratingsLabel);
     optional->layout()->addWidget(ratingregion);
     optional->layout()->addWidget(_agelimit);
@@ -468,6 +489,7 @@ void SMDHWidget::addOptionalFields() {
     optional->layout()->addWidget(_streetpass);
     _accordion->getContentPane(index)->setMaximumHeight(optional->sizeHint().height());
 
+    connect(_smalliconpicker, &ImagePicker::stateChanged, this, &SMDHWidget::smallIconChanged);
     connect(ratingregion, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SMDHWidget::ratingsRegionChanged);
     connectRatings();
     connect(_regionfree, &QCheckBox::stateChanged, this, &SMDHWidget::regionFreeChanged);

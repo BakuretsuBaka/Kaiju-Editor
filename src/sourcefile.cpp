@@ -91,6 +91,7 @@ namespace SourceFile {
     QString publisher[13] = {""};
 
     QString smdhIconPath = "";
+    QString smdhSmallIconPath = "";
 
     QMap<QString, QVariant> ratings[9] = {QMap<QString, QVariant>()};
     bool isRegionFree = false;
@@ -222,6 +223,7 @@ namespace SourceFile {
         }
 
         smdhIconPath = "";
+        smdhSmallIconPath = "";
 
         for (int i = 0; i < 9; i++) {
             QMap<QString, QVariant> rating;

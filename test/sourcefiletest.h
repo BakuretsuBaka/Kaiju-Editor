@@ -31,6 +31,7 @@ class SourceFileTest : public QObject {
             }
 
             QVERIFY(SourceFile::smdhIconPath.isEmpty());
+            QVERIFY(SourceFile::smdhSmallIconPath.isEmpty());
 
             for (int i = 0; i < 9; i++) {
                 QCOMPARE(SourceFile::ratings[i]["age"], 0);

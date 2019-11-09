@@ -57,6 +57,7 @@ class SMDHWidget : public AccordionWidget {
         void publisherChanged(const QString &text);
         void ratingsRegionChanged(int region);
         void iconChanged(bool value);
+        void smallIconChanged(bool value);
         void onAgeLimitChanged(int value);
         void onActiveChanged(int state);
         void onPendingChanged(int state);
@@ -90,6 +91,7 @@ class SMDHWidget : public AccordionWidget {
         QRegExpValidator *_rxValidator;
 
         ImagePicker *_iconpicker;
+        ImagePicker *_smalliconpicker;
 
         int _shorttitleLocale;
         int _longtitleLocale;

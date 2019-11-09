@@ -411,6 +411,7 @@ void ConsoleMenu::loadSourceFile() {
     }
 
     SourceFile::smdhIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("info/icon", "").toString()));
+    SourceFile::smdhSmallIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("info/smallicon", "").toString()));
 
     for (int i = 0; i < SourceFile::RATINGS.size(); i++) {
         int value = _sourcefile->value("info/" + SourceFile::RATINGS[i], 0).toInt();
@@ -672,6 +673,9 @@ bool ConsoleMenu::saveSourceFile() {
         }
 
         // Optional SMDH data
+        if (!SourceFile::smdhSmallIconPath.isEmpty()) {
+            _sourcefile->setValue("smallicon", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::smdhSmallIconPath)));
+        }
         for (int i = 0; i < SourceFile::ratings->size(); i++) {
             QMap<QString, QVariant> rating = SourceFile::ratings[i];
             if (!rating.isEmpty()) {
