@@ -54,6 +54,7 @@ class GameTextWidget : public QFrame {
         QString _text;
         Position _position;
         bool _showGameText;
+        bool _displayDisabled;
 
         QColor _main;
         QColor _textmain;

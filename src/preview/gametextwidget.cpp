@@ -32,6 +32,7 @@ GameTextWidget::GameTextWidget(QWidget *parent) : QFrame(parent) {
     _showGameText = true;
     _text = "TEST";
     _position = Position::LEFT;
+    _displayDisabled = false;
     updateColors(true);
 }
 
@@ -53,7 +54,7 @@ void GameTextWidget::setPosition(Position value) {
 
 void GameTextWidget::onZoomLevelChanged(int zoom, QMargins) {
     _showGameText = zoom == 0;
-    if (_showGameText && !_text.isEmpty()) {
+    if (_showGameText && !_displayDisabled && !_text.isEmpty()) {
         update();
         show();
     } else {
@@ -89,7 +90,7 @@ void GameTextWidget::onIconChanged(QWidget *icon) {
             _text = QString::number(dynamic_cast<FolderIcon*>(icon)->index()) + " " + tr("(New)", "Appears in the game text tooltip when the grid zoom level is at its highest and a folder is selected.");
         }
         update();
-        if (_showGameText) {
+        if (_showGameText && !_displayDisabled) {
             show();
         }
     } else {
@@ -116,7 +117,8 @@ void GameTextWidget::updateColors(int state) {
         _main = SourceFile::gametextcolors["main"];
         _textmain = SourceFile::gametextcolors["textmain"];
     }
-    setVisible(!(state == Qt::Unchecked && _showGameText));
+    _displayDisabled = state == Qt::Unchecked;
+    setVisible(!_displayDisabled && _showGameText);
     update();
 }
 
