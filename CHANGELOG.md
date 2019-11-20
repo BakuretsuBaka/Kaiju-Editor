@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.4
+
+* Enable theme archive importing with kame-tools v1.3.2+
+* Fix bugs related to hiding game text when disabled
+
 ## 1.2.3
 
 * Implement color palette management
