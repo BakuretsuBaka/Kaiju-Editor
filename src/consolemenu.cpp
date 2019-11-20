@@ -27,6 +27,7 @@
 #include "preview/bottomview.h"
 #include "miniz.h"
 #include "color.h"
+#include "semver.h"
 
 /*
     TRANSLATOR ConsoleMenu
@@ -42,6 +43,7 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
 
     _kametoolsFound = true;
+    _importEnabled = false;
 
     _kametools = new QProcess();
     _progress = nullptr;
@@ -64,6 +66,9 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _rightButton = new QPushButton();
     _rightButton->setFlat(true);
     _rightButton->setCursor(Qt::PointingHandCursor);
+
+    _importdialog = new ImportDialog();
+    _importdialog->hide();
 
     init();
 
@@ -93,6 +98,8 @@ ConsoleMenu::~ConsoleMenu() {
     if (_progress != nullptr) {
         delete _progress;
     }
+
+    delete _importdialog;
 }
 
 void ConsoleMenu::setSkinId(QString value) {
@@ -112,11 +119,8 @@ void ConsoleMenu::updateSkin() {
     QString middleOption = _state == State::DEPLOY ? "deploy" : "source";
 
     if (skin.value("menu/type").toString() == "row") {
-        QString leftpath = ":/resources/skins/" + _skinid + "/button-" + leftOption + ".png";
-        QIcon lefticon = QIcon(leftpath);
-        lefticon.addPixmap(disabledTexture(leftpath), QIcon::Disabled);
         _leftButton->setIconSize(QSize(width / 3, height));
-        _leftButton->setIcon(lefticon);
+        _leftButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + leftOption + ".png"));
 
         _middleButton->setIconSize(QSize(width / 3, height));
         _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-" + middleOption +".png"));
@@ -132,7 +136,7 @@ void ConsoleMenu::updateSkin() {
     } else if (skin.value("menu/type").toString() == "detached") {
         QHBoxLayout *hlayout = dynamic_cast<QHBoxLayout*>(layout());
         hlayout->removeWidget(_leftButton);
-        drawOptionButton(_leftButton, leftOption, 1, false, _state == State::DEPLOY);
+        drawOptionButton(_leftButton, leftOption, 1, false);
 
         hlayout->removeWidget(_rightButton);
         if (_state != State::DEPLOY) {
@@ -144,6 +148,7 @@ void ConsoleMenu::updateSkin() {
     }
     if (_state == State::DEPLOY) {
         updateSaveButton();
+        updateLoadButton();
     }
 }
 
@@ -167,17 +172,13 @@ void ConsoleMenu::init() {
     _leftButton->setEnabled(true);
 }
 
-void ConsoleMenu::drawOptionButton(QPushButton *button, QString iconpath, int index, bool warning, bool disabled) {
+void ConsoleMenu::drawOptionButton(QPushButton *button, QString iconpath, int index, bool warning) {
     QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
     QPixmap optionsButton = QPixmap(":/resources/skins/" + _skinid + "/menubase.png");
     QPixmap optionsButtonDown = QPixmap(":/resources/skins/" + _skinid + "/menubase-down.png");
-    if (disabled) {
-        optionsButton = disabledTexture(":/resources/skins/" + _skinid + "/menubase.png");
-        optionsButtonDown = disabledTexture(":/resources/skins/" + _skinid + "/menubase-down.png");
-    }
     int optionsHeight = skin.value("menu/options.height").toInt();
     QString path = ":/resources/skins/" + _skinid + "/button-" + iconpath + ".png";
-    QPixmap pixmap = warning ? warningTexture(path) : disabled ? disabledTexture(path) : QPixmap(path);
+    QPixmap pixmap = warning ? warningTexture(path) : QPixmap(path);
     button->setIconSize(QSize(optionsButton.width() + pixmap.width(), optionsHeight));
     QIcon icon(combineIcons(optionsButton, pixmap));
     icon.addPixmap(combineIcons(optionsButtonDown, pixmap), QIcon::Active);
@@ -221,6 +222,33 @@ void ConsoleMenu::onLeftButtonClicked() {
             saveSourceFile();
             break;
         case State::DEPLOY:
+            if (_kametoolsFound && _importEnabled) {
+                if (_importdialog->exec()) {
+                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleImport);
+                    _kametools->start("kame-tools", QStringList() << "extract3dstheme" << "-i" << _importdialog->inputPath() << "-o" << _importdialog->outputPath() << "-r" << _importdialog->resourcesPath());
+                    QProgressBar *bar = new QProgressBar();
+                    QPalette pal = bar->palette();
+                    pal.setColor(QPalette::Highlight, Color::MAIN);
+                    bar->setPalette(pal);
+                    if (_progress != nullptr) {
+                        delete _progress;
+                    }
+                    _progress = new QProgressDialog();
+                    _progress->setWindowTitle(tr("Kame Editor", "Titlebar for deploying progress dialog."));
+                    _progress->setLabelText(tr("Importing...", "Click on the load (import) button. Indicates the theme is being imported in a progress dialog."));
+                    _progress->setBar(bar);
+                    _progress->setWindowModality(Qt::WindowModal);
+                    _progress->setRange(0, 0);
+                    _progress->setMinimumDuration(0);
+                    _progress->setCancelButton(0);
+                    _progress->setValue(1);
+                }
+            } else {
+                QMessageBox msgBox(QMessageBox::Warning, _importEnabled ? tr("kame-tools Version", "Displays a warning message when trying to click on the load button and kame-tools is < v1.3.1.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateLoadMessage, 0, this);
+                msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+                msgBox.exec();
+            }
+            break;
         default:
             break;
     }
@@ -250,13 +278,12 @@ void ConsoleMenu::onMiddleButtonClicked() {
                 _leftButton->setIcon(icon);
                 _middleButton->setIcon(QIcon(":/resources/skins/" + _skinid + "/button-deploy.png"));
             } else {
-                drawOptionButton(_leftButton, "load", 1, false, true);
+                drawOptionButton(_leftButton, "load", 1, false);
                 drawHomeButton("deploy");
             }
-            _leftButton->setEnabled(false);
-            _leftButton->setToolTip(tr("Load Theme Archive (Not Implemented)", "Display a tooltip when hovering over the load button (deploy)"));
             _middleButton->setToolTip(tr("Deploy", "Display a tooltip when hovering over the middle button for toggling sections"));
             updateSaveButton();
+            updateLoadButton();
             break;
         case State::DEPLOY:
         default:
@@ -327,7 +354,7 @@ void ConsoleMenu::onRightButtonClicked() {
                     _progress->setValue(1);
                 }
             } else {
-                QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing", "Displays a warning message when trying to click on the deploy button and some required fields are missing.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateMessage, 0, this);
+                QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing", "Displays a warning message when trying to click on the deploy button and some required fields are missing.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateSaveMessage, 0, this);
                 msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
                 msgBox.exec();
             }
@@ -342,6 +369,25 @@ void ConsoleMenu::showLoadDialog() {
         loadSourceFile();
         emit sourceLoaded();
     }
+}
+
+void ConsoleMenu::handleImport(int exitCode, QProcess::ExitStatus exitStatus) {
+    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleImport);
+    QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Import Results", "Title of the message that appears after a theme finished importing"), tr("Theme imported.", "Message that appears when a theme finishes importing"), 0, this);
+    _progress->cancel();
+    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
+        msgBox.setText("Theme import failed.");
+    } else {
+        _filepath = _importdialog->outputPath();
+        _importdialog->clear();
+        loadSourceFile();
+        emit sourceLoaded();
+    }
+    QString output = _kametools->readAllStandardOutput();
+    _kametools->close();
+    msgBox.setDetailedText(output);
+    msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+    msgBox.exec();
 }
 
 void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
@@ -370,11 +416,26 @@ void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
 void ConsoleMenu::checkKameTools() {
     connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
     connect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
-    _kametools->start("kame-tools");
+    _kametools->start("kame-tools -v");
 }
 
 void ConsoleMenu::kameToolsSuccess(int, QProcess::ExitStatus) {
+    QString output = _kametools->readAllStandardOutput();
+    QString version = output.trimmed().split("kame-tools v")[1];
+    QStringList versionList = version.split(".");
+    _kametoolsVersion[0] = versionList[0].toInt();
+    _kametoolsVersion[1] = versionList[1].toInt();
+    _kametoolsVersion[2] = versionList[2].toInt();
     _kametools->close();
+
+    int minversion[3] = {1, 3, 2};
+
+    if (SemVer::semver_compare_version(_kametoolsVersion, minversion) >= 0) {
+        _importEnabled = true;
+    } else {
+        _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString(minversion[0]) + "." + QString(minversion[1]) + "." + QString(minversion[2]));
+    }
+
     disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
     disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
 }
@@ -384,7 +445,8 @@ void ConsoleMenu::kameToolsError(QProcess::ProcessError) {
     disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
     _kametools->close();
     _kametoolsFound = false;
-    _validateMessage = "kame-tools could not be found. You can still save theme source files, but you won't be able to deploy them and use them on actual 3DS hardware.";
+    _validateSaveMessage = tr("kame-tools could not be found. You can still save theme source files, but you won't be able to deploy them and use them on actual 3DS hardware.", "Warn users when kame-tools is not available.");
+    _validateLoadMessage = tr("kame-tools could not be found. You can still load theme source files, but you won't be able to import theme archives.", "Warn users when kame-tools is not available.");
 }
 
 void ConsoleMenu::resetSourceFile() {
@@ -1014,7 +1076,28 @@ void ConsoleMenu::updateSaveButton() {
         } else {
             drawOptionButton(_rightButton, "save", 2, true);
         }
-        _rightButton->setToolTip(_validateMessage);
+        _rightButton->setToolTip(_validateSaveMessage);
+    }
+}
+
+void ConsoleMenu::updateLoadButton() {
+    QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
+    QString path = ":/resources/skins/" + _skinid + "/button-load.png";
+    bool isRow = skin.value("menu/type").toString() == "row";
+    if (_kametoolsFound && _importEnabled) {
+        if (isRow) {
+            _leftButton->setIcon(QIcon(path));
+        } else {
+            drawOptionButton(_leftButton, "load", 1);
+        }
+        _leftButton->setToolTip(tr("Import Theme Archive", "Display a tooltip for the import theme button"));
+    } else {
+        if (isRow) {
+            _leftButton->setIcon(QIcon(warningTexture(path)));
+        } else {
+            drawOptionButton(_leftButton, "load", 1, true);
+        }
+        _leftButton->setToolTip(_validateLoadMessage);
     }
 }
 
@@ -1050,15 +1133,15 @@ bool ConsoleMenu::validateSourceFile() {
     }
 
     if (_kametoolsFound) {
-        _validateMessage = "<html><head/><body><p>" + tr("The following properties are missing and required to deploy this theme:", "Displays a validation message in the deploy button tooltip") + " </p><ul>";
+        _validateSaveMessage = "<html><head/><body><p>" + tr("The following properties are missing and required to deploy this theme:", "Displays a validation message in the deploy button tooltip") + " </p><ul>";
 
-        _validateMessage += foundShortTitle ? "" : "<li>" + tr("Short Title", "Name of the short title SMDH field") + "</li>";
-        _validateMessage += foundLongTitle ? "" : "<li>" + tr("Long Title", "Name of the long title SMDH field") + "</li>";
-        _validateMessage += foundPublisher ? "" : "<li>" + tr("Publisher", "Name of the publisher SMDH field") + "</li>";
-        _validateMessage += foundIcon ? "" : "<li>" + tr("Theme Icon", "Name of the SMDH image ") + "</li>";
-        _validateMessage += invalidTopTexture ? "<li>" + tr("Top Screen Color Texture/Texture Type Image", "Indicates one of the top screen variables is not valid") + "</li>" : "";
-        _validateMessage += invalidBottomTexture ? "<li>" + tr("Bottom Screen Texture Type Image", "Indicates one of the bottom screen variables is not valid") + "</li>" : "";
-        _validateMessage += "</ul></body></html>";
+        _validateSaveMessage += foundShortTitle ? "" : "<li>" + tr("Short Title", "Name of the short title SMDH field") + "</li>";
+        _validateSaveMessage += foundLongTitle ? "" : "<li>" + tr("Long Title", "Name of the long title SMDH field") + "</li>";
+        _validateSaveMessage += foundPublisher ? "" : "<li>" + tr("Publisher", "Name of the publisher SMDH field") + "</li>";
+        _validateSaveMessage += foundIcon ? "" : "<li>" + tr("Theme Icon", "Name of the SMDH image ") + "</li>";
+        _validateSaveMessage += invalidTopTexture ? "<li>" + tr("Top Screen Color Texture/Texture Type Image", "Indicates one of the top screen variables is not valid") + "</li>" : "";
+        _validateSaveMessage += invalidBottomTexture ? "<li>" + tr("Bottom Screen Texture Type Image", "Indicates one of the bottom screen variables is not valid") + "</li>" : "";
+        _validateSaveMessage += "</ul></body></html>";
     }
 
     return (foundShortTitle && foundLongTitle && foundPublisher && foundIcon && !invalidTopTexture && !invalidBottomTexture);

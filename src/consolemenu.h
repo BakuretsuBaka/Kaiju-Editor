@@ -24,6 +24,8 @@
 #include <QProcess>
 #include <QProgressDialog>
 
+#include "dock/importdialog.h"
+
 class ConsoleMenu : public QWidget {
     Q_OBJECT
 
@@ -51,6 +53,7 @@ class ConsoleMenu : public QWidget {
 
     protected:
         void updateSaveButton();
+        void updateLoadButton();
         QPixmap disabledTexture(QString path);
         QPixmap warningTexture(QString path);
         void loadSourceFile();
@@ -62,7 +65,7 @@ class ConsoleMenu : public QWidget {
         void resetSourceFile();
         void checkKameTools();
         void init();
-        void drawOptionButton(QPushButton *button, QString icon, int index, bool warning=false, bool disabled=false);
+        void drawOptionButton(QPushButton *button, QString icon, int index, bool warning=false);
         void drawHomeButton(QString icon);
         void mouseMoveEvent(QMouseEvent *event);
 
@@ -73,6 +76,7 @@ class ConsoleMenu : public QWidget {
         void onLeftButtonClicked();
         void onMiddleButtonClicked();
         void onRightButtonClicked();
+        void handleImport(int exitcode, QProcess::ExitStatus exitstatus);
         void handleDeploy(int exitcode, QProcess::ExitStatus exitstatus);
         void kameToolsSuccess(int exitcode, QProcess::ExitStatus exitstatus);
         void kameToolsError(QProcess::ProcessError error);
@@ -86,7 +90,8 @@ class ConsoleMenu : public QWidget {
 
         QSettings *_sourcefile;
         QFileDialog *_filedialog;
-        QString _validateMessage;
+        QString _validateSaveMessage;
+        QString _validateLoadMessage;
 
         QString _filepath;
         QString _deploypath;
@@ -94,8 +99,12 @@ class ConsoleMenu : public QWidget {
         QProcess *_kametools;
         QProgressDialog *_progress;
 
+        ImportDialog *_importdialog;
+
         bool _isvalid;
         bool _kametoolsFound;
+        bool _importEnabled;
+        int _kametoolsVersion[3];
         QString _skinid;
 };
 
