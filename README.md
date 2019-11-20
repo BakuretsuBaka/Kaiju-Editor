@@ -26,6 +26,8 @@ Theoretically, it should be possible to build Kame Editor on Windows since Qt5 i
 * Supports previewing and managing audio
 * Provides a converter for converting wav files to the appropriate format required for themes
 * Displays a 3D folder in the preview when a folder is selected
+* Color set palette management
+* Import theme archives and extract their image and audio resources
 
 ## Building
 
@@ -103,7 +105,6 @@ All other graphics and other assets were made specifically for this program.
 
 * Color Management
 * Autosave
-* Import Feature
 
 ## License
 
