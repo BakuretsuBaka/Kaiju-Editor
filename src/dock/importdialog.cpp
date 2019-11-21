@@ -113,8 +113,11 @@ void ImportDialog::clear() {
     _outputpath = "";
     _resourcepath = "";
     _inputselect->setText("");
+    _inputselect->setToolTip("");
     _outputselect->setText("");
+    _outputselect->setToolTip("");
     _resourcesselect->setText("");
+    _resourcesselect->setToolTip("");
     _importbutton->setEnabled(false);
 }
 
@@ -129,6 +132,7 @@ void ImportDialog::inputSelected() {
     if (_fileselect->exec()) {
         _inputpath = _fileselect->selectedFiles().first();
         _inputselect->setText(_inputpath);
+        _inputselect->setToolTip(_inputpath);
         validateImport();
     }
     delete _fileselect;
@@ -144,6 +148,7 @@ void ImportDialog::outputSelected() {
     if (_fileselect->exec()) {
         _outputpath = _fileselect->selectedFiles().first();
         _outputselect->setText(_outputpath);
+        _outputselect->setToolTip(_outputpath);
         validateImport();
     }
     delete _fileselect;
@@ -158,6 +163,7 @@ void ImportDialog::resourcesSelected() {
     if (_fileselect->exec()) {
         _resourcepath = _fileselect->selectedFiles().first();
         _resourcesselect->setText(_resourcepath);
+        _resourcesselect->setToolTip(_resourcepath);
         validateImport();
     }
     delete _fileselect;
