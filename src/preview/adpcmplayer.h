@@ -88,7 +88,7 @@ class AdpcmPlayer : public QWidget {
         QBuffer *_mediaStream;
         PaStream *_stream;
         int _wavstart;
-        float _wavscale;
+        double _wavscale;
         bool _playing;
 
         QProcess *_vgmstream;

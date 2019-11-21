@@ -304,6 +304,7 @@ int AdpcmPlayer::paStreamCallback(const void *inputBuffer, void *outputBuffer, u
         emit positionChanged(_position);
         if (_loopstart < _loopend && _loopenabled) {
             _position = _loopstart * _samplerate / 1000 / _wavscale;
+            _position = _position + ((bytespersample - (_position % bytespersample)) % bytespersample);
             //qDebug() << "loop" << _wavstart << _position;
             _mediaStream->seek(_wavstart + _position);
             emit positionChanged(_position);
