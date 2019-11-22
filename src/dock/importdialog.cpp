@@ -18,6 +18,7 @@
 
 #include "importdialog.h"
 #include "icons/folder.h"
+#include "../color.h"
 
 ImportDialog::ImportDialog(QWidget *parent) : QDialog(parent) {
     setWindowTitle(tr("Import Theme Archive", "Import dialog title"));
@@ -35,13 +36,17 @@ ImportDialog::ImportDialog(QWidget *parent) : QDialog(parent) {
     Folder *folder = new Folder();
     QPixmap pixmap = folder->icon();
     QIcon icon(pixmap);
+    QString folderStyle = "background-color:" + Color::MAIN.name();
     _inputbutton = new QPushButton();
+    _inputbutton->setStyleSheet(folderStyle);
     _inputbutton->setIcon(icon);
     _inputbutton->setIconSize(pixmap.rect().size());
     _resourcesbutton = new QPushButton();
+    _resourcesbutton->setStyleSheet(folderStyle);
     _resourcesbutton->setIcon(icon);
     _resourcesbutton->setIconSize(pixmap.rect().size());
     _outputbutton = new QPushButton();
+    _outputbutton->setStyleSheet(folderStyle);
     _outputbutton->setIcon(icon);
     _outputbutton->setIconSize(pixmap.rect().size());
 
