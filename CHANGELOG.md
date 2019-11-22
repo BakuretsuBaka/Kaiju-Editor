@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.5
+
+* Make import dialog file/folder select buttons green
+* Add recently used color swatches to color picker
+* Add core qt5 translations for standard buttons
+* Fix audio looping bug so that seek doesn't land in the middle of a sample byte
+* Display tooltips for selected files/folders in the import dialog
+
 ## 1.2.4
 
 * Enable theme archive importing with kame-tools v1.3.2+
