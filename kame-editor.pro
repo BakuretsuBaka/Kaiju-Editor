@@ -81,6 +81,8 @@ HEADERS += src/kamewidget.h \
            src/dock/kameaccordion/clickableframe.h \
            src/dock/kameaccordion/contentpane.h \
            src/dock/kameaccordion/kameaccordion.h \
+           src/dock/QtColorWidgets/color_palette.hpp \
+           src/dock/QtColorWidgets/swatch.hpp \
            src/dock/QtColorWidgets/colorwidgets_global.hpp \
            src/dock/QtColorWidgets/gradient_slider.hpp \
            src/dock/QtColorWidgets/hue_slider.hpp \
@@ -147,6 +149,8 @@ SOURCES += src/main.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
            src/dock/kameaccordion/contentpane.cpp \
            src/dock/kameaccordion/kameaccordion.cpp \
+           src/dock/QtColorWidgets/color_palette.cpp \
+           src/dock/QtColorWidgets/swatch.cpp \
            src/dock/QtColorWidgets/gradient_slider.cpp \
            src/dock/QtColorWidgets/hue_slider.cpp \
            src/dock/QtColorWidgets/color_line_edit.cpp \

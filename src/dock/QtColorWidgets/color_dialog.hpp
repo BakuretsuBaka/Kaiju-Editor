@@ -146,6 +146,8 @@ protected:
 private:
     class Private;
     Private * const p;
+    QPushButton *_swatchToggle;
+    QString _palettePath;
 };
 
 } // namespace color_widgets

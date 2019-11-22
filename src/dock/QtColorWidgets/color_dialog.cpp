@@ -22,6 +22,7 @@
  */
 #include "color_dialog.hpp"
 #include "ui_color_dialog.h"
+#include "swatch.hpp"
 
 #include <QDropEvent>
 #include <QDragEnterEvent>
@@ -29,6 +30,8 @@
 #include <QMimeData>
 #include <QPushButton>
 #include <QScreen>
+#include <QStandardPaths>
+#include <QDir>
 
 namespace color_widgets {
 
@@ -48,16 +51,32 @@ public:
 ColorDialog::ColorDialog(QWidget *parent, Qt::WindowFlags f) :
     QDialog(parent, f), p(new Private)
 {
+    QString appPath = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).path();
+    QDir().mkpath(appPath);
+    _palettePath = QDir(appPath + "/colors.gpl").path();
     p->ui.setupUi(this);
 
     setAcceptDrops(true);
+
+    layout()->setSizeConstraint(QLayout::SetFixedSize);
+
+    p->ui.buttonBox->setStyleSheet("button-layout: 2;");
 
     // Add "pick color" button
     QPushButton *pickButton = p->ui.buttonBox->addButton(tr("Pick"), QDialogButtonBox::ActionRole);
     pickButton->setIcon(QIcon::fromTheme(QStringLiteral("color-picker")));
 
+    _swatchToggle = p->ui.buttonBox->addButton("<<", QDialogButtonBox::HelpRole);
+
+    p->ui.swatches->setColorSizePolicy(Swatch::ColorSizePolicy::Fixed);
+    p->ui.swatches->palette().setColumns(12);
+
     setButtonMode(OkApplyCancel);
 
+    p->ui.swatches->hide();
+    p->ui.swatchesTitle->hide();
+
+    connect(p->ui.swatches, &Swatch::colorSelected, this, &ColorDialog::setColor);
     connect(p->ui.wheel,&ColorWheel::displayFlagsChanged,this, &ColorDialog::wheelFlagsChanged);
 }
 
@@ -103,6 +122,9 @@ void ColorDialog::setColorInternal(const QColor &c)
 
 void ColorDialog::showColor(const QColor &c)
 {
+    p->ui.swatches->palette().load(_palettePath);
+    p->ui.swatches->clearSelection();
+    p->ui.swatches->palette().setColumns(12);
     setColor(c);
     show();
 }
@@ -262,12 +284,18 @@ void ColorDialog::on_edit_hex_colorEditingFinished(const QColor& color)
 void ColorDialog::on_buttonBox_clicked(QAbstractButton *btn)
 {
     QDialogButtonBox::ButtonRole role = p->ui.buttonBox->buttonRole(btn);
+    bool swatchesVisible = !p->ui.swatches->isVisible();
 
     switch(role) {
     case QDialogButtonBox::AcceptRole:
     case QDialogButtonBox::ApplyRole:
         // Explicitly select the color
         p->ui.preview->setComparisonColor(color());
+        if (p->ui.swatches->palette().count() == 22 * 12) {
+            p->ui.swatches->palette().eraseColor(0);
+        }
+        p->ui.swatches->palette().appendColor(color());
+        p->ui.swatches->palette().save(_palettePath);
         Q_EMIT colorSelected(color());
         break;
 
@@ -280,6 +308,11 @@ void ColorDialog::on_buttonBox_clicked(QAbstractButton *btn)
     case QDialogButtonBox::ResetRole:
         // Restore old color
         setColorInternal(p->ui.preview->comparisonColor());
+        break;
+    case QDialogButtonBox::HelpRole:
+        p->ui.swatches->setVisible(swatchesVisible);
+        p->ui.swatchesTitle->setVisible(swatchesVisible);
+        _swatchToggle->setText(swatchesVisible ? ">>" : "<<");
         break;
 
     default: break;

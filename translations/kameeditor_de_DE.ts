@@ -464,42 +464,47 @@ Danksagung:
         <translation>Farbe auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="60"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="30"/>
+        <source>Recently Used Colors</source>
+        <translation>Farbeverwendungverlauf</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="116"/>
         <source>Saturation</source>
         <translation>Sättigung</translation>
     </message>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="67"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="123"/>
         <source>Hue</source>
         <translation>Farbwert</translation>
     </message>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="84"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="140"/>
         <source>Hex</source>
         <translation>Hex</translation>
     </message>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="91"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="147"/>
         <source>Blue</source>
         <translation>Blau</translation>
     </message>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="128"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="184"/>
         <source>Value</source>
         <translation>Hellwert</translation>
     </message>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="135"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="191"/>
         <source>Green</source>
         <translation>Grün</translation>
     </message>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="142"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="198"/>
         <source>Alpha</source>
         <translation>Alpha</translation>
     </message>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="149"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.ui" line="205"/>
         <source>Red</source>
         <translation>Rot</translation>
     </message>
@@ -1841,84 +1846,83 @@ Danksagung:
 <context>
     <name>ImportDialog</name>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="23"/>
+        <location filename="../src/dock/importdialog.cpp" line="24"/>
         <source>Import Theme Archive</source>
         <comment>Import dialog title</comment>
         <translation>Themenarchiv importieren</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="25"/>
+        <location filename="../src/dock/importdialog.cpp" line="26"/>
         <source>Archive file:</source>
         <comment>Label for selecting zip archive.</comment>
         <translation>Archivdatei:</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="26"/>
+        <location filename="../src/dock/importdialog.cpp" line="27"/>
         <source>.zip file of the theme archive.</source>
         <comment>Tooltip for theme zip archive selection.</comment>
         <translation>.zip Datei von Themenarchiv.</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="27"/>
+        <location filename="../src/dock/importdialog.cpp" line="28"/>
         <source>Resources folder:</source>
         <comment>Label for selecting resources path.</comment>
         <translation>Ressourcenverzeichnis:</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="28"/>
+        <location filename="../src/dock/importdialog.cpp" line="29"/>
         <source>Folder where theme resources like sound effects and images should be stored.</source>
         <comment>Tooltip for resources folder selection.</comment>
         <translation>Verzeichnis worin Themenressourcen wie Soundeffekte und Bilder gespeichern sind.</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="29"/>
+        <location filename="../src/dock/importdialog.cpp" line="30"/>
         <source>.rc output path:</source>
         <comment>Label for selecting where the rc file should go.</comment>
         <translation>.rc Ausgabenpfad:</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="30"/>
+        <location filename="../src/dock/importdialog.cpp" line="31"/>
         <source>Path for the resulting configuration file.</source>
         <comment>Tooltip for rc file output path.</comment>
         <translation>Pfad zum endgültiges RC Quelledatei.</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="63"/>
+        <location filename="../src/dock/importdialog.cpp" line="68"/>
         <source>Cancel</source>
         <comment>cancel button</comment>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="64"/>
+        <location filename="../src/dock/importdialog.cpp" line="69"/>
         <source>Import</source>
         <comment>import button</comment>
         <translation>Importieren</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="126"/>
+        <location filename="../src/dock/importdialog.cpp" line="134"/>
         <source>Theme Archive File...</source>
         <comment>Dialog when choosing the theme zip file to import.</comment>
         <translation>Themenarchivdatei...</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="128"/>
+        <location filename="../src/dock/importdialog.cpp" line="136"/>
         <source>Zip Archives (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="142"/>
+        <location filename="../src/dock/importdialog.cpp" line="151"/>
         <source>.rc Output File...</source>
         <comment>Dialog when choosing the rc output path to import.</comment>
         <translation>.rc Ausgabendatei...</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="143"/>
-        <location filename="../src/dock/importdialog.cpp" line="158"/>
+        <location filename="../src/dock/importdialog.cpp" line="152"/>
         <source>Source Files (*.rc)</source>
         <translation>Quelledatei (*.rc)</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="155"/>
+        <location filename="../src/dock/importdialog.cpp" line="165"/>
         <source>Resources Folder...</source>
         <comment>Dialog when choosing the resources folder to import into.</comment>
         <translation>Ressourcenverzeichnis...</translation>
@@ -3261,9 +3265,25 @@ Bottom frame type explanation</extracomment>
 <context>
     <name>color_widgets::ColorDialog</name>
     <message>
-        <location filename="../src/dock/QtColorWidgets/color_dialog.cpp" line="56"/>
+        <location filename="../src/dock/QtColorWidgets/color_dialog.cpp" line="67"/>
         <source>Pick</source>
         <translation>Auswählen</translation>
+    </message>
+</context>
+<context>
+    <name>color_widgets::ColorPalette</name>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/color_palette.cpp" line="428"/>
+        <source>Unnamed</source>
+        <translation>Unbenannt</translation>
+    </message>
+</context>
+<context>
+    <name>color_widgets::Swatch</name>
+    <message>
+        <location filename="../src/dock/QtColorWidgets/swatch.cpp" line="761"/>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
     </message>
 </context>
 </TS>
