@@ -55,6 +55,10 @@ int main(int argc, char *argv[]) {
     translator.load("kameeditor_" + locale, ":/translations/");
     a.installTranslator(&translator);
 
+    QTranslator baseTranslator;
+    baseTranslator.load("qtbase_" + locale, ":/translations/");
+    a.installTranslator(&baseTranslator);
+
     qputenv("PATH", qgetenv("PATH") + ":" + QCoreApplication::applicationDirPath().toLocal8Bit());
 
     QIcon appIcon;

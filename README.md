@@ -72,6 +72,10 @@ Go into the `test` folder and run `qmake ../kame-editor.pro "CONFIG += test"`. R
 
 German is the only translation currently available at the moment, and it has room for improvement (my German isn't that great). People are free to offer improvements or add translations for other languages. See the [Qt5 guide](https://doc.qt.io/qt-5/linguist-translators.html) for doing this. You will need Qt Linguist, which you can get [here](https://github.com/lelegard/qtlinguist-installers/releases) to avoid installing the entire Qt framework, which as a translator, you probably won't need if you don't plan to build the program yourself. You can find the translation files in [translations/](https://gitlab.com/beelzy/kame-editor/tree/master/translations).
 
+### Qt5 Core Translations
+
+Qt5 provides some of the translations for standard buttons, so we don't have to provide those. To include those, install qt5 translations and use `lconvert -o translations/qtbase_[locale].qm [path/to/qtbase_locale.qm]`. `[locale]` is the two letter locale code for the language you want to include. Also don't forget to include the qm file in `kameeditor.qrc`.
+
 ## Attribution
 
 ### Qt5
