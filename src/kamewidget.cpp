@@ -72,6 +72,9 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     connect(_settingsDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedDown);
     connect(_consoleWidget->pad()->right(), &QAbstractButton::toggled, helpwidget, &QWidget::setVisible);
     connect(helpwidget, &HelpWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedRight);
+    if (_settingsWidget->autosaveFilesPending) {
+        _settingsDockWidget->show();
+    }
 }
 
 KameWidget::~KameWidget() {
@@ -175,6 +178,9 @@ void KameWidget::createDockWidgets() {
 
     connect(_settingsWidget, &SettingsWidget::bgmAutoplayChanged, _audioWidget, &AudioWidget::enableBGMAutoplay);
     connect(_settingsWidget, &SettingsWidget::skinChanged, _consoleWidget, &ConsoleWidget::setSkinId);
+    connect(_settingsWidget, &SettingsWidget::autosaveChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::autosaveChanged);
+    connect(_settingsWidget, &SettingsWidget::autosaveRestored, _consoleWidget->consoleMenu(), &ConsoleMenu::restoreAutosave);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::autosaveDeleted, _settingsWidget, &SettingsWidget::autosaveDeleted);
 
     connectColorWidget(_colorWidget);
 

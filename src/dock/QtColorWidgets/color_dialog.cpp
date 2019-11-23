@@ -51,7 +51,7 @@ public:
 ColorDialog::ColorDialog(QWidget *parent, Qt::WindowFlags f) :
     QDialog(parent, f), p(new Private)
 {
-    QString appPath = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).path();
+    QString appPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(appPath);
     _palettePath = QDir(appPath + "/colors.gpl").path();
     p->ui.setupUi(this);

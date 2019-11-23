@@ -24,6 +24,9 @@
 #include <QPushButton>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QSpinBox>
+#include <QListView>
+#include <QStringListModel>
 
 class SettingsWidget : public QFrame {
     Q_OBJECT
@@ -33,15 +36,19 @@ class SettingsWidget : public QFrame {
 
         static const QStringList LOCALE;
         static const QStringList SKIN;
+        bool autosaveFilesPending;
 
     signals:
         void deployPathUpdated();
         void bgmAutoplayChanged(bool enabled);
         void skinChanged(QString skin);
+        void autosaveChanged(int interval);
+        void autosaveRestored(QString path);
 
     public slots:
         void updatePath();
         void resetPath();
+        void autosaveDeleted();
 
     protected:
         QPixmap restartIcon();
@@ -52,6 +59,11 @@ class SettingsWidget : public QFrame {
         void selectPath();
         void selectSkin(int index);
         void toggleBGMAutoplay(bool enabled);
+        void toggleAutosave(bool enabled);
+        QStringList findAutosaveFiles();
+        void restoreAutosave();
+        void deleteAutosave();
+        void autosaveItemSelected(const QModelIndex index);
 
     private:
         QComboBox *_languageselect;
@@ -59,11 +71,18 @@ class SettingsWidget : public QFrame {
         QPushButton *_deployselect;
         QLabel *_deploylabel;
         QCheckBox *_bgmautoplay;
+        QCheckBox *_autosaveenabled;
+        QSpinBox *_autosaveinterval;
+        QListView *_autosavelist;
+        QStringListModel *_autosavemodel;
+        QPushButton *_autosaverestore;
+        QPushButton *_autosavedelete;
         QPushButton *_savebutton;
         QPushButton *_resetbutton;
 
         QString _deploypath;
         bool _isbgmautoplay;
+        QString _autosavefilepath;
 };
 
 #endif // SETTINGSWIDGET_H

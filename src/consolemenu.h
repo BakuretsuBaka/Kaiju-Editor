@@ -23,6 +23,7 @@
 #include <QFileDialog>
 #include <QProcess>
 #include <QProgressDialog>
+#include <QTimer>
 
 #include "dock/importdialog.h"
 
@@ -39,17 +40,21 @@ class ConsoleMenu : public QWidget {
             DEPLOY
         };
 
-        bool saveSourceFile();
+        bool saveSourceFile(bool autosave=false);
         void setSkinId(QString value);
         void updateSkin();
+        void deleteAutosave();
 
     public slots:
         void checkSourceFile();
+        void autosaveChanged(int interval);
+        void restoreAutosave(QString path);
 
     signals:
         void resetSource();
         void sourceLoaded();
         void deployPathSelected();
+        void autosaveDeleted();
 
     protected:
         void updateSaveButton();
@@ -80,6 +85,7 @@ class ConsoleMenu : public QWidget {
         void handleDeploy(int exitcode, QProcess::ExitStatus exitstatus);
         void kameToolsSuccess(int exitcode, QProcess::ExitStatus exitstatus);
         void kameToolsError(QProcess::ProcessError error);
+        void processAutosave();
 
     private:
         QPushButton *_leftButton;
@@ -106,6 +112,11 @@ class ConsoleMenu : public QWidget {
         bool _importEnabled;
         int _kametoolsVersion[3];
         QString _skinid;
+        QTimer *_autosavetimer;
+        QString _suffix;
+        QString _currentAutosavePath;
+        QString _unsavedChangesTitle;
+        QString _unsavedChanges;
 };
 
 #endif // CONSOLEMENU_H

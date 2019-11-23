@@ -337,10 +337,12 @@ bool ConsoleWidget::checkQuit() {
             _consolemenu->saveSourceFile();
         }
         if (reply == QMessageBox::Save || reply == QMessageBox::Discard) {
+            _consolemenu->deleteAutosave();
             return true;
         }
         return false;
     } else {
+        _consolemenu->deleteAutosave();
         return true;
     }
 }

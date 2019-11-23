@@ -18,6 +18,8 @@
 #include <QComboBox>
 #include <QSettings>
 #include <QFileDialog>
+#include <QStandardPaths>
+#include <QMessageBox>
 
 #include "settingswidget.h"
 #include "icons/restart.h"
@@ -76,6 +78,49 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     deploylayout->addWidget(_deployselect);
     deploylayout->addWidget(_deploylabel, 1);
 
+    autosaveFilesPending = false;
+    _autosaveenabled = new QCheckBox(tr("Autosave", "autosave label in settings widget"));
+    QLabel *autosaveIntervalLabel = new QLabel(tr("Autosave interval:", "Autosave interval text in settings widget"));
+    QLabel *autosaveIntervalTime = new QLabel(tr("min(s)", "autosave interval in minutes"));
+    _autosaveinterval = new QSpinBox();
+
+    if (settings.contains("autosave")) {
+        _autosaveenabled->setChecked(true);
+        _autosaveinterval->setValue(settings.value("autosave").toInt());
+    } else {
+        _autosaveinterval->setEnabled(false);
+    }
+
+    QLabel *autosaveListLabel = new QLabel(tr("Untitled Autosave Files", "Title for list of untitled autosave files"));
+
+    _autosavelist = new QListView();
+    _autosavemodel = new QStringListModel(findAutosaveFiles());
+    _autosavelist->setModel(_autosavemodel);
+    _autosavelist->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    _autosavelist->setSelectionMode(QAbstractItemView::SingleSelection);
+    _autosavelist->setAlternatingRowColors(true);
+
+    _autosaverestore = new QPushButton(tr("Restore", "button for restoring autosave files"));
+    _autosavedelete = new QPushButton(tr("Delete", "button for deleting autosave files"));
+    _autosaverestore->setEnabled(false);
+    _autosavedelete->setEnabled(false);
+
+    if (_autosavemodel->rowCount() > 0) {
+        QMessageBox msgBox(QMessageBox::Warning, tr("Untitled Autosave Files Pending", "Title for message box warning users about existing autosave files"), tr("Autosave files from previously unsaved rc files have been cached. Please look in the settings widget to resolve them."), 0, this);
+        msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+        msgBox.exec();
+        autosaveFilesPending = true;
+    }
+
+    QHBoxLayout *autosavelayout = new QHBoxLayout();
+    autosavelayout->addWidget(autosaveIntervalLabel);
+    autosavelayout->addWidget(_autosaveinterval);
+    autosavelayout->addWidget(autosaveIntervalTime);
+
+    QHBoxLayout *autosavebuttonlayout = new QHBoxLayout();
+    autosavebuttonlayout->addWidget(_autosaverestore);
+    autosavebuttonlayout->addWidget(_autosavedelete);
+
     _savebutton = new QPushButton();
     _savebutton->setText(tr("Save"));
     _savebutton->setEnabled(false);
@@ -91,6 +136,11 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(_bgmautoplay);
     layout->addWidget(deploy);
     layout->addLayout(deploylayout);
+    layout->addWidget(_autosaveenabled);
+    layout->addLayout(autosavelayout);
+    layout->addWidget(autosaveListLabel);
+    layout->addWidget(_autosavelist);
+    layout->addLayout(autosavebuttonlayout);
     layout->addWidget(_savebutton);
     layout->addWidget(_resetbutton);
 
@@ -102,6 +152,11 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_skinselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::selectSkin);
     connect(_deployselect, &QAbstractButton::clicked, this, &SettingsWidget::selectPath);
     connect(_bgmautoplay, &QCheckBox::toggled, this, &SettingsWidget::toggleBGMAutoplay);
+    connect(_autosaveenabled, &QCheckBox::toggled, this, &SettingsWidget::toggleAutosave);
+    connect(_autosaveinterval, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingsWidget::enableSave);
+    connect(_autosavelist, &QAbstractItemView::clicked, this, &SettingsWidget::autosaveItemSelected);
+    connect(_autosaverestore, &QAbstractButton::clicked, this, &SettingsWidget::restoreAutosave);
+    connect(_autosavedelete, &QAbstractButton::clicked, this, &SettingsWidget::deleteAutosave);
 }
 
 SettingsWidget::~SettingsWidget() {
@@ -109,6 +164,13 @@ SettingsWidget::~SettingsWidget() {
     delete _skinselect;
     delete _deploylabel;
     delete _deployselect;
+    delete _autosaveenabled;
+    delete _autosaveinterval;
+    _autosavelist->setModel(0);
+    delete _autosavemodel;
+    delete _autosavelist;
+    delete _autosaverestore;
+    delete _autosavedelete;
     delete _savebutton;
     delete _resetbutton;
 }
@@ -143,6 +205,14 @@ void SettingsWidget::saveSettings() {
     settings.setValue("bgmautoplay", _isbgmautoplay);
     settings.setValue("skin", SKIN[_skinselect->currentIndex()]);
     emit bgmAutoplayChanged(_isbgmautoplay);
+    int interval = 0;
+    if (_autosaveenabled->isChecked() && _autosaveinterval->value() > 0) {
+        settings.setValue("autosave", _autosaveinterval->value());
+        interval = _autosaveinterval->value();
+    } else {
+        settings.remove("autosave");
+    }
+    emit autosaveChanged(interval);
     _savebutton->setText(tr("Saved"));
     _savebutton->setEnabled(false);
     _resetbutton->setEnabled(false);
@@ -160,6 +230,8 @@ void SettingsWidget::resetSettings() {
     _skinselect->setCurrentIndex(index);
     _isbgmautoplay = settings.contains("bgmautoplay") ? settings.value("bgmautoplay").toBool() : false;
     _bgmautoplay->setChecked(_isbgmautoplay);
+    _autosaveenabled->setChecked(settings.contains("autosave"));
+    _autosaveinterval->setValue(_autosaveenabled->isChecked() ? settings.value("autosave").toInt() : 0);
     _savebutton->setEnabled(false);
     _resetbutton->setEnabled(false);
     emit skinChanged(settings.value("skin").toString());
@@ -200,4 +272,52 @@ void SettingsWidget::updatePath() {
 void SettingsWidget::toggleBGMAutoplay(bool enabled) {
     _isbgmautoplay = enabled;
     enableSave(0);
+}
+
+void SettingsWidget::toggleAutosave(bool enabled) {
+    _autosaveinterval->setEnabled(enabled);
+    _autosavelist->setEnabled(enabled);
+    _autosavelist->clearSelection();
+    _autosaverestore->setEnabled(false);
+    _autosavedelete->setEnabled(false);
+    enableSave(0);
+}
+
+QStringList SettingsWidget::findAutosaveFiles() {
+    QDir cachePath = QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation));
+    cachePath.setNameFilters(QStringList() << "*.rc.autosave");
+    cachePath.setFilter(QDir::Files);
+    QStringList results = cachePath.entryList();
+    // Current autosave file doesn't count
+    QSettings settings;
+    if (settings.contains("autosaveFilename")) {
+        int index = results.indexOf(settings.value("autosaveFilename").toString());
+        if (index >= 0) {
+            results.removeAt(index);
+        }
+    }
+    return results;
+}
+
+void SettingsWidget::restoreAutosave() {
+    emit autosaveRestored(_autosavefilepath);
+}
+
+void SettingsWidget::deleteAutosave() {
+    QFile(QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/" + _autosavefilepath).remove();
+    _autosavemodel->setStringList(findAutosaveFiles());
+}
+
+void SettingsWidget::autosaveItemSelected(const QModelIndex index) {
+    _autosavefilepath = index.data().toString();
+    bool enabled = !_autosavefilepath.isEmpty();
+    _autosaverestore->setEnabled(enabled);
+    _autosavedelete->setEnabled(enabled);
+}
+
+void SettingsWidget::autosaveDeleted() {
+    _autosavemodel->setStringList(findAutosaveFiles());
+    _autosavelist->clearSelection();
+    _autosaverestore->setEnabled(false);
+    _autosavedelete->setEnabled(false);
 }

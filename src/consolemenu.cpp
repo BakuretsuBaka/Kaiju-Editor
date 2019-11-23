@@ -19,6 +19,8 @@
 #include <QMessageBox>
 #include <QBuffer>
 #include <QProgressBar>
+#include <QStandardPaths>
+#include <QDateTime>
 
 #include "consolemenu.h"
 #include "consolewidget.h"
@@ -39,6 +41,8 @@
 */
 
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
+    _unsavedChangesTitle = tr("Theme has unsaved changes", "Title for the dialog");
+    _unsavedChanges = tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before creating a new theme.");
     QHBoxLayout *layout = new QHBoxLayout();
     layout->setContentsMargins(0, 0, 0, 0);
 
@@ -77,6 +81,14 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _skinid = "3ds";
     updateSkin();
 
+    _suffix = QDateTime::currentDateTime().toString("dd-MM-yyyy_HH-mm-ss-zzz");
+
+    _autosavetimer = new QTimer(this);
+
+    connect(_autosavetimer, &QTimer::timeout, this, &ConsoleMenu::processAutosave);
+
+    processAutosave();
+
     connect(_leftButton, &QAbstractButton::clicked, this, &ConsoleMenu::onLeftButtonClicked);
     connect(_middleButton, &QAbstractButton::clicked, this, &ConsoleMenu::onMiddleButtonClicked);
     connect(_rightButton, &QAbstractButton::clicked, this, &ConsoleMenu::onRightButtonClicked);
@@ -100,6 +112,7 @@ ConsoleMenu::~ConsoleMenu() {
     }
 
     delete _importdialog;
+    delete _autosavetimer;
 }
 
 void ConsoleMenu::setSkinId(QString value) {
@@ -149,6 +162,13 @@ void ConsoleMenu::updateSkin() {
     if (_state == State::DEPLOY) {
         updateSaveButton();
         updateLoadButton();
+    }
+}
+
+void ConsoleMenu::deleteAutosave() {
+    if (!_currentAutosavePath.isEmpty()) {
+        QFile(_currentAutosavePath).remove();
+        emit autosaveDeleted();
     }
 }
 
@@ -205,8 +225,8 @@ void ConsoleMenu::onLeftButtonClicked() {
         case State::SOURCE:
             if (SourceFile::recentlyModified) {
                 QMessageBox::StandardButton reply;
-                reply = QMessageBox::question(this, tr("Theme has unsaved changes", "Title for the dialog"),
-                        tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before creating a new theme."),
+                reply = QMessageBox::question(this, _unsavedChangesTitle,
+                        _unsavedChanges,
                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
                 if(reply == QMessageBox::Save) {
                     saveSourceFile();
@@ -300,8 +320,8 @@ void ConsoleMenu::onRightButtonClicked() {
         case State::SOURCE:
             if (SourceFile::recentlyModified) {
                 QMessageBox::StandardButton reply;
-                reply = QMessageBox::question(this, tr("Theme has unsaved changes", "Title for the dialog"),
-                        tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before loading a theme source file."),
+                reply = QMessageBox::question(this, _unsavedChangesTitle,
+                        _unsavedChanges,
                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
                 if(reply == QMessageBox::Save) {
                         saveSourceFile();
@@ -317,6 +337,7 @@ void ConsoleMenu::onRightButtonClicked() {
             setSaveDialog();
             if (_filedialog->exec()) {
                 _filepath = _filedialog->selectedFiles().first();
+                _currentAutosavePath = _filepath + ".autosave";
                 saveSourceFile();
             }
             break;
@@ -365,7 +386,26 @@ void ConsoleMenu::onRightButtonClicked() {
 void ConsoleMenu::showLoadDialog() {
     setLoadDialog();
     if (_filedialog->exec()) {
-        _filepath = _filedialog->selectedFiles().first();
+        // Already handled by save/discard dialog
+        deleteAutosave();
+        QString filepath = _filedialog->selectedFiles().first();
+        QString autosavePath = filepath + ".autosave";
+        if (QFile(autosavePath).exists()) {
+            QMessageBox::StandardButton reply;
+            reply = QMessageBox::question(this, tr("Theme has an autosave file", "Title for the autosave detected dialog"),
+                    tr("The current theme has an autosave file. Would you like to load it? If you load it, the original file will still be intact, but the autosave file will disappear if you close it without saving it. The autosave file will be deleted if you choose not to open it.", "Asks the user whether or not they want to load the autosaved theme."),
+                    QMessageBox::Open | QMessageBox::Discard | QMessageBox::Cancel);
+            if(reply == QMessageBox::Open) {
+                _currentAutosavePath = autosavePath;
+                _filepath = _currentAutosavePath;
+            } else if (reply == QMessageBox::Discard) {
+                _currentAutosavePath = autosavePath;
+                _filepath = filepath;
+                deleteAutosave();
+            } else if (reply == QMessageBox::Cancel) {
+                return;
+            }
+        }
         loadSourceFile();
         emit sourceLoaded();
     }
@@ -378,7 +418,9 @@ void ConsoleMenu::handleImport(int exitCode, QProcess::ExitStatus exitStatus) {
     if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
         msgBox.setText("Theme import failed.");
     } else {
+        deleteAutosave();
         _filepath = _importdialog->outputPath();
+        _currentAutosavePath = _filepath + ".autosave";
         _importdialog->clear();
         loadSourceFile();
         emit sourceLoaded();
@@ -449,11 +491,24 @@ void ConsoleMenu::kameToolsError(QProcess::ProcessError) {
     _validateLoadMessage = tr("kame-tools could not be found. You can still load theme source files, but you won't be able to import theme archives.", "Warn users when kame-tools is not available.");
 }
 
+void ConsoleMenu::processAutosave() {
+    QSettings settings;
+    if (!settings.contains("autosave")) {
+        _autosavetimer->stop();
+    } else {
+        _autosavetimer->start(settings.value("autosave").toInt() * 1000 * 60);
+        saveSourceFile(true);
+    }
+}
+
 void ConsoleMenu::resetSourceFile() {
+    deleteAutosave();
     SourceFile::reset();
     emit resetSource();
     _filepath = "";
     checkSourceFile();
+    _suffix = QDateTime::currentDateTime().toString("dd-MM-yyyy_HH-mm-ss-zzz");
+    _currentAutosavePath = "";
 }
 
 void ConsoleMenu::loadSourceFile() {
@@ -703,18 +758,31 @@ void ConsoleMenu::loadSourceFile() {
     checkSourceFile();
 }
 
-bool ConsoleMenu::saveSourceFile() {
-    if (_filepath.isEmpty()) {
-        setSaveDialog();
-        if (_filedialog->exec()) {
-            _filepath = _filedialog->selectedFiles().first();
+bool ConsoleMenu::saveSourceFile(bool autosave) {
+    QString filepath = autosave ? _currentAutosavePath : _filepath;
+    QSettings settings;
+    if (_filepath.isEmpty() || _filepath == _currentAutosavePath) {
+        if (autosave) {
+            QString cachePath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+            QDir().mkpath(cachePath);
+            QString fileName = "untitled_" + _suffix + ".rc.autosave";
+            filepath = QDir(cachePath + "/" + fileName).path();
+            _currentAutosavePath = filepath;
+            settings.setValue("autosaveFilename", fileName);
+        } else {
+            setSaveDialog();
+            if (_filedialog->exec()) {
+                _filepath = _filedialog->selectedFiles().first();
+                filepath = _filepath;
+            }
         }
     }
-    if (!_filepath.isEmpty()) {
-        QDir sourceDir = QFileInfo(_filepath).dir();
+    if (!filepath.isEmpty()) {
+        QFileInfo fileInfo = QFileInfo(filepath);
+        QDir sourceDir = fileInfo.dir();
 
         delete _sourcefile;
-        _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
+        _sourcefile = new QSettings(filepath, QSettings::IniFormat);
         _sourcefile->clear();
         _sourcefile->setIniCodec("UTF-8");
         _sourcefile->beginGroup("info");
@@ -1047,6 +1115,10 @@ bool ConsoleMenu::saveSourceFile() {
         }
         _sourcefile->sync();
         SourceFile::recentlyModified = false;
+        // No longer need the autosave; the original file is successfully saved.
+        if (!autosave) {
+            deleteAutosave();
+        }
         return true;
     }
     return false;
@@ -1057,6 +1129,35 @@ void ConsoleMenu::checkSourceFile() {
     if (_state == State::DEPLOY) {
         updateSaveButton();
     }
+}
+
+void ConsoleMenu::autosaveChanged(int interval) {
+    if (interval > 0) {
+        _autosavetimer->start(interval * 1000 * 60);
+    } else {
+        _autosavetimer->stop();
+    }
+}
+
+void ConsoleMenu::restoreAutosave(QString path) {
+    QString cachePath = QFileInfo(QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/" + path).filePath();
+    if (SourceFile::recentlyModified) {
+        QMessageBox::StandardButton reply;
+        reply = QMessageBox::question(this, _unsavedChangesTitle,
+                _unsavedChanges,
+                QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+        if(reply == QMessageBox::Save) {
+            saveSourceFile();
+        }
+        if (reply == QMessageBox::Cancel) {
+            return;
+        }
+    }
+    deleteAutosave();
+    _filepath = cachePath;
+    _currentAutosavePath = cachePath;
+    loadSourceFile();
+    emit sourceLoaded();
 }
 
 void ConsoleMenu::updateSaveButton() {
