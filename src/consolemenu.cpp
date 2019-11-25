@@ -337,7 +337,6 @@ void ConsoleMenu::onRightButtonClicked() {
             setSaveDialog();
             if (_filedialog->exec()) {
                 _filepath = _filedialog->selectedFiles().first();
-                _currentAutosavePath = _filepath + ".autosave";
                 saveSourceFile();
             }
             break;
@@ -396,16 +395,16 @@ void ConsoleMenu::showLoadDialog() {
                     tr("The current theme has an autosave file. Would you like to load it? If you load it, the original file will still be intact, but the autosave file will disappear if you close it without saving it. The autosave file will be deleted if you choose not to open it.", "Asks the user whether or not they want to load the autosaved theme."),
                     QMessageBox::Open | QMessageBox::Discard | QMessageBox::Cancel);
             if(reply == QMessageBox::Open) {
-                _currentAutosavePath = autosavePath;
-                _filepath = _currentAutosavePath;
+                filepath = autosavePath;
             } else if (reply == QMessageBox::Discard) {
                 _currentAutosavePath = autosavePath;
-                _filepath = filepath;
                 deleteAutosave();
             } else if (reply == QMessageBox::Cancel) {
                 return;
             }
         }
+        _currentAutosavePath = autosavePath;
+        _filepath = filepath;
         loadSourceFile();
         emit sourceLoaded();
     }
@@ -1118,6 +1117,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
         // No longer need the autosave; the original file is successfully saved.
         if (!autosave) {
             deleteAutosave();
+            _currentAutosavePath = _filepath + ".autosave";
         }
         return true;
     }
