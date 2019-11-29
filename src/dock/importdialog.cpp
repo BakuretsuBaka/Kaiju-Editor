@@ -127,7 +127,7 @@ void ImportDialog::clear() {
 }
 
 void ImportDialog::inputSelected() {
-    _fileselect = new QFileDialog();
+    QFileDialog* _fileselect = new QFileDialog();
     _fileselect->setAcceptMode(QFileDialog::AcceptOpen);
     _fileselect->setFileMode(QFileDialog::ExistingFile);
     _fileselect->setOption(QFileDialog::ShowDirsOnly, false);
@@ -144,7 +144,7 @@ void ImportDialog::inputSelected() {
 }
 
 void ImportDialog::outputSelected() {
-    _fileselect = new QFileDialog();
+    QFileDialog* _fileselect = new QFileDialog();
     _fileselect->setAcceptMode(QFileDialog::AcceptSave);
     _fileselect->setFileMode(QFileDialog::AnyFile);
     _fileselect->setOption(QFileDialog::ShowDirsOnly, false);
@@ -160,18 +160,10 @@ void ImportDialog::outputSelected() {
 }
 
 void ImportDialog::resourcesSelected() {
-    _fileselect = new QFileDialog();
-    _fileselect->setAcceptMode(QFileDialog::AcceptSave);
-    _fileselect->setWindowTitle(tr("Resources Folder...", "Dialog when choosing the resources folder to import into."));
-    _fileselect->setFileMode(QFileDialog::Directory);
-    _fileselect->setOption(QFileDialog::ShowDirsOnly);
-    if (_fileselect->exec()) {
-        _resourcepath = _fileselect->selectedFiles().first();
-        _resourcesselect->setText(_resourcepath);
-        _resourcesselect->setToolTip(_resourcepath);
-        validateImport();
-    }
-    delete _fileselect;
+    _resourcepath = QFileDialog::getExistingDirectory(this, tr("Resources Folder...", "Dialog when choosing the resources folder to import into."));
+    _resourcesselect->setText(_resourcepath);
+    _resourcesselect->setToolTip(_resourcepath);
+    validateImport();
 }
 
 void ImportDialog::validateImport() {

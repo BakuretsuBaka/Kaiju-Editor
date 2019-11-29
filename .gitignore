@@ -1,12 +1,28 @@
-*.o
-kame-editor
-*.moc
-moc_*
-qrc_*
-**/*~
-.qmake.stash
-src/config.h
+# generated icons
 icons/*
+
+# editor backup files
+**/*~
+
+# unneeded or auto generated test files
 test/src/*
 test/test/*
 test/Makefile
+
+# qmake generated files & folders
+.qmake.stash
+Makefile*
+object_script.*
+src/config.h
+
+# windows only qmake generated ones
+*_resource.rc
+
+# build files
+build/
+debug/
+release/
+moc_*
+qrc_*
+*.o
+*.moc

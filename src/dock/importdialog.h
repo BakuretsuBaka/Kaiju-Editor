@@ -53,7 +53,6 @@ class ImportDialog : public QDialog {
         QPushButton *_inputbutton;
         QPushButton *_resourcesbutton;
         QPushButton *_outputbutton;
-        QFileDialog *_fileselect;
         QPushButton *_cancelbutton;
         QPushButton *_importbutton;
 
