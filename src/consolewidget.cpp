@@ -192,7 +192,7 @@ QPixmap ConsoleWidget::capturePreview() {
     top.convertFromImage(_topview->grabFramebuffer());
     QPixmap bottom = QPixmap(Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
     bottom.fill(QColor(Qt::black));
-    render(&bottom, QPoint(), QRegion(QRect(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT)));
+    render(&bottom, QPoint(), QRegion(_bottomview->geometry()));
 
     QPixmap preview = QPixmap(Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT);
     preview.fill(QColor(Qt::black));
