@@ -906,7 +906,7 @@ void TopView::onIconChange(QWidget *icon) {
             _foldertitle = QString::number(folderIcon->index()) + " " + tr("(New)", "Appears in the folder tooltip in the top screen when a folder is selected.");
         }
         _text = "";
-        if (_drawtype == DrawType::TEXTURE) {
+        if (_drawtype == DrawType::TEXTURE && _scrollenabled) {
             _timer->stop();
         }
     }
