@@ -82,6 +82,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
 
     connect(_animationbutton, &QAbstractButton::toggled, _topview, &TopView::setAnimated);
     connect(_animationbutton, &QAbstractButton::toggled, _bottomwidget->cursor(), &CursorWidget::setAnimated);
+    connect(_animationbutton, &QAbstractButton::toggled, this, &ConsoleWidget::saveAnimationState);
 
     connect(_bottomwidget->gridwidget(), &GridWidget::iconChanged, _topview, &TopView::onIconChange);
     connect(_bottomwidget->gridwidget(), &GridWidget::scrollPositionChanged, _topview, &TopView::onScrollPositionChange);
@@ -185,6 +186,11 @@ void ConsoleWidget::setAnimated(bool value) {
     }
     _topview->setAnimated(play);
     _bottomwidget->cursor()->setAnimated(play);
+}
+
+void ConsoleWidget::saveAnimationState() {
+    QSettings settings;
+    settings.setValue("animations", _animationbutton->isChecked());
 }
 
 QPixmap ConsoleWidget::capturePreview() {

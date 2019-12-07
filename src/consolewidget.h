@@ -66,6 +66,7 @@ class ConsoleWidget : public QFrame {
 
     protected slots:
         void onPowerButton();
+        void saveAnimationState();
 
     private:
         QWidget *_widget;
