@@ -16,6 +16,7 @@
 
 #include <QPainter>
 #include <QMouseEvent>
+#include <QSettings>
 
 #include "consolejoystick.h"
 
@@ -23,7 +24,9 @@ ConsoleJoystick::ConsoleJoystick(QWidget * parent) : QAbstractButton(parent) {
     _skinid = "3ds";
     updateSkin();
     setCheckable(true);
-    setChecked(true);
+    QSettings settings;
+    bool checked = settings.contains("animations") ? settings.value("animations").toBool() : true;
+    setChecked(checked);
     setCursor(Qt::PointingHandCursor);
 }
 

@@ -63,6 +63,8 @@ void ColorSwatch::colorSelected(QColor color) {
 
 void ColorSwatch::dialogCleanup(int) {
     emit stateChanged(true);
+    QSettings settings;
+    settings.setValue("colorpicker.position", _dialog->geometry());
 }
 
 void ColorSwatch::setAccordionWidget(AccordionWidget *value) {
@@ -81,25 +83,32 @@ void ColorSwatch::selectColor() {
         root = dynamic_cast<KameWidget*>(window()->parent());
     }
     QRect rect = _dialog->geometry();
-    QRect parentRect = root->geometry();
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
-    QRect screen = QGuiApplication::screenAt(QCursor::pos())->geometry();
-#else
-    QRect screen = QGuiApplication::primaryScreen()->geometry();
-#endif
-    QRect console = root->consolewidget()->geometry();
-    console.moveTo(QPoint(parentRect.x() + console.x(), parentRect.y() + console.y()));
-    QRect bottomRect = root->consolewidget()->bottomview()->geometry();
-    bottomRect.moveTo(QPoint(console.x() + bottomRect.x(), console.y() + bottomRect.y()));
-    int posX = 0;
-    if (bottomRect.x() - screen.x() > screen.x() + screen.width() - bottomRect.x() - bottomRect.width()) {
-        int offsetX = console.x() - screen.x() >= rect.width() ? console.x() : bottomRect.x();
-        posX = offsetX - rect.width();
+    QSettings settings;
+    if (settings.contains("colorpicker.position")) {
+        QRect saved = settings.value("colorpicker.position").toRect();
+        rect.setX(saved.x());
+        rect.setY(saved.y());
     } else {
-        int offsetX = screen.x() + screen.width() - console.x() - console.width() >= rect.width() ? console.x() + console.width() : bottomRect.x() + bottomRect.width();
-        posX = offsetX;
+        QRect parentRect = root->geometry();
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
+        QRect screen = QGuiApplication::screenAt(QCursor::pos())->geometry();
+#else
+        QRect screen = QGuiApplication::primaryScreen()->geometry();
+#endif
+        QRect console = root->consolewidget()->geometry();
+        console.moveTo(QPoint(parentRect.x() + console.x(), parentRect.y() + console.y()));
+        QRect bottomRect = root->consolewidget()->bottomview()->geometry();
+        bottomRect.moveTo(QPoint(console.x() + bottomRect.x(), console.y() + bottomRect.y()));
+        int posX = 0;
+        if (bottomRect.x() - screen.x() > screen.x() + screen.width() - bottomRect.x() - bottomRect.width()) {
+            int offsetX = console.x() - screen.x() >= rect.width() ? console.x() : bottomRect.x();
+            posX = offsetX - rect.width();
+        } else {
+            int offsetX = screen.x() + screen.width() - console.x() - console.width() >= rect.width() ? console.x() + console.width() : bottomRect.x() + bottomRect.width();
+            posX = offsetX;
+        }
+        rect.moveTo(QPoint(posX, console.y() + (console.height() - rect.height()) / 2));
     }
-    rect.moveTo(QPoint(posX, console.y() + (console.height() - rect.height()) / 2));
     _dialog->setGeometry(rect);
     _dialog->showColor(_color);
 }

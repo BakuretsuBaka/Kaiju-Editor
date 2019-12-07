@@ -82,6 +82,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
 
     connect(_animationbutton, &QAbstractButton::toggled, _topview, &TopView::setAnimated);
     connect(_animationbutton, &QAbstractButton::toggled, _bottomwidget->cursor(), &CursorWidget::setAnimated);
+    connect(_animationbutton, &QAbstractButton::toggled, this, &ConsoleWidget::saveAnimationState);
 
     connect(_bottomwidget->gridwidget(), &GridWidget::iconChanged, _topview, &TopView::onIconChange);
     connect(_bottomwidget->gridwidget(), &GridWidget::scrollPositionChanged, _topview, &TopView::onScrollPositionChange);
@@ -187,12 +188,17 @@ void ConsoleWidget::setAnimated(bool value) {
     _bottomwidget->cursor()->setAnimated(play);
 }
 
+void ConsoleWidget::saveAnimationState() {
+    QSettings settings;
+    settings.setValue("animations", _animationbutton->isChecked());
+}
+
 QPixmap ConsoleWidget::capturePreview() {
     QPixmap top = QPixmap(Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
     top.convertFromImage(_topview->grabFramebuffer());
     QPixmap bottom = QPixmap(Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
     bottom.fill(QColor(Qt::black));
-    render(&bottom, QPoint(), QRegion(QRect(204, 425, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT)));
+    render(&bottom, QPoint(), QRegion(_bottomview->geometry()));
 
     QPixmap preview = QPixmap(Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT);
     preview.fill(QColor(Qt::black));

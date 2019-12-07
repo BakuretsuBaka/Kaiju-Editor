@@ -347,7 +347,7 @@ void FolderIcon::paintEvent(QPaintEvent *) {
     QFontMetrics metrics = QFontMetrics(font);
 
     QPen pen(QColor("#FBFBFB"));
-    pen.setWidth(std::max(2.0f, ceil(4 * scale)));
+    pen.setWidth(std::max(2.0f, ceilf(4 * scale)));
     QBrush brush(QColor("#5D676A"));
 
     QString letter = QString::number(_index);
