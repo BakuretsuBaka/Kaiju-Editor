@@ -21,6 +21,7 @@
 #include <QProgressBar>
 #include <QStandardPaths>
 #include <QDateTime>
+#include <memory>
 
 #include "consolemenu.h"
 #include "consolewidget.h"
@@ -56,8 +57,6 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
 
     _sourcefile = nullptr;
     _state = State::SOURCE;
-
-    _filedialog = new QFileDialog();
 
     _leftButton = new QPushButton();
     _leftButton->setFlat(true);
@@ -105,7 +104,6 @@ ConsoleMenu::~ConsoleMenu() {
     if (_sourcefile != nullptr) {
         delete _sourcefile;
     }
-    delete _filedialog;
     delete _kametools;
     if (_progress != nullptr) {
         delete _progress;
@@ -333,18 +331,19 @@ void ConsoleMenu::onRightButtonClicked() {
                 showLoadDialog();
             }
             break;
-        case State::SOURCEMORE:
-            setSaveDialog();
-            if (_filedialog->exec()) {
-                _filepath = _filedialog->selectedFiles().first();
-                saveSourceFile();
+        case State::SOURCEMORE: {
+                auto _filedialog = getSaveDialog();
+                if (_filedialog->exec()) {
+                    _filepath = _filedialog->selectedFiles().first();
+                    saveSourceFile();
+                }
             }
             break;
         case State::DEPLOY:
             if (_isvalid && _kametoolsFound) {
                 _deploypath = SourceFile::deploypath;
                 if (_deploypath.isEmpty()) {
-                    setDeployDialog();
+                    auto _filedialog = getDeployDialog();
                     if (_filedialog->exec()) {
                         _deploypath = _filedialog->selectedFiles().first();
                         SourceFile::deploypath = _deploypath;
@@ -383,7 +382,7 @@ void ConsoleMenu::onRightButtonClicked() {
 }
 
 void ConsoleMenu::showLoadDialog() {
-    setLoadDialog();
+    auto _filedialog = getLoadDialog();
     if (_filedialog->exec()) {
         // Already handled by save/discard dialog
         deleteAutosave();
@@ -769,7 +768,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             _currentAutosavePath = filepath;
             settings.setValue("autosaveFilename", fileName);
         } else {
-            setSaveDialog();
+            auto _filedialog = getSaveDialog();
             if (_filedialog->exec()) {
                 _filepath = _filedialog->selectedFiles().first();
                 filepath = _filepath;
@@ -1314,25 +1313,31 @@ QPixmap ConsoleMenu::warningTexture(QString path) {
     return result;
 }
 
-void ConsoleMenu::setSaveDialog() {
+std::unique_ptr<QFileDialog> ConsoleMenu::getSaveDialog() {
+    QFileDialog* _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptSave);
     _filedialog->setWindowTitle(tr("Save Source File...", "Dialogue title when choosing to save the theme source file."));
     _filedialog->setDefaultSuffix("rc");
     _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
+    return std::unique_ptr<QFileDialog>(_filedialog);
 }
 
-void ConsoleMenu::setLoadDialog() {
+std::unique_ptr<QFileDialog> ConsoleMenu::getLoadDialog() {
+    QFileDialog* _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setWindowTitle(tr("Load Source File...", "Dialogue title when choosing to load a theme source file."));
     _filedialog->setDefaultSuffix("rc");
     _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
+    return std::unique_ptr<QFileDialog>(_filedialog);
 }
 
-void ConsoleMenu::setDeployDialog() {
+std::unique_ptr<QFileDialog> ConsoleMenu::getDeployDialog() {
+    QFileDialog* _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptSave);
     _filedialog->setWindowTitle(tr("Deploy Theme File...", "Dialogue title when choosing to deploy a theme."));
     _filedialog->setDefaultSuffix("zip");
     _filedialog->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
+    return std::unique_ptr<QFileDialog>(_filedialog);
 }
 
 void ConsoleMenu::mouseMoveEvent(QMouseEvent *event) {

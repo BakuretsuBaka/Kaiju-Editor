@@ -512,25 +512,25 @@ Danksagung:
 <context>
     <name>ColorWidget</name>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="903"/>
+        <location filename="../src/dock/colorwidget.cpp" line="907"/>
         <source>Dark</source>
         <comment>Cursor dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="906"/>
+        <location filename="../src/dock/colorwidget.cpp" line="910"/>
         <source>Main</source>
         <comment>Cursor main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="909"/>
+        <location filename="../src/dock/colorwidget.cpp" line="913"/>
         <source>Light</source>
         <comment>Cursor light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="912"/>
+        <location filename="../src/dock/colorwidget.cpp" line="916"/>
         <source>Glow</source>
         <comment>Cursor glow color title</comment>
         <translation>Beleuchten</translation>
@@ -542,31 +542,31 @@ Danksagung:
         <translation>Anzeiger</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="915"/>
+        <location filename="../src/dock/colorwidget.cpp" line="919"/>
         <source>Colors for the bottom screen cursor.</source>
         <comment>Tooltip for cursor color accordion.</comment>
         <translation>Farben für untere Bildschirm Anzeiger.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="945"/>
+        <location filename="../src/dock/colorwidget.cpp" line="949"/>
         <source>Dark</source>
         <comment>3D folder dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="948"/>
+        <location filename="../src/dock/colorwidget.cpp" line="952"/>
         <source>Main</source>
         <comment>3D folder main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="951"/>
+        <location filename="../src/dock/colorwidget.cpp" line="955"/>
         <source>Light</source>
         <comment>3D folder light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="954"/>
+        <location filename="../src/dock/colorwidget.cpp" line="958"/>
         <source>Shadow</source>
         <comment>3D folder shadow color title</comment>
         <translation>Schatten</translation>
@@ -583,25 +583,25 @@ Danksagung:
         <translation type="vanished">Farbe für das 3D Verzeichnis in obere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="993"/>
+        <location filename="../src/dock/colorwidget.cpp" line="997"/>
         <source>Dark</source>
         <comment>File dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="996"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1000"/>
         <source>Main</source>
         <comment>File main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="999"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1003"/>
         <source>Light</source>
         <comment>File light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1002"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1006"/>
         <source>Shadow</source>
         <comment>File shadow color title</comment>
         <translation>Schatten</translation>
@@ -618,89 +618,89 @@ Danksagung:
         <translation type="vanished">Farbe für den Rahmen um die Dateiicons in untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="958"/>
+        <location filename="../src/dock/colorwidget.cpp" line="962"/>
         <source>Colors for the 3D folder in the top screen. Click for more details.</source>
         <comment>Tooltip for 3D folder accordion.</comment>
         <translation>Farben für das 3D Verzeichnis in obere Bildschirm. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="967"/>
+        <location filename="../src/dock/colorwidget.cpp" line="971"/>
         <source>3D Folder Colors</source>
         <comment>Title for 3D folder color detailed help</comment>
         <extracomment>3D folder color detailed help</extracomment>
         <translation>3D Verzeichnisfarben</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="970"/>
+        <location filename="../src/dock/colorwidget.cpp" line="974"/>
         <source>3D Folder Colors Help</source>
         <comment>Window title for 3D folder colors detailed help</comment>
         <translation>3D Verzeichnisfarben Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1006"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1010"/>
         <source>Colors for the frame around the file icons in the bottom screen. Click for more details.</source>
         <comment>Tooltip for file frames accordion.</comment>
         <translation>Farben für den Rahmen um die Dateiicons in untere Bildschirm. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1015"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1019"/>
         <source>File Frames Colors</source>
         <comment>Title for file frames color detailed help</comment>
         <extracomment>File frames color detailed help</extracomment>
         <translation>Dateirahmenfarben</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="968"/>
-        <location filename="../src/dock/colorwidget.cpp" line="1015"/>
+        <location filename="../src/dock/colorwidget.cpp" line="972"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1019"/>
         <source>Top Screen Preview</source>
         <translation>Obere Bildschirm Vorschau</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="969"/>
+        <location filename="../src/dock/colorwidget.cpp" line="973"/>
         <source>Default Folder Colors (Only visible when folder textures are not used)</source>
         <translation>Standard Verzeichnisfarben (Nur sichtbar wenn Verzeichnistexturen unbenutzt sind)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="970"/>
+        <location filename="../src/dock/colorwidget.cpp" line="974"/>
         <source>Opened Folder Colors (Only visible when folder textures are not used)</source>
         <translation>Geöffnete Verzeichnisfarben (Nur sichtbar wenn Verzeichnistexturen unbenutzt sind)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1017"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1021"/>
         <source>Folder File Colors (Default and Opened)</source>
         <translation>Dateirahmenfarben (Standard und Geöffnet)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1018"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1022"/>
         <source>File Frames Colors Help</source>
         <comment>Window title for file frames colors detailed help</comment>
         <translation>Dateirahmenfarben Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1018"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1022"/>
         <source>File Frame Colors (Only visible on zoom levels where the corresponding large or small file textures are not used)</source>
         <translation>Dateirahmenfarben (Nur sichtbar auf Dateiskalierungsstufe worin Groß oder Klein Dateitexturen unbenutzt sind)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1041"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1045"/>
         <source>Dark</source>
         <comment>Arrow button base dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1044"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1048"/>
         <source>Main</source>
         <comment>Arrow button base main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1047"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1051"/>
         <source>Light</source>
         <comment>Arrow button base light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1050"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1054"/>
         <source>Shadow</source>
         <comment>Arrow button base shadow color title</comment>
         <translation>Schatten</translation>
@@ -712,25 +712,25 @@ Danksagung:
         <translation>Pfeilknöpfe (Hintergrund)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1055"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1059"/>
         <source>Background colors for the arrow buttons in the bottom screen.</source>
         <comment>Tooltip for Arrow Buttons (Base) accordion.</comment>
         <translation>Hintergrundfarben für die Pfeilknöpfe in untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1085"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1089"/>
         <source>Border</source>
         <comment>Border color title</comment>
         <translation>Rand</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1088"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1092"/>
         <source>Unpressed</source>
         <comment>Unpressed color title</comment>
         <translation>Nicht gedrückt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1091"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1095"/>
         <source>Pressed</source>
         <comment>Pressed color title</comment>
         <translation>Gedrückt</translation>
@@ -742,197 +742,197 @@ Danksagung:
         <translation>Pfeilknöpfe (Pfeil)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="409"/>
+        <location filename="../src/dock/colorwidget.cpp" line="413"/>
         <source>Failed to load palette</source>
         <comment>Title for loading palette error message</comment>
         <translation>Paletteladen fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="410"/>
+        <location filename="../src/dock/colorwidget.cpp" line="414"/>
         <source>Not a valid palette. The file you have chosen is either corrupted or does not contain valid palette data.</source>
         <translation>Nicht ein gültige Palette. Die Palette die Sie ausgewählt hat ist entweder kaputt oder hat keine gültige Palettedaten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="412"/>
+        <location filename="../src/dock/colorwidget.cpp" line="416"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="432"/>
-        <location filename="../src/dock/colorwidget.cpp" line="864"/>
+        <location filename="../src/dock/colorwidget.cpp" line="436"/>
+        <location filename="../src/dock/colorwidget.cpp" line="868"/>
         <source>(No file selected)</source>
         <comment>Palette file path text.</comment>
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="452"/>
+        <location filename="../src/dock/colorwidget.cpp" line="456"/>
         <source>(Not applicable for this palette)</source>
         <comment>Combo box warning that the selected palette does not apply to any color sets.</comment>
         <translation>(Nicht verwendbare Palette)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="404"/>
+        <location filename="../src/dock/colorwidget.cpp" line="408"/>
         <source>Load Palette File...</source>
         <comment>Dialog title when choosing to load a color palette.</comment>
         <translation>Palettedatei laden...</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="499"/>
+        <location filename="../src/dock/colorwidget.cpp" line="503"/>
         <source>Save Palette...</source>
         <comment>Dialog title when saving palette colors.</comment>
         <translation>Palette Speichern...</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="863"/>
+        <location filename="../src/dock/colorwidget.cpp" line="867"/>
         <source>Palette Files (*.pal)</source>
         <translation>Palettedatei (*.pal)</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="879"/>
+        <location filename="../src/dock/colorwidget.cpp" line="883"/>
         <source>Assign to:</source>
         <comment>Assign to palette text.</comment>
         <translation>zuweisen:</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="886"/>
+        <location filename="../src/dock/colorwidget.cpp" line="890"/>
         <source>Apply</source>
         <comment>palette accordion apply button text</comment>
         <translation>anwenden</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="889"/>
+        <location filename="../src/dock/colorwidget.cpp" line="893"/>
         <source>Palette Management</source>
         <comment>Title for palette accordion.</comment>
         <translation>Palette Verwaltung</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="889"/>
+        <location filename="../src/dock/colorwidget.cpp" line="893"/>
         <source>Color palette management.</source>
         <comment>Tooltip for palette accordion.</comment>
         <translation>Farbpalette Verwaltung.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1094"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1098"/>
         <source>Colors for the icon on the arrow buttons in the bottom screen.</source>
         <comment>Tooltip for Arrow Buttons (Arrow) accordion.</comment>
         <translation>Farben für die Icons auf der Pfeilknöpfe in untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1121"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1125"/>
         <source>Open Button</source>
         <comment>Title for Open button.</comment>
         <translation>Öffnenknopf</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1125"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1129"/>
         <source>Text Shadow Position</source>
         <comment>Text shadow position title for open button.</comment>
         <translation>Textschatten Position</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1131"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1135"/>
         <source>Dark</source>
         <comment>Open button dark color title.</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1134"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1138"/>
         <source>Main</source>
         <comment>Open button main color title.</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1137"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1141"/>
         <source>Light</source>
         <comment>Open button light color title.</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1140"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1144"/>
         <source>Shadow</source>
         <comment>Open button shadow color title.</comment>
         <translation>Schatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1145"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1149"/>
         <source>Glow</source>
         <comment>Open button glow color title.</comment>
         <translation>Beleuchten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1149"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1153"/>
         <source>Text Shadow</source>
         <comment>Open button text shadow color title.</comment>
         <translation>Textschatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1152"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1156"/>
         <source>Text Main</source>
         <comment>Open button text main color title.</comment>
         <translation>Haupttext</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1155"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1159"/>
         <source>Text Selected</source>
         <comment>Open button text selected color title.</comment>
         <translation>Ausgewählte Text</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1158"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1162"/>
         <source>Close Button</source>
         <comment>Title for Close Button</comment>
         <translation>Schließenknopf</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1162"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1166"/>
         <source>Text Shadow Position</source>
         <comment>Text shadow position title for close button.</comment>
         <translation>Textschatten Position</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1168"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1172"/>
         <source>Dark</source>
         <comment>Close button dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1171"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1175"/>
         <source>Main</source>
         <comment>Close button main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1174"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1178"/>
         <source>Light</source>
         <comment>Close button light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1177"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1181"/>
         <source>Shadow</source>
         <comment>Close button shadow color title</comment>
         <translation>Schatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1182"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1186"/>
         <source>Glow</source>
         <comment>Close button glow color title</comment>
         <translation>Beleuchten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1186"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1190"/>
         <source>Text Shadow</source>
         <comment>Close button text shadow color title</comment>
         <translation>Textschatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1189"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1193"/>
         <source>Text Main</source>
         <comment>Close button text main color title</comment>
         <translation>Haupttext</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1192"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1196"/>
         <source>Text Selected</source>
         <comment>Close button text selected color title</comment>
         <translation>Ausgewählte Text</translation>
@@ -944,31 +944,31 @@ Danksagung:
         <translation>Öffnen/Schließenknöpfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1195"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1199"/>
         <source>Colors for the bottom buttons in the bottom screen.</source>
         <comment>Tooltip for Open/Close Buttons accordion</comment>
         <translation>Farben für untere Knöpfe in untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1277"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1281"/>
         <source>Main</source>
         <comment>Game text main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1280"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1284"/>
         <source>Light</source>
         <comment>Game text light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1284"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1288"/>
         <source>Shadow</source>
         <comment>Game text shadow color title</comment>
         <translation>Schatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1289"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1293"/>
         <source>Text</source>
         <comment>Game text text color title</comment>
         <translation>Text</translation>
@@ -980,127 +980,127 @@ Danksagung:
         <translation>Spieltext</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1292"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1296"/>
         <source>Colors for the tooltip that appears above bottom screen icons on the highest zoom level. Click for more details.</source>
         <comment>Tooltip for game text accordion</comment>
         <translation>Farben für den Tooltip der über den untere Bildschirmicons auf höchste Dateiskalierung erscheint. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1301"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1305"/>
         <source>Game Text Colors</source>
         <comment>Title for game text color detailed help</comment>
         <extracomment>Game text colors detailed help</extracomment>
         <translation>Spieltextfarben</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1302"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1306"/>
         <source>Game Text</source>
         <translation>Spieltext</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1350"/>
-        <location filename="../src/dock/colorwidget.cpp" line="1421"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1354"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1425"/>
         <source>Select any folder.</source>
         <translation>Ein Verzeichnis auswählen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1480"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1484"/>
         <source>Top Corner Buttons</source>
         <translation>Oberer Eckeknopf</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1583"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1587"/>
         <source>Demo Text</source>
         <translation>Demotext</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1584"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1588"/>
         <source>Only appears when certain items are selected. In this preview, any file icon will have a demo text, but not every app on a real device has a demo text.</source>
         <translation>Nut gezeigt wenn bestimmte Gegenstände ausgewählt sind. In diese Vorschau, alle Dateiicons haben ein Demotext, aber nicht jedes Programm auf ein echtes Gerät hat ein Demotext.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1303"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1307"/>
         <source>Game Text Colors Help</source>
         <comment>Window title for game text colors detailed help</comment>
         <translation>Spieltextfarben Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1303"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1307"/>
         <source>Only visible on the largest zoom level. Click to change it.</source>
         <translation>Nur sichtbar auf das höchste Dateiskalierungstufe. Klicken Sie darauf um es zu verändern.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1341"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1345"/>
         <source>Colors for the bottom screen when you open a folder. Click for more details.</source>
         <comment>Tooltip for folder view accordion.</comment>
         <translation>Farben für untere Bildschirm als Sie ein Verzeichnis öffnen. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1350"/>
-        <location filename="../src/dock/colorwidget.cpp" line="1421"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1354"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1425"/>
         <source>Displaying Folder View and Back Button Colors</source>
         <comment>Title for folder view and back button colors detailed help</comment>
         <extracomment>Folder view and back button colors detailed help</extracomment>
         <translation>Verzeichnisansicht und Zurückknopf Farben anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1351"/>
-        <location filename="../src/dock/colorwidget.cpp" line="1422"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1355"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1426"/>
         <source>Folder View and Back Button Colors Help</source>
         <comment>Window title for folder view and back button colors detailed help</comment>
         <translation>Verzeichnisansicht und Zurückknopf Farben Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1351"/>
-        <location filename="../src/dock/colorwidget.cpp" line="1422"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1355"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1426"/>
         <source>Click on the open button.</source>
         <translation>Klicken Sie auf den Startknopf.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1408"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1412"/>
         <source>Colors for the folder view back button. Click for more details.</source>
         <comment>Tooltip for folder back button accordion.</comment>
         <translation>Farben für den Verzeichnisansicht Zurückknopf. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1470"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1474"/>
         <source>Colors for the corner buttons in the top screen. Click for more details.</source>
         <comment>Tooltip for top corner buttons accordion</comment>
         <translation>Farben für Eckeknöpfe in obere Bildschirm. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1479"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1483"/>
         <source>Top Corner Button Colors</source>
         <comment>Title for top corner button colors detailed help</comment>
         <extracomment>Top corner button colors detailed help</extracomment>
         <translation>Oberer Eckeknopffarben</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1481"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1485"/>
         <source>Top Corner Button Colors Help</source>
         <comment>Window title for top corner button colors detailed help</comment>
         <translation>Oberer Eckeknopffarben Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1481"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1485"/>
         <source>In this preview, select any folder or empty slot to see them.</source>
         <translation>In diese Vorschau, wählen Sie ein Verzeichnis oder Leericon aus um ihm zu sehen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1575"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1579"/>
         <source>Colors for the text that appears at the bottom of the top screen when certain apps in the bottom screen are selected. Click for more details.</source>
         <comment>Tooltip for demo text accordion.</comment>
         <translation>Farben für den Text der erscheint auf der untere Seite von der obere Bildschirm wenn manche Programme in untere Bildschirm ausgewählt sind. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1582"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1586"/>
         <source>Demo Text Colors</source>
         <comment>Title for demo text color detailed help</comment>
         <extracomment>Demo text colors detailed help</extracomment>
         <translation>Demotextfarben</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1584"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1588"/>
         <source>Demo Text Colors Help</source>
         <comment>Window title for demo text colors detailed help</comment>
         <translation>Demotextfarben Hilfe</translation>
@@ -1111,25 +1111,25 @@ Danksagung:
         <translation type="vanished">Farbe für den Tooltip der über den untere Bildschirmicons auf höchste Dateiskalierung erscheint.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1328"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1332"/>
         <source>Dark</source>
         <comment>Folder view dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1331"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1335"/>
         <source>Main</source>
         <comment>Folder view main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1334"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1338"/>
         <source>Light</source>
         <comment>Folder view light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1337"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1341"/>
         <source>Shadow</source>
         <comment>Folder view shadow color title</comment>
         <translation>Schatten</translation>
@@ -1146,55 +1146,55 @@ Danksagung:
         <translation type="vanished">Farbe für untere Bildschirm als Sie ein Verzeichnis öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1375"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1379"/>
         <source>Text Shadow Position</source>
         <comment>Text shadow position for folder back button.</comment>
         <translation>Textschatten Position</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1381"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1385"/>
         <source>Dark</source>
         <comment>Folder back button dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1384"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1388"/>
         <source>Main</source>
         <comment>Folder back button main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1387"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1391"/>
         <source>Light</source>
         <comment>Folder back button light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1390"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1394"/>
         <source>Shadow</source>
         <comment>Folder back button shadow color title</comment>
         <translation>Schatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1395"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1399"/>
         <source>Glow</source>
         <comment>Folder back button glow color title</comment>
         <translation>Beleuchten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1399"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1403"/>
         <source>Text Shadow</source>
         <comment>Folder back button text shadow color title</comment>
         <translation>Textschatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1402"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1406"/>
         <source>Text Main</source>
         <comment>Folder back button text main color title</comment>
         <translation>Haupttext</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1405"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1409"/>
         <source>Text Selected</source>
         <comment>Folder back button text selected color title</comment>
         <translation>Ausgewählte Text</translation>
@@ -1211,25 +1211,25 @@ Danksagung:
         <translation type="vanished">Farbe für den Verzeichnisansicht Zurückknopf.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1457"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1461"/>
         <source>Main</source>
         <comment>Top corner button main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1460"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1464"/>
         <source>Light</source>
         <comment>Top corner button light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1464"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1468"/>
         <source>Shadow</source>
         <comment>Top corner button shadow color title</comment>
         <translation>Schatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1467"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1471"/>
         <source>Text</source>
         <comment>Top corner button text color title</comment>
         <translation>Text</translation>
@@ -1246,43 +1246,43 @@ Danksagung:
         <translation type="vanished">Farbe für Eckeknöpfe in obere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1505"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1509"/>
         <source>Dark</source>
         <comment>Bottom corner button dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1508"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1512"/>
         <source>Main</source>
         <comment>Bottom corner button main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1511"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1515"/>
         <source>Light</source>
         <comment>Bottom corner button light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1514"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1518"/>
         <source>Shadow</source>
         <comment>Bottom corner button shadow color title</comment>
         <translation>Schatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1518"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1522"/>
         <source>Icon Main</source>
         <comment>Bottom corner button icon main color title</comment>
         <translation>Icon haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1521"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1525"/>
         <source>Icon Light</source>
         <comment>Bottom corner button icon light color title</comment>
         <translation>Icon hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1524"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1528"/>
         <source>Icon Text Main</source>
         <comment>Bottom corner button icon text main color title</comment>
         <translation>Icontext haupt</translation>
@@ -1294,19 +1294,19 @@ Danksagung:
         <translation>Unterer Eckeknöpfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1528"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1532"/>
         <source>Colors for the corner buttons on the bottom screen.</source>
         <comment>Tooltip for bottom corner buttons accordion.</comment>
         <translation>Farbe für die Eckeknöpfe auf der untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1569"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1573"/>
         <source>Main</source>
         <comment>Demo text main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/colorwidget.cpp" line="1572"/>
+        <location filename="../src/dock/colorwidget.cpp" line="1576"/>
         <source>Text</source>
         <comment>Demo text text color title</comment>
         <translation>Text</translation>
@@ -1340,10 +1340,10 @@ Danksagung:
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="268"/>
-        <location filename="../src/consolemenu.cpp" line="379"/>
-        <location filename="../src/consolemenu.cpp" line="431"/>
-        <location filename="../src/consolemenu.cpp" line="454"/>
+        <location filename="../src/consolemenu.cpp" line="266"/>
+        <location filename="../src/consolemenu.cpp" line="377"/>
+        <location filename="../src/consolemenu.cpp" line="429"/>
+        <location filename="../src/consolemenu.cpp" line="452"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1352,43 +1352,43 @@ Danksagung:
         <translation type="vanished">Themenarchiv deployen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="44"/>
+        <location filename="../src/consolemenu.cpp" line="45"/>
         <source>Theme has unsaved changes</source>
         <comment>Title for the dialog</comment>
         <translation>Das Theme hat ungespeicherte Veränderungen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="188"/>
+        <location filename="../src/consolemenu.cpp" line="186"/>
         <source>Create New Theme</source>
         <comment>Display a tooltip when hovering over the New button.</comment>
         <translation>Neue Theme erstellen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="189"/>
+        <location filename="../src/consolemenu.cpp" line="187"/>
         <source>Source</source>
         <comment>Display a tooltip when hovering over the Source button.</comment>
         <translation>Quelle</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="190"/>
+        <location filename="../src/consolemenu.cpp" line="188"/>
         <source>Load Theme Source</source>
         <comment>Display a tooltip when hovering over the Load button.</comment>
         <translation>Theme Quelle laden</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="45"/>
+        <location filename="../src/consolemenu.cpp" line="46"/>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before creating a new theme.</comment>
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie sie speichern vor Sie neue Theme erstellen oder laden?</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="290"/>
+        <location filename="../src/consolemenu.cpp" line="288"/>
         <source>Save Source File</source>
         <comment>Display a tooltip when hovering over the save button</comment>
         <translation>Quelledatei speichern</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="291"/>
+        <location filename="../src/consolemenu.cpp" line="289"/>
         <source>Save Source File As...</source>
         <comment>Display a tooltip when hovering over the save as button</comment>
         <translation>Quelledatei speichern als...</translation>
@@ -1399,7 +1399,7 @@ Danksagung:
         <translation type="vanished">Themenarchiv laden (Nicht entwickelt)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="304"/>
+        <location filename="../src/consolemenu.cpp" line="302"/>
         <source>Deploy</source>
         <comment>Display a tooltip when hovering over the middle button for toggling sections</comment>
         <translation>Deployen</translation>
@@ -1410,147 +1410,147 @@ Danksagung:
         <translation type="vanished">Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie sie speichern vor Sie neue Theme erstellen oder laden?</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="257"/>
-        <location filename="../src/consolemenu.cpp" line="368"/>
+        <location filename="../src/consolemenu.cpp" line="255"/>
+        <location filename="../src/consolemenu.cpp" line="366"/>
         <source>Kame Editor</source>
         <comment>Titlebar for deploying progress dialog.</comment>
         <translation>Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="369"/>
+        <location filename="../src/consolemenu.cpp" line="367"/>
         <source>Deploying...</source>
         <comment>Click on the deploy button. Indicates the theme is being deployed in a progress dialog.</comment>
         <translation>deployen...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="378"/>
+        <location filename="../src/consolemenu.cpp" line="376"/>
         <source>Theme Required Fields Missing</source>
         <comment>Displays a warning message when trying to click on the deploy button and some required fields are missing.</comment>
         <translation>Theme erförderliche Eingabe fehlt</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="267"/>
-        <location filename="../src/consolemenu.cpp" line="378"/>
+        <location filename="../src/consolemenu.cpp" line="265"/>
+        <location filename="../src/consolemenu.cpp" line="376"/>
         <source>kame-tools Missing</source>
         <comment>In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable.</comment>
         <translation>kame-tools fehlt</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="258"/>
+        <location filename="../src/consolemenu.cpp" line="256"/>
         <source>Importing...</source>
         <comment>Click on the load (import) button. Indicates the theme is being imported in a progress dialog.</comment>
         <translation>Importieren...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="267"/>
+        <location filename="../src/consolemenu.cpp" line="265"/>
         <source>kame-tools Version</source>
         <comment>Displays a warning message when trying to click on the load button and kame-tools is &lt; v1.3.1.</comment>
         <translation>kame-tools Version</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="395"/>
+        <location filename="../src/consolemenu.cpp" line="393"/>
         <source>Theme has an autosave file</source>
         <comment>Title for the autosave detected dialog</comment>
         <translation>Das Theme hat ein Autospeicherndatei</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="396"/>
+        <location filename="../src/consolemenu.cpp" line="394"/>
         <source>The current theme has an autosave file. Would you like to load it? If you load it, the original file will still be intact, but the autosave file will disappear if you close it without saving it. The autosave file will be deleted if you choose not to open it.</source>
         <comment>Asks the user whether or not they want to load the autosaved theme.</comment>
         <translation>Das jetzige Theme hat ein Autospeicherndatei. Möchten Sie es laden? Laden Sie das Autospeicherndatei, wird das ursprüngliche Datei noch verfügbar sein. Schließen Sie das Autospeicherndatei ohne zu speichern, wird es entfernt geworden. Das Autospeicherndatei wird gelöscht geworden, falls Sie öffnet es nicht.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="416"/>
+        <location filename="../src/consolemenu.cpp" line="414"/>
         <source>Theme Import Results</source>
         <comment>Title of the message that appears after a theme finished importing</comment>
         <translation>Themenarchiv importieren Ergebnisse</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="416"/>
+        <location filename="../src/consolemenu.cpp" line="414"/>
         <source>Theme imported.</source>
         <comment>Message that appears when a theme finishes importing</comment>
         <translation>Themenarchiv erfolgreich importiert.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="437"/>
+        <location filename="../src/consolemenu.cpp" line="435"/>
         <source>Theme Deploy Results</source>
         <comment>Title of the message that appears after a theme finished deploying</comment>
         <translation>Theme deployen Ergebnisse</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="437"/>
+        <location filename="../src/consolemenu.cpp" line="435"/>
         <source>Theme deployed.</source>
         <comment>Message that appears when a theme finishes deploying</comment>
         <translation>Themedeployen ist beendet.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="478"/>
+        <location filename="../src/consolemenu.cpp" line="476"/>
         <source>kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.</source>
         <comment>Warn users about the required version of kame-tools for importing theme archives.</comment>
         <translation>kame-tools v%1.%2.%3 ist gerade installiert. kame-tools v%4 oder höher ist erförderlich um Themenarchive zu importieren. Bitte kame-tools aktualisieren um die benötige Funktionalität zu verwenden.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="490"/>
+        <location filename="../src/consolemenu.cpp" line="488"/>
         <source>kame-tools could not be found. You can still save theme source files, but you won&apos;t be able to deploy them and use them on actual 3DS hardware.</source>
         <comment>Warn users when kame-tools is not available.</comment>
         <translation>kame-tools nicht gefunden. Sie dürfen noch Themenquelledateien speichern, aber deployen und auf ein echtes 3DS Gerät benutzen können Sie nicht.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="491"/>
+        <location filename="../src/consolemenu.cpp" line="489"/>
         <source>kame-tools could not be found. You can still load theme source files, but you won&apos;t be able to import theme archives.</source>
         <comment>Warn users when kame-tools is not available.</comment>
         <translation>kame-tools nicht gefunden. Sie dürfen noch Themenquelledateien laden, aber Themenarchive importieren können Sie nicht.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1173"/>
+        <location filename="../src/consolemenu.cpp" line="1172"/>
         <source>Deploy Theme Archive</source>
         <comment>Display a tooltip for the deploy theme button</comment>
         <translation>Themenarchiv deployen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1194"/>
+        <location filename="../src/consolemenu.cpp" line="1193"/>
         <source>Import Theme Archive</source>
         <comment>Display a tooltip for the import theme button</comment>
         <translation>Themenarchiv importieren</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1237"/>
+        <location filename="../src/consolemenu.cpp" line="1236"/>
         <source>The following properties are missing and required to deploy this theme:</source>
         <comment>Displays a validation message in the deploy button tooltip</comment>
         <translation>Die folgende Eigenschaften fehlt, und sind erförderlich, um dieses Theme zu deployen:</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1239"/>
+        <location filename="../src/consolemenu.cpp" line="1238"/>
         <source>Short Title</source>
         <comment>Name of the short title SMDH field</comment>
         <translation>Kurztitel</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1240"/>
+        <location filename="../src/consolemenu.cpp" line="1239"/>
         <source>Long Title</source>
         <comment>Name of the long title SMDH field</comment>
         <translation>Langtitel</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1241"/>
+        <location filename="../src/consolemenu.cpp" line="1240"/>
         <source>Publisher</source>
         <comment>Name of the publisher SMDH field</comment>
         <translation>Hersteller</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1242"/>
+        <location filename="../src/consolemenu.cpp" line="1241"/>
         <source>Theme Icon</source>
         <comment>Name of the SMDH image </comment>
         <translation>Themenicon</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1243"/>
+        <location filename="../src/consolemenu.cpp" line="1242"/>
         <source>Top Screen Color Texture/Texture Type Image</source>
         <comment>Indicates one of the top screen variables is not valid</comment>
         <translation>Obere Bildschirm Farbetexturmodus/Texturmodus Bild</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1244"/>
+        <location filename="../src/consolemenu.cpp" line="1243"/>
         <source>Bottom Screen Texture Type Image</source>
         <comment>Indicates one of the bottom screen variables is not valid</comment>
         <translation>Untere Bildschirm Texturmodus Bild</translation>
@@ -1562,25 +1562,25 @@ Danksagung:
         <translation>Quelledatei speichern...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1326"/>
+        <location filename="../src/consolemenu.cpp" line="1328"/>
         <source>Load Source File...</source>
         <comment>Dialogue title when choosing to load a theme source file.</comment>
         <translation>Quelledatei laden...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1333"/>
+        <location filename="../src/consolemenu.cpp" line="1337"/>
         <source>Deploy Theme File...</source>
         <comment>Dialogue title when choosing to deploy a theme.</comment>
         <translation>Theme Datei deployen...</translation>
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="1321"/>
-        <location filename="../src/consolemenu.cpp" line="1328"/>
+        <location filename="../src/consolemenu.cpp" line="1330"/>
         <source>Source Files (*.rc)</source>
         <translation>Quelledatei (*.rc)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1335"/>
+        <location filename="../src/consolemenu.cpp" line="1339"/>
         <source>Zip Archives (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
@@ -1932,7 +1932,7 @@ Danksagung:
         <translation>Quelledatei (*.rc)</translation>
     </message>
     <message>
-        <location filename="../src/dock/importdialog.cpp" line="165"/>
+        <location filename="../src/dock/importdialog.cpp" line="163"/>
         <source>Resources Folder...</source>
         <comment>Dialog when choosing the resources folder to import into.</comment>
         <translation>Ressourcenverzeichnis...</translation>
@@ -2579,49 +2579,49 @@ Danksagung:
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="110"/>
+        <location filename="../src/dock/settingswidget.cpp" line="109"/>
         <source>Untitled Autosave Files Pending</source>
         <comment>Title for message box warning users about existing autosave files</comment>
         <translation>Ungelöste Unbenannte Autospeicherndateien</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="110"/>
+        <location filename="../src/dock/settingswidget.cpp" line="109"/>
         <source>Autosave files from previously unsaved rc files have been cached. Please look in the settings widget to resolve them.</source>
         <translation>Autospeicherndateien von frühere ungespeicherte RC Dateien sind gecached. Bitte im Einstellungswidget anschauen um sie zu lösen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="111"/>
+        <location filename="../src/dock/settingswidget.cpp" line="110"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="126"/>
-        <location filename="../src/dock/settingswidget.cpp" line="198"/>
+        <location filename="../src/dock/settingswidget.cpp" line="125"/>
+        <location filename="../src/dock/settingswidget.cpp" line="197"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="130"/>
+        <location filename="../src/dock/settingswidget.cpp" line="129"/>
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="190"/>
+        <location filename="../src/dock/settingswidget.cpp" line="189"/>
         <source>Requires restart to take effect.</source>
         <translation>Neustart ist erförderlich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="217"/>
+        <location filename="../src/dock/settingswidget.cpp" line="216"/>
         <source>Saved</source>
         <translation>Gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="244"/>
+        <location filename="../src/dock/settingswidget.cpp" line="243"/>
         <source>Zip archive (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="245"/>
+        <location filename="../src/dock/settingswidget.cpp" line="244"/>
         <source>Select deploy path</source>
         <comment>Title for file dialog to select deploy path</comment>
         <translation>Deploypfad auswählen</translation>
@@ -2631,7 +2631,7 @@ Danksagung:
         <translation type="vanished">Deploypfad auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="262"/>
+        <location filename="../src/dock/settingswidget.cpp" line="261"/>
         <source>(No file selected)</source>
         <comment>Tooltip that shows up when no destination has been selected for the deploy path.</comment>
         <translation>(Keine Datei ausgewählt)</translation>

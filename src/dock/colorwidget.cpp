@@ -185,6 +185,8 @@ void ColorWidget::load() {
     _sliders["close"]->setValue((closeshadowpos + 10) / 20.0);
 
     SourceFile::openclosecolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["openclose"])->setIconVisibility(!showDefault);
+
     emit opencloseColorChanged(showDefault);
 
     float shadowpos = SourceFile::folderbackbuttoncolors["textshadowpos"].toFloat();
@@ -200,6 +202,8 @@ void ColorWidget::load() {
     _sliders["folderbackbutton"]->setValue((shadowpos + 10) / 20.0);
 
     SourceFile::folderbackbuttoncolorEnabled = !showDefault;
+    _accordion->getContentPane(_accordionindex["folderbackbutton"])->setIconVisibility(!showDefault);
+
     emit folderbackbuttonColorChanged(showDefault);
 
     showDefault = true;

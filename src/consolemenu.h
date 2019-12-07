@@ -24,6 +24,7 @@
 #include <QProcess>
 #include <QProgressDialog>
 #include <QTimer>
+#include <memory>
 
 #include "dock/importdialog.h"
 
@@ -63,9 +64,9 @@ class ConsoleMenu : public QWidget {
         QPixmap warningTexture(QString path);
         void loadSourceFile();
         bool validateSourceFile();
-        void setSaveDialog();
-        void setLoadDialog();
-        void setDeployDialog();
+        static std::unique_ptr<QFileDialog> getSaveDialog();
+        static std::unique_ptr<QFileDialog> getLoadDialog();
+        static std::unique_ptr<QFileDialog> getDeployDialog();
         void showLoadDialog();
         void resetSourceFile();
         void checkKameTools();
@@ -95,7 +96,6 @@ class ConsoleMenu : public QWidget {
         State _state;
 
         QSettings *_sourcefile;
-        QFileDialog *_filedialog;
         QString _validateSaveMessage;
         QString _validateLoadMessage;
 
