@@ -1113,9 +1113,9 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             _sourcefile->setValue("deploy", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::deploypath)));
         }
         _sourcefile->sync();
-        SourceFile::recentlyModified = false;
         // No longer need the autosave; the original file is successfully saved.
         if (!autosave) {
+            SourceFile::recentlyModified = false;
             deleteAutosave();
             _currentAutosavePath = _filepath + ".autosave";
         }
