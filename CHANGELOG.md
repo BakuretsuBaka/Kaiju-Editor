@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.6
+
+* Add autosave feature
+* Make open/close and folder back button visibility icons update correctly on theme load
+* Use ceilf instead of ceil when making certain operations with floats
+* Don't save smallicon path if it doesn't exist
+* Use correct position when capturing bottom screen preview
+* Save color picker position after dragging it
+* Persist animations pause/play when application closes
+* Fix folder animation bug when icon selection changes
+
 ## 1.2.5
 
 * Make import dialog file/folder select buttons green
@@ -7,6 +18,7 @@
 * Add core qt5 translations for standard buttons
 * Fix audio looping bug so that seek doesn't land in the middle of a sample byte
 * Display tooltips for selected files/folders in the import dialog
+* Make dialog folder selection work properly on Windows
 
 ## 1.2.4
 
