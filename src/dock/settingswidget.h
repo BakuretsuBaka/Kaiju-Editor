@@ -44,6 +44,7 @@ class SettingsWidget : public QFrame {
         void skinChanged(QString skin);
         void autosaveChanged(int interval);
         void autosaveRestored(QString path);
+        void deployTypeChanged(bool enabled);
 
     public slots:
         void updatePath();
@@ -60,6 +61,7 @@ class SettingsWidget : public QFrame {
         void selectSkin(int index);
         void toggleBGMAutoplay(bool enabled);
         void toggleAutosave(bool enabled);
+        void toggleDeployType(bool enabled);
         QStringList findAutosaveFiles();
         void restoreAutosave();
         void deleteAutosave();
@@ -68,6 +70,7 @@ class SettingsWidget : public QFrame {
     private:
         QComboBox *_languageselect;
         QComboBox *_skinselect;
+        QCheckBox *_deploytype;
         QPushButton *_deployselect;
         QLabel *_deploylabel;
         QCheckBox *_bgmautoplay;
@@ -81,6 +84,7 @@ class SettingsWidget : public QFrame {
         QPushButton *_resetbutton;
 
         QString _deploypath;
+        QString _defaultpath;
         bool _isbgmautoplay;
         QString _autosavefilepath;
 };

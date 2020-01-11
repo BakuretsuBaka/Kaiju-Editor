@@ -50,6 +50,7 @@ class ConsoleMenu : public QWidget {
         void checkSourceFile();
         void autosaveChanged(int interval);
         void restoreAutosave(QString path);
+        void changeDeployType(bool enabled);
 
     signals:
         void resetSource();
@@ -110,6 +111,7 @@ class ConsoleMenu : public QWidget {
         bool _isvalid;
         bool _kametoolsFound;
         bool _importEnabled;
+        bool _deploytype;
         int _kametoolsVersion[3];
         QString _skinid;
         QTimer *_autosavetimer;

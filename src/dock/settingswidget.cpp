@@ -61,6 +61,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     }
 
     QLabel *deploy = new QLabel(tr("Deploy Path: ", "Title for deploy path"));
+    _deploytype = new QCheckBox(tr("Deploy Target to Folder", "Title for deploy target"));
     _deployselect = new QPushButton();
     Folder *folder = new Folder();
     QIcon icon(folder->icon());
@@ -72,7 +73,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _deployselect->setCursor(Qt::PointingHandCursor);
 
     _deploylabel = new QLabel();
-    resetPath();
+    toggleDeployType(false);
 
     QHBoxLayout *deploylayout = new QHBoxLayout();
     deploylayout->addWidget(_deployselect);
@@ -135,6 +136,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(_skinselect);
     layout->addWidget(_bgmautoplay);
     layout->addWidget(deploy);
+    layout->addWidget(_deploytype);
     layout->addLayout(deploylayout);
     layout->addWidget(_autosaveenabled);
     layout->addLayout(autosavelayout);
@@ -151,6 +153,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
     connect(_skinselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::selectSkin);
     connect(_deployselect, &QAbstractButton::clicked, this, &SettingsWidget::selectPath);
+    connect(_deploytype, &QCheckBox::toggled, this, &SettingsWidget::toggleDeployType);
     connect(_bgmautoplay, &QCheckBox::toggled, this, &SettingsWidget::toggleBGMAutoplay);
     connect(_autosaveenabled, &QCheckBox::toggled, this, &SettingsWidget::toggleAutosave);
     connect(_autosaveinterval, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingsWidget::enableSave);
@@ -162,6 +165,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 SettingsWidget::~SettingsWidget() {
     delete _languageselect;
     delete _skinselect;
+    delete _deploytype;
     delete _deploylabel;
     delete _deployselect;
     delete _autosaveenabled;
@@ -222,6 +226,10 @@ void SettingsWidget::resetSettings() {
     _deploypath = SourceFile::deploypath;
     if (_deploypath.isEmpty()) {
         resetPath();
+    } else {
+        QFileInfo deploypath = QFileInfo(_deploypath);
+        _deploytype->setChecked(deploypath.suffix() != "zip");
+        _deploylabel->setText(_deploypath);
     }
     QSettings settings;
     int index = LOCALE.indexOf(settings.value("locale").toString());
@@ -237,16 +245,34 @@ void SettingsWidget::resetSettings() {
     emit skinChanged(settings.value("skin").toString());
 }
 
-void SettingsWidget::selectPath() {
-    QFileDialog *dialog = new QFileDialog();
-    dialog->setAcceptMode(QFileDialog::AcceptSave);
-    dialog->setNameFilters(QStringList() << tr("Zip archive (*.zip)"));
-    dialog->setWindowTitle(tr("Select deploy path", "Title for file dialog to select deploy path"));
-    dialog->setDefaultSuffix("zip");
+void SettingsWidget::toggleDeployType(bool enabled) {
+    _defaultpath = enabled ? tr("(No folder selected)", "Tooltip that shows up when no destination has been selected for the deploy folder.") : tr("(No file selected)", "Tooltip that shows up when no destination has been selected for the deploy path.");
+    QFileInfo deploypath = QFileInfo(SourceFile::deploypath);
+    if (SourceFile::deploypath.isEmpty() || (deploypath.isDir() && !enabled) || (deploypath.suffix() == "zip" && enabled)) {
+        resetPath();
+    } else {
+        _deploylabel->setText(SourceFile::deploypath);
+    }
+    emit deployTypeChanged(enabled);
+}
 
-    if (dialog->exec()) {
-        _deploypath = dialog->selectedFiles().first();
-        _deploylabel->setText(_deploypath);
+void SettingsWidget::selectPath() {
+    if (_deploytype->isChecked()) {
+        _deploypath = QFileDialog::getExistingDirectory(this, tr("Select deploy folder", "Title for file dialog to select deploy folder"));
+        if (!_deploypath.isEmpty()) {
+            _deploylabel->setText(_deploypath);
+        }
+    } else {
+        QFileDialog *dialog = new QFileDialog();
+        dialog->setAcceptMode(QFileDialog::AcceptSave);
+        dialog->setNameFilters(QStringList() << tr("Zip archive (*.zip)"));
+        dialog->setWindowTitle(tr("Select deploy path", "Title for file dialog to select deploy path"));
+        dialog->setDefaultSuffix("zip");
+
+        if (dialog->exec()) {
+            _deploypath = dialog->selectedFiles().first();
+            _deploylabel->setText(_deploypath);
+        }
     }
     SourceFile::recentlyModified = true;
     enableSave(0);
@@ -258,7 +284,7 @@ void SettingsWidget::selectSkin(int index) {
 }
 
 void SettingsWidget::resetPath() {
-    _deploylabel->setText(tr("(No file selected)", "Tooltip that shows up when no destination has been selected for the deploy path."));
+    _deploylabel->setText(_defaultpath);
 }
 
 void SettingsWidget::updatePath() {
@@ -266,6 +292,11 @@ void SettingsWidget::updatePath() {
         resetPath();
     } else {
         _deploylabel->setText(SourceFile::deploypath);
+        QFileInfo deploypath = QFileInfo(SourceFile::deploypath);
+        _deploytype->setChecked(deploypath.suffix() != "zip");
+        if (_deploytype->isChecked() && deploypath.isDir()) {
+            QDir().mkpath(SourceFile::deploypath);
+        }
     }
 }
 

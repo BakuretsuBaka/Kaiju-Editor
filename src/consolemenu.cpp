@@ -49,6 +49,7 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
 
     _kametoolsFound = true;
     _importEnabled = false;
+    _deploytype = false;
 
     _kametools = new QProcess();
     _progress = nullptr;
@@ -343,18 +344,33 @@ void ConsoleMenu::onRightButtonClicked() {
             if (_isvalid && _kametoolsFound) {
                 _deploypath = SourceFile::deploypath;
                 if (_deploypath.isEmpty()) {
-                    auto _filedialog = getDeployDialog();
-                    if (_filedialog->exec()) {
-                        _deploypath = _filedialog->selectedFiles().first();
-                        SourceFile::deploypath = _deploypath;
-                        emit deployPathSelected();
+                    if (_deploytype) {
+                        QString path = QFileDialog::getExistingDirectory(this, tr("Deploy Theme Folder...", "Dialogue title when choosing to deploy a theme to a folder."));
+                        if (path.isEmpty()) {
+                            return;
+                        } else {
+                            _deploypath = path;
+                            SourceFile::deploypath = _deploypath;
+                            emit deployPathSelected();
+                        }
                     } else {
-                        return;
+                        auto _filedialog = getDeployDialog();
+                        if (_filedialog->exec()) {
+                            _deploypath = _filedialog->selectedFiles().first();
+                            SourceFile::deploypath = _deploypath;
+                            emit deployPathSelected();
+                        } else {
+                            return;
+                        }
                     }
                 }
                 if (saveSourceFile()) {
                     connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
-                    _kametools->start("kame-tools", QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath);
+                    QStringList cmd = QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath;
+                    if (_deploytype) {
+                        cmd << "-n" << "1";
+                    }
+                    _kametools->start("kame-tools", cmd);
                     QProgressBar *bar = new QProgressBar();
                     QPalette pal = bar->palette();
                     pal.setColor(QPalette::Highlight, Color::MAIN);
@@ -1109,7 +1125,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
         _sourcefile->endGroup();
 
         _sourcefile->beginGroup("kame-editor");
-        if (!SourceFile::deploypath.isEmpty() && !QFileInfo(SourceFile::deploypath).isDir()) {
+        if (!SourceFile::deploypath.isEmpty()) {
             _sourcefile->setValue("deploy", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::deploypath)));
         }
         _sourcefile->sync();
@@ -1158,6 +1174,10 @@ void ConsoleMenu::restoreAutosave(QString path) {
     _currentAutosavePath = cachePath;
     loadSourceFile();
     emit sourceLoaded();
+}
+
+void ConsoleMenu::changeDeployType(bool enabled) {
+    _deploytype = enabled;
 }
 
 void ConsoleMenu::updateSaveButton() {
