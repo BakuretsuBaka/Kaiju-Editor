@@ -350,6 +350,17 @@ void ConsoleMenu::onRightButtonClicked() {
                             return;
                         } else {
                             _deploypath = path;
+                            QDir dir = QDir(_deploypath);
+                            QStringList filelist = dir.entryList(QDir::Files | QDir::NoDotAndDotDot | QDir::NoDot | QDir::NoDotDot);
+                            if (filelist.contains("info.smdh", Qt::CaseInsensitive) || filelist.contains("body_lz.bin", Qt::CaseInsensitive) || filelist.contains("bgm.bcstm", Qt::CaseInsensitive)) {
+                                QMessageBox msgBox(QMessageBox::Warning, tr("Theme Files Already Exist", "Title for message box warning users deploy folder already contains theme files"), tr("The folder you have chosen for theme deploy already contains theme files. These files will be overwritten if you deploy your current theme. Continue with theme deploy anyways?"), 0, this);
+                                msgBox.addButton(tr("Deploy"), QMessageBox::AcceptRole);
+                                msgBox.addButton(tr("Cancel"), QMessageBox::RejectRole);
+                                if (msgBox.exec() == QMessageBox::RejectRole) {
+                                    return;
+                                }
+                            }
+
                             SourceFile::deploypath = _deploypath;
                             emit deployPathSelected();
                         }

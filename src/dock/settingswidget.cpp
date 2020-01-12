@@ -260,6 +260,13 @@ void SettingsWidget::selectPath() {
     if (_deploytype->isChecked()) {
         _deploypath = QFileDialog::getExistingDirectory(this, tr("Select deploy folder", "Title for file dialog to select deploy folder"));
         if (!_deploypath.isEmpty()) {
+            QDir dir = QDir(_deploypath);
+            QStringList filelist = dir.entryList(QDir::Files | QDir::NoDotAndDotDot | QDir::NoDot | QDir::NoDotDot);
+            if (filelist.contains("info.smdh", Qt::CaseInsensitive) || filelist.contains("body_lz.bin", Qt::CaseInsensitive) || filelist.contains("bgm.bcstm", Qt::CaseInsensitive)) {
+                    QMessageBox msgBox(QMessageBox::Warning, tr("Theme Files Already Exist", "Title for message box warning users deploy folder already contains theme files"), tr("The folder you have chosen for theme deploy already contains theme files. Please note that these files will be overwritten. If this is not what you want to happen, please pick a different deploy folder."), 0, this);
+                    msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+                    msgBox.exec();
+                    }
             _deploylabel->setText(_deploypath);
         }
     } else {
