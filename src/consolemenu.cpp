@@ -244,7 +244,12 @@ void ConsoleMenu::onLeftButtonClicked() {
             if (_kametoolsFound && _importEnabled) {
                 if (_importdialog->exec()) {
                     connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleImport);
-                    _kametools->start("kame-tools", QStringList() << "extract3dstheme" << "-i" << _importdialog->inputPath() << "-o" << _importdialog->outputPath() << "-r" << _importdialog->resourcesPath());
+                    QStringList cmd = QStringList() << "extract3dstheme" << "-i" << _importdialog->inputPath() << "-o" << _importdialog->outputPath() << "-r" << _importdialog->resourcesPath();
+                    QFileInfo inputpath = QFileInfo(_importdialog->inputPath());
+                    if (inputpath.isDir()) {
+                        cmd << "-f" << "1";
+                    }
+                    _kametools->start("kame-tools", cmd);
                     QProgressBar *bar = new QProgressBar();
                     QPalette pal = bar->palette();
                     pal.setColor(QPalette::Highlight, Color::MAIN);

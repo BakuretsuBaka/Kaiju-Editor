@@ -23,15 +23,19 @@
 ImportDialog::ImportDialog(QWidget *parent) : QDialog(parent) {
     setWindowTitle(tr("Import Theme Archive", "Import dialog title"));
     setMinimumWidth(400);
-    QLabel *inputLabel = new QLabel(tr("Archive file:", "Label for selecting zip archive."));
-    inputLabel->setToolTip(tr(".zip file of the theme archive.", "Tooltip for theme zip archive selection."));
+    _inputlabel = new QLabel();
     QLabel *resourcesLabel = new QLabel(tr("Resources folder:", "Label for selecting resources path."));
     resourcesLabel->setToolTip(tr("Folder where theme resources like sound effects and images should be stored.", "Tooltip for resources folder selection."));
     QLabel *outputLabel = new QLabel(tr(".rc output path:", "Label for selecting where the rc file should go."));
     outputLabel->setToolTip(tr("Path for the resulting configuration file.", "Tooltip for rc file output path."));
+
+    _inputtype = new QCheckBox(tr("Import from folder", "Text for checkbox for toggling between archive zip and folder input."));
+
     _inputselect = new QLabel();
     _resourcesselect = new QLabel();
     _outputselect = new QLabel();
+
+    inputTypeChanged(false);
 
     Folder *folder = new Folder();
     QPixmap pixmap = folder->icon();
@@ -51,7 +55,7 @@ ImportDialog::ImportDialog(QWidget *parent) : QDialog(parent) {
     _outputbutton->setIconSize(pixmap.rect().size());
 
     QHBoxLayout *inputLayout = new QHBoxLayout();
-    inputLayout->addWidget(inputLabel);
+    inputLayout->addWidget(_inputlabel);
     inputLayout->addWidget(_inputselect, 1);
     inputLayout->addWidget(_inputbutton);
 
@@ -74,6 +78,7 @@ ImportDialog::ImportDialog(QWidget *parent) : QDialog(parent) {
     controlsLayout->addWidget(_importbutton);
 
     QVBoxLayout *layout = new QVBoxLayout();
+    layout->addWidget(_inputtype);
     layout->addLayout(inputLayout);
     layout->addLayout(resourcesLayout);
     layout->addLayout(outputLayout);
@@ -81,6 +86,7 @@ ImportDialog::ImportDialog(QWidget *parent) : QDialog(parent) {
 
     setLayout(layout);
 
+    connect(_inputtype, &QCheckBox::toggled, this, &ImportDialog::inputTypeChanged);
     connect(_cancelbutton, &QAbstractButton::clicked, this, &ImportDialog::cancel);
     connect(_importbutton, &QAbstractButton::clicked, this, &ImportDialog::import);
     connect(_inputbutton, &QAbstractButton::clicked, this, &ImportDialog::inputSelected);
@@ -91,6 +97,8 @@ ImportDialog::ImportDialog(QWidget *parent) : QDialog(parent) {
 }
 
 ImportDialog::~ImportDialog() {
+    delete _inputlabel;
+    delete _inputtype;
     delete _inputselect;
     delete _resourcesselect;
     delete _outputselect;
@@ -126,21 +134,46 @@ void ImportDialog::clear() {
     _importbutton->setEnabled(false);
 }
 
-void ImportDialog::inputSelected() {
-    QFileDialog* _fileselect = new QFileDialog();
-    _fileselect->setAcceptMode(QFileDialog::AcceptOpen);
-    _fileselect->setFileMode(QFileDialog::ExistingFile);
-    _fileselect->setOption(QFileDialog::ShowDirsOnly, false);
-    _fileselect->setWindowTitle(tr("Theme Archive File...", "Dialog when choosing the theme zip file to import."));
-    _fileselect->setDefaultSuffix("zip");
-    _fileselect->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
-    if (_fileselect->exec()) {
-        _inputpath = _fileselect->selectedFiles().first();
+void ImportDialog::inputTypeChanged(bool enabled) {
+    QString label = enabled ? tr("Archive folder:", "Label for selecting folder archive.") : tr("Archive file:", "Label for selecting zip archive.");
+    QString tooltip = enabled ? tr("Folder where theme archive files are.", "Tooltip for theme folder archive selection.") : tr(".zip file of the theme archive.", "Tooltip for theme zip archive selection.");
+    _inputlabel->setText(label);
+    _inputlabel->setToolTip(tooltip);
+    QFileInfo input = QFileInfo(_inputpath);
+    if (_inputpath.isEmpty() || (input.isDir() && !enabled) || (input.suffix() == "zip" && enabled)) {
+        _inputselect->setText("");
+        _inputselect->setToolTip("");
+    } else {
         _inputselect->setText(_inputpath);
         _inputselect->setToolTip(_inputpath);
-        validateImport();
     }
-    delete _fileselect;
+}
+
+void ImportDialog::inputSelected() {
+    if (_inputtype->isChecked()) {
+        QString path = QFileDialog::getExistingDirectory(this, tr("Theme Archive Folder...", "Dialog when choosing the theme folder to import."));
+        if (!path.isEmpty()) {
+            _inputpath = path;
+            _inputselect->setText(_inputpath);
+            _inputselect->setToolTip(_inputpath);
+            validateImport();
+        }
+    } else {
+        QFileDialog* _fileselect = new QFileDialog();
+        _fileselect->setAcceptMode(QFileDialog::AcceptOpen);
+        _fileselect->setFileMode(QFileDialog::ExistingFile);
+        _fileselect->setOption(QFileDialog::ShowDirsOnly, false);
+        _fileselect->setWindowTitle(tr("Theme Archive File...", "Dialog when choosing the theme zip file to import."));
+        _fileselect->setDefaultSuffix("zip");
+        _fileselect->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
+        if (_fileselect->exec()) {
+            _inputpath = _fileselect->selectedFiles().first();
+            _inputselect->setText(_inputpath);
+            _inputselect->setToolTip(_inputpath);
+            validateImport();
+        }
+        delete _fileselect;
+    }
 }
 
 void ImportDialog::outputSelected() {

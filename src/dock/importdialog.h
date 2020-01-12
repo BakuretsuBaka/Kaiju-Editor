@@ -21,6 +21,7 @@
 #include <QFileDialog>
 #include <QPushButton>
 #include <QLabel>
+#include <QCheckBox>
 
 class ImportDialog : public QDialog {
     Q_OBJECT
@@ -36,6 +37,7 @@ class ImportDialog : public QDialog {
         void clear();
 
     protected slots:
+        void inputTypeChanged(bool enabled);
         void inputSelected();
         void outputSelected();
         void resourcesSelected();
@@ -47,9 +49,11 @@ class ImportDialog : public QDialog {
         void validateImport();
 
     private:
+        QLabel *_inputlabel;
         QLabel *_inputselect;
         QLabel *_resourcesselect;
         QLabel *_outputselect;
+        QCheckBox *_inputtype;
         QPushButton *_inputbutton;
         QPushButton *_resourcesbutton;
         QPushButton *_outputbutton;

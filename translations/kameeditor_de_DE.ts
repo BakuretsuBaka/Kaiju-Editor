@@ -1924,7 +1924,7 @@ Danksagung:
         <location filename="../src/dock/importdialog.cpp" line="32"/>
         <source>Import from folder</source>
         <comment>Text for checkbox for toggling between archive zip and folder input.</comment>
-        <translation type="unfinished"></translation>
+        <translation>von Verzeichnis importieren</translation>
     </message>
     <message>
         <location filename="../src/dock/importdialog.cpp" line="72"/>
@@ -1942,19 +1942,19 @@ Danksagung:
         <location filename="../src/dock/importdialog.cpp" line="138"/>
         <source>Archive folder:</source>
         <comment>Label for selecting folder archive.</comment>
-        <translation type="unfinished"></translation>
+        <translation>Archivverzeichnis:</translation>
     </message>
     <message>
         <location filename="../src/dock/importdialog.cpp" line="139"/>
         <source>Folder where theme archive files are.</source>
         <comment>Tooltip for theme folder archive selection.</comment>
-        <translation type="unfinished"></translation>
+        <translation>Verzeichnis das Themenarchivdateien enthalt.</translation>
     </message>
     <message>
         <location filename="../src/dock/importdialog.cpp" line="154"/>
         <source>Theme Archive Folder...</source>
         <comment>Dialog when choosing the theme folder to import.</comment>
-        <translation type="unfinished"></translation>
+        <translation>Themenarchivverzeichnis...</translation>
     </message>
     <message>
         <location filename="../src/dock/importdialog.cpp" line="166"/>
