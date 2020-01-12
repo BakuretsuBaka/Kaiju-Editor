@@ -357,7 +357,7 @@ void ConsoleMenu::onRightButtonClicked() {
                             _deploypath = path;
                             QDir dir = QDir(_deploypath);
                             QStringList filelist = dir.entryList(QDir::Files | QDir::NoDotAndDotDot | QDir::NoDot | QDir::NoDotDot);
-                            if (filelist.contains("info.smdh", Qt::CaseInsensitive) || filelist.contains("body_lz.bin", Qt::CaseInsensitive) || filelist.contains("bgm.bcstm", Qt::CaseInsensitive)) {
+                            if (filelist.contains("info.smdh", Qt::CaseInsensitive) || filelist.contains("body_lz.bin", Qt::CaseInsensitive) || filelist.contains("bgm.bcstm", Qt::CaseInsensitive) || filelist.contains("preview.png", Qt::CaseInsensitive)) {
                                 QMessageBox msgBox(QMessageBox::Warning, tr("Theme Files Already Exist", "Title for message box warning users deploy folder already contains theme files"), tr("The folder you have chosen for theme deploy already contains theme files. These files will be overwritten if you deploy your current theme. Continue with theme deploy anyways?"), 0, this);
                                 msgBox.addButton(tr("Deploy"), QMessageBox::AcceptRole);
                                 msgBox.addButton(tr("Cancel"), QMessageBox::RejectRole);
@@ -476,7 +476,14 @@ void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
         preview.save(&buffer, "PNG");
         buffer.close();
 
-        mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
+        if (_deploytype) {
+            QFile file(QDir(_deploypath).filePath("preview.png"));
+            file.open(QIODevice::WriteOnly);
+            file.write(previewData);
+            file.close();
+        } else {
+            mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
+        }
     }
     QString output = _kametools->readAllStandardOutput();
     _kametools->close();
