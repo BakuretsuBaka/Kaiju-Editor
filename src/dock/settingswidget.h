@@ -41,6 +41,7 @@ class SettingsWidget : public QFrame {
     signals:
         void deployPathUpdated();
         void bgmAutoplayChanged(bool enabled);
+        void folderLetterChanged(bool enabled);
         void skinChanged(QString skin);
         void autosaveChanged(int interval);
         void autosaveRestored(QString path);
@@ -60,6 +61,7 @@ class SettingsWidget : public QFrame {
         void selectPath();
         void selectSkin(int index);
         void toggleBGMAutoplay(bool enabled);
+        void toggleFolderLetter(bool enabled);
         void toggleAutosave(bool enabled);
         void toggleDeployType(bool enabled);
         QStringList findAutosaveFiles();
@@ -74,6 +76,7 @@ class SettingsWidget : public QFrame {
         QPushButton *_deployselect;
         QLabel *_deploylabel;
         QCheckBox *_bgmautoplay;
+        QCheckBox *_folderletter;
         QCheckBox *_autosaveenabled;
         QSpinBox *_autosaveinterval;
         QListView *_autosavelist;
@@ -86,6 +89,7 @@ class SettingsWidget : public QFrame {
         QString _deploypath;
         QString _defaultpath;
         bool _isbgmautoplay;
+        bool _showfolderletter;
         QString _autosavefilepath;
 };
 

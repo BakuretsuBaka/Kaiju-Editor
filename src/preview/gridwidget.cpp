@@ -19,6 +19,7 @@
 #include <QGridLayout>
 #include <QMouseEvent>
 #include <QGraphicsDropShadowEffect>
+#include <QSettings>
 
 #include "gridwidget.h"
 #include "emptyicon.h"
@@ -141,10 +142,15 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
 
     int itemCount = 237;
 
+    QSettings settings;
+    bool showletter = settings.contains("folderletter") ? settings.value("folderletter").toBool() : true;
+
     if (!_isFolder) {
         FolderIcon *foldericon = new FolderIcon(this);
+        foldericon->showLetter(showletter);
 
         FolderIcon *foldericon2 = new FolderIcon(this);
+        foldericon2->showLetter(showletter);
         foldericon2->setIndex(2);
         foldericon2->setState(FolderIcon::State::OPEN);
 
@@ -292,6 +298,15 @@ void GridWidget::onFileTextureChanged(GridIcon::Size size, QPixmap image) {
         GridIcon *item = dynamic_cast<GridIcon*>(_items.at(i));
         if (item != nullptr) {
             item->setTexture(size, image);
+        }
+    }
+}
+
+void GridWidget::onFolderLetterChanged(bool enabled) {
+    for (int i = 0; i < _items.size(); i++) {
+        FolderIcon *item = dynamic_cast<FolderIcon*>(_items.at(i));
+        if (item != nullptr) {
+            item->showLetter(enabled);
         }
     }
 }

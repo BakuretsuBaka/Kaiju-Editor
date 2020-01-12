@@ -56,9 +56,12 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _skinselect->setCurrentIndex(skinIndex);
 
     _bgmautoplay = new QCheckBox(tr("Autoplay BGM", "Settings option for enabling autoplaying BGMs"));
-    if (settings.contains("bgmautoplay") && settings.value("bgmautoplay").toBool()) {
-        _bgmautoplay->setChecked(true);
-    }
+    _isbgmautoplay = settings.contains("bgmautoplay") ? settings.value("bgmautoplay").toBool() : false;
+    _bgmautoplay->setChecked(_isbgmautoplay);
+
+    _folderletter = new QCheckBox(tr("Show folder letter", "Settings option for displaying first letter on bottom screen folders."));
+    _showfolderletter = settings.contains("folderletter") ? settings.value("folderletter").toBool() : true;
+    _folderletter->setChecked(_showfolderletter);
 
     QLabel *deploy = new QLabel(tr("Deploy Path: ", "Title for deploy path"));
     _deploytype = new QCheckBox(tr("Deploy Target to Folder", "Title for deploy target"));
@@ -135,6 +138,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(skin);
     layout->addWidget(_skinselect);
     layout->addWidget(_bgmautoplay);
+    layout->addWidget(_folderletter);
     layout->addWidget(deploy);
     layout->addWidget(_deploytype);
     layout->addLayout(deploylayout);
@@ -155,6 +159,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_deployselect, &QAbstractButton::clicked, this, &SettingsWidget::selectPath);
     connect(_deploytype, &QCheckBox::toggled, this, &SettingsWidget::toggleDeployType);
     connect(_bgmautoplay, &QCheckBox::toggled, this, &SettingsWidget::toggleBGMAutoplay);
+    connect(_folderletter, &QCheckBox::toggled, this, &SettingsWidget::toggleFolderLetter);
     connect(_autosaveenabled, &QCheckBox::toggled, this, &SettingsWidget::toggleAutosave);
     connect(_autosaveinterval, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingsWidget::enableSave);
     connect(_autosavelist, &QAbstractItemView::clicked, this, &SettingsWidget::autosaveItemSelected);
@@ -168,6 +173,7 @@ SettingsWidget::~SettingsWidget() {
     delete _deploytype;
     delete _deploylabel;
     delete _deployselect;
+    delete _bgmautoplay;
     delete _autosaveenabled;
     delete _autosaveinterval;
     _autosavelist->setModel(0);
@@ -209,6 +215,7 @@ void SettingsWidget::saveSettings() {
     settings.setValue("bgmautoplay", _isbgmautoplay);
     settings.setValue("skin", SKIN[_skinselect->currentIndex()]);
     emit bgmAutoplayChanged(_isbgmautoplay);
+    settings.setValue("folderletter", _showfolderletter);
     int interval = 0;
     if (_autosaveenabled->isChecked() && _autosaveinterval->value() > 0) {
         settings.setValue("autosave", _autosaveinterval->value());
@@ -238,6 +245,8 @@ void SettingsWidget::resetSettings() {
     _skinselect->setCurrentIndex(index);
     _isbgmautoplay = settings.contains("bgmautoplay") ? settings.value("bgmautoplay").toBool() : false;
     _bgmautoplay->setChecked(_isbgmautoplay);
+    _showfolderletter = settings.contains("folderletter") ? settings.value("folderletter").toBool() : true;
+    _folderletter->setChecked(_showfolderletter);
     _autosaveenabled->setChecked(settings.contains("autosave"));
     _autosaveinterval->setValue(_autosaveenabled->isChecked() ? settings.value("autosave").toInt() : 0);
     _savebutton->setEnabled(false);
@@ -309,6 +318,12 @@ void SettingsWidget::updatePath() {
 
 void SettingsWidget::toggleBGMAutoplay(bool enabled) {
     _isbgmautoplay = enabled;
+    enableSave(0);
+}
+
+void SettingsWidget::toggleFolderLetter(bool enabled) {
+    _showfolderletter = enabled;
+    emit folderLetterChanged(enabled);
     enableSave(0);
 }
 

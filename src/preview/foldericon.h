@@ -46,6 +46,7 @@ class FolderIcon : public QWidget {
 
         void setFolderOpen(QPixmap image);
         void setFolderClose(QPixmap image);
+        void showLetter(bool enabled);
 
     public slots:
         void setFolderDarkColor(QColor value);
@@ -69,6 +70,7 @@ class FolderIcon : public QWidget {
         QPixmap _closetexture;
         QPixmap _opentexture;
         State _state;
+        bool _showletter;
 
         QColor _folderdark;
         QColor _foldermain;

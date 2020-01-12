@@ -71,6 +71,11 @@ void FolderIcon::setFolderClose(QPixmap image) {
     update();
 }
 
+void FolderIcon::showLetter(bool enabled) {
+    _showletter = enabled;
+    update();
+}
+
 void FolderIcon::setFolderDarkColor(QColor value) {
     _folderdark = value;
     update();
@@ -343,25 +348,27 @@ void FolderIcon::paintEvent(QPaintEvent *) {
     }
 
     // Draw first letter on folder
-    QFont font = QFont("Nimbus Sans", FOLDER_FONTSIZE[zoomlevel]);
-    QFontMetrics metrics = QFontMetrics(font);
+    if (_showletter) {
+        QFont font = QFont("Nimbus Sans", FOLDER_FONTSIZE[zoomlevel]);
+        QFontMetrics metrics = QFontMetrics(font);
 
-    QPen pen(QColor("#FBFBFB"));
-    pen.setWidth(std::max(2.0f, ceilf(4 * scale)));
-    QBrush brush(QColor("#5D676A"));
+        QPen pen(QColor("#FBFBFB"));
+        pen.setWidth(std::max(2.0f, ceilf(4 * scale)));
+        QBrush brush(QColor("#5D676A"));
 
-    QString letter = QString::number(_index);
+        QString letter = QString::number(_index);
 
-    path = QPainterPath();
-    if (_state == State::CLOSE) {
-        path.addText(spacing + (72 * scale - metrics.width(letter)) / 2.0, 8 * scale + offsety + (54 * scale + metrics.height() / 2.0) / 2.0, font, letter);
-    } else {
-        pen.setColor(QColor("#C0C3C7"));
-        brush.setColor(QColor("#535D66"));
-        path.addText(-4 * scale + spacing + (80 * scale - metrics.width(letter)) / 2.0, (1 / 0.75) * (19 * scale + offsety + (43 * scale + metrics.height() / 2.0) / 2.0), font, letter);
-        p.scale(1.0, 0.75);
+        path = QPainterPath();
+        if (_state == State::CLOSE) {
+            path.addText(spacing + (72 * scale - metrics.width(letter)) / 2.0, 8 * scale + offsety + (54 * scale + metrics.height() / 2.0) / 2.0, font, letter);
+        } else {
+            pen.setColor(QColor("#C0C3C7"));
+            brush.setColor(QColor("#535D66"));
+            path.addText(-4 * scale + spacing + (80 * scale - metrics.width(letter)) / 2.0, (1 / 0.75) * (19 * scale + offsety + (43 * scale + metrics.height() / 2.0) / 2.0), font, letter);
+            p.scale(1.0, 0.75);
+        }
+
+        p.strokePath(path, pen);
+        p.fillPath(path, brush);
     }
-
-    p.strokePath(path, pen);
-    p.fillPath(path, brush);
 }

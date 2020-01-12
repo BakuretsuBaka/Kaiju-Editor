@@ -90,6 +90,7 @@ class GridWidget : public QFrame {
         void setIconDarkColor(QColor color);
         void onFolderTextureChanged(FolderIcon::State state, QPixmap image);
         void onFileTextureChanged(GridIcon::Size size, QPixmap image);
+        void onFolderLetterChanged(bool enabled);
         void setFolderDarkColor(QColor color);
         void setFolderMainColor(QColor color);
         void setFolderLightColor(QColor color);
