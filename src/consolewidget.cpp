@@ -194,6 +194,7 @@ void ConsoleWidget::saveAnimationState() {
 }
 
 QPixmap ConsoleWidget::capturePreview() {
+    QSettings settings;
     QPixmap top = QPixmap(Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
     top.convertFromImage(_topview->grabFramebuffer());
     QPixmap bottom = QPixmap(Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
@@ -204,8 +205,20 @@ QPixmap ConsoleWidget::capturePreview() {
     preview.fill(QColor(Qt::black));
     QPainter p;
     p.begin(&preview);
+    p.setRenderHints(QPainter::Antialiasing);
     p.drawPixmap(0, 0, top);
     p.drawPixmap((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2, Preview::TOP_SCREEN_HEIGHT, bottom);
+    if (settings.contains("branding") && settings.value("branding").toBool()) {
+        QPen pen;
+        QFont font("Nimbus Sans", 12);
+        font.setWeight(QFont::Medium);
+        pen.setBrush(QBrush(Qt::white));
+        pen.setWidth(2);
+        QPainterPath path;
+        path.addText(6, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT - 6, font, "Made with Kame Editor");
+        p.strokePath(path, pen);
+        p.fillPath(path, QBrush(Qt::black));
+    }
     p.end();
     return preview;
 }

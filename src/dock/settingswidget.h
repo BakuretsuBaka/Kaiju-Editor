@@ -68,6 +68,7 @@ class SettingsWidget : public QFrame {
         void restoreAutosave();
         void deleteAutosave();
         void autosaveItemSelected(const QModelIndex index);
+        void toggleBranding(bool enabled);
 
     private:
         QComboBox *_languageselect;
@@ -85,11 +86,13 @@ class SettingsWidget : public QFrame {
         QPushButton *_autosavedelete;
         QPushButton *_savebutton;
         QPushButton *_resetbutton;
+        QCheckBox *_branding;
 
         QString _deploypath;
         QString _defaultpath;
         bool _isbgmautoplay;
         bool _showfolderletter;
+        bool _isbranding;
         QString _autosavefilepath;
 };
 

@@ -133,6 +133,11 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _resetbutton->setText(tr("Reset"));
     _resetbutton->setEnabled(false);
 
+    _branding = new QCheckBox(tr("Branded Preview", "Option to add branding to preview screenshots"));
+    _branding->setToolTip(tr("Preview screenshot contains additional \"Made with Kame Editor\" text.", "Tooltip for branded preview option"));
+    _isbranding = settings.contains("branding") ? settings.value("branding").toBool() : false;
+    _branding->setChecked(_isbranding);
+
     layout->addLayout(languagelayout);
     layout->addWidget(_languageselect);
     layout->addWidget(skin);
@@ -147,6 +152,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(autosaveListLabel);
     layout->addWidget(_autosavelist);
     layout->addLayout(autosavebuttonlayout);
+    layout->addWidget(_branding);
     layout->addWidget(_savebutton);
     layout->addWidget(_resetbutton);
 
@@ -165,6 +171,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_autosavelist, &QAbstractItemView::clicked, this, &SettingsWidget::autosaveItemSelected);
     connect(_autosaverestore, &QAbstractButton::clicked, this, &SettingsWidget::restoreAutosave);
     connect(_autosavedelete, &QAbstractButton::clicked, this, &SettingsWidget::deleteAutosave);
+    connect(_branding, &QCheckBox::toggled, this, &SettingsWidget::toggleBranding);
 }
 
 SettingsWidget::~SettingsWidget() {
@@ -183,6 +190,7 @@ SettingsWidget::~SettingsWidget() {
     delete _autosavedelete;
     delete _savebutton;
     delete _resetbutton;
+    delete _branding;
 }
 
 QPixmap SettingsWidget::restartIcon() {
@@ -224,6 +232,7 @@ void SettingsWidget::saveSettings() {
         settings.remove("autosave");
     }
     emit autosaveChanged(interval);
+    settings.setValue("branding", _isbranding);
     _savebutton->setText(tr("Saved"));
     _savebutton->setEnabled(false);
     _resetbutton->setEnabled(false);
@@ -249,6 +258,8 @@ void SettingsWidget::resetSettings() {
     _folderletter->setChecked(_showfolderletter);
     _autosaveenabled->setChecked(settings.contains("autosave"));
     _autosaveinterval->setValue(_autosaveenabled->isChecked() ? settings.value("autosave").toInt() : 0);
+    _isbranding = settings.contains("branding") ? settings.value("branding").toBool() : false;
+    _branding->setChecked(_isbranding);
     _savebutton->setEnabled(false);
     _resetbutton->setEnabled(false);
     emit skinChanged(settings.value("skin").toString());
@@ -373,4 +384,9 @@ void SettingsWidget::autosaveDeleted() {
     _autosavelist->clearSelection();
     _autosaverestore->setEnabled(false);
     _autosavedelete->setEnabled(false);
+}
+
+void SettingsWidget::toggleBranding(bool enabled) {
+    _isbranding = enabled;
+    enableSave(0);
 }

@@ -1674,13 +1674,13 @@ Danksagung:
         <translation>Animationen abspielen/pausieren</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="339"/>
+        <location filename="../src/consolewidget.cpp" line="352"/>
         <source>Theme has unsaved changes</source>
         <comment>Title for the dialog</comment>
         <translation>Theme hat ungespeicherte Veränderungen</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="340"/>
+        <location filename="../src/consolewidget.cpp" line="353"/>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie es speichern vor Sie ein neues Theme erstellen?</translation>
@@ -2650,13 +2650,13 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/dock/settingswidget.cpp" line="114"/>
-        <location filename="../src/dock/settingswidget.cpp" line="276"/>
+        <location filename="../src/dock/settingswidget.cpp" line="287"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
         <location filename="../src/dock/settingswidget.cpp" line="129"/>
-        <location filename="../src/dock/settingswidget.cpp" line="207"/>
+        <location filename="../src/dock/settingswidget.cpp" line="215"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
@@ -2666,45 +2666,57 @@ Danksagung:
         <translation>Zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="199"/>
+        <location filename="../src/dock/settingswidget.cpp" line="136"/>
+        <source>Branded Preview</source>
+        <comment>Option to add branding to preview screenshots</comment>
+        <translation>Vorschau mit Marke</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/settingswidget.cpp" line="137"/>
+        <source>Preview screenshot contains additional &quot;Made with Kame Editor&quot; text.</source>
+        <comment>Tooltip for branded preview option</comment>
+        <translation>Vorschauaufnahme enthalt die Texte &quot;Made with Kame Editor&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/settingswidget.cpp" line="207"/>
         <source>Requires restart to take effect.</source>
         <translation>Neustart ist erförderlich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="227"/>
+        <location filename="../src/dock/settingswidget.cpp" line="236"/>
         <source>Saved</source>
         <translation>Gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="258"/>
+        <location filename="../src/dock/settingswidget.cpp" line="269"/>
         <source>(No folder selected)</source>
         <comment>Tooltip that shows up when no destination has been selected for the deploy folder.</comment>
         <translation>(Keines Verzeichnis ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="270"/>
+        <location filename="../src/dock/settingswidget.cpp" line="281"/>
         <source>Select deploy folder</source>
         <comment>Title for file dialog to select deploy folder</comment>
         <translation>Deployverzeichnis auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="275"/>
+        <location filename="../src/dock/settingswidget.cpp" line="286"/>
         <source>Theme Files Already Exist</source>
         <comment>Title for message box warning users deploy folder already contains theme files</comment>
         <translation>Theme Dateien sind bereits vorhanden</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="275"/>
+        <location filename="../src/dock/settingswidget.cpp" line="286"/>
         <source>The folder you have chosen for theme deploy already contains theme files. Please note that these files will be overwritten. If this is not what you want to happen, please pick a different deploy folder.</source>
         <translation>Das ausgewählte Verzeichnis enthalt Theme Dateien, die bereits vorhanden sind. Bitte bemerken Sie, dass diese Dateien wird übergeschrieben geworden. Falls das nicht was Sie wollen, bitte einen anderen Deployverzeichnis auswählen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="284"/>
+        <location filename="../src/dock/settingswidget.cpp" line="295"/>
         <source>Zip archive (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="285"/>
+        <location filename="../src/dock/settingswidget.cpp" line="296"/>
         <source>Select deploy path</source>
         <comment>Title for file dialog to select deploy path</comment>
         <translation>Deploypfad auswählen</translation>
@@ -2714,7 +2726,7 @@ Danksagung:
         <translation type="vanished">Deploypfad auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="258"/>
+        <location filename="../src/dock/settingswidget.cpp" line="269"/>
         <source>(No file selected)</source>
         <comment>Tooltip that shows up when no destination has been selected for the deploy path.</comment>
         <translation>(Keine Datei ausgewählt)</translation>
