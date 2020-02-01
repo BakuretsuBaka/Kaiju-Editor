@@ -324,6 +324,7 @@ void SettingsWidget::updatePath() {
         if (_deploytype->isChecked() && deploypath.isDir()) {
             QDir().mkpath(SourceFile::deploypath);
         }
+        _deploypath = SourceFile::deploypath;
     }
 }
 
