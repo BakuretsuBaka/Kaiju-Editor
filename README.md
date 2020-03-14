@@ -105,11 +105,6 @@ Qt5 provides some of the translations for standard buttons, so we don't have to 
 
 All other graphics and other assets were made specifically for this program.
 
-## Roadmap
-
-* Color Management
-* Autosave
-
 ## License
 
     This program is free software: you can redistribute it and/or modify
