@@ -841,7 +841,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
 
         // Optional SMDH data
         QString smallIconPath = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::smdhSmallIconPath));
-        if (!SourceFile::smdhSmallIconPath.isEmpty() && smallIconPath != ".") {
+        if (!SourceFile::smdhSmallIconPath.isEmpty() && smallIconPath != "." && smallIconPath != "..") {
             _sourcefile->setValue("smallicon", smallIconPath);
         }
         for (int i = 0; i < SourceFile::ratings->size(); i++) {
