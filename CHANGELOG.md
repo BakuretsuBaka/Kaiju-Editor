@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.7
+
+* Add extra setting to hide folder letter
+* Implement extra folder deploy option
+* Warn users if selected deploy folder already contains theme files
+* Implement extra import from folder option
+* Add option to include branding to preview screenshots
+* Fix small icon path bug
+* Accept jpeg files for textures
+
 ## 1.2.6
 
 * Add autosave feature
