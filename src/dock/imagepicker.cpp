@@ -31,7 +31,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     Cross *cross = new Cross();
     _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
-    _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.gif *.bmp)"));
+    _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.jpeg *.gif *.bmp)"));
     _filedialog->setWindowTitle(tr("Texture Image Selection", "Title for image selection dialog"));
     QPixmap pixmap = folder->icon();
     QIcon icon(pixmap);
