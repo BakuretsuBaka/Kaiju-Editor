@@ -47,7 +47,7 @@ To build Kame Editor, clone this project and just run `qmake` and then `make` in
 
 ### Windows (MinGW)
 
-Some build instructions for making Windows builds on MinGW have been provided by [luiogoalma](https://github.com/luigoalma). You can find the build instructions [here](https://gitlab.com/beelzy/kame-editor/-/blob/master/MINGW.md).
+Some build instructions for making Windows builds on MinGW have been provided by [luigoalma](https://github.com/luigoalma). You can find the build instructions [here](https://gitlab.com/beelzy/kame-editor/-/blob/master/MINGW.md).
 
 ## Packaging Considerations
 
