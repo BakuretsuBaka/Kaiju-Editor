@@ -45,6 +45,10 @@ Please make sure you put these tools somewhere on your PATH or in the same direc
 
 To build Kame Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kame-editor` binary. Please note that you can still run Kame Editor without having the tools in your PATH listed above, but the features provided by them will be missing.
 
+### Windows (MinGW)
+
+Some build instructions for making Windows builds on MinGW have been provided by [luiogoalma](https://github.com/luigoalma). You can find the build instructions [here](https://gitlab.com/beelzy/kame-editor/-/blob/master/MINGW.md).
+
 ## Packaging Considerations
 
 ### Shared Library
