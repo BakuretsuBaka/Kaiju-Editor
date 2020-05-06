@@ -31,6 +31,8 @@ class AudioWidget : public AccordionWidget {
         explicit AudioWidget(QWidget *parent = 0);
         ~AudioWidget();
 
+        static const char *noFile;
+
         enum class Format {
             BCSTM,
             BCWAV

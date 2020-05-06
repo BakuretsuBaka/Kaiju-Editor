@@ -25,6 +25,8 @@
 #include "../color.h"
 #include "infodialog.h"
 
+const char *AudioWidget::noFile = QT_TRANSLATE_NOOP("AudioWidget", "(No file selected)");
+
 AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
     _bgmstate = false;
     _inputstate = false;
@@ -484,6 +486,9 @@ void AudioWidget::convertFinished(int exitCode, QProcess::ExitStatus exitStatus)
                 }
         }
     }
+    _destpath = "";
+    _output->setText(tr(noFile));
+    _convert->setEnabled(false);
     _converter->close();
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
@@ -507,7 +512,7 @@ void AudioWidget::addConverter() {
     _selectoutput->setStyleSheet(folder->selectStyle());
     _selectoutput->setCursor(Qt::PointingHandCursor);
 
-    _output = new QLabel(tr("(No file selected)", "Tooltip that shows up when no destination has been selected for the audio converter."));
+    _output = new QLabel(tr(noFile));
 
     QHBoxLayout *selectlayout = new QHBoxLayout();
     selectlayout->addWidget(_selectoutput);
