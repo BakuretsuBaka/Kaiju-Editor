@@ -239,7 +239,6 @@ void SettingsWidget::saveSettings() {
 }
 
 void SettingsWidget::resetSettings() {
-    _deploypath = SourceFile::deploypath;
     if (_deploypath.isEmpty()) {
         resetPath();
     } else {
@@ -270,6 +269,8 @@ void SettingsWidget::toggleDeployType(bool enabled) {
     QFileInfo deploypath = QFileInfo(SourceFile::deploypath);
     if (SourceFile::deploypath.isEmpty() || (deploypath.isDir() && !enabled) || (deploypath.suffix() == "zip" && enabled)) {
         resetPath();
+        _deploypath = "";
+        SourceFile::deploypath = "";
     } else {
         _deploylabel->setText(SourceFile::deploypath);
     }
@@ -301,6 +302,7 @@ void SettingsWidget::selectPath() {
             _deploylabel->setText(_deploypath);
         }
     }
+    SourceFile::deploypath = _deploypath;
     SourceFile::recentlyModified = true;
     enableSave(0);
 }
