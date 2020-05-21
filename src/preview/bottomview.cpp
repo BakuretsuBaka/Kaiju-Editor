@@ -56,7 +56,7 @@ BottomView::BottomView(QWidget *parent) : QGraphicsView(parent) {
     Texture *icontexture = new Texture(iconimage);
 
     _scene->addItem(icontexture);
-    icontexture->setPos(62, 0);
+    icontexture->setPos(61, 0);
 
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

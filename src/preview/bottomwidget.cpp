@@ -23,7 +23,8 @@ BottomWidget::BottomWidget(QWidget *parent) : QFrame(parent) {
     _fakebutton = new FakeButton(this);
     _zoomwidget = new ZoomWidget(this);
 
-    _zoomwidget->setGeometry(Preview::BOTTOM_SCREEN_WIDTH - 51, 0, 59, 38);
+    _fakebutton->setGeometry(0, 0, 60, 45);
+    _zoomwidget->setGeometry(Preview::BOTTOM_SCREEN_WIDTH - 52, 0, 61, 45);
 
     _gridwidget = new GridWidget(this);
 
@@ -45,12 +46,12 @@ BottomWidget::BottomWidget(QWidget *parent) : QFrame(parent) {
     _gridcursor->setGeometry(0, 33, Preview::BOTTOM_SCREEN_WIDTH, GridWidget::BG_HEIGHT + 12);
 
     _leftarrow = new ArrowButton(this);
-    _leftarrow->setGeometry(0, (Preview::BOTTOM_SCREEN_HEIGHT - 70.0) / 2, _leftarrow->boundingRect().width(), _leftarrow->boundingRect().height());
+    _leftarrow->setGeometry(0, (Preview::BOTTOM_SCREEN_HEIGHT - 70.0) / 2 + 4, _leftarrow->boundingRect().width(), _leftarrow->boundingRect().height());
     _leftarrow->hide();
 
     _rightarrow = new ArrowButton(this);
     _rightarrow->setDirection(ArrowButton::Direction::RIGHT);
-    _rightarrow->setGeometry(Preview::BOTTOM_SCREEN_WIDTH - _rightarrow->boundingRect().width() / 4, (Preview::BOTTOM_SCREEN_HEIGHT - 70.0) / 2, _rightarrow->boundingRect().width(), _rightarrow->boundingRect().height());
+    _rightarrow->setGeometry(Preview::BOTTOM_SCREEN_WIDTH - _rightarrow->boundingRect().width() / 4, (Preview::BOTTOM_SCREEN_HEIGHT - 70.0) / 2 + 4, _rightarrow->boundingRect().width(), _rightarrow->boundingRect().height());
 
     _zoomwidget->updateZoomLevel(_gridwidget->zoomLevel());
 

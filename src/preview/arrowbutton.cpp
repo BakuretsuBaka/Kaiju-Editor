@@ -236,7 +236,10 @@ void ArrowButton::paintEvent(QPaintEvent *) {
         p.translate(offsetX, offsetY);
     }
 
-    p.setPen(_border);
+    QColor bordercolor = _border;
+    bordercolor.setAlpha(50);
+
+    p.setPen(bordercolor);
     p.setBrush(_unpressed);
 
     if (isDown()) {

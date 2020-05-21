@@ -126,16 +126,16 @@ void FolderBackButton::paintEvent(QPaintEvent *) {
 
     path = QPainterPath();
 
-    path.moveTo(26, 7);
-    path.lineTo(33, 1);
-    path.lineTo(33, 5);
-    path.arcTo(29, 5, 13, 12, 90, -180);
-    path.lineTo(33, 17);
-    path.lineTo(33, 14);
-    path.arcTo(31, 8, 8, 6, -90, 180);
-    path.lineTo(33, 8);
-    path.lineTo(33, 12);
-    path.lineTo(26, 7);
+    path.moveTo(26, 8);
+    path.lineTo(33, 2);
+    path.lineTo(33, 6);
+    path.arcTo(29, 6, 13, 12, 90, -180);
+    path.lineTo(33, 18);
+    path.lineTo(33, 15);
+    path.arcTo(31, 9, 8, 6, -90, 180);
+    path.lineTo(33, 9);
+    path.lineTo(33, 13);
+    path.lineTo(26, 8);
 
     if (!isDown()) {
         p.translate(0, -_textshadowpos);

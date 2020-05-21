@@ -76,23 +76,34 @@ void FakeButton::paintEvent(QPaintEvent *) {
     QPainter p(this);
     p.setRenderHints(QPainter::Antialiasing);
 
-    QPainterPath path;
+    QPen pen = QPen(_main);
+    pen.setWidthF(2.0);
+    pen.setCosmetic(false);
 
-    path.addRoundedRect(-8, -8, 59, 38, 8, 8);
+    QPainterPath path;
+    path.addRoundedRect(-9, -9, 60, 40, 8, 8);
+    p.setPen(pen);
+    p.drawPath(path);
+
+    path = QPainterPath();
+
+    path.addRoundedRect(-8, -8, 58, 38, 8, 8);
+
+    pen.setColor(_light);
+    pen.setWidthF(2.0);
+
+    p.setPen(pen);
+    p.drawPath(path);
 
     QColor adjusted = _main;
     adjusted.setAlphaF(0.8);
     QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 38));
     gradient.setColorAt(0, Preview::colormix(_main, _light));
     gradient.setColorAt(1, adjusted);
-    p.setClipRect(QRect(0, 0, 59, 38));
+    p.setClipRect(QRect(0, 0, 58, 38));
     p.setBrush(gradient);
+    p.setPen(QPen(Qt::transparent));
 
-    QPen pen = QPen(_light);
-    pen.setWidthF(2.0);
-    pen.setCosmetic(false);
-
-    p.setPen(pen);
     p.drawPath(path);
 
     if (isDown()) {
@@ -101,32 +112,35 @@ void FakeButton::paintEvent(QPaintEvent *) {
 
     path = QPainterPath();
 
-    path.moveTo(14, 13);
-    path.lineTo(23, 5);
-    path.lineTo(31, 13);
-    path.lineTo(29, 15);
-    path.cubicTo(28, 16, 28, 21, 27, 22);
-    path.lineTo(26, 23);
-    path.lineTo(18, 23);
-    path.quadTo(16, 23, 16, 21);
-    path.lineTo(16, 14);
+    path.moveTo(13, 15);
+    path.lineTo(23.5, 5);
+    path.lineTo(32, 13);
+    path.lineTo(30, 15);
+    path.cubicTo(29, 16, 29, 21, 27.5, 22);
+    path.lineTo(25, 24.5);
+    path.lineTo(18, 24.5);
+    path.quadTo(16, 24.5, 16, 22);
+    path.lineTo(16, 16);
 
-    path.moveTo(20.5, 15.5);
-    path.lineTo(25.5, 15.5);
-    path.lineTo(25.5, 19.5);
-    path.lineTo(20.5, 19.5);
-    path.moveTo(28, 24);
-    path.lineTo(30, 22);
-    path.cubicTo(31, 20, 31, 17, 32, 16);
-    path.lineTo(34, 14);
-    path.quadTo(36, 14, 36, 16);
-    path.cubicTo(33, 18, 35, 21, 38, 18);
-    path.lineTo(38, 18);
-    path.quadTo(40, 18, 40, 20);
-    path.lineTo(38, 22);
-    path.cubicTo(37, 23, 33, 23, 32, 24);
-    path.lineTo(30, 26);
-    path.quadTo(28, 26, 28, 24);
+    path.moveTo(20.8, 16.5);
+    path.lineTo(26, 16.5);
+    path.lineTo(26, 20);
+    path.lineTo(20.8, 20);
+    path.moveTo(27, 25);
+    path.lineTo(29.5, 22);
+    path.cubicTo(30, 20, 30, 17, 32, 15.5);
+    path.lineTo(35, 14);
+    path.quadTo(36, 14, 37, 15);
+    path.lineTo(34, 19);
+    path.lineTo(36, 20);
+    path.lineTo(39, 16.8);
+    path.cubicTo(39, 17, 40.5, 17, 40, 18);
+    //path.lineTo(41, 17);
+    path.quadTo(41, 17, 39.5, 22);
+    path.lineTo(39.5, 22);
+    path.cubicTo(38, 23, 34, 26, 34, 24);
+    path.lineTo(30, 27.8);
+    path.quadTo(26.5, 27.5, 27, 25);
 
     if (isDown()) {
         p.setBrush(_main);

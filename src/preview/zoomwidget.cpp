@@ -34,7 +34,7 @@ ZoomWidget::ZoomWidget(QWidget *parent) : QWidget(parent) {
     _zoominbutton->setGeometry(26, 0, 26, 32);
 
     _zoomoutbutton = new ZoomOutButton(this);
-    _zoomoutbutton->setGeometry(0, 0, 24, 32);
+    _zoomoutbutton->setGeometry(1, 0, 24, 32);
 
     updateColors(true);
 
@@ -132,34 +132,46 @@ void ZoomWidget::paintEvent(QPaintEvent *) {
 
     p.setRenderHints(QPainter::Antialiasing);
 
-    QPainterPath path;
+    QPen pen = QPen(_main);
+    pen.setWidthF(2.0);
+    pen.setCosmetic(false);
 
-    path.addRoundedRect(0, -8, 59, 38, 8, 8);
+    QPainterPath path;
+    path.addRoundedRect(1, -9, 61, 40, 8, 8);
+    p.setPen(pen);
+    p.drawPath(path);
+
+    path = QPainterPath();
+
+    path.addRoundedRect(2, -8, 58, 38, 8, 8);
+
+    pen.setWidthF(2.0);
+    pen.setColor(_light);
+    p.setPen(pen);
+    p.drawPath(path);
 
     QColor adjusted = _main;
     adjusted.setAlphaF(0.8);
     QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, 38));
     gradient.setColorAt(0, Preview::colormix(_main, _light));
     gradient.setColorAt(1, adjusted);
-    p.setClipRect(QRect(0, 0, 59, 38));
+    p.setClipRect(QRect(2, 0, 58, 38));
     p.setBrush(gradient);
+    p.setPen(QPen(Qt::transparent));
 
-    QPen pen = QPen(_light);
-    pen.setWidthF(2.0);
-    pen.setCosmetic(false);
-
-    p.setPen(pen);
     p.drawPath(path);
 
     QColor transparent = _dark;
     transparent.setAlpha(0);
+    QColor divider = _dark;
+    divider.setAlpha(128);
     gradient = QLinearGradient(QPointF(0, 3), QPointF(0, 27));
     gradient.setColorAt(0, transparent);
-    gradient.setColorAt(5.0 / 24, _dark);
-    gradient.setColorAt(19.0 / 24, _dark);
+    gradient.setColorAt(5.0 / 24, divider);
+    gradient.setColorAt(19.0 / 24, divider);
     gradient.setColorAt(1, transparent);
 
-    p.fillRect(24, 3, 1, 24, QBrush(gradient));
+    p.fillRect(25, 3, 1, 24, QBrush(gradient));
 
     transparent = _light;
     transparent.setAlpha(0);
@@ -168,5 +180,5 @@ void ZoomWidget::paintEvent(QPaintEvent *) {
     gradient.setColorAt(19.0 / 24, _light);
     gradient.setColorAt(1, transparent);
 
-    p.fillRect(25, 3, 1, 24, QBrush(gradient));
+    p.fillRect(26, 3, 1, 24, QBrush(gradient));
 }
