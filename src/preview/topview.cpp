@@ -31,12 +31,12 @@
 #include "objloader.h"
 #include "../sourcefile.h"
 
-// 410 / 64
-const GLfloat TopView::TILE_X = 6.40625;
+// 400 / 64
+const GLfloat TopView::TILE_X = 6.25;
 // 240 / 64
 const GLfloat TopView::TILE_Y = 3.75;
-// 400 / 512
-const GLfloat TopView::TEXTURE_X = 0.78125;
+// 6 / 512
+const GLfloat TopView::TEXTURE_X = 0.01171875;
 // 240 / 256
 const GLfloat TopView::TEXTURE_Y = 0.9375;
 const QString TopView::DEFAULT_TEXTURE = ":/resources/defaults/topExt.png";
@@ -256,10 +256,12 @@ void TopView::checkUpdate() {
 void TopView::updateDrawType() {
     GLfloat offsetX = TopView::TILE_X;
     GLfloat offsetY = TopView::TILE_Y;
+    GLfloat startX = 0;
 
     if (_drawtype == DrawType::TEXTURE) {
         if (static_cast<FrameType>(SourceFile::topframe) == FrameType::SINGLE) {
-            offsetX = 410.0/512;
+            offsetX = 406.0/512;
+            startX = TopView::TEXTURE_X;
         } else {
             offsetX = 400.0/1008;
         }
@@ -267,7 +269,7 @@ void TopView::updateDrawType() {
     }
 
     _uv = QVector<QVector2D>();
-    _uv << QVector2D(0, offsetY) << QVector2D(0, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, offsetY) << QVector2D(0, offsetY);
+    _uv << QVector2D(startX, offsetY) << QVector2D(startX, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, offsetY) << QVector2D(startX, offsetY);
 
     _vbo.bind();
     _vbo.allocate(_vertices.constData(), 18 * sizeof(GLfloat));
@@ -621,15 +623,15 @@ void TopView::drawButtons(QPainter *p) {
     // Draw button faces
     path.moveTo(0, 23 + buttonOffset);
     path.lineTo(0, buttonOffset);
-    path.lineTo(76, buttonOffset);
-    path.quadTo(88, buttonOffset, 90, 10 + buttonOffset);
-    path.lineTo(92, 23 + buttonOffset);
+    path.lineTo(74, buttonOffset);
+    path.quadTo(80, buttonOffset, 82, 10 + buttonOffset);
+    path.lineTo(86, 23 + buttonOffset);
     path.moveTo(200, 23 + buttonOffset);
-    path.moveTo(320, 23 + buttonOffset);
-    path.lineTo(323, 10 + buttonOffset);
-    path.quadTo(326, buttonOffset, 334, buttonOffset);
-    path.lineTo(412, buttonOffset);
-    path.lineTo(412, 23 + buttonOffset);
+    path.moveTo(314, 23 + buttonOffset);
+    path.lineTo(318, 10 + buttonOffset);
+    path.quadTo(320, buttonOffset, 326, buttonOffset);
+    path.lineTo(400, buttonOffset);
+    path.lineTo(400, 23 + buttonOffset);
     path.moveTo(0, 23 + buttonOffset);
 
     QColor adjustedshadow = _shadow;
@@ -641,7 +643,7 @@ void TopView::drawButtons(QPainter *p) {
     p->drawPath(path);
 
     int cameraOffsetY = buttonOffset + 6;
-    int cameraOffsetX = 16;
+    int cameraOffsetX = 15;
 
     // Draw corner button icons
     path = QPainterPath();
@@ -657,7 +659,7 @@ void TopView::drawButtons(QPainter *p) {
 
     QPen pen;
     pen.setColor(_textcolor);
-    pen.setWidth(2);
+    pen.setWidthF(1.8);
 
     p->setPen(pen);
     p->setBrush(QColor(Qt::transparent));
@@ -688,9 +690,11 @@ void TopView::drawButtons(QPainter *p) {
 
     path.addEllipse(36 + cameraOffsetX, cameraOffsetY - 1, 14, 14);
 
-    QFont font = QFont("Nimbus Sans", 7);
+    QFont font = QFont("Nimbus Sans", 8);
 
-    path.addText(40 + cameraOffsetX, 9.5 + cameraOffsetY, font, "Y");
+    path.addText(39.3 + cameraOffsetX, 10.5 + cameraOffsetY, font, "Y");
+
+    pen.setWidthF(1.6);
 
     p->setBrush(QColor(Qt::transparent));
     p->setPen(pen);
@@ -699,7 +703,8 @@ void TopView::drawButtons(QPainter *p) {
     // Draw the right icon
     path = QPainterPath();
 
-    cameraOffsetX = 334;
+    cameraOffsetY -= 1;
+    cameraOffsetX = 326;
 
     path.addRoundedRect(4 + cameraOffsetX, cameraOffsetY, 8, 4, 3, 3);
 
@@ -719,58 +724,76 @@ void TopView::drawButtons(QPainter *p) {
 
     path = QPainterPath();
 
-    path.moveTo(22 + cameraOffsetX, 13 + cameraOffsetY);
-    path.quadTo(24 + cameraOffsetX, cameraOffsetY, 25 + cameraOffsetX, cameraOffsetY);
-    path.lineTo(38 + cameraOffsetX, cameraOffsetY);
-    path.quadTo(37 + cameraOffsetX, 2 + cameraOffsetY, 35 + cameraOffsetX, 13 + cameraOffsetY);
-    path.lineTo(22 + cameraOffsetX, 13 + cameraOffsetY);
+    path.moveTo(22.5 + cameraOffsetX, 14 + cameraOffsetY);
+    path.quadTo(23.5 + cameraOffsetX, cameraOffsetY + 0.5, 24.5 + cameraOffsetX, cameraOffsetY + 0.5);
+    path.lineTo(36.5 + cameraOffsetX, cameraOffsetY + 0.5);
+    path.quadTo(37.5 + cameraOffsetX, 3.5 + cameraOffsetY, 35.5 + cameraOffsetX, 14 + cameraOffsetY);
+    path.lineTo(22.5 + cameraOffsetX, 14 + cameraOffsetY);
 
-    path.moveTo(70 + cameraOffsetX, 13 + cameraOffsetY);
-    path.quadTo(68 + cameraOffsetX, cameraOffsetY, 67 + cameraOffsetX, cameraOffsetY);
-    path.lineTo(54 + cameraOffsetX, cameraOffsetY);
-    path.quadTo(55 + cameraOffsetX, 2 + cameraOffsetY, 57 + cameraOffsetX, 13 + cameraOffsetY);
-    path.lineTo(70 + cameraOffsetX, 13 + cameraOffsetY);
+    path.moveTo(69 + cameraOffsetX, 14 + cameraOffsetY);
+    path.quadTo(68 + cameraOffsetX, cameraOffsetY + 0.5, 67 + cameraOffsetX, cameraOffsetY + 0.5);
+    path.lineTo(55 + cameraOffsetX, cameraOffsetY + 0.5);
+    path.quadTo(54 + cameraOffsetX, 3.5 + cameraOffsetY, 56 + cameraOffsetX, 14 + cameraOffsetY);
+    path.lineTo(69 + cameraOffsetX, 14 + cameraOffsetY);
     
     font.setPointSize(8);
-    path.addText(26.5 + cameraOffsetX, 10.5 + cameraOffsetY, font, "L");
-    path.addText(43 + cameraOffsetX, 9.5 + cameraOffsetY, font, "+");
-    path.addText(58.5 + cameraOffsetX, 10.5 + cameraOffsetY, font, "R");
+    path.addText(26.5 + cameraOffsetX, 11.5 + cameraOffsetY, font, "L");
+    path.addText(58 + cameraOffsetX, 11.5 + cameraOffsetY, font, "R");
 
     p->setBrush(QColor(Qt::transparent));
+    p->setPen(pen);
+    p->drawPath(path);
+
+    //Plus sign because the font isn't quite right
+    path = QPainterPath();
+    path.moveTo(42 + cameraOffsetX, 7 + cameraOffsetY);
+    path.lineTo(50 + cameraOffsetX, 7 + cameraOffsetY);
+    path.moveTo(46 + cameraOffsetX, 3 + cameraOffsetY);
+    path.lineTo(46 + cameraOffsetX, 11 + cameraOffsetY);
+
+    pen.setWidthF(2.0);
     p->setPen(pen);
     p->drawPath(path);
 }
 
 void TopView::drawStatus(QPainter *p) {
-    p->drawImage(378, -6, *_battery);
+    p->drawImage(368, -6, *_battery);
 
     QPainterPath path;
 
     // Draw wifi icons
-    path.addRect(3, 8, 3, 10);
-    path.addRect(7, 13, 5, 5);
-    path.addRect(12, 8, 5, 10);
-    path.addRect(17, 3, 5, 15);
-    path.addEllipse(1.5, 2, 6, 6);
+    path.addRect(3, 7, 3, 11);
+    path.addRect(8, 12, 5, 6);
+    path.addRect(13, 7, 5, 11);
+    path.addRect(18, 2, 5, 16);
+    path.addEllipse(1.5, 1, 6, 6);
 
-    QRect internetRect = QRect(24, 2, 110, 17);
-    path.addRoundedRect(internetRect, 4, 4);
-
-    QLinearGradient gradient(QPointF(0, 2), QPointF(0, 19));
-    gradient.setColorAt(0, QColor("#31AADF"));
-    gradient.setColorAt(0.5, QColor("#59C3F3"));
-    gradient.setColorAt(0.51, QColor("#31AADF"));
-    gradient.setColorAt(1, QColor("#59C3F3"));
-
-    p->setBrush(gradient);
+    p->setBrush(QColor("#28B6F2"));
     p->setPen(QColor(Qt::white));
     p->drawPath(path);
 
-    QFont font = QFont("Nimbus Sans", 10);
+    path = QPainterPath();
+
+    QRect internetRect = QRect(26, 1, 108, 17);
+    path.addRoundedRect(internetRect, 4, 4);
+
+    QLinearGradient gradient(QPointF(0, 2), QPointF(0, 19));
+    gradient.setColorAt(0, QColor("#32B2EF"));
+    gradient.setColorAt(0.4, QColor("#54C2F6"));
+    gradient.setColorAt(0.41, QColor("#2BAFED"));
+    gradient.setColorAt(1, QColor("#37B4F0"));
+
+    p->setBrush(gradient);
+    p->drawPath(path);
+
+    QFont font = QFont("Nimbus Sans", 9.5);
+    font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
 
     p->setBrush(QColor(Qt::transparent));
     p->setFont(font);
-    p->drawText(internetRect, Qt::AlignCenter, tr("Internet", "Internet status text in the top screen."));
+    QRect textRect = internetRect;
+    textRect.setY(5);
+    p->drawText(textRect, Qt::AlignCenter, tr("Internet", "Internet status text in the top screen."));
 
     // Draw coin icon
     gradient = QLinearGradient(QPointF(0, 2), QPointF(0, 20));
@@ -798,8 +821,8 @@ void TopView::drawStatus(QPainter *p) {
     p->drawPath(path);
 
     // Draw text
-    font.setPointSize(11);
-    font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
+    font.setPointSize(12);
+    //font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
 
     path = QPainterPath();
     path.addText(166, 16, font, "300");
@@ -811,7 +834,7 @@ void TopView::drawStatus(QPainter *p) {
 
     int dateWidth = dateMetrics.width(dateTime);
 
-    path.addText(370 - dateWidth, 16, font, dateTime);
+    path.addText(365 - dateWidth, 16, font, dateTime);
 
     QPen pen((QColor(Qt::white)));
     pen.setWidth(2);
