@@ -16,7 +16,8 @@ void main() {
     vec2 newuv = uv;
     float ratioX = uv.x / 6.40625;
     float rate = 1 / 8000.0;
-    newuv.y += 0.3 * (-2.0 * newuv.y + 1.0) * ratioX * (ratioX - 1.0);
+    newuv.x += 0.4;
+    newuv.y += 0.4 + 0.3 * (-2.0 * newuv.y + 0.5) * ratioX * (ratioX - 1.0);
     vec2 offset = vec2(newuv.x - (time * rate), newuv.y + time * rate);
     // Moving tiles
     vec4 c = texture(image, offset);
