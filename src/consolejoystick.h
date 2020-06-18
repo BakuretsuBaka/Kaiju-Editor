@@ -19,6 +19,7 @@
 
 #include <QAbstractButton>
 #include <QPixmap>
+#include <QPainterPath>
 
 class ConsoleJoystick : public QAbstractButton {
     Q_OBJECT

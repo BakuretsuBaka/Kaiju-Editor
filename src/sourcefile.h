@@ -18,6 +18,7 @@
 #define SOURCEFILE_H
 
 #include <QObject>
+#include <QMap>
 
 namespace SourceFile {
     extern const QStringList LANGUAGES;

@@ -15,6 +15,7 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QPainter>
+#include <QVariant>
 
 #include "folderbackbutton.h"
 #include "preview.h"

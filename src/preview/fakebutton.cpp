@@ -16,6 +16,7 @@
 
 #include <QPainter>
 #include <QGraphicsDropShadowEffect>
+#include <QPainterPath>
 
 #include "fakebutton.h"
 #include "preview.h"
@@ -64,10 +65,10 @@ void FakeButton::updateColors(bool defaultValue) {
         _iconmain = DEFAULT_ICONMAIN_COLOR;
         _iconlight = DEFAULT_ICONLIGHT_COLOR;
     } else {
-        _main = SourceFile::bottomcornercolors["main"];
-        _light = SourceFile::bottomcornercolors["light"];
-        _iconmain = SourceFile::bottomcornercolors["iconmain"];
-        _iconlight = SourceFile::bottomcornercolors["iconlight"];
+        _main = SourceFile::bottomcornercolors.value("main");
+        _light = SourceFile::bottomcornercolors.value("light");
+        _iconmain = SourceFile::bottomcornercolors.value("iconmain");
+        _iconlight = SourceFile::bottomcornercolors.value("iconlight");
     }
     update();
 }

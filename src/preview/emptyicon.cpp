@@ -15,7 +15,7 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QPainter>
-#include <QDebug>
+#include <QPainterPath>
 
 #include "emptyicon.h"
 #include "gridwidget.h"

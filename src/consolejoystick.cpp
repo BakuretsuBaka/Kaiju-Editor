@@ -17,6 +17,7 @@
 #include <QPainter>
 #include <QMouseEvent>
 #include <QSettings>
+#include <QPainterPath>
 
 #include "consolejoystick.h"
 

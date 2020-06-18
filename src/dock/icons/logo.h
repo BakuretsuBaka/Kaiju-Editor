@@ -21,6 +21,7 @@
 #include <QObject>
 #include <QPixmap>
 #include <QPainter>
+#include <QPainterPath>
 
 class Logo : public QObject {
     Q_OBJECT

@@ -20,6 +20,7 @@
 #include <QObject>
 #include <QPixmap>
 #include <QPainter>
+#include <QPainterPath>
 
 class Cross : public QObject {
     Q_OBJECT

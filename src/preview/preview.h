@@ -18,7 +18,7 @@
 #define PREVIEW_H
 
 #include <QPainter>
-#include <QDebug>
+#include <QPainterPath>
 
 class Preview {
     public:

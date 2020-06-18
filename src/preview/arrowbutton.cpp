@@ -16,6 +16,7 @@
 
 #include <math.h>
 #include <QPainter>
+#include <QPainterPath>
 #include <QGraphicsDropShadowEffect>
 #include <QRadialGradient>
 #include <QMap>

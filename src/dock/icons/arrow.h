@@ -20,6 +20,7 @@
 #include <QObject>
 #include <QPixmap>
 #include <QPainter>
+#include <QPainterPath>
 
 #include "../../color.h"
 

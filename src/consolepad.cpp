@@ -19,6 +19,7 @@
 #include <QMainWindow>
 #include <QMouseEvent>
 #include <QSettings>
+#include <QPainterPath>
 
 #include "consolepad.h"
 
