@@ -309,9 +309,8 @@ void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame0, audioWidget->picker("frame0"), &AudioPicker::play);
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame1, audioWidget->picker("frame1"), &AudioPicker::play);
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame2, audioWidget->picker("frame2"), &AudioPicker::play);
-    connect(this, &KameWidget::windowActive, audioWidget, &AudioWidget::restoreAll);
+    connect(this, &KameWidget::windowActive, audioWidget, &AudioWidget::playResume);
     connect(this, &KameWidget::windowInactive, audioWidget, &AudioWidget::pauseAll);
-    connect(this, &KameWidget::windowActive, audioWidget->picker("resume"), &AudioPicker::play);
 }
 
 ConsoleWidget *KameWidget::consolewidget() {

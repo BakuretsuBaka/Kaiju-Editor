@@ -492,6 +492,8 @@ void AudioPicker::stop() {
     _trackbar->setValue(0);
     _play->setChecked(false);
     _player->reset();
+
+    emit mediaEnd();
 }
 
 void AudioPicker::pause() {

@@ -144,6 +144,7 @@ void AudioWidget::pauseAll() {
 }
 
 void AudioWidget::restoreAll() {
+    disconnect(_sfxes["resume"], &AudioPicker::mediaEnd, this, &AudioWidget::restoreAll);
     if (_bgmstate) {
         _bgm->play();
     }
@@ -155,6 +156,11 @@ void AudioWidget::restoreAll() {
             _sfxes[key]->play();
         }
     }
+}
+
+void AudioWidget::playResume() {
+    connect(_sfxes["resume"], &AudioPicker::mediaEnd, this, &AudioWidget::restoreAll);
+    _sfxes["resume"]->play();
 }
 
 void AudioWidget::enableBGMAutoplay(bool enabled) {

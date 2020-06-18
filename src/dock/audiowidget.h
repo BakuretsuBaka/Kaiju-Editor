@@ -56,6 +56,7 @@ class AudioWidget : public AccordionWidget {
         AudioPicker *picker(QString name);
         void pauseAll();
         void restoreAll();
+        void playResume();
         void enableBGMAutoplay(bool enabled);
 
     protected:

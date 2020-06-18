@@ -66,6 +66,7 @@ class AudioPicker : public QWidget {
         void stateChanged(bool value);
         void muteChanged(bool value);
         void fileLoaded();
+        void mediaEnd();
 
     public slots:
         void togglePlay();
