@@ -66,6 +66,10 @@ AudioWidget::~AudioWidget() {
     delete _convert;
     delete _converter;
 
+    delete _totalsfxbar;
+    delete _totalsfx;
+    delete _totalsfxwarning;
+
     delete _bgm;
 
     qDeleteAll(_sfxes);
@@ -177,6 +181,7 @@ void AudioWidget::reset() {
         _sfxes[key]->reset();
     }
 
+    updateSFXTotal();
     SourceFile::recentlyModified = false;
 }
 
@@ -360,6 +365,18 @@ void AudioWidget::toggleResume(bool value) {
     }
 
     SourceFile::recentlyModified = true;
+}
+
+void AudioWidget::updateSFXTotal() {
+    double total = 0;
+
+    for (auto key : _sfxes.keys()) {
+        total += _sfxes[key]->fileSize() / 1024;
+    }
+    _totalsfx->setText(QString::number(total) + "/183KB");
+    _totalsfxbar->setValue(std::min(total, 183.0));
+
+    _totalsfxwarning->setVisible(total > 183);
 }
 
 void AudioWidget::changeFormat(int index) {
@@ -585,6 +602,35 @@ void AudioWidget::addBGM() {
 }
 
 void AudioWidget::addSFX() {
+    QLabel *totalsfxTitle = new QLabel(tr("SFX Limit", "Title for SFX limit section"));
+    _totalsfxbar = new QProgressBar();
+    _totalsfxbar->setMaximum(183);
+    _totalsfxbar->setFixedHeight(4);
+    _totalsfxbar->setTextVisible(false);
+    QPalette pal = _totalsfxbar->palette();
+    pal.setColor(QPalette::Highlight, Color::MAIN);
+    _totalsfxbar->setPalette(pal);
+
+    _totalsfx = new QLabel("0/183KB");
+    _totalsfxwarning = new QLabel();
+
+    Warning *warning = new Warning();
+    _totalsfxwarning->setPixmap(warning->icon());
+
+    delete warning;
+
+    _totalsfxwarning->setToolTip(tr("The total size of all the SFXes in this theme is over the 183KB limit. Your theme may not have sound effects on deploy.", "Tooltip warning when users have a total SFX size > 183KB."));
+    _totalsfxwarning->hide();
+
+    QHBoxLayout *totalTitleLayout = new QHBoxLayout();
+    totalTitleLayout->addWidget(totalsfxTitle);
+    totalTitleLayout->addWidget(_totalsfxwarning);
+    totalTitleLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
+
+    QHBoxLayout *totalLayout = new QHBoxLayout();
+    totalLayout->addWidget(_totalsfxbar);
+    totalLayout->addWidget(_totalsfx);
+
     //: SFX detailed help
     InfoDialog *infodialog = new InfoDialog(_accordion);
 
@@ -659,6 +705,8 @@ void AudioWidget::addSFX() {
 
     int index = createGroup(_accordion, tr("Sound Effects", "Title for SFX accordion."), tr("Sound effects for various theme actions. In .bcwav/.cwav format.", "Tooltip for SFX accordion."), false);
     QFrame *sfxframe = getContent(_accordion, index);
+    dynamic_cast<QBoxLayout*>(sfxframe->layout())->addLayout(totalTitleLayout);
+    dynamic_cast<QBoxLayout*>(sfxframe->layout())->addLayout(totalLayout);
     sfxframe->layout()->addWidget(cursor);
     sfxframe->layout()->addWidget(launch);
     sfxframe->layout()->addWidget(folder);
@@ -680,18 +728,26 @@ void AudioWidget::addSFX() {
 
     connect(cursor, &AudioPicker::stateChanged, this, &AudioWidget::cursorChanged);
     connect(cursor, &AudioPicker::muteChanged, this, &AudioWidget::toggleCursor);
+    connect(cursor, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
     connect(launch, &AudioPicker::stateChanged, this, &AudioWidget::launchChanged);
     connect(launch, &AudioPicker::muteChanged, this, &AudioWidget::toggleLaunch);
+    connect(launch, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
     connect(folder, &AudioPicker::stateChanged, this, &AudioWidget::folderChanged);
     connect(folder, &AudioPicker::muteChanged, this, &AudioWidget::toggleFolder);
+    connect(folder, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
     connect(close, &AudioPicker::stateChanged, this, &AudioWidget::closeChanged);
     connect(close, &AudioPicker::muteChanged, this, &AudioWidget::toggleClose);
+    connect(close, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
     connect(frame0, &AudioPicker::stateChanged, this, &AudioWidget::frame0Changed);
     connect(frame0, &AudioPicker::muteChanged, this, &AudioWidget::toggleFrame0);
+    connect(frame0, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
     connect(frame1, &AudioPicker::stateChanged, this, &AudioWidget::frame1Changed);
     connect(frame1, &AudioPicker::muteChanged, this, &AudioWidget::toggleFrame1);
+    connect(frame1, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
     connect(frame2, &AudioPicker::stateChanged, this, &AudioWidget::frame2Changed);
     connect(frame2, &AudioPicker::muteChanged, this, &AudioWidget::toggleFrame2);
+    connect(frame2, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
     connect(resume, &AudioPicker::stateChanged, this, &AudioWidget::resumeChanged);
     connect(resume, &AudioPicker::muteChanged, this, &AudioWidget::toggleResume);
+    connect(resume, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
 }

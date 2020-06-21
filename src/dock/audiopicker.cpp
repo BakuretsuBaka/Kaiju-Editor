@@ -38,6 +38,7 @@
 AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(static_cast<Mode>(mode)) {
     _isBcwav = false;
     _playable = true;
+    _filesize = 0;
     _title = new QLabel();
     _path = new QLabel(tr("(No file selected)", "Displayed when no file in the audio picker is selected."));
     _player = new AdpcmPlayer(this);
@@ -235,6 +236,10 @@ void AudioPicker::setInfoDialog(QString content, QString title, int minWidth, in
 
 InfoIcon *AudioPicker::info() {
     return _info;
+}
+
+int AudioPicker::fileSize() {
+    return _filesize;
 }
 
 void AudioPicker::setPlayable(bool value) {
@@ -458,12 +463,13 @@ void AudioPicker::onSelectClicked() {
 
 void AudioPicker::loadFile(QString path) {
     _play->setChecked(false);
+    _filesize = QFileInfo(path).size();
     if (_mode == Mode::ADPCM) {
         _player->loadFile(path);
         disableControls();
         _select->setEnabled(false);
         if (!_isBcwav) {
-            if (QFileInfo(path).size() > 3460300.8) {
+            if (_filesize > 3460300.8) {
                 _warning->show();
                 _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.", "This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that's over 3.3MB."));
             } else {
@@ -520,6 +526,7 @@ void AudioPicker::reset() {
         _mute->setChecked(true);
         _mute->setEnabled(false);
     }
+    _filesize = 0;
     _player->unload();
     _warning->hide();
     disableControls();
@@ -607,14 +614,6 @@ void AudioPicker::disableControls() {
 
 void AudioPicker::updateDuration(qint64 duration) {
     _trackbar->setMaximum(duration);
-    if (_isBcwav) {
-        if (_player->toMSecs(duration) > 1000) {
-            _warning->show();
-            _warning->setToolTip(tr("WARNING: Your selected .bcwav file is over 1 second long. The file will still be included in the theme, but may not play correctly on 3DS hardware.", "Warns users through a tooltip icon near the title if they try to select a WAV file as an SFX that's too long."));
-        } else {
-            _warning->hide();
-        }
-    }
 }
 
 void AudioPicker::updateTrackbar(qint64 position) {

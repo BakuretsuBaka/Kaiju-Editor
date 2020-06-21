@@ -61,6 +61,7 @@ class AudioPicker : public QWidget {
         void invokeLoopEdit(bool value);
         void setPlayable(bool value);
         InfoIcon *info();
+        int fileSize();
 
     signals:
         void stateChanged(bool value);
@@ -120,6 +121,7 @@ class AudioPicker : public QWidget {
         QSpinBox *_loopstart;
         QSpinBox *_loopend;
         QCheckBox *_loopenabled;
+        int _filesize;
         bool _isBcwav;
 
         bool _playable;

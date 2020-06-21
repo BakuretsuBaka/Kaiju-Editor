@@ -38,7 +38,7 @@ Danksagung:
 <context>
     <name>AudioPicker</name>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="524"/>
+        <location filename="../src/dock/audiopicker.cpp" line="533"/>
         <source>(No file selected)</source>
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
@@ -49,37 +49,37 @@ Danksagung:
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="42"/>
+        <location filename="../src/dock/audiopicker.cpp" line="43"/>
         <source>(No file selected)</source>
         <comment>Displayed when no file in the audio picker is selected.</comment>
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="104"/>
+        <location filename="../src/dock/audiopicker.cpp" line="105"/>
         <source>Information</source>
         <comment>Title for the audio picker meta data accordion.</comment>
         <translation>Information</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="148"/>
+        <location filename="../src/dock/audiopicker.cpp" line="149"/>
         <source>Start</source>
         <comment>Loop start text in the audio converter section.</comment>
         <translation>Start</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="149"/>
+        <location filename="../src/dock/audiopicker.cpp" line="150"/>
         <source>End</source>
         <comment>Loop end text in the audio converter section.</comment>
         <translation>Ende</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="291"/>
+        <location filename="../src/dock/audiopicker.cpp" line="296"/>
         <source>vgmstream-cli cannot be found. You will still be able to manage your theme&apos;s audio, but Kame Editor cannot preview them.</source>
         <comment>This warning appears in a tooltip in a ! icon where the play button was if the program cannot find vgmstream-cli.</comment>
         <translation>vgmstream-cli nicht gefunden. Sie dürfen noch Ihre Themenaudio verwalten, aber Kame Editor kann sie nicht abspielen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="468"/>
+        <location filename="../src/dock/audiopicker.cpp" line="474"/>
         <source>WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.</source>
         <comment>This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that&apos;s over 3.3MB.</comment>
         <translation>HINWEIS: Ihre ausgewählte bcstm Datei ist über 3.3MB zu groß. Bitte die Datei optimieren vor Sie es hinzufügen, sonst ist es während das Deploy verzichten.</translation>
@@ -90,70 +90,69 @@ Danksagung:
         <translation type="vanished">Dateiladen Fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="481"/>
+        <location filename="../src/dock/audiopicker.cpp" line="487"/>
         <source>Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.</source>
         <comment>This message appears when users select an audio file that isn&apos;t really a WAV.</comment>
         <translation>Nicht ein gültige Datei. Die Datei die Sie ausgewählt hat ist entweder kaputt oder hat kein WAV Header.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="481"/>
+        <location filename="../src/dock/audiopicker.cpp" line="487"/>
         <source>Incompatible bits per sample. The file you have chosen needs to have a bits per sample of 8 or 16.</source>
         <comment>This message appears when users select a WAV file that doesn&apos;t have 8 or 16 bits per sample.</comment>
         <translation>Inkompatibel Samplingtiefe. Die Datei die Sie ausgewählt haben muss einen Samplingtiefe von 8 oder 6 haben.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="483"/>
+        <location filename="../src/dock/audiopicker.cpp" line="489"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="504"/>
+        <location filename="../src/dock/audiopicker.cpp" line="512"/>
         <source>Nintendo BCWAV Audio Files (*.bcwav *cwav)</source>
         <translation>Nintendo BCWAV Audiodatei (*.bcwav *cwav)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="505"/>
+        <location filename="../src/dock/audiopicker.cpp" line="513"/>
         <source>SFX File Selection</source>
         <comment>Dialog title for selecting SFX files.</comment>
         <translation>SFXDatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="508"/>
+        <location filename="../src/dock/audiopicker.cpp" line="516"/>
         <source>WAV Input File Selection</source>
         <comment>Dialog title for selecting WAV files for conversion.</comment>
         <translation>WAV Eingabedatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="511"/>
+        <location filename="../src/dock/audiopicker.cpp" line="519"/>
         <source>BGM File Selection</source>
         <comment>Dialog title for selecting BGM files.</comment>
         <translation>BGMDatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="611"/>
         <source>WARNING: Your selected .bcwav file is over 1 second long. The file will still be included in the theme, but may not play correctly on 3DS hardware.</source>
         <comment>Warns users through a tooltip icon near the title if they try to select a WAV file as an SFX that&apos;s too long.</comment>
-        <translation>HINWEIS: Ihre ausgewählte bcwav Datei ist über 1 Sekunde zu lang. Die Datei wurde noch in das Theme hinzufügt, aber darf nicht richtig auf das 3DS Gerät abspielen.</translation>
+        <translation type="vanished">HINWEIS: Ihre ausgewählte bcwav Datei ist über 1 Sekunde zu lang. Die Datei wurde noch in das Theme hinzufügt, aber darf nicht richtig auf das 3DS Gerät abspielen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="507"/>
+        <location filename="../src/dock/audiopicker.cpp" line="515"/>
         <source>WAV Audio Files (*.wav)</source>
         <translation>WAV Audiodatei (*.wav)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="480"/>
+        <location filename="../src/dock/audiopicker.cpp" line="486"/>
         <source>Failed to load file</source>
         <comment>Title for WAV loading error message</comment>
         <translation>Dateiladen Fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="480"/>
+        <location filename="../src/dock/audiopicker.cpp" line="486"/>
         <source>Wrong Bits per Sample</source>
         <comment>Title for WAV loading error message</comment>
         <translation>Falsche Samplingtiefe</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="510"/>
+        <location filename="../src/dock/audiopicker.cpp" line="518"/>
         <source>Nintendo BCSTM Audio Files (*.bcstm *cstm)</source>
         <translation>Nintendo BCSTM Audiodatei (*.bcstm *cstm)</translation>
     </message>
@@ -161,30 +160,30 @@ Danksagung:
 <context>
     <name>AudioWidget</name>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="120"/>
+        <location filename="../src/dock/audiowidget.cpp" line="124"/>
         <source>rstmcpp could not be found. Audio file conversion is not possible without it.</source>
         <comment>This message is in a tooltip in an icon in the convert button if the program can&apos;t find rstmcpp.</comment>
         <translation>rstmcpp nicht gefunden.Ohne ihn ist Audiodateikonvertierung ist leider nicht möglich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="386"/>
+        <location filename="../src/dock/audiowidget.cpp" line="409"/>
         <source>Nintendo BCWAV Audio Files (*.bcwav *cwav)</source>
         <translation>Nintendo BCWAV Audiodatei (*.bcwav *cwav)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="387"/>
+        <location filename="../src/dock/audiowidget.cpp" line="410"/>
         <source>Select BCSTM/BCWAV Destination</source>
         <comment>Title for the file dialog when selecting the destination path for audio conversion.</comment>
         <translation>BCSTM/BCWAV Zielort auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="421"/>
+        <location filename="../src/dock/audiowidget.cpp" line="443"/>
         <source>Converting...</source>
         <comment>Indicates in a message box that the audio is being converted.</comment>
         <translation>konvertieren...</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="440"/>
+        <location filename="../src/dock/audiowidget.cpp" line="462"/>
         <source>Audio Conversion Results</source>
         <comment>Title for the messagebox displaying the results.</comment>
         <translation>Audiokonvertierung Ergebnisse</translation>
@@ -195,19 +194,19 @@ Danksagung:
         <translation type="vanished">%s Datei erfolgreich konvertiert.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="440"/>
+        <location filename="../src/dock/audiowidget.cpp" line="462"/>
         <source>%1 file successfully converted.</source>
         <comment>Message to display when audio conversion succeeds.</comment>
         <translation>%1 Datei erfolgreich konvertiert.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="442"/>
+        <location filename="../src/dock/audiowidget.cpp" line="464"/>
         <source>Audio conversion failed.</source>
         <comment>Messagebox gets displayed when audio conversion fails.</comment>
         <translation>Audiokonvertierung fehlgeschlagen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="499"/>
+        <location filename="../src/dock/audiowidget.cpp" line="522"/>
         <source>Source File</source>
         <comment>Title for the audio converter input file.</comment>
         <translation>Quelledatei</translation>
@@ -218,7 +217,7 @@ Danksagung:
         <translation type="vanished">Quelle WAV Datei zu konvertieren. Loopwerte sind in Samples.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="503"/>
+        <location filename="../src/dock/audiowidget.cpp" line="526"/>
         <source>Destination:</source>
         <comment>Text indicating where the output selection for the audio converter apppears.</comment>
         <translation>Zielort:</translation>
@@ -229,93 +228,105 @@ Danksagung:
         <translation type="vanished">(Keine Datei ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="521"/>
+        <location filename="../src/dock/audiowidget.cpp" line="544"/>
         <source>Format:</source>
         <comment>Text in the audio converter that indicates where the options for changing the converter format are.</comment>
         <translation>Format:</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="526"/>
+        <location filename="../src/dock/audiowidget.cpp" line="549"/>
         <source>Assign to:</source>
         <comment>Text in the audio converter that indicates where the options for changing the audio assignment start.</comment>
         <translation>verwenden als:</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="529"/>
+        <location filename="../src/dock/audiowidget.cpp" line="552"/>
         <source>Do not assign</source>
         <comment>Initial option in the combobox for assigning the bgm after conversion.</comment>
         <translation>Nicht verwenden</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="532"/>
+        <location filename="../src/dock/audiowidget.cpp" line="555"/>
         <source>Do not assign</source>
         <comment>Initial option in the combobx for assigning the sfx after conversion.</comment>
         <translation>Nicht verwenden</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="537"/>
+        <location filename="../src/dock/audiowidget.cpp" line="560"/>
         <source>Convert</source>
         <comment>Button for starting audio conversion.</comment>
         <translation>Konvertieren</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="540"/>
+        <location filename="../src/dock/audiowidget.cpp" line="563"/>
         <source>Converter</source>
         <comment>Title for audio converter accordion.</comment>
         <translation>Konverter</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="540"/>
+        <location filename="../src/dock/audiowidget.cpp" line="563"/>
         <source>Converts .wav files to .bcstm or .bcwav.</source>
         <comment>Tooltip for audio converter accordion</comment>
         <translation>WAV Datei zum bcstm oder bcwav konvertieren.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="564"/>
+        <location filename="../src/dock/audiowidget.cpp" line="587"/>
         <source>Background music track</source>
         <comment>Tooltip describes what the bgm audiopicker is for.</comment>
         <translation>Hintergrundmusik Track</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="567"/>
+        <location filename="../src/dock/audiowidget.cpp" line="590"/>
         <source>Background Music</source>
         <comment>Title for BGM accordion</comment>
         <translation>Hintergrundmusik</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="567"/>
+        <location filename="../src/dock/audiowidget.cpp" line="590"/>
         <source>Looping music track that plays in the background. In .bcstm/.cstm format.</source>
         <comment>Tooltip that appears in the Background Music accordion.</comment>
         <translation>Musikschleife die im Hintergrund läuft. In .bcstm/.cstm Format.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="586"/>
+        <location filename="../src/dock/audiowidget.cpp" line="605"/>
+        <source>SFX Limit</source>
+        <comment>Title for SFX limit section</comment>
+        <translation>SFX Begrenzung</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="622"/>
+        <source>The total size of all the SFXes in this theme is over the 183KB limit. Your theme may not have sound effects on deploy.</source>
+        <comment>Tooltip warning when users have a total SFX size &gt; 183KB.</comment>
+        <translation>Die gesamtgroße von alle SFXdateien in dieser Theme ist über die 183KB Begrenzung. Ihre endgültige Theme darf keine Soundeffekte haben.</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/audiowidget.cpp" line="638"/>
         <source>Triggering Sound Effects</source>
         <comment>Title for sfx detailed help</comment>
         <translation>Soundeffekte aktivieren</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="586"/>
+        <location filename="../src/dock/audiowidget.cpp" line="638"/>
         <source>Launch</source>
         <translation>Starten</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="588"/>
+        <location filename="../src/dock/audiowidget.cpp" line="640"/>
         <source>Close</source>
         <translation>Beenden</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="589"/>
+        <location filename="../src/dock/audiowidget.cpp" line="641"/>
         <source>Folder (On real devices, the folder SFX can also be played while clicking on certain buttons, not just for creating folders.)</source>
         <translation>Verzeichnis (Auf echte Geräte, der Verzeichnis SFX darf auch durch klicken auf bestimmte Knöpfe abgespielt geworden, nicht nur für Verzeichnis erstellen.)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="590"/>
+        <location filename="../src/dock/audiowidget.cpp" line="642"/>
         <source>Frame 0 - 2 (Plays while scrolling/dragging)</source>
         <translation>Rahmen 0 - 2 (Spielt durch scrollen/ziehen)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="585"/>
+        <location filename="../src/dock/audiowidget.cpp" line="637"/>
         <source>SFX Help</source>
         <comment>Window title for SFX detailed help</comment>
         <translation>SFX Hilfe</translation>
@@ -326,57 +337,57 @@ Danksagung:
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="500"/>
+        <location filename="../src/dock/audiowidget.cpp" line="523"/>
         <source>Source WAV file to convert. Loop values are in samples. Please note that WAV files must be in 8 or 16-bit encoding. For best results, use stereo channel WAVs. You can make the necessary conversions in programs like Audacity or ffmpeg.</source>
         <comment>Tooltip that appears when hovering over the title icon for the coverter.</comment>
         <translation>Quelle WAV Datei zu konvertieren. Loopwerte sind in Samples. Bitte achten Sie dass WAV Dateien muss als 8 oder 16-bit enkodiert sein. Für beste Ergebnisse, bitte WAV Dateien mit Stereokanälen benutzen. Sie können die nötige Veränderungen mit Programme wie Audacity oder ffmpeg machen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="593"/>
+        <location filename="../src/dock/audiowidget.cpp" line="645"/>
         <source>Cursor</source>
         <comment>Cursor audio title</comment>
         <translation>Anzeiger</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="594"/>
+        <location filename="../src/dock/audiowidget.cpp" line="646"/>
         <source>Sound that plays when you move the cursor.</source>
         <comment>Tooltip for the cursor audio picker.</comment>
         <translation>Schall spielt ab als Sie den Anzeiger bewegt.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="600"/>
+        <location filename="../src/dock/audiowidget.cpp" line="652"/>
         <source>Launch</source>
         <comment>Launch audio title</comment>
         <translation>Starten</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="601"/>
+        <location filename="../src/dock/audiowidget.cpp" line="653"/>
         <source>Sound that plays when opening an application. Click for more details.</source>
         <comment>Tooltip for the launch audio picker.</comment>
         <translation>Schall die abspielt wenn Sie ein Programm starten. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="609"/>
+        <location filename="../src/dock/audiowidget.cpp" line="661"/>
         <source>Sound that plays when creating a folder. Click for more details.</source>
         <comment>Tooltip for the folder audio picker.</comment>
         <translation>Schall spielt ab wenn Sie ein neue Verzeichnis erstellen. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="617"/>
+        <location filename="../src/dock/audiowidget.cpp" line="669"/>
         <source>Sound that plays when closing an application. Click for more details.</source>
         <comment>Tooltip for the close sound audio picker.</comment>
         <translation>Schall spielt ab wenn Sie ein Programm beenden. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="625"/>
-        <location filename="../src/dock/audiowidget.cpp" line="633"/>
-        <location filename="../src/dock/audiowidget.cpp" line="641"/>
+        <location filename="../src/dock/audiowidget.cpp" line="677"/>
+        <location filename="../src/dock/audiowidget.cpp" line="685"/>
+        <location filename="../src/dock/audiowidget.cpp" line="693"/>
         <source>Sound that plays when scrolling between bottom screens. Applies to any bottom screen frame type. Click for more details.</source>
         <comment>Tooltip for page scrolling sound audio picker.</comment>
         <translation>Schall spielt ab wenn Sie zwischen untere Bildschirme scrollen. Gilt für alle Arten von unteres Bildschirm Rahmen. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="649"/>
+        <location filename="../src/dock/audiowidget.cpp" line="701"/>
         <source>Sound that plays when opening the 3DS. In this preview, it will play when Kame Editor receives focus.</source>
         <comment>Tooltip for open lid audio picker.</comment>
         <translation>Schall die abspielt als Sie das 3DS aufmacht. In diese Vorschau, spielt es ab als Kame Editor fokusiert geworden ist.</translation>
@@ -387,7 +398,7 @@ Danksagung:
         <translation type="vanished">Schall die abspielt wenn Sie ein Programm starten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="608"/>
+        <location filename="../src/dock/audiowidget.cpp" line="660"/>
         <source>Folder</source>
         <comment>Folder audio title</comment>
         <translation>Verzeichnis</translation>
@@ -398,7 +409,7 @@ Danksagung:
         <translation type="vanished">Schall spielt ab wenn Sie ein neue Verzeichnis erstellen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="616"/>
+        <location filename="../src/dock/audiowidget.cpp" line="668"/>
         <source>Close</source>
         <comment>Close audio title</comment>
         <translation>Beenden</translation>
@@ -409,7 +420,7 @@ Danksagung:
         <translation type="vanished">Schall spielt ab wenn Sie ein Programm beenden.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="624"/>
+        <location filename="../src/dock/audiowidget.cpp" line="676"/>
         <source>Frame 0</source>
         <comment>Frame 0 audio title</comment>
         <translation>Rahmen 0</translation>
@@ -420,19 +431,19 @@ Danksagung:
         <translation type="vanished">Schall spielt ab wenn Sie zwischen untere Bildschirme scrollen. Gilt für alle Arten von unteres Bildschirm Rahmen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="632"/>
+        <location filename="../src/dock/audiowidget.cpp" line="684"/>
         <source>Frame 1</source>
         <comment>Frame 1 audio title</comment>
         <translation>Rahmen 1</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="640"/>
+        <location filename="../src/dock/audiowidget.cpp" line="692"/>
         <source>Frame 2</source>
         <comment>Frame 2 audio title</comment>
         <translation>Rahmen 2</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="648"/>
+        <location filename="../src/dock/audiowidget.cpp" line="700"/>
         <source>Open Lid</source>
         <comment>Open lid audio title</comment>
         <translation>Aufmachen</translation>
@@ -443,19 +454,19 @@ Danksagung:
         <translation type="vanished">Schall die abspielt als Sie das 3DS aufmacht.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="654"/>
+        <location filename="../src/dock/audiowidget.cpp" line="706"/>
         <source>Sound Effects</source>
         <comment>Title for SFX accordion.</comment>
         <translation>Soundeffekte</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="654"/>
+        <location filename="../src/dock/audiowidget.cpp" line="706"/>
         <source>Sound effects for various theme actions. In .bcwav/.cwav format.</source>
         <comment>Tooltip for SFX accordion.</comment>
         <translation>Soundeffekte für verschiedene Themenaktionen. In .bcwav/.cwav Format.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiowidget.cpp" line="493"/>
+        <location filename="../src/dock/audiowidget.cpp" line="516"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1615,19 +1626,19 @@ Danksagung:
 <context>
     <name>ConsolePad</name>
     <message>
-        <location filename="../src/consolepad.cpp" line="30"/>
+        <location filename="../src/consolepad.cpp" line="31"/>
         <source>About Kame Editor</source>
         <comment>Tooltip for D-Pad up on the left side of the console.</comment>
         <translation>Über Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/consolepad.cpp" line="35"/>
+        <location filename="../src/consolepad.cpp" line="36"/>
         <source>Settings</source>
         <comment>Tooltip for D-Pad down on the left side of the console</comment>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../src/consolepad.cpp" line="44"/>
+        <location filename="../src/consolepad.cpp" line="45"/>
         <source>Help</source>
         <comment>Tooltip for displaying help overlay</comment>
         <translation>Hilfe</translation>
@@ -1678,13 +1689,13 @@ Danksagung:
         <translation>Animationen abspielen/pausieren</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="352"/>
+        <location filename="../src/consolewidget.cpp" line="353"/>
         <source>Theme has unsaved changes</source>
         <comment>Title for the dialog</comment>
         <translation>Theme hat ungespeicherte Veränderungen</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="353"/>
+        <location filename="../src/consolewidget.cpp" line="354"/>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie es speichern vor Sie ein neues Theme erstellen?</translation>
@@ -3415,13 +3426,13 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Internet</translation>
     </message>
     <message>
-        <location filename="../src/preview/topview.cpp" line="773"/>
+        <location filename="../src/preview/topview.cpp" line="796"/>
         <source>Internet</source>
         <comment>Internet status text in the top screen.</comment>
         <translation>Internet</translation>
     </message>
     <message>
-        <location filename="../src/preview/topview.cpp" line="906"/>
+        <location filename="../src/preview/topview.cpp" line="929"/>
         <source>(New)</source>
         <comment>Appears in the folder tooltip in the top screen when a folder is selected.</comment>
         <translation>(Neu)</translation>
