@@ -680,7 +680,7 @@ void TopView::drawButtons(QPainter *p) {
     camera.addRoundedRect(11 + cameraOffsetX, 6 + cameraOffsetY, 12, 8, 1.5, 1.5);
 
     QPainterPath cameraHole;
-    cameraHole.addEllipse(15.25 + cameraOffsetX, 8 + cameraOffsetY, 3.5, 3.5);
+    cameraHole.addEllipse(14.75 + cameraOffsetX, 7.75 + cameraOffsetY, 4.5, 4.5);
 
     path = camera.subtracted(cameraHole);
 
@@ -716,7 +716,7 @@ void TopView::drawButtons(QPainter *p) {
     camera.addRoundedRect(cameraOffsetX, 2 + cameraOffsetY, 16, 12, 1.5, 1.5);
 
     cameraHole = QPainterPath();
-    cameraHole.addEllipse(5 + cameraOffsetX, 4.5 + cameraOffsetY, 6, 6);
+    cameraHole.addEllipse(4.75 + cameraOffsetX, 4.75 + cameraOffsetY, 6.5, 6.5);
 
     path = camera.subtracted(cameraHole);
 
