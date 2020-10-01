@@ -16,8 +16,8 @@
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
-#include <QLabel>
 #include <QStringListModel>
+#include <QSettings>
 #include <QMouseEvent>
 #include <QSizePolicy>
 
@@ -26,9 +26,9 @@
 
 HelpWidget::HelpWidget(QWidget * parent) : InfoDialog(parent) {
     setWindowTitle(tr("Help", "Title for help overlay"));
-    QPixmap pixmap(":/resources/docs/keyvisual.png");
-    QLabel *keyvisual = new QLabel();
-    keyvisual->setPixmap(pixmap);
+    QPixmap pixmap(":/resources/docs/keyvisual-3ds.png");
+    _keyvisual = new QLabel();
+    _keyvisual->setPixmap(pixmap);
 
     QLabel *tooltips = new QLabel(tr("All interactive elements on the console frame have help tooltips.", "Console tooltip hint in help overlay."));
 
@@ -71,13 +71,20 @@ HelpWidget::HelpWidget(QWidget * parent) : InfoDialog(parent) {
     listlayout->addWidget(list, 1);
     listlayout->addWidget(list2, 1);
 
-    addWidget(keyvisual);
+    addWidget(_keyvisual);
     addWidget(tooltips);
     addLayout(listlayout);
 }
 
+HelpWidget::~HelpWidget() {
+    delete _keyvisual;
+}
+
 void HelpWidget::setVisible(bool value) {
     QWidget::setVisible(value);
+    QSettings settings;
+    QPixmap pixmap(":/resources/docs/keyvisual-" + settings.value("skin").toString() + ".png");
+    _keyvisual->setPixmap(pixmap);
 
     emit visibilityChanged(value);
 }

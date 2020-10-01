@@ -17,18 +17,23 @@
 #ifndef HELPWIDGET_H
 #define HELPWIDGET_H
 
+#include <QLabel>
 #include "infodialog.h"
 
 class HelpWidget : public InfoDialog {
     Q_OBJECT
     public:
         explicit HelpWidget(QWidget *parent = 0);
+        ~HelpWidget();
 
     public slots:
         void setVisible(bool value);
 
     signals:
         void visibilityChanged(bool value);
+
+    private:
+        QLabel *_keyvisual;
 };
 
 #endif // HELPWIDGET_H

@@ -135,7 +135,11 @@
     <file>resources/dock/arrowright.png</file>
     <file>resources/dock/arrowleft.png</file>
 
-    <file>resources/docs/keyvisual.png</file>
+    <file>resources/docs/keyvisual-3ds.png</file>
+    <file>resources/docs/keyvisual-2ds.png</file>
+    <file>resources/docs/keyvisual-3dsxl.png</file>
+    <file>resources/docs/keyvisual-new3dsxl.png</file>
+    <file>resources/docs/keyvisual-new2dsxl.png</file>
     <file>resources/docs/toptexture-single.png</file>
     <file>resources/docs/toptexture-scroll.png</file>
     <file>resources/docs/bottomtexture-single.png</file>
