@@ -59,6 +59,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
         msgBox.exec();
         QApplication::quit();
         isValid = false;
+        return;
     }
 
     setAttribute(Qt::WA_TranslucentBackground);
