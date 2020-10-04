@@ -21,6 +21,10 @@
 #include <QListWidget>
 #include <QApplication>
 #include <QScreen>
+#include <QOffscreenSurface>
+#include <QOpenGLFunctions>
+#include <QOpenGLContext>
+#include <QMessageBox>
 
 #include "kamewidget.h"
 #include "sourcefile.h"
@@ -32,6 +36,30 @@
 KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWindowHint|Qt::WindowSystemMenuHint) {
     Q_INIT_RESOURCE(kameeditor);
     QFontDatabase::addApplicationFont(":/resources/fonts/NimbusSans-Regular.otf");
+
+    _consoleWidget = NULL;
+    isValid = true;
+
+    // Check if OpenGL support is adequate before we get too far ahead
+    QOffscreenSurface surf;
+    surf.create();
+
+    QOpenGLContext ctx;
+    ctx.create();
+    ctx.makeCurrent(&surf);
+    QOpenGLFunctions *f = ctx.functions();
+    GLint version = 0;
+    f->glGetIntegerv(GL_MAJOR_VERSION, &version);
+    QString platform = (const char*)f->glGetString(GL_VERSION);
+    ctx.doneCurrent();
+    surf.destroy();
+    if (version < 3) {
+        QMessageBox msgBox(QMessageBox::Critical, tr("OpenGL Version Not Supported", "Title for message box warning users about not having adequate OpenGL support"), tr("Your system is currently using OpenGL %1. Kame Editor requires OpenGL 3.0+ to work. Now closing.").arg(platform), 0, this);
+        msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+        msgBox.exec();
+        QApplication::quit();
+        isValid = false;
+    }
 
     setAttribute(Qt::WA_TranslucentBackground);
     setAttribute(Qt::WA_StyledBackground);
@@ -78,19 +106,21 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
 }
 
 KameWidget::~KameWidget() {
-    delete _consoleWidget;
-    _aboutDockWidget->deleteLater();
-    _aboutWidget->deleteLater();
-    _settingsDockWidget->deleteLater();
-    _settingsWidget->deleteLater();
-    _colorDockWidget->deleteLater();
-    _colorWidget->deleteLater();
-    _smdhDockWidget->deleteLater();
-    _smdhWidget->deleteLater();
-    _audioDockWidget->deleteLater();
-    _audioWidget->deleteLater();
-    _textureDockWidget->deleteLater();
-    _textureWidget->deleteLater();
+    if (_consoleWidget != NULL) {
+        delete _consoleWidget;
+        _aboutDockWidget->deleteLater();
+        _aboutWidget->deleteLater();
+        _settingsDockWidget->deleteLater();
+        _settingsWidget->deleteLater();
+        _colorDockWidget->deleteLater();
+        _colorWidget->deleteLater();
+        _smdhDockWidget->deleteLater();
+        _smdhWidget->deleteLater();
+        _audioDockWidget->deleteLater();
+        _audioWidget->deleteLater();
+        _textureDockWidget->deleteLater();
+        _textureWidget->deleteLater();
+    }
 }
 
 void KameWidget::handleFocus(Qt::ApplicationState state) {
@@ -323,7 +353,7 @@ void KameWidget::resizeEvent(QResizeEvent *) {
 }
 
 void KameWidget::closeEvent(QCloseEvent *event) {
-    if (_consoleWidget->checkQuit()) {
+    if (_consoleWidget != NULL && _consoleWidget->checkQuit()) {
         saveWindowState();
         event->accept();
     } else {

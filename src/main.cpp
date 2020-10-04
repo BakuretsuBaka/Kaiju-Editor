@@ -168,5 +168,5 @@ int main(int argc, char *argv[]) {
             "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}"
             );
 
-    return a.exec();
+    return k.isValid ? a.exec() : 1;
 }

@@ -43,6 +43,8 @@ class KameWidget : public QMainWindow {
 
         void saveWindowState();
 
+        bool isValid;
+
     signals:
         void windowActive();
         void windowInactive();

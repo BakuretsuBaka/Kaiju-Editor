@@ -2016,43 +2016,59 @@ Danksagung:
 <context>
     <name>KameWidget</name>
     <message>
-        <location filename="../src/kamewidget.cpp" line="39"/>
+        <location filename="../src/kamewidget.cpp" line="57"/>
+        <source>OpenGL Version Not Supported</source>
+        <comment>Title for message box warning users about not having adequate OpenGL support</comment>
+        <translation>OpenGL Version nicht unterstützt</translation>
+    </message>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="57"/>
+        <source>Your system is currently using OpenGL %1. Kame Editor requires OpenGL 3.0+ to work. Now closing.</source>
+        <translation>Ihre System unterstützt OpenGL %1. OpenGL 3.0+ ist erforderlich, um Kame Editor richtig zu verwenden. Das Program wird jetzt beenden.</translation>
+    </message>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="58"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../src/kamewidget.cpp" line="67"/>
         <source>Kame Editor</source>
         <comment>Application title</comment>
         <translation>Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="114"/>
+        <location filename="../src/kamewidget.cpp" line="144"/>
         <source>About</source>
         <comment>About Dock Widget title</comment>
         <translation>Über</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="119"/>
+        <location filename="../src/kamewidget.cpp" line="149"/>
         <source>Settings</source>
         <comment>Kame Editor configuration</comment>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="125"/>
+        <location filename="../src/kamewidget.cpp" line="155"/>
         <source>Theme Info</source>
         <comment>Theme Info Dock Widget title</comment>
         <translation>Themeninfo</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="133"/>
+        <location filename="../src/kamewidget.cpp" line="163"/>
         <source>Audio</source>
         <comment>Audio Dock Widget title</comment>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="141"/>
+        <location filename="../src/kamewidget.cpp" line="171"/>
         <source>Textures and Screen Appearance</source>
         <comment>Textures and Screen Appearance Dock Widget title</comment>
         <translation>Textur und Bildschirm Erscheinung</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="148"/>
+        <location filename="../src/kamewidget.cpp" line="178"/>
         <source>Colors</source>
         <comment>Colors Dock Widget title</comment>
         <translation>Farbe</translation>
