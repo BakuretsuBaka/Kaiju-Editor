@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.8
+
+* Fix deploy path when switching between zip and folder deploy
+* Clear audio converter output path once conversion finishes
+* Force preview images to be RGBA so Anemone can see them properly
+* Improve preview appearance
+* Top screen is only 400px wide
+* Add missing includes so that it builds on more systems
+* Correctly play BGM after openlid SFX plays
+* Display SFX total limit instead of limiting per file
+* Make menu items on certain skins more readable
+* Provide help key visuals for other skins
+* Correctly read WAV headers when multiple chunks are included
+
 ## 1.2.7
 
 * Add extra setting to hide folder letter

@@ -554,19 +554,34 @@ AudioPicker::WavError AudioPicker::readHeader(QString path) {
         m_WAVFile.close();
         return WavError::INVALID;
     }
-    m_WAVFile.read(16);
-    m_WAVFile.read(2);
-    m_WAVFile.read(2);
-    m_WAVFile.read(8);
-    m_WAVFile.read(2);
-    strm = m_WAVFile.read(2);
-    int bps = qFromLittleEndian<quint32>(strm);
-    if (bps != 16 && bps != 8) {
+    m_WAVFile.read(4);
+    strm = m_WAVFile.read(4);//WAVE
+    if (strm != "WAVE") {
         m_WAVFile.close();
-        return WavError::WRONGBPS;
+        return WavError::INVALID;
     }
-    m_WAVFile.close();
-    return WavError::NOWAVERROR;
+    while(!m_WAVFile.atEnd()) {
+        strm = m_WAVFile.read(4);
+        if (strm == "fmt ") {
+            m_WAVFile.read(4);
+            m_WAVFile.read(2);
+            m_WAVFile.read(2);
+            m_WAVFile.read(8);
+            m_WAVFile.read(2);
+            strm = m_WAVFile.read(2);
+            int bps = qFromLittleEndian<quint32>(strm);
+            if (bps != 16 && bps != 8) {
+                m_WAVFile.close();
+                return WavError::WRONGBPS;
+            }
+            m_WAVFile.close();
+            return WavError::NOWAVERROR;
+        } else if (strm == "data") {
+            m_WAVFile.close();
+            return WavError::INVALID;
+        }
+    }
+    return WavError::INVALID;
 }
 
 void AudioPicker::onFileLoaded() {
