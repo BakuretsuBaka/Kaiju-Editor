@@ -13,6 +13,7 @@
 * Make menu items on certain skins more readable
 * Provide help key visuals for other skins
 * Correctly read WAV headers when multiple chunks are included
+* Warn users with insufficient OpenGL versions
 
 ## 1.2.7
 
