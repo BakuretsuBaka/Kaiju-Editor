@@ -1,4 +1,37 @@
 version: 2.1
+commands:
+    kame-tools:
+        steps:
+            - run:
+                name: build kame-tools
+                command: |
+                    cd /tmp
+                    git clone https://gitlab.com/beelzy/kame-tools.git
+                    cd kame-tools
+                    git submodule init
+                    git submodule update
+                    make
+    vgmstream:
+        steps:
+            - run:
+                name: build vgmstream
+                command: |
+                    cd /tmp
+                    git clone https://github.com/losnoco/vgmstream.git
+                    cd vgmstream
+                    git checkout r1050-2579-gcce259d4 --force
+                    make vgmstream_cli
+    rstmcpp:
+        steps:
+            - run:
+                name: build rstmcpp
+                command: |
+                    cd /tmp
+                    git clone https://gitlab.com/beelzy/rstmcpp.git
+                    cd rstmcpp
+                    git submodule init
+                    git submodule update
+                    make
 jobs:
     build:
         macos:
@@ -34,32 +67,9 @@ jobs:
                     ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
                     make
                     sudo make install
-            - run:
-                name: build kame-tools
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/kame-tools.git
-                    cd kame-tools
-                    git submodule init
-                    git submodule update
-                    make
-            - run:
-                name: build vgmstream
-                command: |
-                    cd /tmp
-                    git clone https://github.com/losnoco/vgmstream.git
-                    cd vgmstream
-                    git checkout r1050-2579-gcce259d4 --force
-                    make vgmstream_cli
-            - run:
-                name: build rstmcpp
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/rstmcpp.git
-                    cd rstmcpp
-                    git submodule init
-                    git submodule update
-                    make
+            - kame-tools
+            - vgmstream
+            - rstmcpp
             - checkout
             - run:
                 name: build Kame Editor
@@ -102,32 +112,9 @@ jobs:
             - run:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
-            - run:
-                name: build kame-tools
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/kame-tools.git
-                    cd kame-tools
-                    git submodule init
-                    git submodule update
-                    make
-            - run:
-                name: build vgmstream
-                command: |
-                    cd /tmp
-                    git clone https://github.com/losnoco/vgmstream.git
-                    cd vgmstream
-                    git checkout r1050-2579-gcce259d4 --force
-                    make vgmstream_cli
-            - run:
-                name: build rstmcpp
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/rstmcpp.git
-                    cd rstmcpp
-                    git submodule init
-                    git submodule update
-                    make
+            - kame-tools
+            - vgmstream
+            - rstmcpp
             - checkout
             - run:
                 name: build Kame Editor
