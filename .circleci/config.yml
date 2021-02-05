@@ -10,6 +10,9 @@ commands:
                     cd kame-tools
                     git submodule init
                     git submodule update
+                    cd buildtools
+                    git apply ../aarch64.patch
+                    cd ..
                     make
     vgmstream:
         steps:
@@ -129,25 +132,69 @@ jobs:
                 command: |
                     sudo apt-get install fakeroot
                     cd ~/project/
-                    mkdir -p kame-editor_version/DEBIAN
-                    mkdir -p kame-editor_version/usr/bin
-                    mkdir -p kame-editor_version/usr/share/applications
-                    mkdir -p kame-editor_version/usr/share/icons/hicolor
-                    mkdir -p kame-editor_version/usr/share/doc/kame-editor
-                    cp .circleci/deb/control kame-editor_version/DEBIAN/
-                    cp build/kame-editor kame-editor_version/usr/bin/
-                    cp /tmp/kame-tools/output/linux-x86_64/kame-tools kame-editor_version/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/kame-tools
-                    cp /tmp/rstmcpp/rstmcpp kame-editor_version/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version/usr/bin/
-                    cp kame-editor.desktop kame-editor_version/usr/share/applications/
-                    cp .circleci/deb/copyright kame-editor_version/usr/share/doc/kame-editor/
-                    #cp .circleci/deb/changelog kame-editor_version/debian/
-                    cp -a icons/. kame-editor_version/usr/share/icons/hicolor
-                    fakeroot dpkg-deb --build kame-editor_version
+                    mkdir -p kame-editor_version_amd64/DEBIAN
+                    mkdir -p kame-editor_version_amd64/usr/bin
+                    mkdir -p kame-editor_version_amd64/usr/share/applications
+                    mkdir -p kame-editor_version_amd64/usr/share/icons/hicolor
+                    mkdir -p kame-editor_version_amd64/usr/share/doc/kame-editor
+                    cp .circleci/deb/control kame-editor_version_amd64/DEBIAN/
+                    cp build/kame-editor kame-editor_version_amd64/usr/bin/
+                    cp /tmp/kame-tools/output/linux-x86_64/kame-tools kame-editor_version_amd64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/kame-tools
+                    cp /tmp/rstmcpp/rstmcpp kame-editor_version_amd64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/rstmcpp
+                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version_amd64/usr/bin/
+                    cp kame-editor.desktop kame-editor_version_amd64/usr/share/applications/
+                    cp .circleci/deb/copyright kame-editor_version_amd64/usr/share/doc/kame-editor/
+                    cp -a icons/. kame-editor_version_amd64/usr/share/icons/hicolor
+                    fakeroot dpkg-deb --build kame-editor_version_amd64
             - store_artifacts:
-                path: ~/project/kame-editor_version.deb
+                path: ~/project/kame-editor_version_amd64.deb
+    build-aarch64:
+        docker:
+            - image: arm64v8/ubuntu:bionic
+        steps:
+            - run:
+                name: "install qt5"
+                command: sudo apt-get install qt5-default
+            - run:
+                name: "install portaudio"
+                command: sudo apt-get install portaudio19-dev
+            - kame-tools
+            - vgmstream
+            - rstmcpp
+            - checkout
+            - run:
+                name: build Kame Editor
+                command: |
+                    cd ~/project/
+                    qmake
+                    make -j$(nproc)
+                    objcopy --strip-unneeded --strip-debug build/kame-editor
+                    ./buildicons.sh
+            - run:
+                name: package Kame Editor
+                command: |
+                    sudo apt-get install fakeroot
+                    cd ~/project/
+                    mkdir -p kame-editor_version_aarch64/DEBIAN
+                    mkdir -p kame-editor_version_aarch64/usr/bin
+                    mkdir -p kame-editor_version_aarch64/usr/share/applications
+                    mkdir -p kame-editor_version_aarch64/usr/share/icons/hicolor
+                    mkdir -p kame-editor_version_aarch64/usr/share/doc/kame-editor
+                    cp .circleci/aarch64/control kame-editor_version_aarch64/DEBIAN/
+                    cp build/kame-editor kame-editor_version_aarch64/usr/bin/
+                    cp /tmp/kame-tools/output/linux-aarch64/kame-tools kame-editor_version_aarch64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/kame-tools
+                    cp /tmp/rstmcpp/rstmcpp kame-editor_version_aarch64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/rstmcpp
+                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version_aarch64/usr/bin/
+                    cp kame-editor.desktop kame-editor_version_aarch64/usr/share/applications/
+                    cp .circleci/aarch64/copyright kame-editor_version_aarch64/usr/share/doc/kame-editor/
+                    cp -a icons/. kame-editor_version_aarch64/usr/share/icons/hicolor
+                    fakeroot dpkg-deb --build kame-editor_version_aarch64
+            - store_artifacts:
+                path: ~/project/kame-editor_version_aarch64.deb
 
 workflows:
     version: 2
@@ -155,3 +202,4 @@ workflows:
         jobs:
             - build
             - build-debs
+            - build-aarch64
