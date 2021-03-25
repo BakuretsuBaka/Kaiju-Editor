@@ -412,7 +412,7 @@ void ColorWidget::loadPalette() {
 
         QString title = tr("Failed to load palette", "Title for loading palette error message");
         QString message = tr("Not a valid palette. The file you have chosen is either corrupted or does not contain valid palette data.");
-        QMessageBox msgBox(QMessageBox::Warning, title, message, 0, _palette);
+        QMessageBox msgBox(QMessageBox::Warning, title, message, QFlag(0), _palette);
         msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
 
         _assignOptions->clear();

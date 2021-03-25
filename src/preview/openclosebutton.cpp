@@ -230,7 +230,7 @@ void OpenCloseButton::paintEvent(QPaintEvent *) {
     int shift = _isclose ? 11 + 15 + 3 : 6;
 
     QFontMetrics metrics = QFontMetrics(font);
-    qreal scale = std::min(1.0, (buttonWidth - shift - 12) * 1.0 / metrics.width(_text));
+    qreal scale = std::min(1.0, (buttonWidth - shift - 12) * 1.0 / metrics.horizontalAdvance(_text));
     QRect rect = QRect(shift, 3, buttonWidth - shift - 12, 26);
 
     p.save();

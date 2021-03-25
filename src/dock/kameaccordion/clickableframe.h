@@ -54,7 +54,7 @@ public:
      * @param f Qt::WindowFlags
      */
     explicit ClickableFrame(QString header, QWidget *parent = 0,
-                            Qt::WindowFlags f = 0);
+                            Qt::WindowFlags f = QFlag(0));
 
     // TODO: Expose this function to the ContentPane api
     /**

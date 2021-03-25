@@ -485,7 +485,7 @@ void AudioPicker::loadFile(QString path) {
         } else {
             QString title = result == WavError::INVALID ? tr("Failed to load file", "Title for WAV loading error message") : tr("Wrong Bits per Sample", "Title for WAV loading error message");
             QString message = result == WavError::INVALID ? tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.", "This message appears when users select an audio file that isn't really a WAV.") : tr("Incompatible bits per sample. The file you have chosen needs to have a bits per sample of 8 or 16.", "This message appears when users select a WAV file that doesn't have 8 or 16 bits per sample.");
-            QMessageBox msgBox(QMessageBox::Warning, title, message, 0, this);
+            QMessageBox msgBox(QMessageBox::Warning, title, message, QFlag(0), this);
             msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
             msgBox.exec();
             path = _path->text();

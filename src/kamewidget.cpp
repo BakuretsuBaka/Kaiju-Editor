@@ -54,7 +54,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     ctx.doneCurrent();
     surf.destroy();
     if (version < 3) {
-        QMessageBox msgBox(QMessageBox::Critical, tr("OpenGL Version Not Supported", "Title for message box warning users about not having adequate OpenGL support"), tr("Your system is currently using OpenGL %1. Kame Editor requires OpenGL 3.0+ to work. Now closing.").arg(platform), 0, this);
+        QMessageBox msgBox(QMessageBox::Critical, tr("OpenGL Version Not Supported", "Title for message box warning users about not having adequate OpenGL support"), tr("Your system is currently using OpenGL %1. Kame Editor requires OpenGL 3.0+ to work. Now closing.").arg(platform), QFlag(0), this);
         msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
         msgBox.exec();
         QApplication::quit();
