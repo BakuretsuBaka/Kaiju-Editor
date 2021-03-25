@@ -123,7 +123,7 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
         p.drawPath(triangle);
 
         p.setBrush(Color::DARK);
-        p.setFont(QFont("Nimbus Sans", 14, QFont::Black));
+        p.setFont(QFont("Nimbus Sans", 14, QFont::Bold));
         p.drawText(20.5, 34, "!");
         p.end();
 
