@@ -30,11 +30,6 @@
 #include <QMetaObject>
 #include <QMetaMethod>
 
-#ifndef nullptr
-// If C++ is not C++11 compatible
-#define nullptr 0
-#endif
-
 namespace MultiTests {
     typedef QList<QObject*> TestCasesList;
 
@@ -212,7 +207,7 @@ namespace MultiTests {
                 // Insert suffix before file extension
                 newFilename = oldFilename.left( oldFilename.lastIndexOf(".") );
             }
-            if( newFilename.contains(QRegExp(".*_\\d+$")) ){
+            if( newFilename.contains(QRegularExpression(".*_\\d+$")) ){
                 // File seem to already have a digital suffix
                 newFilename = newFilename.left( newFilename.lastIndexOf("_") );
             }
