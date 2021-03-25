@@ -16,6 +16,7 @@
 
 #include <QDebug>
 #include <QtEndian>
+#include <QRegularExpression>
 
 #include "../preview/adpcmplayer.h"
 #include <portaudio.h>
@@ -152,21 +153,21 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
         _loopstart = 0;
         _loopend = -1;
         _description = _vgmstream->readAllStandardOutput();
-        QRegExp regex("sample rate: ([0-9]+) Hz");
-        regex.indexIn(_description, 0);
-        _samplerate = regex.cap(1).toInt();
-        QRegExp totalRx("stream total samples: ([0-9]+) \\(");
-        totalRx.indexIn(_description, 0);
-        _numsamples = totalRx.cap(1).toLongLong();
+        QRegularExpression regex("sample rate: ([0-9]+) Hz");
+        QRegularExpressionMatch match = regex.match(_description);
+        _samplerate = match.captured(1).toInt();
+        QRegularExpression totalRx("stream total samples: ([0-9]+) \\(");
+        QRegularExpressionMatch totalRxMatch = totalRx.match(_description);
+        _numsamples = totalRxMatch.captured(1).toLongLong();
         if (_description.contains("loop start:")) {
-            QRegExp startRx("loop start: ([0-9]+) samples");
-            startRx.indexIn(_description, 0);
-            _loopstart = startRx.cap(1).toLongLong();
+            QRegularExpression startRx("loop start: ([0-9]+) samples");
+            QRegularExpressionMatch startRxMatch = startRx.match(_description);
+            _loopstart = startRxMatch.captured(1).toLongLong();
         }
         if (_description.contains("loop end:")) {
-            QRegExp endRx("loop end: ([0-9]+) samples");
-            endRx.indexIn(_description, 0);
-            _loopend = endRx.cap(1).toLongLong();
+            QRegularExpression endRx("loop end: ([0-9]+) samples");
+            QRegularExpressionMatch endRxMatch = endRx.match(_description);
+            _loopend = endRxMatch.captured(1).toLongLong();
         } else if (_loopstart > 0) {
             _loopend = _numsamples;
         }

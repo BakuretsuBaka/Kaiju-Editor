@@ -121,7 +121,6 @@ void ConsoleMenu::setSkinId(QString value) {
 
 void ConsoleMenu::updateSkin() {
     QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
-    skin.setIniCodec("UTF-8");
 
     int width = skin.value("menu/width", 0).toInt();
     int height = skin.value("menu/height", 0).toInt();
@@ -512,7 +511,7 @@ void ConsoleMenu::kameToolsSuccess(int, QProcess::ExitStatus) {
     if (SemVer::semver_compare_version(_kametoolsVersion, minversion) >= 0) {
         _importEnabled = true;
     } else {
-        _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString(minversion[0]) + "." + QString(minversion[1]) + "." + QString(minversion[2]));
+        _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString::number(minversion[0]) + "." + QString::number(minversion[1]) + "." + QString::number(minversion[2]));
     }
 
     disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
@@ -551,7 +550,6 @@ void ConsoleMenu::resetSourceFile() {
 void ConsoleMenu::loadSourceFile() {
     delete _sourcefile;
     _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
-    _sourcefile->setIniCodec("UTF-8");
 
     QDir sourceDir = QFileInfo(_filepath).dir();
 
@@ -609,10 +607,10 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::streetpassid = _sourcefile->value("info/streetpassid", "").toString();
 
     // Load textures and frame data
-    SourceFile::topdraw = std::max(0, SourceFile::TOPDRAW.indexOf(_sourcefile->value("frames/top.type", "none").toString()));
-    SourceFile::topframe = std::max(0, SourceFile::TOPFRAME.indexOf(_sourcefile->value("frames/top.frame", "single").toString()));
-    SourceFile::bottomdraw = std::max(0, SourceFile::BOTTOMDRAW.indexOf(_sourcefile->value("frames/bottom.type", "none").toString()));
-    SourceFile::bottomframe = std::max(0, SourceFile::BOTTOMFRAME.indexOf(_sourcefile->value("frames/bottom.frame", "single").toString()));
+    SourceFile::topdraw = std::max(0, static_cast<int>(SourceFile::TOPDRAW.indexOf(_sourcefile->value("frames/top.type", "none").toString())));
+    SourceFile::topframe = std::max(0, static_cast<int>(SourceFile::TOPFRAME.indexOf(_sourcefile->value("frames/top.frame", "single").toString())));
+    SourceFile::bottomdraw = std::max(0, static_cast<int>(SourceFile::BOTTOMDRAW.indexOf(_sourcefile->value("frames/bottom.type", "none").toString())));
+    SourceFile::bottomframe = std::max(0, static_cast<int>(SourceFile::BOTTOMFRAME.indexOf(_sourcefile->value("frames/bottom.frame", "single").toString())));
 
     TopView::DrawType topdrawtype = static_cast<TopView::DrawType>(SourceFile::topdraw);
     int index = 0;
@@ -821,7 +819,6 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
         delete _sourcefile;
         _sourcefile = new QSettings(filepath, QSettings::IniFormat);
         _sourcefile->clear();
-        _sourcefile->setIniCodec("UTF-8");
         _sourcefile->beginGroup("info");
         // Save SMDH info
         for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {

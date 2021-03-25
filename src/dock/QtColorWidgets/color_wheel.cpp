@@ -81,8 +81,8 @@ public:
     QImage inner_selector;
     std::vector<uint32_t> inner_selector_buffer;
     DisplayFlags display_flags;
-    QColor (*color_from)(qreal,qreal,qreal,qreal);
-    QColor (*rainbow_from_hue)(qreal);
+    QColor (*color_from)(float,float,float,float);
+    QColor (*rainbow_from_hue)(float);
     int max_size = 128;
     std::vector<RingEditor> ring_editors;
     int current_ring_editor = -1;
@@ -352,19 +352,19 @@ QSize ColorWheel::sizeHint() const
     return QSize(p->wheel_width*5, p->wheel_width*5);
 }
 
-qreal ColorWheel::hue() const
+float ColorWheel::hue() const
 {
     if ( (p->display_flags & COLOR_LCH) && p->sat > 0.01 )
         return color().hueF();
     return p->hue;
 }
 
-qreal ColorWheel::saturation() const
+float ColorWheel::saturation() const
 {
     return color().hsvSaturationF();
 }
 
-qreal ColorWheel::value() const
+float ColorWheel::value() const
 {
     return color().valueF();
 }
@@ -576,22 +576,22 @@ void ColorWheel::setColor(QColor c)
     Q_EMIT colorChanged(c);
 }
 
-void ColorWheel::setHue(qreal h)
+void ColorWheel::setHue(float h)
 {
-    p->hue = qBound(0.0, h, 1.0);
+    p->hue = qBound(0.0, (double)h, 1.0);
     p->render_inner_selector();
     update();
 }
 
-void ColorWheel::setSaturation(qreal s)
+void ColorWheel::setSaturation(float s)
 {
-    p->sat = qBound(0.0, s, 1.0);
+    p->sat = qBound(0.0, (double)s, 1.0);
     update();
 }
 
-void ColorWheel::setValue(qreal v)
+void ColorWheel::setValue(float v)
 {
-    p->val = qBound(0.0, v, 1.0);
+    p->val = qBound(0.0, (double)v, 1.0);
     update();
 }
 

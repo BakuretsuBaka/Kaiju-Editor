@@ -421,8 +421,8 @@ void SMDHWidget::addOptionalFields() {
 
     QLabel *eulaversionLabel = new QLabel(tr("EULA Version", "Label for EULA version in SMDH."));
     _eulaversion = new QLineEdit();
-    QRegExp regex("^(\\d+\\.)?(\\d+\\.)?(\\*|\\d+)$");
-    _rxValidator = new QRegExpValidator(regex);
+    QRegularExpression regex("^(\\d+\\.)?(\\d+\\.)?(\\*|\\d+)$");
+    _rxValidator = new QRegularExpressionValidator(regex);
     _eulaversion->setValidator(_rxValidator);
     
     _flagslayout = new QGridLayout();

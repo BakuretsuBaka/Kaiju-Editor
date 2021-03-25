@@ -24,7 +24,7 @@
 namespace color_widgets {
 namespace detail {
 
-QColor color_from_lch(qreal hue, qreal chroma, qreal luma, qreal alpha )
+QColor color_from_lch(float hue, float chroma, float luma, float alpha )
 {
     qreal h1 = hue*6;
     qreal x = chroma*(1-qAbs(std::fmod(h1,2)-1));
@@ -51,7 +51,7 @@ QColor color_from_lch(qreal hue, qreal chroma, qreal luma, qreal alpha )
         alpha);
 }
 
-QColor color_from_hsl(qreal hue, qreal sat, qreal lig, qreal alpha )
+QColor color_from_hsl(float hue, float sat, float lig, float alpha )
 {
     qreal chroma = (1 - qAbs(2*lig-1))*sat;
     qreal h1 = hue*6;

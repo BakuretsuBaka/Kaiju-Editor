@@ -40,9 +40,9 @@ class QCP_EXPORT ColorWheel : public QWidget
     Q_OBJECT
 
     Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged DESIGNABLE true STORED false )
-    Q_PROPERTY(qreal hue READ hue WRITE setHue DESIGNABLE false )
-    Q_PROPERTY(qreal saturation READ saturation WRITE setSaturation DESIGNABLE false )
-    Q_PROPERTY(qreal value READ value WRITE setValue DESIGNABLE false )
+    Q_PROPERTY(float hue READ hue WRITE setHue DESIGNABLE false )
+    Q_PROPERTY(float saturation READ saturation WRITE setSaturation DESIGNABLE false )
+    Q_PROPERTY(float value READ value WRITE setValue DESIGNABLE false )
     Q_PROPERTY(unsigned wheelWidth READ wheelWidth WRITE setWheelWidth DESIGNABLE true )
     Q_PROPERTY(DisplayFlags displayFlags READ displayFlags WRITE setDisplayFlags NOTIFY displayFlagsChanged DESIGNABLE true )
 
@@ -86,13 +86,13 @@ public:
     virtual QSize sizeHint() const Q_DECL_OVERRIDE;
 
     /// Get current hue in the range [0-1]
-    qreal hue() const;
+    float hue() const;
 
     /// Get current saturation in the range [0-1]
-    qreal saturation() const;
+    float saturation() const;
 
     /// Get current value in the range [0-1]
-    qreal value() const;
+    float value() const;
 
     /// Get the width in pixels of the outer wheel
     unsigned int wheelWidth() const;
@@ -151,17 +151,17 @@ public Q_SLOTS:
     /**
      * @param h Hue [0-1]
      */
-    void setHue(qreal h);
+    void setHue(float h);
 
     /**
      * @param s Saturation [0-1]
      */
-    void setSaturation(qreal s);
+    void setSaturation(float s);
 
     /**
      * @param v Value [0-1]
      */
-    void setValue(qreal v);
+    void setValue(float v);
 
     /**
      * @brief Set the display flags

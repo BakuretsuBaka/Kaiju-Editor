@@ -26,7 +26,6 @@
 
 #include <QDropEvent>
 #include <QDragEnterEvent>
-#include <QDesktopWidget>
 #include <QMimeData>
 #include <QPushButton>
 #include <QScreen>
@@ -349,8 +348,9 @@ static QColor get_screen_color(const QPoint &global_pos)
 {
     QScreen *screen = QGuiApplication::screenAt(global_pos);
 
-    WId wid = QApplication::desktop()->winId();
-    QImage img = screen->grabWindow(wid, global_pos.x(), global_pos.y(), 1, 1).toImage();
+    // According to a mail archive question, I'm supposed to use 0.
+    //WId wid = QApplication::desktop()->winId();
+    QImage img = screen->grabWindow(0, global_pos.x(), global_pos.y(), 1, 1).toImage();
 
     return img.pixel(0,0);
 }

@@ -38,7 +38,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _languageselect = new QComboBox();
     _languageselect->addItems(QStringList() << tr("English", "Language option") << tr("German", "Language option"));
 
-    int localeIndex = std::max(LOCALE.indexOf(QLocale::system().name()), 0);
+    int localeIndex = std::max(static_cast<int>(LOCALE.indexOf(QLocale::system().name())), 0);
     QSettings settings;
     if (settings.contains("locale")) {
         localeIndex = LOCALE.indexOf(settings.value("locale").toString());
