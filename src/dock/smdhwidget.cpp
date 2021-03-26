@@ -242,7 +242,9 @@ void SMDHWidget::flagsChanged(bool state) {
         SourceFile::flags.append(SourceFile::FLAGS[index]);
     } else {
         int sourceindex = SourceFile::flags.indexOf(SourceFile::FLAGS[index]);
-        SourceFile::flags.removeAt(sourceindex);
+        if (sourceindex >= 0) {
+            SourceFile::flags.removeAt(sourceindex);
+        }
     }
     SourceFile::recentlyModified = true;
 }
