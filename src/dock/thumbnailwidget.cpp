@@ -44,7 +44,7 @@ bool ThumbnailWidget::setImage(QString path, bool isUser) {
         return true;
     } 
     if (isUser) {
-        QMessageBox msgBox(QMessageBox::Warning, tr("Incorrect Texture Image Size", "Title for error message."), tr("The image you have selected is the wrong dimensions. Please use an image with a resolution of %1 x %2.", "This message shows up when you try to select an image in the texture widget that's not the correct dimensions.").arg(QString::number(_dimensions.width())).arg(QString::number(_dimensions.height())), 0, this);
+        QMessageBox msgBox(QMessageBox::Warning, tr("Incorrect Texture Image Size", "Title for error message."), tr("The image you have selected is the wrong dimensions. Please use an image with a resolution of %1 x %2.", "This message shows up when you try to select an image in the texture widget that's not the correct dimensions.").arg(QString::number(_dimensions.width())).arg(QString::number(_dimensions.height())), QFlag(0), this);
         msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
         msgBox.exec();
     }

@@ -36,7 +36,7 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
     QFontMetrics titlemetrics = QFontMetrics(titleFont);
     QFontMetrics metrics = QFontMetrics(QFont());
 
-    QPixmap logo = QPixmap(titlemetrics.width("Kame Editor") + 120, 70);
+    QPixmap logo = QPixmap(titlemetrics.horizontalAdvance("Kame Editor") + 120, 70);
     logo.fill(QColor(Qt::transparent));
     QPainter p;
 
@@ -50,12 +50,12 @@ AboutWidget::AboutWidget(QWidget * parent) : QFrame(parent) {
 
     QPainterPath text;
     text.addText(4, 52, titleFont, "Kame");
-    text.addText(logo.width() - titlemetrics.width("Editor") - 4, 52, titleFont, "Editor");
+    text.addText(logo.width() - titlemetrics.horizontalAdvance("Editor") - 4, 52, titleFont, "Editor");
 
     p.strokePath(text, pen);
     p.fillPath(text, QBrush(Color::MAIN));
 
-    p.translate(titlemetrics.width("Kame") + 58, -4);
+    p.translate(titlemetrics.horizontalAdvance("Kame") + 58, -4);
     p.rotate(30);
     pen.setWidth(5);
     p.setPen(pen);

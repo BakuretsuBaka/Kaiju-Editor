@@ -360,11 +360,11 @@ void FolderIcon::paintEvent(QPaintEvent *) {
 
         path = QPainterPath();
         if (_state == State::CLOSE) {
-            path.addText(spacing + (72 * scale - metrics.width(letter)) / 2.0, 8 * scale + offsety + (54 * scale + metrics.height() / 2.0) / 2.0, font, letter);
+            path.addText(spacing + (72 * scale - metrics.horizontalAdvance(letter)) / 2.0, 8 * scale + offsety + (54 * scale + metrics.height() / 2.0) / 2.0, font, letter);
         } else {
             pen.setColor(QColor("#C0C3C7"));
             brush.setColor(QColor("#535D66"));
-            path.addText(-4 * scale + spacing + (80 * scale - metrics.width(letter)) / 2.0, (1 / 0.75) * (19 * scale + offsety + (43 * scale + metrics.height() / 2.0) / 2.0), font, letter);
+            path.addText(-4 * scale + spacing + (80 * scale - metrics.horizontalAdvance(letter)) / 2.0, (1 / 0.75) * (19 * scale + offsety + (43 * scale + metrics.height() / 2.0) / 2.0), font, letter);
             p.scale(1.0, 0.75);
         }
 

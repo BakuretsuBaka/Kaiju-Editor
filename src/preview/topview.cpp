@@ -832,7 +832,7 @@ void TopView::drawStatus(QPainter *p) {
 
     QFontMetrics dateMetrics(font);
 
-    int dateWidth = dateMetrics.width(dateTime);
+    int dateWidth = dateMetrics.horizontalAdvance(dateTime);
 
     path.addText(365 - dateWidth, 16, font, dateTime);
 
@@ -857,7 +857,7 @@ void TopView::drawText(QPainter *p) {
     QFont font = QFont("Nimbus Sans", 12);
     QFontMetrics metrics(font);
 
-    int scrollWidth = metrics.width(_text);
+    int scrollWidth = metrics.horizontalAdvance(_text);
 
     p->setFont(font);
 

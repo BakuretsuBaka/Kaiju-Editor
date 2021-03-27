@@ -268,7 +268,7 @@ void ConsoleMenu::onLeftButtonClicked() {
                     _progress->setValue(1);
                 }
             } else {
-                QMessageBox msgBox(QMessageBox::Warning, _importEnabled ? tr("kame-tools Version", "Displays a warning message when trying to click on the load button and kame-tools is < v1.3.1.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateLoadMessage, 0, this);
+                QMessageBox msgBox(QMessageBox::Warning, _importEnabled ? tr("kame-tools Version", "Displays a warning message when trying to click on the load button and kame-tools is < v1.3.1.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateLoadMessage, QFlag(0), this);
                 msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
                 msgBox.exec();
             }
@@ -358,7 +358,7 @@ void ConsoleMenu::onRightButtonClicked() {
                             QDir dir = QDir(_deploypath);
                             QStringList filelist = dir.entryList(QDir::Files | QDir::NoDotAndDotDot | QDir::NoDot | QDir::NoDotDot);
                             if (filelist.contains("info.smdh", Qt::CaseInsensitive) || filelist.contains("body_lz.bin", Qt::CaseInsensitive) || filelist.contains("bgm.bcstm", Qt::CaseInsensitive) || filelist.contains("preview.png", Qt::CaseInsensitive)) {
-                                QMessageBox msgBox(QMessageBox::Warning, tr("Theme Files Already Exist", "Title for message box warning users deploy folder already contains theme files"), tr("The folder you have chosen for theme deploy already contains theme files. These files will be overwritten if you deploy your current theme. Continue with theme deploy anyways?"), 0, this);
+                                QMessageBox msgBox(QMessageBox::Warning, tr("Theme Files Already Exist", "Title for message box warning users deploy folder already contains theme files"), tr("The folder you have chosen for theme deploy already contains theme files. These files will be overwritten if you deploy your current theme. Continue with theme deploy anyways?"), QFlag(0), this);
                                 msgBox.addButton(tr("Deploy"), QMessageBox::AcceptRole);
                                 msgBox.addButton(tr("Cancel"), QMessageBox::RejectRole);
                                 if (msgBox.exec() == QMessageBox::RejectRole) {
@@ -405,7 +405,7 @@ void ConsoleMenu::onRightButtonClicked() {
                     _progress->setValue(1);
                 }
             } else {
-                QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing", "Displays a warning message when trying to click on the deploy button and some required fields are missing.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateSaveMessage, 0, this);
+                QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing", "Displays a warning message when trying to click on the deploy button and some required fields are missing.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateSaveMessage, QFlag(0), this);
                 msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
                 msgBox.exec();
             }
@@ -443,7 +443,7 @@ void ConsoleMenu::showLoadDialog() {
 
 void ConsoleMenu::handleImport(int exitCode, QProcess::ExitStatus exitStatus) {
     disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleImport);
-    QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Import Results", "Title of the message that appears after a theme finished importing"), tr("Theme imported.", "Message that appears when a theme finishes importing"), 0, this);
+    QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Import Results", "Title of the message that appears after a theme finished importing"), tr("Theme imported.", "Message that appears when a theme finishes importing"), QFlag(0), this);
     _progress->cancel();
     if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
         msgBox.setText("Theme import failed.");
@@ -464,7 +464,7 @@ void ConsoleMenu::handleImport(int exitCode, QProcess::ExitStatus exitStatus) {
 
 void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
     disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
-    QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Deploy Results", "Title of the message that appears after a theme finished deploying"), tr("Theme deployed.", "Message that appears when a theme finishes deploying"), 0, this);
+    QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Deploy Results", "Title of the message that appears after a theme finished deploying"), tr("Theme deployed.", "Message that appears when a theme finishes deploying"), QFlag(0), this);
     _progress->cancel();
     if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
         msgBox.setText("Theme failed to deploy.");
@@ -495,7 +495,7 @@ void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
 void ConsoleMenu::checkKameTools() {
     connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
     connect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
-    _kametools->start("kame-tools -v");
+    _kametools->start("kame-tools", QStringList() << "-v");
 }
 
 void ConsoleMenu::kameToolsSuccess(int, QProcess::ExitStatus) {
@@ -592,7 +592,7 @@ void ConsoleMenu::loadSourceFile() {
         SourceFile::ratings[i] = rating;
     }
 
-    QStringList regionlist = _sourcefile->value("info/regions", "").toString().split(',', QString::SkipEmptyParts);
+    QStringList regionlist = _sourcefile->value("info/regions", "").toString().split(',', Qt::SkipEmptyParts);
     if (regionlist.contains("regionfree")) {
         SourceFile::isRegionFree = true;
     } else {
@@ -603,7 +603,7 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::matchmakerid = _sourcefile->value("info/matchmakerid", "").toString();
     SourceFile::matchmakerbitid = _sourcefile->value("info/matchmakerbitid", "").toString();
 
-    SourceFile::flags = _sourcefile->value("info/flags", "").toString().split(",", QString::SkipEmptyParts);
+    SourceFile::flags = _sourcefile->value("info/flags", "").toString().split(",", Qt::SkipEmptyParts);
     SourceFile::eulaversion = _sourcefile->value("info/eulaversion", "").toString();
     SourceFile::optimalbannerframe = _sourcefile->value("info/optimalbannerframe", "").toFloat();
     SourceFile::streetpassid = _sourcefile->value("info/streetpassid", "").toString();
