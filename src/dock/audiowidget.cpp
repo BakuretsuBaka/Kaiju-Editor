@@ -163,8 +163,12 @@ void AudioWidget::restoreAll() {
 }
 
 void AudioWidget::playResume() {
-    connect(_sfxes["resume"], &AudioPicker::mediaEnd, this, &AudioWidget::restoreAll);
-    _sfxes["resume"]->play();
+    if (_sfxes["resume"]->filepath().isEmpty()) {
+        restoreAll();
+    } else {
+        connect(_sfxes["resume"], &AudioPicker::mediaEnd, this, &AudioWidget::restoreAll);
+        _sfxes["resume"]->play();
+    }
 }
 
 void AudioWidget::enableBGMAutoplay(bool enabled) {
