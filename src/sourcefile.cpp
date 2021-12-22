@@ -17,6 +17,8 @@
 #include <QMap>
 #include <QVariant>
 #include <QColor>
+#include <QFileInfo>
+#include <QDir>
 
 #include "sourcefile.h"
 
@@ -197,6 +199,15 @@ namespace SourceFile {
             color.setBlue(value);
         }
         return color;
+    }
+
+    QString rgb565path(QString path, QString ext) {
+        QFileInfo file(path);
+        if (file.exists() && !file.completeSuffix().endsWith("rgb565." + ext)) {
+            QFileInfo ditherpath(file.dir().path() + "/" + file.completeBaseName() + ".rgb565." + ext);
+            return ditherpath.exists() ? ditherpath.canonicalFilePath() : path;
+        }
+        return path;
     }
 
     QMap<QString, QColor> toQColorMap(QMap<QString, QVariant> map) {

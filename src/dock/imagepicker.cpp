@@ -16,10 +16,13 @@
 
 #include <QHBoxLayout>
 #include <QVBoxLayout>
+#include <QDebug>
 
 #include "imagepicker.h"
 #include "icons/folder.h"
 #include "icons/cross.h"
+#include "icons/warning.h"
+#include "../sourcefile.h"
 
 ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _title = new QLabel();
@@ -27,8 +30,12 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _infoicon = new InfoIcon();
     _select = new QPushButton();
     _reset = new QPushButton();
+    Warning *warning = new Warning();
     Folder *folder = new Folder();
     Cross *cross = new Cross();
+    _warning = new QLabel();
+    _warning->setPixmap(warning->icon());
+    _warning->hide();
     _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.jpeg *.gif *.bmp)"));
@@ -53,6 +60,9 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _reset->setCursor(Qt::PointingHandCursor);
     _reset->hide();
 
+    _dither = false;
+    _kametools = new QProcess();
+
     _fileinput = new QLabel(tr("(No file selected)", "Displayed near the file selection icon when no file is selected."));
     _thumbnail = new ThumbnailWidget();
     _caption = new QLabel("");
@@ -62,6 +72,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     QHBoxLayout *titlelayout = new QHBoxLayout();
     titlelayout->addWidget(_title);
     titlelayout->addWidget(_infoicon);
+    titlelayout->addWidget(_warning);
     titlelayout->addWidget(_reset);
     titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
 
@@ -86,6 +97,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     connect(_thumbnail, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
     connect(_infoicon, &QAbstractButton::clicked, _infodialog, &InfoDialog::show);
 
+    delete warning;
     delete folder;
     delete cross;
 }
@@ -96,10 +108,12 @@ ImagePicker::~ImagePicker() {
     delete _reset;
     delete _fileinput;
     delete _title;
+    delete _warning;
     delete _infoicon;
     delete _caption;
     delete _filedialog;
     delete _infodialog;
+    delete _kametools;
 }
 
 void ImagePicker::setAccordionWidget(AccordionWidget *widget) {
@@ -134,20 +148,69 @@ void ImagePicker::onSelectClicked() {
     QString selectedFilter;
     if (_filedialog->exec()) {
         QString fileName = _filedialog->selectedFiles().first();
+        if (isImageValid(fileName)) {
+            if (_dither) {
+                QFileInfo pathInfo(fileName);
+                if (pathInfo.completeSuffix().endsWith("rgb565.png")) {
+                    _setImage(fileName);
+                    emit stateChanged(true);
+                } else {
+                    qDebug() << "dither" << fileName;
+                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ImagePicker::onDithered);
 
-        setImage(fileName);
+                    _filepath = fileName;
+                    _ditherpath = pathInfo.dir().path() + "/" + pathInfo.completeBaseName() + ".rgb565.png";
+                    QStringList cmd = QStringList() << "convertrgb565" << "-i" << fileName << "-o" << _ditherpath;
+                    _kametools->start("kame-tools", cmd);
+                }
+            } else {
+                _setImage(fileName);
+                emit stateChanged(true);
+            }
+        }
+        emit stateChanged(true);
+    } else {
+        emit stateChanged(true);
     }
+}
 
-    emit stateChanged(true);
+bool ImagePicker::isImageValid(QString path, bool isUser) {
+    return !path.isEmpty() && _thumbnail->validateDimensions(path, isUser);
 }
 
 void ImagePicker::setImage(QString path, bool isUser) {
-if (!path.isEmpty()) {
-        if (_thumbnail->setImage(path, isUser)) {
-            _fileinput->setText(path);
-            _filepath = path;
+    if (isImageValid(path, isUser)) {
+        _setImage(path);
+
+        QFileInfo fileInfo(path);
+        if (!fileInfo.completeSuffix().endsWith("rgb565.png")) {
+            QFile file(fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png");
+            if (_dither && !file.exists()) {
+                _warning->setToolTip(tr("The loaded image appears to have come from an earlier version of Kame Editor. To ensure the images are dithered properly for the preview and deploy, please click the dither button in the settings menu.", "Warn users that they have images from earlier versions of Kame Editor that may not be dithered in the final deployed theme."));
+                _warning->show();
+            }
+        } else {
+            _warning->hide();
         }
     }
+}
+
+void ImagePicker::_setImage(QString path) {
+    _thumbnail->setImage(SourceFile::rgb565path(path));
+    _fileinput->setText(path);
+    _filepath = path;
+}
+
+void ImagePicker::onDithered(int exitCode, QProcess::ExitStatus exitStatus) {
+    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ImagePicker::onDithered);
+    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
+        return;
+    }
+    _setImage(_filepath);
+    qDebug() << _kametools->readAllStandardOutput();
+    _kametools->close();
+
+    emit stateChanged(true);
 }
 
 void ImagePicker::setClearable(bool value) {
@@ -174,4 +237,8 @@ void ImagePicker::clearImage() {
 
 QString ImagePicker::filepath() {
     return _filepath;
+}
+
+void ImagePicker::setDither(bool value) {
+    _dither = value;
 }

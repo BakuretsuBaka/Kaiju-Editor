@@ -41,10 +41,13 @@ class ConsoleMenu : public QWidget {
             DEPLOY
         };
 
-        bool saveSourceFile(bool autosave=false);
+        bool saveSourceFile(bool autosave=false, bool rgb565=false);
         void setSkinId(QString value);
         void updateSkin();
         void deleteAutosave();
+        bool kametoolsAvailable();
+        bool importEnabled();
+        bool noditherEnabled();
 
     public slots:
         void checkSourceFile();
@@ -57,6 +60,7 @@ class ConsoleMenu : public QWidget {
         void sourceLoaded();
         void deployPathSelected();
         void autosaveDeleted();
+        void kameToolsInfo(bool available, bool importEnabled, bool noditherEnabled);
 
     protected:
         void updateSaveButton();
@@ -75,6 +79,7 @@ class ConsoleMenu : public QWidget {
         void drawOptionButton(QPushButton *button, QString icon, int index, bool warning=false);
         void drawHomeButton(QString icon);
         void mouseMoveEvent(QMouseEvent *event);
+        void importRGB565Texture(QString key);
 
         QPixmap combineIcons(QPixmap button, QPixmap option);
         QPixmap overlayIcons(QPixmap button, QPixmap icon, int offsetY = 0);
@@ -111,6 +116,7 @@ class ConsoleMenu : public QWidget {
         bool _isvalid;
         bool _kametoolsFound;
         bool _importEnabled;
+        bool _noditherEnabled;
         bool _deploytype;
         int _kametoolsVersion[3];
         QString _skinid;
@@ -119,6 +125,7 @@ class ConsoleMenu : public QWidget {
         QString _currentAutosavePath;
         QString _unsavedChangesTitle;
         QString _unsavedChanges;
+        QString _warnLossy;
 };
 
 #endif // CONSOLEMENU_H

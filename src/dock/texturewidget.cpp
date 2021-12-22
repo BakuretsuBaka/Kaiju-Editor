@@ -200,6 +200,11 @@ void TextureWidget::reset() {
     SourceFile::recentlyModified = false;
 }
 
+void TextureWidget::onKameTools(bool available, bool, bool noditherEnabled) {
+    _toptexture->setDither(available && noditherEnabled);
+    _bottomtexture->setDither(available && noditherEnabled);
+}
+
 void TextureWidget::setTopEmptyData() {
     SourceFile::topdraw = _topdrawtype->currentIndex();
 }

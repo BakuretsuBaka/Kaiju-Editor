@@ -257,7 +257,7 @@ void ConsoleWidget::onTopDrawTypeChanged(QString path) {
             if (!path.isEmpty()) {
                 _topview->setFrameType();
                 _topview->setDrawType();
-                _topview->setTexture(path);
+                _topview->setTexture(SourceFile::rgb565path(path));
             }
             break;
     }
@@ -311,7 +311,7 @@ void ConsoleWidget::onBottomDrawTypeChanged(QString path) {
             if (!path.isEmpty()) {
                 _bottomview->updateDrawType();
                 _bottomview->updateFrameType();
-                _bottomview->setTexture(QPixmap(path));
+                _bottomview->setTexture(QPixmap(SourceFile::rgb565path(path)));
                 _bottomwidget->gridwidget()->setTextureMode(true);
             }
             break;

@@ -315,6 +315,11 @@ QVBoxLayout *SMDHWidget::createTextField(QString title, bool isMultiline) {
     return layout;
 }
 
+void SMDHWidget::onKameTools(bool available, bool, bool noditherEnabled) {
+    _iconpicker->setDither(available && noditherEnabled);
+    _smalliconpicker->setDither(available && noditherEnabled);
+}
+
 void SMDHWidget::addRequiredFields() {
     _iconpicker = new ImagePicker();
     _iconpicker->setAccordionWidget(this);

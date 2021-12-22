@@ -21,6 +21,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QFileDialog>
+#include <QProcess>
 
 #include "thumbnailwidget.h"
 #include "accordionwidget.h"
@@ -39,6 +40,7 @@ class ImagePicker : public QWidget {
         void setDimensions(QSize size);
         void setImage(QString path, bool isUser = true);
         void setClearable(bool value);
+        void setDither(bool value);
         QString filepath();
         void reset();
 
@@ -50,6 +52,11 @@ class ImagePicker : public QWidget {
 
     protected slots:
         void onSelectClicked();
+        void onDithered(int exitCode, QProcess::ExitStatus exitStatus);
+
+    protected:
+        void _setImage(QString path);
+        bool isImageValid(QString path, bool isUser = true);
 
     private:
         ThumbnailWidget *_thumbnail;
@@ -58,10 +65,14 @@ class ImagePicker : public QWidget {
         QPushButton *_select;
         QLabel *_fileinput;
         InfoIcon *_infoicon;
+        QLabel *_warning;
         QString _filepath;
+        QString _ditherpath;
         QFileDialog *_filedialog;
         QPushButton *_reset;
         InfoDialog *_infodialog;
+        bool _dither;
+        QProcess *_kametools;
 };
 
 #endif // IMAGEPICKER_H

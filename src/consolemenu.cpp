@@ -22,6 +22,7 @@
 #include <QStandardPaths>
 #include <QDateTime>
 #include <memory>
+#include <QDebug>
 
 #include "consolemenu.h"
 #include "consolewidget.h"
@@ -49,6 +50,8 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
 
     _kametoolsFound = true;
     _importEnabled = false;
+    _noditherEnabled = false;
+    _warnLossy = "";
     _deploytype = false;
 
     _kametools = new QProcess();
@@ -380,9 +383,9 @@ void ConsoleMenu::onRightButtonClicked() {
                         }
                     }
                 }
-                if (saveSourceFile()) {
+                if (saveSourceFile(false, true)) {
                     connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
-                    QStringList cmd = QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath;
+                    QStringList cmd = QStringList() << "make3dstheme" << "-c" << SourceFile::rgb565path(_filepath, "rc") << "-o" << _deploypath << "-nd" << "1";
                     if (_deploytype) {
                         cmd << "-n" << "1";
                     }
@@ -452,6 +455,16 @@ void ConsoleMenu::handleImport(int exitCode, QProcess::ExitStatus exitStatus) {
         _filepath = _importdialog->outputPath();
         _currentAutosavePath = _filepath + ".autosave";
         _importdialog->clear();
+        delete _sourcefile;
+        _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
+        _sourcefile->setIniCodec("UTF-8");
+        if (_sourcefile->value("frames/top.type").toString() == "texture") {
+            importRGB565Texture("textures/top.image");
+        }
+        importRGB565Texture("textures/bottom.image");
+        importRGB565Texture("info/icon");
+        importRGB565Texture("info/smallicon");
+        _sourcefile->sync();
         loadSourceFile();
         emit sourceLoaded();
     }
@@ -485,11 +498,25 @@ void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
             mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
         }
     }
+    QFile rgb565source(SourceFile::rgb565path(_filepath, "rc"));
+    rgb565source.remove();
+
     QString output = _kametools->readAllStandardOutput();
     _kametools->close();
     msgBox.setDetailedText(output);
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
+}
+
+void ConsoleMenu::importRGB565Texture(QString key) {
+    QDir sourceDir = QFileInfo(_filepath).dir();
+    if (_sourcefile->contains(key)) {
+        QFileInfo texture(sourceDir, _sourcefile->value(key, "").toString());
+        QFile file(texture.canonicalFilePath());
+        QString newpath = texture.dir().path() + "/" + texture.completeBaseName() + ".rgb565.png";
+        file.rename(newpath);
+        _sourcefile->setValue(key, sourceDir.cleanPath(sourceDir.relativeFilePath(newpath)));
+    }
 }
 
 void ConsoleMenu::checkKameTools() {
@@ -508,15 +535,35 @@ void ConsoleMenu::kameToolsSuccess(int, QProcess::ExitStatus) {
     _kametools->close();
 
     int minversion[3] = {1, 3, 2};
+    int lossyversion[3] = {1, 3, 8};
 
     if (SemVer::semver_compare_version(_kametoolsVersion, minversion) >= 0) {
         _importEnabled = true;
     } else {
-        _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString(minversion[0]) + "." + QString(minversion[1]) + "." + QString(minversion[2]));
+        _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString::number(minversion[0]) + "." + QString::number(minversion[1]) + "." + QString::number(minversion[2]));
+    }
+
+    if (SemVer::semver_compare_version(_kametoolsVersion, lossyversion) >= 0) {
+        _noditherEnabled = true;
+    } else {
+        _warnLossy = "<p>" + tr("kame-tools v%1.%2.%3 currently installed. Subsequent importing and deploying of themes will cause lossy behavior in texture images. Please upgrade kame-tools to at least v%4 to prevent this from happening.", "Warn users about newer version of kame-tools which prevents images from being saved in a lossy manner when using deploy options.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString::number(lossyversion[0]) + "." + QString::number(lossyversion[1]) + "." + QString::number(lossyversion[2])) + "</p>";
     }
 
     disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
     disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
+    emit kameToolsInfo(_kametoolsFound, _importEnabled, _noditherEnabled);
+}
+
+bool ConsoleMenu::kametoolsAvailable() {
+    return _kametoolsFound;
+}
+
+bool ConsoleMenu::importEnabled() {
+    return _importEnabled;
+}
+
+bool ConsoleMenu::noditherEnabled() {
+    return _noditherEnabled;
 }
 
 void ConsoleMenu::kameToolsError(QProcess::ProcessError) {
@@ -795,7 +842,7 @@ void ConsoleMenu::loadSourceFile() {
     checkSourceFile();
 }
 
-bool ConsoleMenu::saveSourceFile(bool autosave) {
+bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
     QString filepath = autosave ? _currentAutosavePath : _filepath;
     QSettings settings;
     if (_filepath.isEmpty() || _filepath == _currentAutosavePath) {
@@ -818,6 +865,11 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
         QFileInfo fileInfo = QFileInfo(filepath);
         QDir sourceDir = fileInfo.dir();
 
+        QString rgb565Icon;
+        QString rgb565SmallIcon;
+        QString rgb565TopTexture;
+        QString rgb565BottomTexture;
+
         delete _sourcefile;
         _sourcefile = new QSettings(filepath, QSettings::IniFormat);
         _sourcefile->clear();
@@ -837,12 +889,18 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
         }
         if (!SourceFile::smdhIconPath.isEmpty()) {
             _sourcefile->setValue("icon", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::smdhIconPath)));
+            if (rgb565) {
+                rgb565Icon = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::smdhIconPath)));
+            }
         }
 
         // Optional SMDH data
         QString smallIconPath = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::smdhSmallIconPath));
         if (!SourceFile::smdhSmallIconPath.isEmpty() && smallIconPath != "." && smallIconPath != "..") {
             _sourcefile->setValue("smallicon", smallIconPath);
+            if (rgb565) {
+                rgb565SmallIcon = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::smdhSmallIconPath)));
+            }
         }
         for (int i = 0; i < SourceFile::ratings->size(); i++) {
             QMap<QString, QVariant> rating = SourceFile::ratings[i];
@@ -916,6 +974,9 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             case TopView::DrawType::TEXTURE:
                 index = std::min(SourceFile::topframe, 1);
                 _sourcefile->setValue("textures/top.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::toptexture[index])));
+                if (rgb565) {
+                    rgb565TopTexture = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::toptexture[index])));
+                }
                 break;
             case TopView::DrawType::NONE:
             default:
@@ -950,6 +1011,9 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             case BottomView::DrawType::TEXTURE:
                 index = std::min(SourceFile::bottomframe, 1);
                 _sourcefile->setValue("textures/bottom.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::bottomtexture[index])));
+                if (rgb565) {
+                    rgb565BottomTexture = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::bottomtexture[index])));
+                }
                 break;
             case BottomView::DrawType::NONE:
             default:
@@ -1158,6 +1222,28 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             deleteAutosave();
             _currentAutosavePath = _filepath + ".autosave";
         }
+
+        if (rgb565) {
+            QString rgb565path = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.rc";
+            QFile originalSource(_filepath);
+            originalSource.copy(rgb565path);
+            QSettings * rgb565source = new QSettings(rgb565path, QSettings::IniFormat);
+            if (!rgb565Icon.isEmpty()) {
+                rgb565source->setValue("info/icon", rgb565Icon);
+            }
+            if (!rgb565SmallIcon.isEmpty()) {
+                rgb565source->setValue("info/smallicon", rgb565SmallIcon);
+            }
+            if (!rgb565TopTexture.isEmpty()) {
+                rgb565source->setValue("textures/top.image", rgb565TopTexture);
+            }
+            if (!rgb565BottomTexture.isEmpty()) {
+                rgb565source->setValue("textures/bottom.image", rgb565BottomTexture);
+            }
+
+            rgb565source->sync();
+            delete rgb565source;
+        }
         return true;
     }
     return false;
@@ -1209,18 +1295,18 @@ void ConsoleMenu::updateSaveButton() {
     bool isRow = skin.value("menu/type").toString() == "row";
     if (_isvalid && _kametoolsFound) {
         if (isRow) {
-            _rightButton->setIcon(QIcon(path));
+            _rightButton->setIcon(QIcon(_warnLossy.isEmpty() ? path : warningTexture(path)));
         } else {
-            drawOptionButton(_rightButton, "save", 2);
+            drawOptionButton(_rightButton, "save", 2, !_warnLossy.isEmpty());
         }
-        _rightButton->setToolTip(tr("Deploy Theme Archive", "Display a tooltip for the deploy theme button"));
+        _rightButton->setToolTip(tr("Deploy Theme Archive", "Display a tooltip for the deploy theme button") + _warnLossy);
     } else {
         if (isRow) {
             _rightButton->setIcon(QIcon(warningTexture(path)));
         } else {
             drawOptionButton(_rightButton, "save", 2, true);
         }
-        _rightButton->setToolTip(_validateSaveMessage);
+        _rightButton->setToolTip(_validateSaveMessage + _warnLossy);
     }
 }
 

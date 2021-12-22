@@ -37,6 +37,7 @@ class SMDHWidget : public AccordionWidget {
     public slots:
         void resetFields();
         void loadFields();
+        void onKameTools(bool available, bool importEnabled, bool noditherEnabled);
 
     signals:
         void smdhRequiredFieldsChanged();
