@@ -49,14 +49,17 @@ class ImagePicker : public QWidget {
 
     signals:
         void stateChanged(bool value);
+        void imageDithered();
 
     protected slots:
         void onSelectClicked();
+        void onUserDithered(bool, QString);
         void onDithered(bool, QString);
 
     protected:
         void _setImage(QString path);
         bool isImageValid(QString path, bool isUser = true);
+        void _onDithered(bool, QString);
 
     private:
         ThumbnailWidget *_thumbnail;
@@ -65,7 +68,6 @@ class ImagePicker : public QWidget {
         QPushButton *_select;
         QLabel *_fileinput;
         InfoIcon *_infoicon;
-        QLabel *_warning;
         QString _filepath;
         QFileDialog *_filedialog;
         QPushButton *_reset;

@@ -401,6 +401,12 @@ void TextureWidget::setBottomTextureDimensions() {
 }
 
 void TextureWidget::onTopTextureChanged(bool) {
+    _onTopTextureChanged();
+
+    SourceFile::recentlyModified = true;
+}
+
+void TextureWidget::_onTopTextureChanged() {
     int index = getTopFrameType();
     SourceFile::toptexture[index] = _toptexture->filepath();
     if (static_cast<TopView::DrawType>(_topdrawtype->currentIndex()) == TopView::DrawType::TEXTURE) {
@@ -408,7 +414,6 @@ void TextureWidget::onTopTextureChanged(bool) {
     } else {
         emit topDrawTypeChanged(setTopColorTextureData());
     }
-    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onTopTextureExtChanged(bool) {
@@ -417,9 +422,14 @@ void TextureWidget::onTopTextureExtChanged(bool) {
 }
 
 void TextureWidget::onBottomTextureChanged(bool) {
+    _onBottomTextureChanged();
+
+    SourceFile::recentlyModified = true;
+}
+
+void TextureWidget::_onBottomTextureChanged() {
     SourceFile::bottomtexture[getBottomFrameType()] = _bottomtexture->filepath();
     emit bottomDrawTypeChanged(setBottomTextureData());
-    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onFolderOpenTextureChanged(bool value) {
@@ -568,6 +578,7 @@ void TextureWidget::addTopScreenTextures() {
     connect(_topdrawtype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopDrawTypeChanged);
     connect(_topframetype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopFrameTypeChanged);
     connect(_toptexture, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureChanged);
+    connect(_toptexture, &ImagePicker::imageDithered, this, &TextureWidget::_onTopTextureChanged);
     connect(_toptextureext, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureExtChanged);
     connect(_topscreenbg->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onTopColorChanged);
     connect(_gradientslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
@@ -700,6 +711,7 @@ void TextureWidget::addBottomScreenTextures() {
     connect(_bottomdrawtype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onBottomDrawTypeChanged);
     connect(_bottomframetype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onBottomFrameTypeChanged);
     connect(_bottomtexture, &ImagePicker::stateChanged, this, &TextureWidget::onBottomTextureChanged);
+    connect(_bottomtexture, &ImagePicker::imageDithered, this, &TextureWidget::_onBottomTextureChanged);
 }
 
 void TextureWidget::addBottomScreenColors() {

@@ -21,7 +21,6 @@
 #include "imagepicker.h"
 #include "icons/folder.h"
 #include "icons/cross.h"
-#include "icons/warning.h"
 #include "../sourcefile.h"
 
 ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
@@ -30,12 +29,8 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _infoicon = new InfoIcon();
     _select = new QPushButton();
     _reset = new QPushButton();
-    Warning *warning = new Warning();
     Folder *folder = new Folder();
     Cross *cross = new Cross();
-    _warning = new QLabel();
-    _warning->setPixmap(warning->icon());
-    _warning->hide();
     _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.jpeg *.gif *.bmp)"));
@@ -72,7 +67,6 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     QHBoxLayout *titlelayout = new QHBoxLayout();
     titlelayout->addWidget(_title);
     titlelayout->addWidget(_infoicon);
-    titlelayout->addWidget(_warning);
     titlelayout->addWidget(_reset);
     titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
 
@@ -97,7 +91,6 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     connect(_thumbnail, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
     connect(_infoicon, &QAbstractButton::clicked, _infodialog, &InfoDialog::show);
 
-    delete warning;
     delete folder;
     delete cross;
 }
@@ -108,7 +101,6 @@ ImagePicker::~ImagePicker() {
     delete _reset;
     delete _fileinput;
     delete _title;
-    delete _warning;
     delete _infoicon;
     delete _caption;
     delete _filedialog;
@@ -156,7 +148,7 @@ void ImagePicker::onSelectClicked() {
                     emit stateChanged(true);
                 } else {
                     qDebug() << "dither" << fileName;
-                    connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
+                    connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onUserDithered);
 
                     _filepath = fileName;
                     QString ditherpath = pathInfo.dir().path() + "/" + pathInfo.completeBaseName() + ".rgb565.png";
@@ -182,14 +174,16 @@ void ImagePicker::setImage(QString path, bool isUser) {
         _setImage(path);
 
         QFileInfo fileInfo(path);
-        if (!fileInfo.completeSuffix().endsWith("rgb565.png")) {
+        if (_dither && !fileInfo.completeSuffix().endsWith("rgb565.png")) {
             QFile file(fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png");
-            if (_dither && !file.exists()) {
-                _warning->setToolTip(tr("The loaded image appears to have come from an earlier version of Kame Editor. To ensure the images are dithered properly for the preview and deploy, please click the dither button in the settings menu.", "Warn users that they have images from earlier versions of Kame Editor that may not be dithered in the final deployed theme."));
-                _warning->show();
+            if (!file.exists()) {
+                qDebug() << "dither" << path;
+                connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
+
+                _filepath = path;
+                QString ditherpath = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png";
+                _kametools->convertImageRGB565(path, ditherpath);
             }
-        } else {
-            _warning->hide();
         }
     }
 }
@@ -200,8 +194,23 @@ void ImagePicker::_setImage(QString path) {
     _filepath = path;
 }
 
+void ImagePicker::onUserDithered(bool success, QString output) {
+    disconnect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onUserDithered);
+
+    _onDithered(success, output);
+
+    emit stateChanged(true);
+}
+
 void ImagePicker::onDithered(bool success, QString output) {
     disconnect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
+
+    _onDithered(success, output);
+
+    emit imageDithered();
+}
+
+void ImagePicker::_onDithered(bool success, QString output) {
     if (!success) {
         return;
     }
