@@ -201,6 +201,24 @@ class SourceFileTest : public QObject {
 
             QVERIFY(SourceFile::deploypath.isEmpty());
         };
+
+        void rgb565path() {
+            QFileInfo input("mock/smdh.png");
+            QFileInfo inputRGB565("mock/smdh.rgb565.png");
+            QFileInfo inputNoRGB565("mock/smdh-small.png");
+            QString rgb565Path = SourceFile::rgb565path(input.canonicalFilePath());
+
+            QVERIFY(rgb565Path.endsWith(".rgb565.png"));
+
+            QString normalPath = SourceFile::rgb565path(inputNoRGB565.canonicalFilePath());
+
+            QVERIFY(!normalPath.endsWith(".rgb565.png"));
+
+            QString rgb565FlatPath = SourceFile::rgb565path(inputRGB565.canonicalFilePath());
+
+            QVERIFY(rgb565FlatPath.endsWith(".rgb565.png"));
+            QVERIFY(!rgb565FlatPath.endsWith(".rgb565.png.rgb565.png"));
+        };
 };
 
 TEST_DECLARE(SourceFileTest);

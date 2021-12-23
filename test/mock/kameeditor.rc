@@ -1,0 +1,144 @@
+﻿[frames]
+top.type = colortexture
+top.frame = single
+bottom.type = texture
+bottom.frame = bouncescroll
+
+
+[info]
+japaneseshorttitle = Kame Editor
+japaneselongtitle = Kame Editor pilot theme
+japanesepublisher = beelzy
+englishshorttitle = Kame Editor
+englishlongtitle = Kame Editor pilot theme
+englishpublisher = beelzy
+shorttitle = Kame Editor
+longtitle = Kame Editor pilot theme
+publisher = beelzy
+frenchshorttitle = Kame Editor
+frenchlongtitle = Kame Editor pilot theme
+frenchpublisher = beelzy
+germanshorttitle = Kame Editor
+germanlongtitle = Kame Editor pilot theme
+germanpublisher = beelzy
+italianshorttitle = Kame Editor
+italianlongtitle = Kame Editor pilot theme
+italianpublisher = beelzy
+spanishshorttitle = Kame Editor
+spanishlongtitle = Kame Editor pilot theme
+spanishpublisher = beelzy
+simplifiedchineseshorttitle = Kame Editor
+simplifiedchineselongtitle = Kame Editor pilot theme
+simplifiedchinesepublisher = beelzy
+koreanshorttitle = Kame Editor
+koreanlongtitle = Kame Editor pilot theme
+koreanpublisher = beelzy
+dutchshorttitle = Kame Editor
+dutchlongtitle = Kame Editor pilot theme
+dutchpublisher = beelzy
+portugueseshorttitle = Kame Editor
+portugueselongtitle = Kame Editor pilot theme
+portuguesepublisher = beelzy
+russianshorttitle = Kame Editor
+russianlongtitle = Kame Editor pilot theme
+russianpublisher = beelzy
+traditionalchineseshorttitle = Kame Editor
+traditionalchineselongtitle = Kame Editor pilot theme
+traditionalchinesepublisher = beelzy
+regions = regionfree
+flags = visible,allow3d,recordusage
+eulaversion = 0
+icon = smdh.png
+smallicon = smdh-small.png
+
+
+[colors]
+topbgcolor = 0x4a9a5a
+topbgcolor.gradient = 100
+topbgcolor.opacity = 10
+topbgcolor.altopacity = 20
+topbgcolor.gradientcolor = 0
+cursorcolor.dark = 0x8eeca1
+cursorcolor.main = 0x4a9a5a
+cursorcolor.light = 0x4a9a5a
+cursorcolor.glow = 0x8eeca1
+foldercolor.dark = 0x296e37
+foldercolor.main = 0x4a9a5a
+foldercolor.light = 0x5bc26f
+foldercolor.shadow = 0x000000
+filecolor.dark = 0xc6dbca
+filecolor.main = 0xdaf8e0
+filecolor.light = 0xffffff
+filecolor.shadow = 0x0ff00000
+arrowbuttoncolor.dark = 0x002f09
+arrowbuttoncolor.main = 0x4a9a5a
+arrowbuttoncolor.light = 0x4ecc68
+arrowbuttoncolor.shadow = 0x0ff00000
+arrowcolor.border = 0x1c2023
+arrowcolor.unpressed = 0x292f33
+arrowcolor.pressed = 0xdaf8e0
+open.textshadowpos = -1.482000
+open.dark = 0x4a9a5a
+open.main = 0x4a9a5a
+open.light = 0x76d389
+open.shadow = 0x0ff00000
+open.glow = 0x000000
+open.textshadow = 0x82e395
+open.textmain = 0x292f33
+open.textselected = 0xdaf8e0
+close.textshadowpos = 1.482000
+close.dark = 0x292f33
+close.main = 0x292f33
+close.light = 0x4a4e50
+close.shadow = 0x0ff00000
+close.glow = 0x000000
+close.textshadow = 0x1c2023
+close.textmain = 0x4a9a5a
+close.textselected = 0xdaf8e0
+gametext.main = 0x4a9a5a
+gametext.light = 0x000000
+gametext.shadow = 0x0ff00000
+gametext.textmain = 0xdaf8e0
+folderbgcolor.dark = 0x4a9a5a
+folderbgcolor.main = 0x292f33
+folderbgcolor.light = 0x4a9a5a
+folderbgcolor.shadow = 0x4a9a5aff
+folderarrowcolor.textshadowpos = 0.634001
+folderarrowcolor.dark = 0x4a9a5a
+folderarrowcolor.main = 0x4a9a5a
+folderarrowcolor.light = 0x4a9a5a
+folderarrowcolor.shadow = 0x0ff00000
+folderarrowcolor.glow = 0x000000
+folderarrowcolor.textshadow = 0x224e2b
+folderarrowcolor.textmain = 0xdaf8e0
+folderarrowcolor.textselected = 0x292f33
+bottomcornerbuttoncolor.dark = 0x4ba05c
+bottomcornerbuttoncolor.main = 0x4a9a5a
+bottomcornerbuttoncolor.light = 0x29bf47
+bottomcornerbuttoncolor.shadow = 0x000000
+bottomcornerbuttoncolor.iconmain = 0xb2f2bf
+bottomcornerbuttoncolor.iconlight = 0xdaf8e0
+bottomcornerbuttoncolor.icontextmain = 0x000000
+topcornerbuttoncolor.main = 0x292f33
+topcornerbuttoncolor.light = 0x000000
+topcornerbuttoncolor.shadow = 0x292f33
+topcornerbuttoncolor.textmain = 0x4a9a5a
+demotextcolor.main = 0xdaf8e0
+demotextcolor.textmain = 0x292f33
+
+
+[textures]
+top.image = toptexture.png
+topext.image = topextratexture.png
+bottom.image = bottomtexture.png
+
+
+[audio]
+sfx.cursor = cursor.bcwav
+sfx.launch = launch.bcwav
+sfx.folder = folder.bcwav
+sfx.close = close.bcwav
+sfx.frame0 = frame0.bcwav
+sfx.frame1 = frame1.bcwav
+sfx.frame2 = frame2.bcwav
+sfx.openlid = openlid.bcwav

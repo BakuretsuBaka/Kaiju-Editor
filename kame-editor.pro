@@ -208,7 +208,8 @@ test {
                 test/topviewtest.h \
                 test/colorwidgettest.h \
                 test/kameslidertest.h \
-                test/sourcefiletest.h
+                test/sourcefiletest.h \
+                test/kametoolstest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
 
