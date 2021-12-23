@@ -16,6 +16,7 @@
 
 #include <QLabel>
 #include <QVBoxLayout>
+#include <QSettings>
 
 #include "texturewidget.h"
 #include "../sourcefile.h"
@@ -200,9 +201,11 @@ void TextureWidget::reset() {
     SourceFile::recentlyModified = false;
 }
 
-void TextureWidget::onKameTools(bool available, bool, bool noditherEnabled) {
-    _toptexture->setDither(available && noditherEnabled);
-    _bottomtexture->setDither(available && noditherEnabled);
+void TextureWidget::onKameTools() {
+    QSettings settings;
+    bool dither = settings.value("kame-tools/available").toBool() && settings.value("kame-tools/nodither").toBool();
+    _toptexture->setDither(dither);
+    _bottomtexture->setDither(dither);
 }
 
 void TextureWidget::setTopEmptyData() {

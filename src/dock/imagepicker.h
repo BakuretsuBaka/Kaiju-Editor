@@ -21,11 +21,11 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QFileDialog>
-#include <QProcess>
 
 #include "thumbnailwidget.h"
 #include "accordionwidget.h"
 #include "infodialog.h"
+#include "../kametools.h"
 
 class ImagePicker : public QWidget {
     Q_OBJECT
@@ -52,7 +52,7 @@ class ImagePicker : public QWidget {
 
     protected slots:
         void onSelectClicked();
-        void onDithered(int exitCode, QProcess::ExitStatus exitStatus);
+        void onDithered(bool, QString);
 
     protected:
         void _setImage(QString path);
@@ -67,12 +67,11 @@ class ImagePicker : public QWidget {
         InfoIcon *_infoicon;
         QLabel *_warning;
         QString _filepath;
-        QString _ditherpath;
         QFileDialog *_filedialog;
         QPushButton *_reset;
         InfoDialog *_infodialog;
         bool _dither;
-        QProcess *_kametools;
+        KameTools *_kametools;
 };
 
 #endif // IMAGEPICKER_H

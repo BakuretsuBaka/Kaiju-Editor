@@ -54,7 +54,7 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _warnLossy = "";
     _deploytype = false;
 
-    _kametools = new QProcess();
+    _kametools = new KameTools();
     _progress = nullptr;
 
     setFixedSize(371, 20);
@@ -246,13 +246,8 @@ void ConsoleMenu::onLeftButtonClicked() {
         case State::DEPLOY:
             if (_kametoolsFound && _importEnabled) {
                 if (_importdialog->exec()) {
-                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleImport);
-                    QStringList cmd = QStringList() << "extract3dstheme" << "-i" << _importdialog->inputPath() << "-o" << _importdialog->outputPath() << "-r" << _importdialog->resourcesPath();
-                    QFileInfo inputpath = QFileInfo(_importdialog->inputPath());
-                    if (inputpath.isDir()) {
-                        cmd << "-f" << "1";
-                    }
-                    _kametools->start("kame-tools", cmd);
+                    connect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
+                    _kametools->extractTheme(_importdialog->inputPath(), _importdialog->outputPath(), _importdialog->resourcesPath());
                     QProgressBar *bar = new QProgressBar();
                     QPalette pal = bar->palette();
                     pal.setColor(QPalette::Highlight, Color::MAIN);
@@ -384,12 +379,8 @@ void ConsoleMenu::onRightButtonClicked() {
                     }
                 }
                 if (saveSourceFile(false, true)) {
-                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
-                    QStringList cmd = QStringList() << "make3dstheme" << "-c" << SourceFile::rgb565path(_filepath, "rc") << "-o" << _deploypath << "-nd" << "1";
-                    if (_deploytype) {
-                        cmd << "-n" << "1";
-                    }
-                    _kametools->start("kame-tools", cmd);
+                    connect(_kametools, &KameTools::themeDeployed, this, &ConsoleMenu::handleDeploy);
+                    _kametools->makeTheme(SourceFile::rgb565path(_filepath, "rc"), _deploypath, _deploytype);
                     QProgressBar *bar = new QProgressBar();
                     QPalette pal = bar->palette();
                     pal.setColor(QPalette::Highlight, Color::MAIN);
@@ -444,11 +435,11 @@ void ConsoleMenu::showLoadDialog() {
     }
 }
 
-void ConsoleMenu::handleImport(int exitCode, QProcess::ExitStatus exitStatus) {
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleImport);
+void ConsoleMenu::handleImport(bool success, QString output) {
+    disconnect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
     QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Import Results", "Title of the message that appears after a theme finished importing"), tr("Theme imported.", "Message that appears when a theme finishes importing"), QFlag(0), this);
     _progress->cancel();
-    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
+    if (!success) {
         msgBox.setText("Theme import failed.");
     } else {
         deleteAutosave();
@@ -468,18 +459,16 @@ void ConsoleMenu::handleImport(int exitCode, QProcess::ExitStatus exitStatus) {
         loadSourceFile();
         emit sourceLoaded();
     }
-    QString output = _kametools->readAllStandardOutput();
-    _kametools->close();
     msgBox.setDetailedText(output);
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
 }
 
-void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
+void ConsoleMenu::handleDeploy(bool success, QString output) {
+    disconnect(_kametools, &KameTools::themeDeployed, this, &ConsoleMenu::handleDeploy);
     QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Deploy Results", "Title of the message that appears after a theme finished deploying"), tr("Theme deployed.", "Message that appears when a theme finishes deploying"), QFlag(0), this);
     _progress->cancel();
-    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
+    if (!success) {
         msgBox.setText("Theme failed to deploy.");
     } else {
         QPixmap preview = dynamic_cast<ConsoleWidget*>(parent())->capturePreview();
@@ -501,8 +490,6 @@ void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
     QFile rgb565source(SourceFile::rgb565path(_filepath, "rc"));
     rgb565source.remove();
 
-    QString output = _kametools->readAllStandardOutput();
-    _kametools->close();
     msgBox.setDetailedText(output);
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
@@ -520,59 +507,33 @@ void ConsoleMenu::importRGB565Texture(QString key) {
 }
 
 void ConsoleMenu::checkKameTools() {
-    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
-    connect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
-    _kametools->start("kame-tools", QStringList() << "-v");
+    connect(_kametools, &KameTools::checkCompleted, this, &ConsoleMenu::onKameToolsCheck);
+    _kametools->checkAvailable();
 }
 
-void ConsoleMenu::kameToolsSuccess(int, QProcess::ExitStatus) {
-    QString output = _kametools->readAllStandardOutput();
-    QString version = output.trimmed().split("kame-tools v")[1];
-    QStringList versionList = version.split(".");
-    _kametoolsVersion[0] = versionList[0].toInt();
-    _kametoolsVersion[1] = versionList[1].toInt();
-    _kametoolsVersion[2] = versionList[2].toInt();
-    _kametools->close();
+void ConsoleMenu::onKameToolsCheck(bool success) {
+    disconnect(_kametools, &KameTools::checkCompleted, this, &ConsoleMenu::onKameToolsCheck);
+    if (success) {
+        QSettings settings;
+        _kametoolsFound = true;
+        _importEnabled = settings.value("kame-tools/import").toBool();
+        _noditherEnabled = settings.value("kame-tools/nodither").toBool();
 
-    int minversion[3] = {1, 3, 2};
-    int lossyversion[3] = {1, 3, 8};
+        int version[3] = {settings.value("kame-tools/version/major").toInt(), settings.value("kame-tools/version/minor").toInt(), settings.value("kame-tools/version/patch").toInt()};
 
-    if (SemVer::semver_compare_version(_kametoolsVersion, minversion) >= 0) {
-        _importEnabled = true;
+        if (!_importEnabled) {
+            _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(version[0]).arg(version[1]).arg(version[2]).arg(QString::number(KameTools::MIN_VERSION[0]) + "." + QString::number(KameTools::MIN_VERSION[1]) + "." + QString::number(KameTools::MIN_VERSION[2]));
+        }
+
+        if (!_noditherEnabled) {
+            _warnLossy = "<p>" + tr("kame-tools v%1.%2.%3 currently installed. Subsequent importing and deploying of themes will cause lossy behavior in texture images. Please upgrade kame-tools to at least v%4 to prevent this from happening.", "Warn users about newer version of kame-tools which prevents images from being saved in a lossy manner when using deploy options.").arg(version[0]).arg(version[1]).arg(version[2]).arg(QString::number(KameTools::LOSSY_VERSION[0]) + "." + QString::number(KameTools::LOSSY_VERSION[1]) + "." + QString::number(KameTools::LOSSY_VERSION[2])) + "</p>";
+        }
+        emit kameToolsCheckComplete();
     } else {
-        _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString::number(minversion[0]) + "." + QString::number(minversion[1]) + "." + QString::number(minversion[2]));
+        _kametoolsFound = false;
+        _validateSaveMessage = tr("kame-tools could not be found. You can still save theme source files, but you won't be able to deploy them and use them on actual 3DS hardware.", "Warn users when kame-tools is not available.");
+        _validateLoadMessage = tr("kame-tools could not be found. You can still load theme source files, but you won't be able to import theme archives.", "Warn users when kame-tools is not available.");
     }
-
-    if (SemVer::semver_compare_version(_kametoolsVersion, lossyversion) >= 0) {
-        _noditherEnabled = true;
-    } else {
-        _warnLossy = "<p>" + tr("kame-tools v%1.%2.%3 currently installed. Subsequent importing and deploying of themes will cause lossy behavior in texture images. Please upgrade kame-tools to at least v%4 to prevent this from happening.", "Warn users about newer version of kame-tools which prevents images from being saved in a lossy manner when using deploy options.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString::number(lossyversion[0]) + "." + QString::number(lossyversion[1]) + "." + QString::number(lossyversion[2])) + "</p>";
-    }
-
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
-    disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
-    emit kameToolsInfo(_kametoolsFound, _importEnabled, _noditherEnabled);
-}
-
-bool ConsoleMenu::kametoolsAvailable() {
-    return _kametoolsFound;
-}
-
-bool ConsoleMenu::importEnabled() {
-    return _importEnabled;
-}
-
-bool ConsoleMenu::noditherEnabled() {
-    return _noditherEnabled;
-}
-
-void ConsoleMenu::kameToolsError(QProcess::ProcessError) {
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
-    disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
-    _kametools->close();
-    _kametoolsFound = false;
-    _validateSaveMessage = tr("kame-tools could not be found. You can still save theme source files, but you won't be able to deploy them and use them on actual 3DS hardware.", "Warn users when kame-tools is not available.");
-    _validateLoadMessage = tr("kame-tools could not be found. You can still load theme source files, but you won't be able to import theme archives.", "Warn users when kame-tools is not available.");
 }
 
 void ConsoleMenu::processAutosave() {

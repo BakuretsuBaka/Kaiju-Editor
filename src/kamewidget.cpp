@@ -206,10 +206,12 @@ void KameWidget::createDockWidgets() {
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _textureWidget, &TextureWidget::load);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _colorWidget, &ColorWidget::load);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _audioWidget, &AudioWidget::load);
-    _textureWidget->onKameTools(_consoleWidget->consoleMenu()->kametoolsAvailable(), _consoleWidget->consoleMenu()->importEnabled(), _consoleWidget->consoleMenu()->noditherEnabled());
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::kameToolsInfo, _textureWidget, &TextureWidget::onKameTools);
-    _smdhWidget->onKameTools(_consoleWidget->consoleMenu()->kametoolsAvailable(), _consoleWidget->consoleMenu()->importEnabled(), _consoleWidget->consoleMenu()->noditherEnabled());
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::kameToolsInfo, _smdhWidget, &SMDHWidget::onKameTools);
+    if (settings.contains("kame-tools/available") && settings.contains("kame-tools/nodither")) {
+        _textureWidget->onKameTools();
+        _smdhWidget->onKameTools();
+    }
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::kameToolsCheckComplete, _textureWidget, &TextureWidget::onKameTools);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::kameToolsCheckComplete, _smdhWidget, &SMDHWidget::onKameTools);
 
     connect(_settingsWidget, &SettingsWidget::bgmAutoplayChanged, _audioWidget, &AudioWidget::enableBGMAutoplay);
     connect(_settingsWidget, &SettingsWidget::skinChanged, _consoleWidget, &ConsoleWidget::setSkinId);

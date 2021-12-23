@@ -21,12 +21,12 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QFileDialog>
-#include <QProcess>
 #include <QProgressDialog>
 #include <QTimer>
 #include <memory>
 
 #include "dock/importdialog.h"
+#include "kametools.h"
 
 class ConsoleMenu : public QWidget {
     Q_OBJECT
@@ -45,9 +45,6 @@ class ConsoleMenu : public QWidget {
         void setSkinId(QString value);
         void updateSkin();
         void deleteAutosave();
-        bool kametoolsAvailable();
-        bool importEnabled();
-        bool noditherEnabled();
 
     public slots:
         void checkSourceFile();
@@ -60,7 +57,7 @@ class ConsoleMenu : public QWidget {
         void sourceLoaded();
         void deployPathSelected();
         void autosaveDeleted();
-        void kameToolsInfo(bool available, bool importEnabled, bool noditherEnabled);
+        void kameToolsCheckComplete();
 
     protected:
         void updateSaveButton();
@@ -88,10 +85,9 @@ class ConsoleMenu : public QWidget {
         void onLeftButtonClicked();
         void onMiddleButtonClicked();
         void onRightButtonClicked();
-        void handleImport(int exitcode, QProcess::ExitStatus exitstatus);
-        void handleDeploy(int exitcode, QProcess::ExitStatus exitstatus);
-        void kameToolsSuccess(int exitcode, QProcess::ExitStatus exitstatus);
-        void kameToolsError(QProcess::ProcessError error);
+        void handleImport(bool success, QString output);
+        void handleDeploy(bool success, QString output);
+        void onKameToolsCheck(bool success);
         void processAutosave();
 
     private:
@@ -108,7 +104,7 @@ class ConsoleMenu : public QWidget {
         QString _filepath;
         QString _deploypath;
 
-        QProcess *_kametools;
+        KameTools *_kametools;
         QProgressDialog *_progress;
 
         ImportDialog *_importdialog;

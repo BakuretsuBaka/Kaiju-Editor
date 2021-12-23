@@ -61,7 +61,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _reset->hide();
 
     _dither = false;
-    _kametools = new QProcess();
+    _kametools = new KameTools();
 
     _fileinput = new QLabel(tr("(No file selected)", "Displayed near the file selection icon when no file is selected."));
     _thumbnail = new ThumbnailWidget();
@@ -156,12 +156,11 @@ void ImagePicker::onSelectClicked() {
                     emit stateChanged(true);
                 } else {
                     qDebug() << "dither" << fileName;
-                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ImagePicker::onDithered);
+                    connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
 
                     _filepath = fileName;
-                    _ditherpath = pathInfo.dir().path() + "/" + pathInfo.completeBaseName() + ".rgb565.png";
-                    QStringList cmd = QStringList() << "convertrgb565" << "-i" << fileName << "-o" << _ditherpath;
-                    _kametools->start("kame-tools", cmd);
+                    QString ditherpath = pathInfo.dir().path() + "/" + pathInfo.completeBaseName() + ".rgb565.png";
+                    _kametools->convertImageRGB565(fileName, ditherpath);
                 }
             } else {
                 _setImage(fileName);
@@ -201,16 +200,13 @@ void ImagePicker::_setImage(QString path) {
     _filepath = path;
 }
 
-void ImagePicker::onDithered(int exitCode, QProcess::ExitStatus exitStatus) {
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ImagePicker::onDithered);
-    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
+void ImagePicker::onDithered(bool success, QString output) {
+    disconnect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
+    if (!success) {
         return;
     }
     _setImage(_filepath);
-    qDebug() << _kametools->readAllStandardOutput();
-    _kametools->close();
-
-    emit stateChanged(true);
+    qDebug() << output;
 }
 
 void ImagePicker::setClearable(bool value) {

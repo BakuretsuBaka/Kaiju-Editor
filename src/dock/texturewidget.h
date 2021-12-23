@@ -49,7 +49,7 @@ class TextureWidget : public AccordionWidget {
     public slots:
         void reset();
         void load();
-        void onKameTools(bool available, bool importEnabled, bool noditherEnabled);
+        void onKameTools();
 
     signals:
         void topDrawTypeChanged(QString path);

@@ -19,6 +19,7 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QTextEdit>
+#include <QSettings>
 
 #include "smdhwidget.h"
 #include "../sourcefile.h"
@@ -315,9 +316,11 @@ QVBoxLayout *SMDHWidget::createTextField(QString title, bool isMultiline) {
     return layout;
 }
 
-void SMDHWidget::onKameTools(bool available, bool, bool noditherEnabled) {
-    _iconpicker->setDither(available && noditherEnabled);
-    _smalliconpicker->setDither(available && noditherEnabled);
+void SMDHWidget::onKameTools() {
+    QSettings settings;
+    bool dither = settings.value("kame-tools/available").toBool() && settings.value("kame-tools/nodither").toBool();
+    _iconpicker->setDither(dither);
+    _smalliconpicker->setDither(dither);
 }
 
 void SMDHWidget::addRequiredFields() {
