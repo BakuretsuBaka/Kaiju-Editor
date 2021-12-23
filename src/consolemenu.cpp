@@ -42,6 +42,8 @@
     Deploy - contains options for deploying theme files
 */
 
+QString ConsoleMenu::DEFAULT_IMPORT_RC = "theme.rc";
+
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _unsavedChangesTitle = tr("Theme has unsaved changes", "Title for the dialog");
     _unsavedChanges = tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before creating a new theme.");
@@ -73,9 +75,6 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _rightButton = new QPushButton();
     _rightButton->setFlat(true);
     _rightButton->setCursor(Qt::PointingHandCursor);
-
-    _importdialog = new ImportDialog();
-    _importdialog->hide();
 
     init();
 
@@ -113,7 +112,6 @@ ConsoleMenu::~ConsoleMenu() {
         delete _progress;
     }
 
-    delete _importdialog;
     delete _autosavetimer;
 }
 
@@ -245,9 +243,21 @@ void ConsoleMenu::onLeftButtonClicked() {
             break;
         case State::DEPLOY:
             if (_kametoolsFound && _importEnabled) {
-                if (_importdialog->exec()) {
+                QSettings settings;
+                bool isFolder = settings.contains("import/folder") && settings.value("import/folder").toBool();
+                if (isFolder) {
+                    _importpath = QFileDialog::getExistingDirectory(this, tr("Import Theme from Folder...", "Dialog when choosing theme folder for import."));
+                } else {
+                    auto _filedialog = getImportDialog();
+                    if (_filedialog->exec()) {
+                        _importpath = _filedialog->selectedFiles().first();
+                    }
+                }
+                if (!_importpath.isEmpty()) {
                     connect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
-                    _kametools->extractTheme(_importdialog->inputPath(), _importdialog->outputPath(), _importdialog->resourcesPath());
+                    resetImportOutputPath(_importpath);
+                    QString output = importOutputPath(_importpath);
+                    _kametools->extractTheme(_importpath, output + "/" + ConsoleMenu::DEFAULT_IMPORT_RC, output);
                     QProgressBar *bar = new QProgressBar();
                     QPalette pal = bar->palette();
                     pal.setColor(QPalette::Highlight, Color::MAIN);
@@ -441,11 +451,11 @@ void ConsoleMenu::handleImport(bool success, QString output) {
     _progress->cancel();
     if (!success) {
         msgBox.setText("Theme import failed.");
+        resetImportOutputPath(_importpath, false);
     } else {
         deleteAutosave();
-        _filepath = _importdialog->outputPath();
+        _filepath = importOutputPath(_importpath) + "/" + ConsoleMenu::DEFAULT_IMPORT_RC;
         _currentAutosavePath = _filepath + ".autosave";
-        _importdialog->clear();
         delete _sourcefile;
         _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
         _sourcefile->setIniCodec("UTF-8");
@@ -459,6 +469,7 @@ void ConsoleMenu::handleImport(bool success, QString output) {
         loadSourceFile();
         emit sourceLoaded();
     }
+    _importpath = "";
     msgBox.setDetailedText(output);
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
@@ -503,6 +514,25 @@ void ConsoleMenu::importRGB565Texture(QString key) {
         QString newpath = texture.dir().path() + "/" + texture.completeBaseName() + ".rgb565.png";
         file.rename(newpath);
         _sourcefile->setValue(key, sourceDir.cleanPath(sourceDir.relativeFilePath(newpath)));
+    }
+}
+
+QString ConsoleMenu::importOutputPath(QString input) {
+    QFileInfo fileInfo(input);
+    QSettings settings;
+    QString outputDir = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty() ? settings.value("import/path").toString() : settings.value("import/tmp").toString();
+    return outputDir + "/" + fileInfo.baseName();
+}
+
+void ConsoleMenu::resetImportOutputPath(QString input, bool recreate) {
+    QString outputDir = importOutputPath(input);
+    QFileInfo fileInfo(input);
+    QDir dir(outputDir);
+    if (dir.exists()) {
+        dir.removeRecursively();
+    }
+    if (recreate) {
+        dir.mkpath(".");
     }
 }
 
@@ -1426,6 +1456,17 @@ std::unique_ptr<QFileDialog> ConsoleMenu::getDeployDialog() {
     QFileDialog* _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptSave);
     _filedialog->setWindowTitle(tr("Deploy Theme File...", "Dialogue title when choosing to deploy a theme."));
+    _filedialog->setDefaultSuffix("zip");
+    _filedialog->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
+    return std::unique_ptr<QFileDialog>(_filedialog);
+}
+
+std::unique_ptr<QFileDialog> ConsoleMenu::getImportDialog() {
+    QFileDialog* _filedialog = new QFileDialog();
+    _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
+    _filedialog->setFileMode(QFileDialog::ExistingFile);
+    _filedialog->setOption(QFileDialog::ShowDirsOnly, false);
+    _filedialog->setWindowTitle(tr("Import Theme File...", "Dialogue title when choosing to import a theme zip."));
     _filedialog->setDefaultSuffix("zip");
     _filedialog->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
     return std::unique_ptr<QFileDialog>(_filedialog);

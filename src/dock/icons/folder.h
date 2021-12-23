@@ -70,7 +70,8 @@ class Folder : public QObject {
         QString selectStyle() {
             QColor lighter = Color::MAIN.lighter(110);
             return "QPushButton#select {background-color: " + Color::MAIN.name() + "; border: none; border-radius: 3px; padding: 5px; outline: none;}"
-            "QPushButton#select:hover {background-color: " + lighter.name() + ";}";
+            "QPushButton#select:hover {background-color: " + lighter.name() + ";}"
+            "QPushButton#select:disabled {background-color: rgba(74, 154, 90, 128);}";
         }
 
         QString playStyle() {

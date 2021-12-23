@@ -27,6 +27,7 @@
 #include <QSpinBox>
 #include <QListView>
 #include <QStringListModel>
+#include <QTemporaryDir>
 
 class SettingsWidget : public QFrame {
     Q_OBJECT
@@ -50,6 +51,7 @@ class SettingsWidget : public QFrame {
     public slots:
         void updatePath();
         void resetPath();
+        void resetImportPath();
         void autosaveDeleted();
 
     protected:
@@ -59,11 +61,14 @@ class SettingsWidget : public QFrame {
         void resetSettings();
         void enableSave(int index);
         void selectPath();
+        void selectImportPath();
         void selectSkin(int index);
         void toggleBGMAutoplay(bool enabled);
         void toggleFolderLetter(bool enabled);
         void toggleAutosave(bool enabled);
         void toggleDeployType(bool enabled);
+        void toggleImportType(bool enabled);
+        void toggleImportEnabled(bool enabled);
         QStringList findAutosaveFiles();
         void restoreAutosave();
         void deleteAutosave();
@@ -73,6 +78,10 @@ class SettingsWidget : public QFrame {
     private:
         QComboBox *_languageselect;
         QComboBox *_skinselect;
+        QCheckBox *_importtype;
+        QCheckBox *_importenabled;
+        QPushButton *_importselect;
+        QLabel *_importlabel;
         QCheckBox *_deploytype;
         QPushButton *_deployselect;
         QLabel *_deploylabel;
@@ -87,8 +96,13 @@ class SettingsWidget : public QFrame {
         QPushButton *_savebutton;
         QPushButton *_resetbutton;
         QCheckBox *_branding;
+        QTemporaryDir *_tempimportdir;
 
+        bool _isfolderimport;
+        bool _isimportenabled;
+        QString _importpath;
         QString _deploypath;
+        QString _defaultimportpath;
         QString _defaultpath;
         bool _isbgmautoplay;
         bool _showfolderletter;

@@ -25,7 +25,6 @@
 #include <QTimer>
 #include <memory>
 
-#include "dock/importdialog.h"
 #include "kametools.h"
 
 class ConsoleMenu : public QWidget {
@@ -40,6 +39,8 @@ class ConsoleMenu : public QWidget {
             SOURCEMORE,
             DEPLOY
         };
+
+        static QString DEFAULT_IMPORT_RC;
 
         bool saveSourceFile(bool autosave=false, bool rgb565=false);
         void setSkinId(QString value);
@@ -69,6 +70,7 @@ class ConsoleMenu : public QWidget {
         static std::unique_ptr<QFileDialog> getSaveDialog();
         static std::unique_ptr<QFileDialog> getLoadDialog();
         static std::unique_ptr<QFileDialog> getDeployDialog();
+        static std::unique_ptr<QFileDialog> getImportDialog();
         void showLoadDialog();
         void resetSourceFile();
         void checkKameTools();
@@ -77,6 +79,8 @@ class ConsoleMenu : public QWidget {
         void drawHomeButton(QString icon);
         void mouseMoveEvent(QMouseEvent *event);
         void importRGB565Texture(QString key);
+        QString importOutputPath(QString input);
+        void resetImportOutputPath(QString input, bool recreate=true);
 
         QPixmap combineIcons(QPixmap button, QPixmap option);
         QPixmap overlayIcons(QPixmap button, QPixmap icon, int offsetY = 0);
@@ -103,11 +107,10 @@ class ConsoleMenu : public QWidget {
 
         QString _filepath;
         QString _deploypath;
+        QString _importpath;
 
         KameTools *_kametools;
         QProgressDialog *_progress;
-
-        ImportDialog *_importdialog;
 
         bool _isvalid;
         bool _kametoolsFound;
