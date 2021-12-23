@@ -68,12 +68,15 @@ class ImagePicker : public QWidget {
         QPushButton *_select;
         QLabel *_fileinput;
         InfoIcon *_infoicon;
+        QLabel *_warning;
         QString _filepath;
         QFileDialog *_filedialog;
         QPushButton *_reset;
         InfoDialog *_infodialog;
         bool _dither;
         KameTools *_kametools;
+
+        QString _rgb565warning;
 };
 
 #endif // IMAGEPICKER_H

@@ -21,16 +21,22 @@
 #include "imagepicker.h"
 #include "icons/folder.h"
 #include "icons/cross.h"
+#include "icons/warning.h"
 #include "../sourcefile.h"
 
 ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
+    _rgb565warning = tr("This image appears to already be in RGB565 color mode, so it has been loaded without being dithered. If you want to dither it, change the file extension to exclude \".rgb565\" and load it again.", "Warn users that they're using an image that may already have been dithered, so Kame Editor does not dither it.");
     _title = new QLabel();
     _infodialog = new InfoDialog(this);
     _infoicon = new InfoIcon();
     _select = new QPushButton();
     _reset = new QPushButton();
+    Warning *warning = new Warning();
     Folder *folder = new Folder();
     Cross *cross = new Cross();
+    _warning = new QLabel();
+    _warning->setPixmap(warning->icon());
+    _warning->hide();
     _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.jpeg *.gif *.bmp)"));
@@ -67,6 +73,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     QHBoxLayout *titlelayout = new QHBoxLayout();
     titlelayout->addWidget(_title);
     titlelayout->addWidget(_infoicon);
+    titlelayout->addWidget(_warning);
     titlelayout->addWidget(_reset);
     titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
 
@@ -91,6 +98,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     connect(_thumbnail, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
     connect(_infoicon, &QAbstractButton::clicked, _infodialog, &InfoDialog::show);
 
+    delete warning;
     delete folder;
     delete cross;
 }
@@ -101,6 +109,7 @@ ImagePicker::~ImagePicker() {
     delete _reset;
     delete _fileinput;
     delete _title;
+    delete _warning;
     delete _infoicon;
     delete _caption;
     delete _filedialog;
@@ -146,6 +155,8 @@ void ImagePicker::onSelectClicked() {
                 if (pathInfo.completeSuffix().endsWith("rgb565.png")) {
                     _setImage(fileName);
                     emit stateChanged(true);
+                    _warning->setToolTip(_rgb565warning);
+                    _warning->show();
                 } else {
                     qDebug() << "dither" << fileName;
                     connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onUserDithered);
@@ -153,6 +164,7 @@ void ImagePicker::onSelectClicked() {
                     _filepath = fileName;
                     QString ditherpath = pathInfo.dir().path() + "/" + pathInfo.completeBaseName() + ".rgb565.png";
                     _kametools->convertImageRGB565(fileName, ditherpath);
+                    _warning->hide();
                 }
             } else {
                 _setImage(fileName);
@@ -174,15 +186,21 @@ void ImagePicker::setImage(QString path, bool isUser) {
         _setImage(path);
 
         QFileInfo fileInfo(path);
-        if (_dither && !fileInfo.completeSuffix().endsWith("rgb565.png")) {
-            QFile file(fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png");
-            if (!file.exists()) {
-                qDebug() << "dither" << path;
-                connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
+        if (_dither) {
+            if (fileInfo.completeSuffix().endsWith("rgb565.png")) {
+                _warning->setToolTip(_rgb565warning);
+                _warning->show();
+            } else {
+                QFile file(fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png");
+                if (!file.exists()) {
+                    qDebug() << "dither" << path;
+                    connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
 
-                _filepath = path;
-                QString ditherpath = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png";
-                _kametools->convertImageRGB565(path, ditherpath);
+                    _filepath = path;
+                    QString ditherpath = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png";
+                    _kametools->convertImageRGB565(path, ditherpath);
+                }
+                _warning->hide();
             }
         }
     }
