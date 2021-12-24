@@ -32,6 +32,7 @@ class KameTools : public QObject {
         void checkAvailable();
         void extractTheme(QString input, QString output, QString resources);
         void makeTheme(QString input, QString output, bool isFolder);
+        //Qt5 does provide a converter for RGB16 images, but cannot do so in a near lossless way like we do with our algorithm.
         void convertImageRGB565(QString input, QString output);
 
     signals:
