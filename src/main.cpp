@@ -80,10 +80,6 @@ int main(int argc, char *argv[]) {
     pal.setColor(QPalette::Link, Color::MAIN);
 
     a.setPalette(pal);
-    KameWidget k(NULL);
-    k.show();
-
-    QObject::connect(&a, &QGuiApplication::applicationStateChanged, &k, &KameWidget::handleFocus);
 
     QFont font = QFont("Nimbus Sans", 10);
     a.setFont(font);
@@ -167,6 +163,11 @@ int main(int argc, char *argv[]) {
             "QWidget {color: " + Color::MAIN.name() + ";}"
             "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}"
             );
+
+    KameWidget k(NULL);
+    k.show();
+
+    QObject::connect(&a, &QGuiApplication::applicationStateChanged, &k, &KameWidget::handleFocus);
 
     return k.isValid ? a.exec() : 1;
 }

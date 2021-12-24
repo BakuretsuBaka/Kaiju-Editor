@@ -53,6 +53,7 @@ bool ThumbnailWidget::validateDimensions(QString path, bool isUser) {
 void ThumbnailWidget::setImage(QString path) {
     QImage test(path);
     _image = test;
+    update();
 }
 
 void ThumbnailWidget::reset() {
