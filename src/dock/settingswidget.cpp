@@ -215,6 +215,8 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_autosaverestore, &QAbstractButton::clicked, this, &SettingsWidget::restoreAutosave);
     connect(_autosavedelete, &QAbstractButton::clicked, this, &SettingsWidget::deleteAutosave);
     connect(_branding, &QCheckBox::toggled, this, &SettingsWidget::toggleBranding);
+
+    delete folder;
 }
 
 SettingsWidget::~SettingsWidget() {
