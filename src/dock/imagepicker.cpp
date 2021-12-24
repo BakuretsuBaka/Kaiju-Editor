@@ -139,6 +139,7 @@ void ImagePicker::setDimensions(QSize size) {
     _thumbnail->setDimensions(size);
     if (_thumbnail->image().isNull()) {
         _fileinput->setText(tr("(No file selected)"));
+        _fileinput->setToolTip("");
         _filepath = "";
     }
 }
@@ -209,6 +210,7 @@ void ImagePicker::setImage(QString path, bool isUser) {
 void ImagePicker::_setImage(QString path) {
     _thumbnail->setImage(SourceFile::rgb565path(path));
     _fileinput->setText(path);
+    _fileinput->setToolTip(path);
     _filepath = path;
 }
 
@@ -250,6 +252,7 @@ void ImagePicker::reset() {
     _thumbnail->reset();
     _filepath = "";
     _fileinput->setText(tr("(No file selected)"));
+    _fileinput->setToolTip("");
     update();
 }
 

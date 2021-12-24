@@ -492,6 +492,7 @@ void AudioPicker::loadFile(QString path) {
         }
     }
     _path->setText(path);
+    _path->setToolTip(path);
 }
 
 void AudioPicker::stop() {
@@ -531,6 +532,7 @@ void AudioPicker::reset() {
     _warning->hide();
     disableControls();
     _path->setText(tr("(No file selected)"));
+    _path->setToolTip("");
     _description->setText("");
 }
 
