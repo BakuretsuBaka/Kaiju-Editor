@@ -2149,73 +2149,67 @@ Danksagung:
 <context>
     <name>InfoDialog</name>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="30"/>
+        <location filename="../src/dock/infodialog.cpp" line="29"/>
         <source>Texture Templates</source>
         <translation>Texturvorlagen</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="41"/>
+        <location filename="../src/dock/infodialog.cpp" line="35"/>
         <source>Close</source>
         <comment>Close button in info dialogs</comment>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="44"/>
+        <location filename="../src/dock/infodialog.cpp" line="38"/>
         <source>Documentation</source>
         <comment>Documentation button in info dialogs</comment>
         <translation>Dokumentation</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="105"/>
+        <location filename="../src/dock/infodialog.cpp" line="95"/>
         <source>Download Texture Templates...</source>
         <comment>Dialogue title when choosing to download templates</comment>
         <translation>Texturvorlagen herunterladen...</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="110"/>
+        <location filename="../src/dock/infodialog.cpp" line="103"/>
         <source>File Write Error</source>
         <comment>Dialog title when attempting to open texture templates file for download failed</comment>
         <translation>Datei Schreibfehler</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="110"/>
+        <location filename="../src/dock/infodialog.cpp" line="103"/>
         <source>Unable to write to destination file for texture templates download: %1</source>
         <translation>Kann Zieldatei für Textuvorlagen herunterladen nicht schreiben: %1</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="111"/>
-        <location filename="../src/dock/infodialog.cpp" line="181"/>
+        <location filename="../src/dock/infodialog.cpp" line="104"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="132"/>
         <source>Downloading...</source>
         <comment>Texture Templates button downloading text</comment>
-        <translation>herunterladen...</translation>
+        <translation type="vanished">herunterladen...</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="141"/>
         <source>Kame Editor</source>
         <comment>Titlebar for downloading texture templates</comment>
-        <translation>Kame Editor</translation>
+        <translation type="vanished">Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="142"/>
         <source>Downloading Texture Templates...</source>
         <comment>Main text in the progress dialog for downloading texture templates</comment>
-        <translation>Texturvorlagen herunterladen...</translation>
+        <translation type="vanished">Texturvorlagen herunterladen...</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="180"/>
         <source>Download Textures Template Failed</source>
         <comment>Dialog title when downloading textures templates failed</comment>
-        <translation>herunterladen von Texturvorlagen fehlgeschlagen</translation>
+        <translation type="vanished">herunterladen von Texturvorlagen fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="180"/>
         <source>Downloading texture templates failed: %1</source>
-        <translation>Herunterladen von Texturvorlagen ist fehlgeschlagen: %1</translation>
+        <translation type="vanished">Herunterladen von Texturvorlagen ist fehlgeschlagen: %1</translation>
     </message>
 </context>
 <context>
