@@ -26,6 +26,7 @@
 #include <memory>
 
 #include "kametools.h"
+#include "resourcesdialog.h"
 
 class ConsoleMenu : public QWidget {
     Q_OBJECT
@@ -66,6 +67,8 @@ class ConsoleMenu : public QWidget {
         QPixmap disabledTexture(QString path);
         QPixmap warningTexture(QString path);
         void loadSourceFile();
+        bool checkMissingResources(QString file);
+        void addMissingResource(QString id, QString path, QString type, QString title);
         bool validateSourceFile();
         static std::unique_ptr<QFileDialog> getSaveDialog();
         static std::unique_ptr<QFileDialog> getLoadDialog();
@@ -112,6 +115,7 @@ class ConsoleMenu : public QWidget {
         KameTools *_kametools;
         QProgressDialog *_progress;
 
+        QVector<missingResource> _missing;
         bool _isvalid;
         bool _kametoolsFound;
         bool _importEnabled;

@@ -23,6 +23,7 @@
 #include "icons/cross.h"
 #include "icons/warning.h"
 #include "../sourcefile.h"
+#include "../resourcesdialog.h"
 
 ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _rgb565warning = tr("This image appears to already be in RGB565 color mode, so it has been loaded without being dithered. If you want to dither it, change the file extension to exclude \".rgb565\" and load it again.", "Warn users that they're using an image that may already have been dithered, so Kame Editor does not dither it.");
@@ -39,7 +40,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _warning->hide();
     _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
-    _filedialog->setNameFilters(QStringList() << tr("Image Files (*.png *.jpg *.jpeg *.gif *.bmp)"));
+    _filedialog->setNameFilters(ResourcesDialog::FILETYPES["texture"].filters);
     _filedialog->setWindowTitle(tr("Texture Image Selection", "Title for image selection dialog"));
     QPixmap pixmap = folder->icon();
     QIcon icon(pixmap);

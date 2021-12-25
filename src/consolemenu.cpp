@@ -22,6 +22,7 @@
 #include <QStandardPaths>
 #include <QDateTime>
 #include <memory>
+#include <QMap>
 #include <QDebug>
 
 #include "consolemenu.h"
@@ -438,10 +439,12 @@ void ConsoleMenu::showLoadDialog() {
                 return;
             }
         }
-        _currentAutosavePath = autosavePath;
-        _filepath = filepath;
-        loadSourceFile();
-        emit sourceLoaded();
+        if (checkMissingResources(filepath)) {
+            _currentAutosavePath = autosavePath;
+            _filepath = filepath;
+            loadSourceFile();
+            emit sourceLoaded();
+        }
     }
 }
 
@@ -574,6 +577,85 @@ void ConsoleMenu::processAutosave() {
         _autosavetimer->start(settings.value("autosave").toInt() * 1000 * 60);
         saveSourceFile(true);
     }
+}
+
+void ConsoleMenu::addMissingResource(QString id, QString path, QString type, QString title) {
+    if (!path.isEmpty() && !QFile(path).exists()) {
+        missingResource resource;
+        resource.title = title;
+        resource.type = type;
+        resource.id = id;
+        _missing.append(resource);
+    }
+}
+
+bool ConsoleMenu::checkMissingResources(QString file) {
+    QSettings *sourcefile = new QSettings(file, QSettings::IniFormat);
+    sourcefile->setIniCodec("UTF-8");
+
+    QDir sourceDir = QFileInfo(file).dir();
+
+    _missing.clear();
+
+    QString smdhIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("info/icon", "").toString()));
+    QString smdhSmallIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("info/smallicon", "").toString()));
+
+    addMissingResource("info/icon", smdhIconPath, "texture", tr("Theme Icon", "Title for missing theme icon resource"));
+    addMissingResource("info/smallicon", smdhSmallIconPath, "texture", tr("Small Theme Icon", "Title for missing small theme icon resource"));
+
+    QString toptexture = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/top.image", "").toString()));
+    QString bottomtexture = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/bottom.image", "").toString()));
+
+    addMissingResource("textures/top.image", toptexture, "texture", tr("Top Screen Texture", "Title for missing top screen texture"));
+    addMissingResource("textures/bottom.image", bottomtexture, "texture", tr("Bottom Screen Texture", "Title for missing bottom screen texture"));
+
+    QString folderclose = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/folderclose.image", "").toString()));
+    QString folderopen = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/folderopen.image", "").toString()));
+
+    QString filelarge = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/filelarge.image", "").toString()));
+    QString filesmall = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/filesmall.image", "").toString()));
+
+    addMissingResource("textures/folderclose.image", folderclose, "texture", tr("Closed Folder Texture", "Title for missing closed folder texture"));
+    addMissingResource("textures/folderopen.image", folderopen, "texture", tr("Opened Folder Texture", "Title for missing opened folder texture"));
+
+    addMissingResource("textures/filelarge.image", filelarge, "texture", tr("Large File Texture", "Title for missing large file texture"));
+    addMissingResource("textures/filesmall.image", filesmall, "texture", tr("Small File Texture", "Title for missing small file texture"));
+
+    //Load audio
+    QString bgm = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/bgm", "").toString()));
+
+    addMissingResource("audio/bgm", bgm, "bgm", tr("Background Music", "Title for missing BGM"));
+
+    QString cursor = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.cursor", "").toString()));
+    QString launch = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.launch", "").toString()));
+    QString folder = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.folder", "").toString()));
+    QString close = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.close", "").toString()));
+    QString frame0 = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.frame0", "").toString()));
+    QString frame1 = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.frame1", "").toString()));
+    QString frame2 = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.frame2", "").toString()));
+    QString resume = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.openlid", "").toString()));
+
+    addMissingResource("audio/sfx.cursor", cursor, "sfx", tr("Cursor SFX", "Title for missing cursor SFX"));
+    addMissingResource("audio/sfx.launch", launch, "sfx", tr("Launch SFX", "Title for missing launch SFX"));
+    addMissingResource("audio/sfx.folder", folder, "sfx", tr("Folder SFX", "Title for missing folder SFX"));
+    addMissingResource("audio/sfx.close", close, "sfx", tr("Close SFX", "Title for missing close SFX"));
+    addMissingResource("audio/sfx.frame0", frame0, "sfx", tr("Frame 0 SFX", "Title for missing frame0 SFX"));
+    addMissingResource("audio/sfx.frame1", frame1, "sfx", tr("Frame 1 SFX", "Title for missing frame1 SFX"));
+    addMissingResource("audio/sfx.frame2", frame2, "sfx", tr("Frame 2 SFX", "Title for missing frame2 SFX"));
+    addMissingResource("audio/sfx.openlid", resume, "sfx", tr("Open Lid SFX", "Title for missing open lid SFX"));
+
+    if (!_missing.empty()) {
+        ResourcesDialog *resourcesdialog = new ResourcesDialog();
+        resourcesdialog->setList(_missing, sourcefile);
+        if (resourcesdialog->exec()) {
+            delete resourcesdialog;
+            return true;
+        } else {
+            delete resourcesdialog;
+            return false;
+        }
+    }
+    return true;
 }
 
 void ConsoleMenu::resetSourceFile() {
@@ -1269,11 +1351,13 @@ void ConsoleMenu::restoreAutosave(QString path) {
             return;
         }
     }
-    deleteAutosave();
-    _filepath = cachePath;
-    _currentAutosavePath = cachePath;
-    loadSourceFile();
-    emit sourceLoaded();
+    if (checkMissingResources(cachePath)) {
+        deleteAutosave();
+        _filepath = cachePath;
+        _currentAutosavePath = cachePath;
+        loadSourceFile();
+        emit sourceLoaded();
+    }
 }
 
 void ConsoleMenu::changeDeployType(bool enabled) {

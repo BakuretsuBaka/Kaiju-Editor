@@ -43,6 +43,7 @@ HEADERS += src/kamewidget.h \
            src/consolemenu.h \
            src/consolepad.h \
            src/kametools.h \
+           src/resourcesdialog.h \
            src/sourcefile.h \
            src/color.h \
            src/miniz.h \
@@ -122,6 +123,7 @@ SOURCES += src/main.cpp \
            src/consolepad.cpp \
            src/consolemenu.cpp \
            src/kametools.cpp \
+           src/resourcesdialog.cpp \
            src/sourcefile.cpp \
            src/color.cpp \
            src/miniz.c \
