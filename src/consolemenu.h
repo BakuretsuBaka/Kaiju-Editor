@@ -42,6 +42,9 @@ class ConsoleMenu : public QWidget {
         };
 
         static QString DEFAULT_IMPORT_RC;
+        static QStringList DEFAULT_SHORTTITLE;
+        static QStringList DEFAULT_LONGTITLE;
+        static QStringList DEFAULT_PUBLISHER;
 
         bool saveSourceFile(bool autosave=false, bool rgb565=false);
         void setSkinId(QString value);
@@ -76,6 +79,7 @@ class ConsoleMenu : public QWidget {
         static std::unique_ptr<QFileDialog> getImportDialog();
         void showLoadDialog();
         void resetSourceFile();
+        void generateSuffix();
         void checkKameTools();
         void init();
         void drawOptionButton(QPushButton *button, QString icon, int index, bool warning=false);

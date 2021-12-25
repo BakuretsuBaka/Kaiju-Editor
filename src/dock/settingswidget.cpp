@@ -69,8 +69,9 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     if (!_tempimportdir->isValid()) {
         qDebug() << _tempimportdir->errorString();
     }
-    _defaultimportpath = _tempimportdir->path();
-    settings.setValue("import/tmp", _defaultimportpath);
+    QDir(_tempimportdir->path()).mkdir("imports");
+    _defaultimportpath = _tempimportdir->path() + "/imports";
+    settings.setValue("import/tmp", _tempimportdir->path());
     _isimportenabled = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty();
     _importenabled = new QCheckBox(tr("Custom Import Path: ", "Title for import path"));
     _importenabled->setChecked(_isimportenabled);

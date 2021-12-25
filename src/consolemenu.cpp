@@ -45,6 +45,24 @@
 
 QString ConsoleMenu::DEFAULT_IMPORT_RC = "theme.rc";
 
+QStringList ConsoleMenu::DEFAULT_SHORTTITLE = {
+    "Theme",
+    "テーマ",
+    "Theme"
+};
+
+QStringList ConsoleMenu::DEFAULT_LONGTITLE = {
+    "Generic Theme",
+    "汎用テーマ",
+    "Generic Theme"
+};
+
+QStringList ConsoleMenu::DEFAULT_PUBLISHER = {
+    "Kame Editor",
+    "カメエディタ",
+    "Kame Editor"
+};
+
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _unsavedChangesTitle = tr("Theme has unsaved changes", "Title for the dialog");
     _unsavedChanges = tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before creating a new theme.");
@@ -355,7 +373,7 @@ void ConsoleMenu::onRightButtonClicked() {
             }
             break;
         case State::DEPLOY:
-            if (_isvalid && _kametoolsFound) {
+            if (_kametoolsFound) {
                 _deploypath = SourceFile::deploypath;
                 if (_deploypath.isEmpty()) {
                     if (_deploytype) {
@@ -470,6 +488,13 @@ void ConsoleMenu::handleImport(bool success, QString output) {
         importRGB565Texture("info/smallicon");
         _sourcefile->sync();
         loadSourceFile();
+        //We don't want autosave in the temporary directory; it's of no use to anybody there
+        QSettings settings;
+        QDir tmp(settings.value("import/tmp").toString());
+        if (tmp.exists(_filepath)) {
+            _filepath = _currentAutosavePath;
+            generateSuffix();
+        }
         emit sourceLoaded();
     }
     _importpath = "";
@@ -504,6 +529,14 @@ void ConsoleMenu::handleDeploy(bool success, QString output) {
     QFile rgb565source(SourceFile::rgb565path(_filepath, "rc"));
     rgb565source.remove();
 
+    QSettings settings;
+    QDir tmp(settings.value("import/tmp").toString());
+
+    if (tmp.exists(_filepath)) {
+        _filepath = "";
+        SourceFile::recentlyModified = true;
+    }
+
     msgBox.setDetailedText(output);
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
@@ -523,7 +556,7 @@ void ConsoleMenu::importRGB565Texture(QString key) {
 QString ConsoleMenu::importOutputPath(QString input) {
     QFileInfo fileInfo(input);
     QSettings settings;
-    QString outputDir = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty() ? settings.value("import/path").toString() : settings.value("import/tmp").toString();
+    QString outputDir = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty() ? settings.value("import/path").toString() : settings.value("import/tmp").toString() + "/imports";
     return outputDir + "/" + fileInfo.baseName();
 }
 
@@ -658,13 +691,17 @@ bool ConsoleMenu::checkMissingResources(QString file) {
     return true;
 }
 
+void ConsoleMenu::generateSuffix() {
+    _suffix = QDateTime::currentDateTime().toString("dd-MM-yyyy_HH-mm-ss-zzz");
+}
+
 void ConsoleMenu::resetSourceFile() {
     deleteAutosave();
     SourceFile::reset();
     emit resetSource();
     _filepath = "";
     checkSourceFile();
-    _suffix = QDateTime::currentDateTime().toString("dd-MM-yyyy_HH-mm-ss-zzz");
+    generateSuffix();
     _currentAutosavePath = "";
 }
 
@@ -926,6 +963,11 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             filepath = QDir(cachePath + "/" + fileName).path();
             _currentAutosavePath = filepath;
             settings.setValue("autosaveFilename", fileName);
+        } else if (rgb565 && _filepath.isEmpty()) {
+            QString path = settings.value("import/tmp").toString() + "/deploy";
+            QDir(path).mkpath("");
+            filepath = path + "/" + _suffix + ".rc";
+            _filepath = filepath;
         } else {
             auto _filedialog = getSaveDialog();
             if (_filedialog->exec()) {
@@ -949,15 +991,21 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
         _sourcefile->setIniCodec("UTF-8");
         _sourcefile->beginGroup("info");
         // Save SMDH info
+        bool hasShortTitle = false;
+        bool hasLongTitle = false;
+        bool hasPublisher = false;
         for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
             if (!SourceFile::shorttitle[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "shorttitle", SourceFile::shorttitle[i].trimmed());
+                hasShortTitle = true;
             }
             if (!SourceFile::longtitle[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "longtitle", SourceFile::longtitle[i].trimmed());
+                hasLongTitle = true;
             }
             if (!SourceFile::publisher[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "publisher", SourceFile::publisher[i].trimmed());
+                hasPublisher = true;
             }
         }
         if (!SourceFile::smdhIconPath.isEmpty()) {
@@ -965,6 +1013,11 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             if (rgb565) {
                 rgb565Icon = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::smdhIconPath)));
             }
+        } else {
+            QFile defaultIcon(":/defaults/smdh.rgb565.png");
+            QString destPath = settings.value("import/tmp").toString() + "/deploy/smdh.rgb565.png";
+            defaultIcon.copy(destPath);
+            rgb565Icon = destPath;
         }
 
         // Optional SMDH data
@@ -1298,7 +1351,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
 
         if (rgb565) {
             QString rgb565path = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.rc";
-            QFile originalSource(_filepath);
+            QFile originalSource(filepath);
             originalSource.copy(rgb565path);
             QSettings * rgb565source = new QSettings(rgb565path, QSettings::IniFormat);
             if (!rgb565Icon.isEmpty()) {
@@ -1312,6 +1365,22 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             }
             if (!rgb565BottomTexture.isEmpty()) {
                 rgb565source->setValue("textures/bottom.image", rgb565BottomTexture);
+            }
+
+            if (!hasShortTitle) {
+                for (int i = 0; i < DEFAULT_SHORTTITLE.size(); i++) {
+                    rgb565source->setValue("info/" + SourceFile::LANGUAGES[i] + "shorttitle", DEFAULT_SHORTTITLE[i].trimmed());
+                }
+            }
+            if (!hasLongTitle) {
+                for (int i = 0; i < DEFAULT_LONGTITLE.size(); i++) {
+                    rgb565source->setValue("info/" + SourceFile::LANGUAGES[i] + "longtitle", DEFAULT_LONGTITLE[i].trimmed());
+                }
+            }
+            if (!hasPublisher) {
+                for (int i = 0; i < DEFAULT_PUBLISHER.size(); i++) {
+                    rgb565source->setValue("info/" + SourceFile::LANGUAGES[i] + "publisher", DEFAULT_PUBLISHER[i].trimmed());
+                }
             }
 
             rgb565source->sync();
@@ -1446,7 +1515,9 @@ bool ConsoleMenu::validateSourceFile() {
         _validateSaveMessage += foundIcon ? "" : "<li>" + tr("Theme Icon", "Name of the SMDH image ") + "</li>";
         _validateSaveMessage += invalidTopTexture ? "<li>" + tr("Top Screen Color Texture/Texture Type Image", "Indicates one of the top screen variables is not valid") + "</li>" : "";
         _validateSaveMessage += invalidBottomTexture ? "<li>" + tr("Bottom Screen Texture Type Image", "Indicates one of the bottom screen variables is not valid") + "</li>" : "";
-        _validateSaveMessage += "</ul></body></html>";
+        _validateSaveMessage += "</ul>";
+        _validateSaveMessage += tr("Kame Editor will fill in the required missing fields with sensible defaults, but it's recommended to fill in those fields yourself.", "Validation message note at the bottom");
+        _validateSaveMessage += "</body></html>";
     }
 
     return (foundShortTitle && foundLongTitle && foundPublisher && foundIcon && !invalidTopTexture && !invalidBottomTexture);
