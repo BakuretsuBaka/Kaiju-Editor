@@ -18,12 +18,8 @@
 #define INFODIALOG_H
 
 #include <QDialog>
-#include <QFile>
-#include <QProgressDialog>
 #include <QPushButton>
 #include <QHBoxLayout>
-#include <QtNetwork/QNetworkReply>
-#include <QtNetwork/QNetworkAccessManager>
 
 class InfoDialog : public QDialog {
     Q_OBJECT
@@ -49,21 +45,12 @@ class InfoDialog : public QDialog {
     protected slots:
         void docsClicked();
         void templatesClicked();
-        void downloadFinished();
-        void downloadProgress(qint64, qint64);
-        void downloadReadyRead();
-        void downloadError(QNetworkReply::NetworkError);
-        void cancelDownload();
 
     private:
         QHBoxLayout *_controlsLayout;
         QPushButton *_closebutton;
         QPushButton *_docsbutton;
         QPushButton *_templatesbutton;
-        QProgressDialog *_progress;
-        QNetworkReply *_reply;
-        QNetworkAccessManager *_manager;
-        QFile *_templatesfile;
 
         QPoint _mouseCoords;
         bool _mouseMoveAllowed;

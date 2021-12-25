@@ -162,5 +162,6 @@
 
     <file>resources/icons/icon-64x64.png</file>
     <file>translations/qtbase_de.qm</file>
+    <file>templates/kame-editor_templates.zip</file>
 </qresource>
 </RCC>

@@ -18,10 +18,9 @@
 #include <QMouseEvent>
 #include <QLabel>
 #include <QDesktopServices>
+#include <QFile>
 #include <QFileDialog>
 #include <QMessageBox>
-#include <QProgressBar>
-#include <QtNetwork/QNetworkRequest>
 
 #include "infodialog.h"
 #include "../color.h"
@@ -32,11 +31,6 @@ QString InfoDialog::TEXTURE_TEMPLATES = QT_TRANSLATE_NOOP("InfoDialog", "Texture
 InfoDialog::InfoDialog(QWidget * parent) : QDialog(parent) {
     _mouseMoveAllowed = false;
     setModal(false);
-
-    _manager = nullptr;
-    _reply = nullptr;
-    _progress = nullptr;
-    _templatesfile = nullptr;
 
     _closebutton = new QPushButton(tr("Close", "Close button in info dialogs"));
     _closebutton->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
@@ -64,10 +58,6 @@ InfoDialog::InfoDialog(QWidget * parent) : QDialog(parent) {
 
 InfoDialog::~InfoDialog() {
     delete _controlsLayout;
-    delete _reply;
-    delete _manager;
-    delete _progress;
-    delete _templatesfile;
 }
 
 void InfoDialog::addWidget(QWidget *widget) {
@@ -104,105 +94,17 @@ void InfoDialog::docsClicked() {
 void InfoDialog::templatesClicked() {
     QString path = QFileDialog::getSaveFileName(this, tr("Download Texture Templates...", "Dialogue title when choosing to download templates"), "kame-editor_templates.zip", ResourcesDialog::FILETYPES["zip"].filters[0]);
     if (!path.isEmpty()) {
-        delete _templatesfile;
-        _templatesfile = new QFile(path);
-        if (!_templatesfile->open(QIODevice::WriteOnly)) {
-            QMessageBox msgBox(QMessageBox::Critical, tr("File Write Error", "Dialog title when attempting to open texture templates file for download failed"), tr("Unable to write to destination file for texture templates download: %1").arg(_templatesfile->errorString()), QFlag(0), this);
+        QFile templates(":/templates/kame-editor_templates.zip");
+
+        QFile dest(path);
+        dest.remove();
+
+        if (!templates.copy(path)) {
+            QMessageBox msgBox(QMessageBox::Critical, tr("File Write Error", "Dialog title when attempting to open texture templates file for download failed"), tr("Unable to write to destination file for texture templates download: %1").arg(templates.errorString()), QFlag(0), this);
             msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
             msgBox.exec();
-            delete _templatesfile;
-            _templatesfile = nullptr;
-            return;
         }
-
-        delete _reply;
-        delete _manager;
-
-        _manager = new QNetworkAccessManager();
-        _manager->setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
-        QNetworkRequest request(QUrl("https://bitbucket.org/beelzy/kame-editor/downloads/kame-editor_templates.zip"));
-        _reply = _manager->get(request);
-
-        connect(_reply, &QNetworkReply::finished, this, &InfoDialog::downloadFinished);
-        connect(_reply, &QNetworkReply::downloadProgress, this, &InfoDialog::downloadProgress);
-        connect(_reply, &QNetworkReply::readyRead, this, &InfoDialog::downloadReadyRead);
-        connect(_reply, &QNetworkReply::errorOccurred, this, &InfoDialog::downloadError);
-
-        _templatesbutton->setEnabled(false);
-        _templatesbutton->setText(tr("Downloading...", "Texture Templates button downloading text"));
-
-        QProgressBar *bar = new QProgressBar();
-        QPalette pal = bar->palette();
-        pal.setColor(QPalette::Highlight, Color::MAIN);
-        bar->setPalette(pal);
-        delete _progress;
-
-        _progress = new QProgressDialog();
-        _progress->setWindowTitle(tr("Kame Editor", "Titlebar for downloading texture templates"));
-        _progress->setLabelText(tr("Downloading Texture Templates...", "Main text in the progress dialog for downloading texture templates"));
-        _progress->setBar(bar);
-        _progress->setWindowModality(Qt::NonModal);
-        _progress->setRange(0, 0);
-        _progress->setMinimumDuration(0);
-        _progress->setValue(1);
-        connect(_progress, &QProgressDialog::canceled, this, &InfoDialog::cancelDownload);
     }
-}
-
-void InfoDialog::cleanupDownloadError() {
-    _templatesfile->close();
-    _templatesfile->remove();
-    delete _templatesfile;
-    _templatesfile = nullptr;
-}
-
-void InfoDialog::cancelDownload() {
-    disconnect(_reply, &QNetworkReply::errorOccurred, this, &InfoDialog::downloadError);
-    disconnect(_reply, &QNetworkReply::readyRead, this, &InfoDialog::downloadReadyRead);
-    cleanupDownloadError();
-    _reply->abort();
-}
-
-void InfoDialog::downloadProgress(qint64 progress, qint64 total) {
-    _progress->setRange(0, total > progress ? total : 0);
-    _progress->setValue(progress);
-}
-
-void InfoDialog::downloadReadyRead() {
-    if (_reply->error() == QNetworkReply::NoError) {
-        _templatesfile->write(_reply->readAll());
-    }
-}
-
-void InfoDialog::downloadError(QNetworkReply::NetworkError) {
-    cleanupDownloadError();
-    _progress->cancel();
-    QMessageBox msgBox(QMessageBox::Critical, tr("Download Textures Template Failed", "Dialog title when downloading textures templates failed"), tr("Downloading texture templates failed: %1").arg(_reply->errorString()), QFlag(0), this);
-    msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
-    msgBox.exec();
-}
-
-void InfoDialog::downloadFinished() {
-    disconnect(_reply, &QNetworkReply::finished, this, &InfoDialog::downloadFinished);
-    disconnect(_reply, &QNetworkReply::downloadProgress, this, &InfoDialog::downloadProgress);
-    disconnect(_reply, &QNetworkReply::readyRead, this, &InfoDialog::downloadReadyRead);
-    disconnect(_reply, &QNetworkReply::errorOccurred, this, &InfoDialog::downloadError);
-    _templatesbutton->setEnabled(true);
-    _templatesbutton->setText(TEXTURE_TEMPLATES);
-    _progress->cancel();
-
-    delete _reply;
-    _reply = nullptr;
-
-    if (_templatesfile != nullptr) {
-        _templatesfile->flush();
-        _templatesfile->close();
-        delete _templatesfile;
-        _templatesfile = nullptr;
-    }
-
-    delete _progress;
-    _progress = nullptr;
 }
 
 void InfoDialog::mousePressEvent(QMouseEvent *event) {
