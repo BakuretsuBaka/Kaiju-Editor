@@ -26,6 +26,7 @@
 #include "icons/restart.h"
 #include "icons/folder.h"
 #include "../sourcefile.h"
+#include "../color.h"
 
 const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE";
 const QStringList SettingsWidget::SKIN = QStringList() << "3ds" << "2ds" << "3dsxl" << "new3dsxl" << "new2dsxl";
@@ -244,7 +245,7 @@ SettingsWidget::~SettingsWidget() {
 }
 
 QPixmap SettingsWidget::restartIcon() {
-    Restart *restart = new Restart();
+    Restart *restart = new Restart(QColor(Color::MAIN));
     QPixmap icon = restart->icon();
     delete restart;
     return icon;
