@@ -84,7 +84,7 @@ int main(int argc, char *argv[]) {
     QFont font = QFont("Nimbus Sans", 10);
     a.setFont(font);
 
-    a.setStyleSheet("QScrollArea {background-color: transparent;}"
+    QString styles = "QScrollArea {background-color: transparent;}"
             "QScrollArea > QWidget > QWidget {background-color: transparent;}"
             "QScrollArea > QWidget > QScrollBar {background-color: " + Color::BLACK.name() + ";}"
             "QScrollBar {background: " + Color::BLACK.name() + "; border-radius: 7px;}"
@@ -170,11 +170,14 @@ int main(int argc, char *argv[]) {
             "ConsolePad QPushButton {background: none; border: none; outline: none;}"
             "QDockWidget QScrollArea {background: " + Color::DARK.name() + ";}"
             "QWidget {color: " + Color::MAIN.name() + ";}"
-            "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}"
-            );
+            "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}";
+
+    a.setStyleSheet(styles);
 
     KameWidget k(NULL);
     k.show();
+
+    a.setStyleSheet(styles);
 
     QObject::connect(&a, &QGuiApplication::applicationStateChanged, &k, &KameWidget::handleFocus);
 
