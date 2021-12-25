@@ -254,6 +254,7 @@ void ImagePicker::reset() {
     _filepath = "";
     _fileinput->setText(tr("(No file selected)"));
     _fileinput->setToolTip("");
+    _warning->hide();
     update();
 }
 
