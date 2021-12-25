@@ -24,6 +24,8 @@
 #include "color.h"
 
 QMap<QString, fileType> ResourcesDialog::FILETYPES{
+    {"rc", {"rc", ":/resources/skins/icons/smdh.png", QStringList() << QT_TRANSLATE_NOOP("File Types", "Source Files (*.rc)")}},
+    {"zip", {"zip", "", QStringList() << QT_TRANSLATE_NOOP("File Types", "Zip Archives (*.zip)")}},
     {"texture", {"", ":/resources/skins/icons/textures.png", QStringList() << QT_TRANSLATE_NOOP("File Types", "Image Files (*.png *.jpg *.jpeg *.gif *.bmp)")}},
         {"sfx", {"", ":/resources/skins/icons/audio.png", QStringList() << QT_TRANSLATE_NOOP("File Types", "Nintendo BCWAV Audio Files (*.bcwav *cwav)")}},
         {"bgm", {"", ":/resources/skins/icons/audio.png", QStringList() << QT_TRANSLATE_NOOP("File Types", "Nintendo BCSTM Audio Files (*.bcstm *cstm)")}}

@@ -1731,12 +1731,10 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="1526"/>
-        <location filename="../src/consolemenu.cpp" line="1535"/>
         <source>Source Files (*.rc)</source>
         <translation>Quelledatei (*.rc)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1544"/>
         <location filename="../src/consolemenu.cpp" line="1555"/>
         <source>Zip Archives (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
@@ -1823,17 +1821,27 @@ Danksagung:
 <context>
     <name>File Types</name>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="26"/>
+        <location filename="../src/resourcesdialog.cpp" line="27"/>
+        <source>Source Files (*.rc)</source>
+        <translation>Quelledatei (*.rc)</translation>
+    </message>
+    <message>
+        <location filename="../src/resourcesdialog.cpp" line="28"/>
+        <source>Zip Archives (*.zip)</source>
+        <translation>Ziparchive (*.zip)</translation>
+    </message>
+    <message>
+        <location filename="../src/resourcesdialog.cpp" line="29"/>
         <source>Image Files (*.png *.jpg *.jpeg *.gif *.bmp)</source>
         <translation>Bilderdatei (*.png *.jpg *.gif *.bmp)</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="27"/>
+        <location filename="../src/resourcesdialog.cpp" line="30"/>
         <source>Nintendo BCWAV Audio Files (*.bcwav *cwav)</source>
         <translation>Nintendo BCWAV Audiodatei (*.bcwav *cwav)</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="28"/>
+        <location filename="../src/resourcesdialog.cpp" line="31"/>
         <source>Nintendo BCSTM Audio Files (*.bcstm *cstm)</source>
         <translation>Nintendo BCSTM Audiodatei (*.bcstm *cstm)</translation>
     </message>
@@ -2141,10 +2149,73 @@ Danksagung:
 <context>
     <name>InfoDialog</name>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="27"/>
+        <location filename="../src/dock/infodialog.cpp" line="30"/>
+        <source>Texture Templates</source>
+        <translation>Texturvorlagen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="41"/>
         <source>Close</source>
         <comment>Close button in info dialogs</comment>
         <translation>Schließen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="44"/>
+        <source>Documentation</source>
+        <comment>Documentation button in info dialogs</comment>
+        <translation>Dokumentation</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="105"/>
+        <source>Download Texture Templates...</source>
+        <comment>Dialogue title when choosing to download templates</comment>
+        <translation>Texturvorlagen herunterladen...</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="110"/>
+        <source>File Write Error</source>
+        <comment>Dialog title when attempting to open texture templates file for download failed</comment>
+        <translation>Datei Schreibfehler</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="110"/>
+        <source>Unable to write to destination file for texture templates download: %1</source>
+        <translation>Kann Zieldatei für Textuvorlagen herunterladen nicht schreiben: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="111"/>
+        <location filename="../src/dock/infodialog.cpp" line="181"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="132"/>
+        <source>Downloading...</source>
+        <comment>Texture Templates button downloading text</comment>
+        <translation>herunterladen...</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="141"/>
+        <source>Kame Editor</source>
+        <comment>Titlebar for downloading texture templates</comment>
+        <translation>Kame Editor</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="142"/>
+        <source>Downloading Texture Templates...</source>
+        <comment>Main text in the progress dialog for downloading texture templates</comment>
+        <translation>Texturvorlagen herunterladen...</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="180"/>
+        <source>Download Textures Template Failed</source>
+        <comment>Dialog title when downloading textures templates failed</comment>
+        <translation>herunterladen von Texturvorlagen fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../src/dock/infodialog.cpp" line="180"/>
+        <source>Downloading texture templates failed: %1</source>
+        <translation>Herunterladen von Texturvorlagen ist fehlgeschlagen: %1</translation>
     </message>
 </context>
 <context>
@@ -2288,54 +2359,54 @@ Danksagung:
 <context>
     <name>ResourcesDialog</name>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="32"/>
+        <location filename="../src/resourcesdialog.cpp" line="35"/>
         <source>Missing Theme Resources</source>
         <comment>title for missing theme resources dialog</comment>
         <translation>Fehlende Themenressourcen</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="35"/>
+        <location filename="../src/resourcesdialog.cpp" line="38"/>
         <source>Kame Editor cannot find some resources used in this theme. Please correct the paths to the missing resources before continuing.</source>
         <translation>Kame Editor können nicht alle Ressourcen in dieses Theme finden. Bevor Sie das Theme bearbeiten können, bitte die Pfade zum fehlende Ressourcen korrigieren.</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="45"/>
+        <location filename="../src/resourcesdialog.cpp" line="50"/>
         <source>Resource</source>
         <comment>Missing resource list header title</comment>
         <translation>Ressource</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="46"/>
+        <location filename="../src/resourcesdialog.cpp" line="51"/>
         <source>Old Path</source>
         <comment>Missing resource list header title</comment>
         <translation>alter Pfad</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="47"/>
+        <location filename="../src/resourcesdialog.cpp" line="52"/>
         <source>New Path</source>
         <comment>Missing resource list header title</comment>
         <translation>neuer Pfad</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="48"/>
+        <location filename="../src/resourcesdialog.cpp" line="53"/>
         <source>Select...</source>
         <comment>Missing resource list header title</comment>
         <translation>auswählen...</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="55"/>
+        <location filename="../src/resourcesdialog.cpp" line="60"/>
         <source>Resolve</source>
         <comment>resolve button</comment>
         <translation>Korrigieren</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="56"/>
+        <location filename="../src/resourcesdialog.cpp" line="61"/>
         <source>Cancel</source>
         <comment>cancel button</comment>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../src/resourcesdialog.cpp" line="132"/>
+        <location filename="../src/resourcesdialog.cpp" line="152"/>
         <source>Load Missing Resource...</source>
         <comment>Dialogue title when choosing to load a missing resource file.</comment>
         <translation>fehlende Ressource laden...</translation>
@@ -2749,67 +2820,67 @@ Danksagung:
         <translation type="vanished">3DS</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="36"/>
+        <location filename="../src/dock/settingswidget.cpp" line="37"/>
         <source>Language: </source>
         <comment>Language selection title</comment>
         <translation>Sprache: </translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="40"/>
+        <location filename="../src/dock/settingswidget.cpp" line="41"/>
         <source>English</source>
         <comment>Language option</comment>
         <translation>Englisch</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="40"/>
+        <location filename="../src/dock/settingswidget.cpp" line="41"/>
         <source>German</source>
         <comment>Language option</comment>
         <translation>Deutsch</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="49"/>
+        <location filename="../src/dock/settingswidget.cpp" line="50"/>
         <source>Console Skin: </source>
         <comment>Title for selecting console appearance.</comment>
         <translation>Konsolenstil: </translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="51"/>
+        <location filename="../src/dock/settingswidget.cpp" line="52"/>
         <source>3DS</source>
         <comment>Console skin option</comment>
         <translation>3DS</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="51"/>
+        <location filename="../src/dock/settingswidget.cpp" line="52"/>
         <source>2DS</source>
         <comment>Console skin option</comment>
         <translation>2DS</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="51"/>
+        <location filename="../src/dock/settingswidget.cpp" line="52"/>
         <source>3DS XL</source>
         <comment>Console skin option</comment>
         <translation>3DS XL</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="51"/>
+        <location filename="../src/dock/settingswidget.cpp" line="52"/>
         <source>New 3DS XL</source>
         <comment>Console skin option</comment>
         <translation>New 3DS XL</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="51"/>
+        <location filename="../src/dock/settingswidget.cpp" line="52"/>
         <source>New 2DS XL</source>
         <comment>Console skin option</comment>
         <translation>New 2DS XL</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="59"/>
+        <location filename="../src/dock/settingswidget.cpp" line="60"/>
         <source>Autoplay BGM</source>
         <comment>Settings option for enabling autoplaying BGMs</comment>
         <translation>BGM automatisch spielen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="63"/>
+        <location filename="../src/dock/settingswidget.cpp" line="64"/>
         <source>Show folder letter</source>
         <comment>Settings option for displaying first letter on bottom screen folders.</comment>
         <translation>Verzeichnis Buchstabe anzeigen</translation>
@@ -2825,163 +2896,163 @@ Danksagung:
         <translation type="vanished">Bilder dithern</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="74"/>
+        <location filename="../src/dock/settingswidget.cpp" line="75"/>
         <source>Custom Import Path: </source>
         <comment>Title for import path</comment>
         <translation>benutzerdefiniertes Importpfad: </translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="76"/>
+        <location filename="../src/dock/settingswidget.cpp" line="77"/>
         <source>Custom location to save source files for imported themes. If it&apos;s disabled, the editor picks a temporary location for these, and will be removed when the app closes. Enable this if you want to keep the source files.</source>
         <comment>Tooltip to explain to users the point of having a custom import path.</comment>
         <translation>Benutzerdefiniertes Pfad um Quelldateien von Themenimport zu speichern. Deaktiviert, wird das App ein anderen Pfad für die Quelldateien auswählen, und wird nach Beendigung des Apps gelöscht. Aktivieren Sie dieses Option wenn Sie die Quelldateien behalten wollen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="77"/>
+        <location filename="../src/dock/settingswidget.cpp" line="78"/>
         <source>Import from Folder</source>
         <comment>Title for whether to import from folder or zip</comment>
         <translation>von Verzeichnis importieren</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="78"/>
+        <location filename="../src/dock/settingswidget.cpp" line="79"/>
         <source>Import themes from a folder instead of from a zip file.</source>
         <comment>Tooltip for import from folder option</comment>
         <translation>Themen von Verzeichnis statt Zipdatei importieren.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="105"/>
+        <location filename="../src/dock/settingswidget.cpp" line="106"/>
         <source>Deploy Path: </source>
         <comment>Title for deploy path</comment>
         <translation>Deploypfad: </translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="106"/>
+        <location filename="../src/dock/settingswidget.cpp" line="107"/>
         <source>Deploy Target to Folder</source>
         <comment>Title for deploy target</comment>
         <translation>zum Verzeichnis deployen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="123"/>
+        <location filename="../src/dock/settingswidget.cpp" line="124"/>
         <source>Autosave</source>
         <comment>autosave label in settings widget</comment>
         <translation>Autospeichern</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="124"/>
+        <location filename="../src/dock/settingswidget.cpp" line="125"/>
         <source>Autosave interval:</source>
         <comment>Autosave interval text in settings widget</comment>
         <translation>Autospeichern Intervall:</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="125"/>
+        <location filename="../src/dock/settingswidget.cpp" line="126"/>
         <source>min(s)</source>
         <comment>autosave interval in minutes</comment>
         <translation>min</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="135"/>
+        <location filename="../src/dock/settingswidget.cpp" line="136"/>
         <source>Untitled Autosave Files</source>
         <comment>Title for list of untitled autosave files</comment>
         <translation>Unbennante Autospeicherndateien</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="144"/>
+        <location filename="../src/dock/settingswidget.cpp" line="145"/>
         <source>Restore</source>
         <comment>button for restoring autosave files</comment>
         <translation>Wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="145"/>
+        <location filename="../src/dock/settingswidget.cpp" line="146"/>
         <source>Delete</source>
         <comment>button for deleting autosave files</comment>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="150"/>
+        <location filename="../src/dock/settingswidget.cpp" line="151"/>
         <source>Untitled Autosave Files Pending</source>
         <comment>Title for message box warning users about existing autosave files</comment>
         <translation>Ungelöste Unbenannte Autospeicherndateien</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="150"/>
+        <location filename="../src/dock/settingswidget.cpp" line="151"/>
         <source>Autosave files from previously unsaved rc files have been cached. Please look in the settings widget to resolve them.</source>
         <translation>Autospeicherndateien von frühere ungespeicherte RC Dateien sind gecached. Bitte im Einstellungswidget anschauen um sie zu lösen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="151"/>
-        <location filename="../src/dock/settingswidget.cpp" line="372"/>
+        <location filename="../src/dock/settingswidget.cpp" line="152"/>
+        <location filename="../src/dock/settingswidget.cpp" line="373"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="166"/>
-        <location filename="../src/dock/settingswidget.cpp" line="265"/>
+        <location filename="../src/dock/settingswidget.cpp" line="167"/>
+        <location filename="../src/dock/settingswidget.cpp" line="266"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="170"/>
+        <location filename="../src/dock/settingswidget.cpp" line="171"/>
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="173"/>
+        <location filename="../src/dock/settingswidget.cpp" line="174"/>
         <source>Branded Preview</source>
         <comment>Option to add branding to preview screenshots</comment>
         <translation>Vorschau mit Marke</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="174"/>
+        <location filename="../src/dock/settingswidget.cpp" line="175"/>
         <source>Preview screenshot contains additional &quot;Made with Kame Editor&quot; text.</source>
         <comment>Tooltip for branded preview option</comment>
         <translation>Vorschauaufnahme enthalt die Texte &quot;Made with Kame Editor&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="257"/>
+        <location filename="../src/dock/settingswidget.cpp" line="258"/>
         <source>Requires restart to take effect.</source>
         <translation>Neustart ist erförderlich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="289"/>
+        <location filename="../src/dock/settingswidget.cpp" line="290"/>
         <source>Saved</source>
         <translation>Gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="333"/>
+        <location filename="../src/dock/settingswidget.cpp" line="334"/>
         <source>(No folder selected)</source>
         <comment>Tooltip that shows up when no destination has been selected for the deploy folder.</comment>
         <translation>(Keines Verzeichnis ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="357"/>
+        <location filename="../src/dock/settingswidget.cpp" line="358"/>
         <source>Select import location</source>
         <comment>Title for file dialog to select import folder</comment>
         <translation>Importpfad auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="366"/>
+        <location filename="../src/dock/settingswidget.cpp" line="367"/>
         <source>Select deploy folder</source>
         <comment>Title for file dialog to select deploy folder</comment>
         <translation>Deployverzeichnis auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="371"/>
+        <location filename="../src/dock/settingswidget.cpp" line="372"/>
         <source>Theme Files Already Exist</source>
         <comment>Title for message box warning users deploy folder already contains theme files</comment>
         <translation>Theme Dateien sind bereits vorhanden</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="371"/>
+        <location filename="../src/dock/settingswidget.cpp" line="372"/>
         <source>The folder you have chosen for theme deploy already contains theme files. Please note that these files will be overwritten. If this is not what you want to happen, please pick a different deploy folder.</source>
         <translation>Das ausgewählte Verzeichnis enthalt Theme Dateien, die bereits vorhanden sind. Bitte bemerken Sie, dass diese Dateien wird übergeschrieben geworden. Falls das nicht was Sie wollen, bitte einen anderen Deployverzeichnis auswählen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="380"/>
+        <location filename="../src/dock/settingswidget.cpp" line="381"/>
         <source>Zip archive (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="381"/>
+        <location filename="../src/dock/settingswidget.cpp" line="382"/>
         <source>Select deploy path</source>
         <comment>Title for file dialog to select deploy path</comment>
         <translation>Deploypfad auswählen</translation>
@@ -2991,7 +3062,7 @@ Danksagung:
         <translation type="vanished">Deploypfad auswählen</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="333"/>
+        <location filename="../src/dock/settingswidget.cpp" line="334"/>
         <source>(No file selected)</source>
         <comment>Tooltip that shows up when no destination has been selected for the deploy path.</comment>
         <translation>(Keine Datei ausgewählt)</translation>
@@ -3066,60 +3137,59 @@ Danksagung:
         <translation type="vanished">Bilddatei für das obere Bildschirm, oder die bewegende Tafelmuster für Farbtexturmodus.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="513"/>
+        <location filename="../src/dock/texturewidget.cpp" line="521"/>
         <source>Image file for the top screen background, or the moving tiles pattern for the color texture draw type. Click for more details.</source>
         <comment>Tooltip for top screen main texture selection.</comment>
         <translation>Bilddatei für das obere Bildschirm, oder die bewegende Tafelmuster für Farbtexturmodus. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="515"/>
+        <location filename="../src/dock/texturewidget.cpp" line="513"/>
         <source>Top Screen with Texture Draw Type</source>
         <comment>Title caption for detailed top texture help</comment>
-        <extracomment>Top screen texture detailed help</extracomment>
         <translation>Obere Bildschirm auf Texturmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="515"/>
-        <location filename="../src/dock/texturewidget.cpp" line="653"/>
+        <location filename="../src/dock/texturewidget.cpp" line="513"/>
+        <location filename="../src/dock/texturewidget.cpp" line="656"/>
         <source>Frame Type Single</source>
         <translation>Einzelrahmenmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="516"/>
-        <location filename="../src/dock/texturewidget.cpp" line="654"/>
+        <location filename="../src/dock/texturewidget.cpp" line="514"/>
+        <location filename="../src/dock/texturewidget.cpp" line="657"/>
         <source>Frame Type Fast Scroll or Slow Scroll</source>
         <translation>Schnellscrollen oder Langsamscrollen Rahmenmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="517"/>
-        <location filename="../src/dock/texturewidget.cpp" line="656"/>
+        <location filename="../src/dock/texturewidget.cpp" line="515"/>
+        <location filename="../src/dock/texturewidget.cpp" line="659"/>
         <source>Single Frame Image Dimensions</source>
         <translation>Einzelrahmen Bildgröße</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="518"/>
-        <location filename="../src/dock/texturewidget.cpp" line="657"/>
+        <location filename="../src/dock/texturewidget.cpp" line="516"/>
+        <location filename="../src/dock/texturewidget.cpp" line="660"/>
         <source>Single Frame Visible Region (green = visible, gray = not visible)</source>
         <translation>Einzelrahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="519"/>
+        <location filename="../src/dock/texturewidget.cpp" line="517"/>
         <source>Scrolling Frames Image Dimensions</source>
         <translation>Scrollrahmen Bildgröße</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="520"/>
+        <location filename="../src/dock/texturewidget.cpp" line="518"/>
         <source>Top Screen with Color Texture Draw Type</source>
         <comment>Title caption for detailed top texture help</comment>
         <translation>Obere Bildschirm auf Farbtexturmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="520"/>
+        <location filename="../src/dock/texturewidget.cpp" line="518"/>
         <source>Scrolling Frames Visible Region (green = visible, gray = not visible)</source>
         <translation>Scrollrahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="521"/>
+        <location filename="../src/dock/texturewidget.cpp" line="519"/>
         <source>Tiling images are grayscale images where white is used to represent opaque pixels, and black is used for transparent pixels. For best results, do not use images with transparent pixels.</source>
         <comment>Detailed information about top color textures.</comment>
         <translation>Getafelte Bilder sind Graustufebilder, worin weiß soll sichtbarer Pixel zeigen, und schwarz soll unsichtbarer Pixel zeigen. Für beste Ergebnisse, bitte keine Bilder mit Transparente Pixel benutzen.</translation>
@@ -3130,134 +3200,134 @@ Danksagung:
         <translation type="vanished">Obere Bildschirm Texture Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="521"/>
+        <location filename="../src/dock/texturewidget.cpp" line="520"/>
         <source>Top Screen Texture Help</source>
         <comment>Title for detailed top texture help</comment>
         <translation>Obere Bildschirm Textur Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="526"/>
+        <location filename="../src/dock/texturewidget.cpp" line="528"/>
         <source>Image Extra</source>
         <comment>Title for top screen ext image. Only used in top screen frame type COLOR TEXTURE.</comment>
         <translation>Zusätzliches Bild</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="527"/>
+        <location filename="../src/dock/texturewidget.cpp" line="529"/>
         <source>Image file for the static tiles.</source>
         <comment>Tooltip for top screen ext texture selection.</comment>
         <translation>Bilddatei für statische Tafeln.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="535"/>
+        <location filename="../src/dock/texturewidget.cpp" line="538"/>
         <source>Single</source>
         <comment>Top screen frame type selection option</comment>
         <translation>Einzel</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="536"/>
+        <location filename="../src/dock/texturewidget.cpp" line="539"/>
         <source>Fast Scroll</source>
         <comment>Top screen frame type selection option</comment>
         <translation>Schnellscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="537"/>
+        <location filename="../src/dock/texturewidget.cpp" line="540"/>
         <source>Slow Scroll</source>
         <comment>Top screen frame type selection option</comment>
         <translation>Langsamscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="562"/>
+        <location filename="../src/dock/texturewidget.cpp" line="565"/>
         <source>Top Screen</source>
         <comment>Title for top screen accordion.</comment>
         <translation>Obere Bildschirm</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="562"/>
+        <location filename="../src/dock/texturewidget.cpp" line="565"/>
         <source>Textures for the top screen.</source>
         <comment>Tooltip for top screen accordion.</comment>
         <translation>Textur für obere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="592"/>
+        <location filename="../src/dock/texturewidget.cpp" line="595"/>
         <source>Background Color</source>
         <comment>Top screen background color text in frame types COLOR and COLOR TEXTURE.</comment>
         <translation>Hintergrundfarbe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="598"/>
+        <location filename="../src/dock/texturewidget.cpp" line="601"/>
         <source>Gradient</source>
         <comment>Top screen gradient text in frame types COLOR and COLOR TEXTURE.</comment>
         <translation>Verlauf</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="603"/>
+        <location filename="../src/dock/texturewidget.cpp" line="606"/>
         <source>Opacity</source>
         <comment>Top screen opacity text in frame types COLOR and COLOR TEXTURE.</comment>
         <translation>Deckkraft</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="609"/>
+        <location filename="../src/dock/texturewidget.cpp" line="612"/>
         <source>Static Texture Opacity</source>
         <comment>Top screen static texture opacity in frame types COLOR and COLOR TEXTURE.</comment>
         <translation>Statische Textur Deckkraft</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="615"/>
+        <location filename="../src/dock/texturewidget.cpp" line="618"/>
         <source>Gradient Brightness</source>
         <comment>Top screen gradient brightness in frame types COLOR and COLOR TEXTURE.</comment>
         <translation>Verlauf Helligkeit</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="636"/>
+        <location filename="../src/dock/texturewidget.cpp" line="639"/>
         <source>Draw Type</source>
         <comment>Bottom screen draw type selection</comment>
         <translation>Rendermodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="637"/>
+        <location filename="../src/dock/texturewidget.cpp" line="640"/>
         <source>Frame Type</source>
         <comment>Bottom screen frame type selection</comment>
         <translation>Rahmenmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="641"/>
+        <location filename="../src/dock/texturewidget.cpp" line="644"/>
         <source>None</source>
         <comment>Bottom screen draw type selection option</comment>
         <translation>Keine</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="642"/>
+        <location filename="../src/dock/texturewidget.cpp" line="645"/>
         <source>Color</source>
         <comment>Bottom screen draw type selection option</comment>
         <translation>Farbe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="643"/>
+        <location filename="../src/dock/texturewidget.cpp" line="646"/>
         <source>Texture</source>
         <comment>Bottom screen draw type selection option</comment>
         <translation>Textur</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="650"/>
+        <location filename="../src/dock/texturewidget.cpp" line="653"/>
         <source>Image</source>
         <comment>Title for bottom screen images. Used by bottom screen frame type TEXTURE.</comment>
         <translation>Bild</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="651"/>
+        <location filename="../src/dock/texturewidget.cpp" line="654"/>
         <source>Image file for the bottom screen background. Click for more details.</source>
         <comment>Tooltip for bottom screen texture selection.</comment>
         <translation>Bilddatei für unterem Bildschirmhintergrund. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="653"/>
+        <location filename="../src/dock/texturewidget.cpp" line="656"/>
         <source>Bottom Screen with Texture Draw Type</source>
         <comment>Title caption for detailed bottom texture help</comment>
         <extracomment>Bottom screen texture detailed help</extracomment>
         <translation>Untere Bildschirm auf Texturmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="812"/>
+        <location filename="../src/dock/texturewidget.cpp" line="815"/>
         <source>Exact templates can be found at %1.</source>
         <comment>Default folder texture detailed help note</comment>
         <translation>Genauer Vorlagen finden Sie am %1.</translation>
@@ -3267,29 +3337,29 @@ Danksagung:
         <translation type="vanished">Schnellscrollen, Langsamscrollen, Seitenscrollen oder Spiegelscrollen Rahmenmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="661"/>
+        <location filename="../src/dock/texturewidget.cpp" line="664"/>
         <source>Page or Bounce Scroll Frame 0 (within the dotted lines)</source>
         <translation>Seiten oder Spiegelscrollen Rahmen 0 (in gepunkte Linien)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="662"/>
+        <location filename="../src/dock/texturewidget.cpp" line="665"/>
         <source>Page or Bounce Scroll Frame 1 (within the dotted lines)</source>
         <translation>Seiten oder Spiegelscrollen Rahmen 1 (in gepunkte Linien)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="663"/>
+        <location filename="../src/dock/texturewidget.cpp" line="666"/>
         <source>Page or Bounce Scroll Frame 2 (within the dotted lines)</source>
         <translation>Seiten oder Spiegelscrollen Rahmen 2 (in gepunkte Linien)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="665"/>
+        <location filename="../src/dock/texturewidget.cpp" line="668"/>
         <source>Bottom Screen Texture Help</source>
         <comment>Title for detailed bottom texture help</comment>
         <translation>Untere Bildschirm Textur Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="545"/>
-        <location filename="../src/dock/texturewidget.cpp" line="682"/>
+        <location filename="../src/dock/texturewidget.cpp" line="548"/>
+        <location filename="../src/dock/texturewidget.cpp" line="685"/>
         <source>Single - Display texture as is</source>
         <extracomment>Top frame type tooltip explanation
 ----------
@@ -3297,40 +3367,40 @@ Bottom frame type explanation</extracomment>
         <translation>Einzel - Textur ist einfach angezeigt</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="546"/>
-        <location filename="../src/dock/texturewidget.cpp" line="683"/>
+        <location filename="../src/dock/texturewidget.cpp" line="549"/>
+        <location filename="../src/dock/texturewidget.cpp" line="686"/>
         <source>Fast Scroll - A longer texture scrolls over the screen</source>
         <translation>Schnellscrollen - Langere Textur über den Schirm scrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="547"/>
-        <location filename="../src/dock/texturewidget.cpp" line="684"/>
+        <location filename="../src/dock/texturewidget.cpp" line="550"/>
+        <location filename="../src/dock/texturewidget.cpp" line="687"/>
         <source>Slow Scroll - Same as fast scroll, but scrolling speed is reduced to 0.8x</source>
         <translation>Langsamscrollen - Gleich wie Schnellscrollen, aber scrollgeschwindigkeit ist 0.8x reduziert</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="664"/>
+        <location filename="../src/dock/texturewidget.cpp" line="667"/>
         <source>Page or Bounce Scroll Frames Image Dimensions</source>
         <translation>Seitenscrollen oder Spiegelscrollen Rahmen Bildgröße</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="665"/>
+        <location filename="../src/dock/texturewidget.cpp" line="668"/>
         <source>Page or Bounce Scroll Frames Visible Region (green = visible, gray = not visible)</source>
         <translation>Seitenscrollen oder Spiegelscrollen Rahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="685"/>
+        <location filename="../src/dock/texturewidget.cpp" line="688"/>
         <source>Page Scroll - Scrolling/dragging through the bottom screen causes a frame animation to play. The order of the frames is 0, 1, 2, 0, 1, 2...</source>
         <translation>Seitenscrollen - Scrollen/zeihen auf den untere Bildschirm zeigt ein Frameanimation. Die Reihenfolge des Rahmens ist 0, 1, 2, 0, 1, 2...</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="686"/>
+        <location filename="../src/dock/texturewidget.cpp" line="689"/>
         <source>Bounce Scroll - Same as Page Scroll, but the order of the frames is 0, 1, 2, 1, 0...</source>
         <translation>Spiegelscrollen - Gleich wie Seitenscrollen, aber die Reihenfolge des Rahmens ist 0, 1, 2, 1, 0, ...</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="801"/>
-        <location filename="../src/dock/texturewidget.cpp" line="811"/>
+        <location filename="../src/dock/texturewidget.cpp" line="804"/>
+        <location filename="../src/dock/texturewidget.cpp" line="814"/>
         <source>Folder Foreground Texture (green)</source>
         <translation>Verzeichnis Vordergrundtextur (grün)</translation>
     </message>
@@ -3340,45 +3410,45 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Genauer Vorlagen finden Sie am %1</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="834"/>
-        <location filename="../src/dock/texturewidget.cpp" line="844"/>
+        <location filename="../src/dock/texturewidget.cpp" line="837"/>
+        <location filename="../src/dock/texturewidget.cpp" line="847"/>
         <source>Icon Frame Region (gray)</source>
         <translation>Iconrahmen Bereich (grau)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="835"/>
-        <location filename="../src/dock/texturewidget.cpp" line="845"/>
+        <location filename="../src/dock/texturewidget.cpp" line="838"/>
+        <location filename="../src/dock/texturewidget.cpp" line="848"/>
         <source>Icon Region (green)</source>
         <translation>Icon Bereich (grün)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="798"/>
+        <location filename="../src/dock/texturewidget.cpp" line="801"/>
         <source>Image for the folder icon when it is opened. Click for more details.</source>
         <comment>Tooltip for open folder image selection.</comment>
         <translation>Bild für Verzeichnisicon wenn es öffnet sich. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="655"/>
+        <location filename="../src/dock/texturewidget.cpp" line="658"/>
         <source>Frame Type Page Scroll or Bounce Scroll</source>
         <translation>Seitenscrollen oder Spiegelscrollen Rahmenmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="658"/>
+        <location filename="../src/dock/texturewidget.cpp" line="661"/>
         <source>Fast or Slow Scroll Frame Image Dimensions</source>
         <translation>Schnellscrollen oder Langsamscrollen Rahmen Bildgröße</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="659"/>
+        <location filename="../src/dock/texturewidget.cpp" line="662"/>
         <source>Fast or Slow Scroll Frame Visible Region (green = visible, gray = not visible)</source>
         <translation>Schnellscrollen oder Langsamscrollen Rahmen sichtbarer Bereich (grün = sichtbar, grau = nicht sichtbar)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="660"/>
+        <location filename="../src/dock/texturewidget.cpp" line="663"/>
         <source>Offset image left 45 pixels to align with top screen (must also have the same frame type)</source>
         <translation>Bild 45 Pixel Abstand und nach links wiederholen um mit Oberes Bildschirm zu passen (Beide mussen auch der gleiche Rahmenmodus haben)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="800"/>
+        <location filename="../src/dock/texturewidget.cpp" line="803"/>
         <source>Folder Texture: Opened</source>
         <comment>Title caption for detailed folder texture help.</comment>
         <extracomment>Open folder texture detailed help</extracomment>
@@ -3390,32 +3460,32 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="802"/>
-        <location filename="../src/dock/texturewidget.cpp" line="812"/>
+        <location filename="../src/dock/texturewidget.cpp" line="805"/>
+        <location filename="../src/dock/texturewidget.cpp" line="815"/>
         <source>Folder Texture Help</source>
         <comment>Window title for folder texture detailed help</comment>
         <translation>Verzeichnistextur Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="802"/>
-        <location filename="../src/dock/texturewidget.cpp" line="812"/>
+        <location filename="../src/dock/texturewidget.cpp" line="805"/>
+        <location filename="../src/dock/texturewidget.cpp" line="815"/>
         <source>Folder Background Texture (gray)</source>
         <translation>Verzeichnis Hintergrundtextur (grau)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="802"/>
+        <location filename="../src/dock/texturewidget.cpp" line="805"/>
         <source>Exact templates can be found at %1.</source>
         <comment>Opened folder texture detailed help note</comment>
         <translation>Genauer Vorlagen finden Sie am %1.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="808"/>
+        <location filename="../src/dock/texturewidget.cpp" line="811"/>
         <source>Image for the folder icon when it is closed. Click for more details.</source>
         <comment>Tooltip for closed folder image selection.</comment>
         <translation>Bild für Verzeichnisicon wenn es geschlossen ist. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="810"/>
+        <location filename="../src/dock/texturewidget.cpp" line="813"/>
         <source>Folder Texture: Default</source>
         <comment>Title caption for detailed folder texture help.</comment>
         <extracomment>Default folder texture detailed help</extracomment>
@@ -3427,26 +3497,26 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="831"/>
+        <location filename="../src/dock/texturewidget.cpp" line="834"/>
         <source>Image for the file icon when bottom screen grid zoom is large enough. Click for more details.</source>
         <comment>Tooltip for large file frame image selection.</comment>
         <translation>Bild für das Dateiicon wenn die untere Bildschirm Dateiskalierung groß genug ist. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="833"/>
+        <location filename="../src/dock/texturewidget.cpp" line="836"/>
         <source>Large File Icon</source>
         <comment>Title caption for large file icon detailed help.</comment>
         <extracomment>Large file icon detailed help</extracomment>
         <translation>Großes Dateiicon</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="835"/>
+        <location filename="../src/dock/texturewidget.cpp" line="838"/>
         <source>The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.</source>
         <comment>Large file icon detailed help note</comment>
         <translation>Das 3DS zeigt Iconrahmen mit Rundecken, also Teile von die Ecken dürfen unsichtbar sein. Das Icon ist horizontal gespiegelt, also steht auf das Bild nur die richtige Seite von das Icon. Das Icon darf auch skaliert um verschiedene Dateiskalierungstufe anzupassen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="835"/>
+        <location filename="../src/dock/texturewidget.cpp" line="838"/>
         <source>Large File Icon Help</source>
         <comment>Window title for large file icon detailed help</comment>
         <translation>Großes Dateiicon Hilfe</translation>
@@ -3457,103 +3527,103 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bilddatei für unterem Bildschirmhintergrund.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="670"/>
+        <location filename="../src/dock/texturewidget.cpp" line="673"/>
         <source>Single</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Einzel</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="671"/>
+        <location filename="../src/dock/texturewidget.cpp" line="674"/>
         <source>Fast Scroll</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Schnellscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="672"/>
+        <location filename="../src/dock/texturewidget.cpp" line="675"/>
         <source>Slow Scroll</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Langsamscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="673"/>
+        <location filename="../src/dock/texturewidget.cpp" line="676"/>
         <source>Page Scroll</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Seitenscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="674"/>
+        <location filename="../src/dock/texturewidget.cpp" line="677"/>
         <source>Bounce Scroll</source>
         <comment>Bottom screen frame type selection option</comment>
         <translation>Spiegelscrollen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="698"/>
+        <location filename="../src/dock/texturewidget.cpp" line="701"/>
         <source>Bottom Screen</source>
         <comment>Title for bottom screen accordion.</comment>
         <translation>Untere Bildschirm</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="698"/>
+        <location filename="../src/dock/texturewidget.cpp" line="701"/>
         <source>Textures for the bottom screen.</source>
         <comment>Tooltip for bottom screen accordion.</comment>
         <translation>Texturen für untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="719"/>
+        <location filename="../src/dock/texturewidget.cpp" line="722"/>
         <source>Inner Frame</source>
         <comment>Title for inner frame colors in the bottom screen with frame type COLOR.</comment>
         <translation>Innerrahmen</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="723"/>
+        <location filename="../src/dock/texturewidget.cpp" line="726"/>
         <source>Dark</source>
         <comment>Bottom screen inner frame dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="726"/>
+        <location filename="../src/dock/texturewidget.cpp" line="729"/>
         <source>Main</source>
         <comment>Bottom screen inner frame main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="729"/>
+        <location filename="../src/dock/texturewidget.cpp" line="732"/>
         <source>Light</source>
         <comment>Bottom screen inner frame light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="732"/>
+        <location filename="../src/dock/texturewidget.cpp" line="735"/>
         <source>Shadow</source>
         <comment>Bottom screen inner frame shadow color title</comment>
         <translation>Schatten</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="736"/>
+        <location filename="../src/dock/texturewidget.cpp" line="739"/>
         <source>Background</source>
         <comment>Title for background colors in the bottom screen with frame type COLOR.</comment>
         <translation>Hintergrund</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="740"/>
+        <location filename="../src/dock/texturewidget.cpp" line="743"/>
         <source>Dark</source>
         <comment>Bottom screen background dark color title</comment>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="743"/>
+        <location filename="../src/dock/texturewidget.cpp" line="746"/>
         <source>Main</source>
         <comment>Bottom screen background main color title</comment>
         <translation>Haupt</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="746"/>
+        <location filename="../src/dock/texturewidget.cpp" line="749"/>
         <source>Light</source>
         <comment>Bottom screen background light color title</comment>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="796"/>
+        <location filename="../src/dock/texturewidget.cpp" line="799"/>
         <source>Open</source>
         <comment>Title for open folder image selection.</comment>
         <translation>Öffnen</translation>
@@ -3564,7 +3634,7 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für Verzeichnisicon wenn es öffnet sich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="806"/>
+        <location filename="../src/dock/texturewidget.cpp" line="809"/>
         <source>Default</source>
         <comment>Title for closed folder image selection.</comment>
         <translation>Standard</translation>
@@ -3575,19 +3645,19 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für Verzeichnisicon wenn es geschlossen ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="814"/>
+        <location filename="../src/dock/texturewidget.cpp" line="817"/>
         <source>Folder Icons</source>
         <comment>Title for folder icons accordion.</comment>
         <translation>Verzeichnisicons</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="814"/>
+        <location filename="../src/dock/texturewidget.cpp" line="817"/>
         <source>Textures for the folder icons in the bottom screen.</source>
         <comment>Tooltip for folder icons accordion.</comment>
         <translation>Texturen für die Verzeichnisicons in untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="829"/>
+        <location filename="../src/dock/texturewidget.cpp" line="832"/>
         <source>Large</source>
         <comment>Title for large file frame image selection.</comment>
         <translation>Groß</translation>
@@ -3598,44 +3668,44 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für das Dateiicon wenn die untere Bildschirm Dateiskalierung groß genug ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="839"/>
+        <location filename="../src/dock/texturewidget.cpp" line="842"/>
         <source>Small</source>
         <comment>Title for small file frame image selection.</comment>
         <translation>Klein</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="841"/>
+        <location filename="../src/dock/texturewidget.cpp" line="844"/>
         <source>Image for the file icon when bottom screen grid zoom is small enough.</source>
         <comment>Tooltip for small file frame image selection.</comment>
         <translation>Bild für Dateiicon wenn untere Bildschirm Dateiskalierung klein genug ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="843"/>
+        <location filename="../src/dock/texturewidget.cpp" line="846"/>
         <source>Small File Icon</source>
         <comment>Title caption for small file icon detailed help.</comment>
         <extracomment>Small file icon detailed help</extracomment>
         <translation>Kleines Dateiicon</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="845"/>
+        <location filename="../src/dock/texturewidget.cpp" line="848"/>
         <source>The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.</source>
         <comment>Small file icon detailed help note</comment>
         <translation>Das 3DS zeigt Iconrahmen mit Rundecken, also Teile von die Ecken dürfen unsichtbar sein. Das Icon ist horizontal gespiegelt, also steht auf das Bild nur die richtige Seite von das Icon. Das Icon darf auch skaliert um verschiedene Dateiskalierungstufe anzupassen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="845"/>
+        <location filename="../src/dock/texturewidget.cpp" line="848"/>
         <source>Small File Icon Help</source>
         <comment>Window title for small file icon detailed help</comment>
         <translation>Kleines Dateiicon Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="847"/>
+        <location filename="../src/dock/texturewidget.cpp" line="850"/>
         <source>File Icons</source>
         <comment>Title for file icons accordion.</comment>
         <translation>Dateiicons</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="847"/>
+        <location filename="../src/dock/texturewidget.cpp" line="850"/>
         <source>Textures for the file icons in the bottom screen.</source>
         <comment>Tooltip for file icons accordion.</comment>
         <translation>Texturen für Dateiicons in untere Bildschirm.</translation>

@@ -1531,8 +1531,8 @@ std::unique_ptr<QFileDialog> ConsoleMenu::getLoadDialog() {
     QFileDialog* _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setWindowTitle(tr("Load Source File...", "Dialogue title when choosing to load a theme source file."));
-    _filedialog->setDefaultSuffix("rc");
-    _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
+    _filedialog->setDefaultSuffix(ResourcesDialog::FILETYPES["rc"].defaultExt);
+    _filedialog->setNameFilters(ResourcesDialog::FILETYPES["rc"].filters);
     return std::unique_ptr<QFileDialog>(_filedialog);
 }
 
@@ -1540,8 +1540,8 @@ std::unique_ptr<QFileDialog> ConsoleMenu::getDeployDialog() {
     QFileDialog* _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptSave);
     _filedialog->setWindowTitle(tr("Deploy Theme File...", "Dialogue title when choosing to deploy a theme."));
-    _filedialog->setDefaultSuffix("zip");
-    _filedialog->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
+    _filedialog->setDefaultSuffix(ResourcesDialog::FILETYPES["zip"].defaultExt);
+    _filedialog->setNameFilters(ResourcesDialog::FILETYPES["zip"].filters);
     return std::unique_ptr<QFileDialog>(_filedialog);
 }
 
