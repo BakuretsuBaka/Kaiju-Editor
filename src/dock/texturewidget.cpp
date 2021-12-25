@@ -510,21 +510,24 @@ void TextureWidget::addTopScreenTextures() {
     _toptexture = new ImagePicker();
     _toptexture->setAccordionWidget(this);
     _toptexture->setTitle(tr("Image", "Title for top screen images. Used by top screen frame types TEXTURE and COLOR TEXTURE (main texture)."));
-    _toptexture->setTooltip(tr("Image file for the top screen background, or the moving tiles pattern for the color texture draw type. Click for more details.", "Tooltip for top screen main texture selection."));
-    //: Top screen texture detailed help
-    _toptexture->setInfoDialog("<h3>" + tr("Top Screen with Texture Draw Type", "Title caption for detailed top texture help") + "</h3><p><img src=\":resources/docs/toptexture-single.png\"></img><br><img src=\":/resources/docs/toptexture-scroll.png\"></img></p><ol><li>" + tr("Frame Type Single") + "</li>"
+    QString info = "<h3>" + tr("Top Screen with Texture Draw Type", "Title caption for detailed top texture help") + "</h3><p><img src=\":resources/docs/toptexture-single.png\"></img><br><img src=\":/resources/docs/toptexture-scroll.png\"></img></p><ol><li>" + tr("Frame Type Single") + "</li>"
                 "<li>" + tr("Frame Type Fast Scroll or Slow Scroll") + "</li>"
                 "<li>" + tr("Single Frame Image Dimensions") + "</li>"
                 "<li>" + tr("Single Frame Visible Region (green = visible, gray = not visible)") + "</li>"
                 "<li>" + tr("Scrolling Frames Image Dimensions") + "</li>"
                 "<li>" + tr("Scrolling Frames Visible Region (green = visible, gray = not visible)") + "</li></ol><h3>" + tr("Top Screen with Color Texture Draw Type", "Title caption for detailed top texture help") + "</h3>" +
-            tr("Tiling images are grayscale images where white is used to represent opaque pixels, and black is used for transparent pixels. For best results, do not use images with transparent pixels.", "Detailed information about top color textures."), tr("Top Screen Texture Help", "Title for detailed top texture help"), 512);
+            tr("Tiling images are grayscale images where white is used to represent opaque pixels, and black is used for transparent pixels. For best results, do not use images with transparent pixels.", "Detailed information about top color textures.");
+    QString title = tr("Top Screen Texture Help", "Title for detailed top texture help");
+    _toptexture->setTooltip(tr("Image file for the top screen background, or the moving tiles pattern for the color texture draw type. Click for more details.", "Tooltip for top screen main texture selection."));
+    //: Top screen texture detailed help
+    _toptexture->setInfoDialog(info, title, 512);
     _toptexture->setDimensions(QSize(512, 256));
 
     _toptextureext= new ImagePicker();
     _toptextureext->setAccordionWidget(this);
     _toptextureext->setTitle(tr("Image Extra", "Title for top screen ext image. Only used in top screen frame type COLOR TEXTURE."));
     _toptextureext->setTooltip(tr("Image file for the static tiles.", "Tooltip for top screen ext texture selection."));
+    _toptextureext->setInfoDialog(info, title, 512);
     _toptextureext->setDimensions(QSize(64, 64));
     _toptextureext->setClearable(true);
 
