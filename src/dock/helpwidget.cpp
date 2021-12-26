@@ -74,6 +74,8 @@ HelpWidget::HelpWidget(QWidget * parent) : InfoDialog(parent) {
     addWidget(_keyvisual);
     addWidget(tooltips);
     addLayout(listlayout);
+
+    showTemplatesButton();
 }
 
 HelpWidget::~HelpWidget() {

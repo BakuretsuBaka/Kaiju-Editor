@@ -133,6 +133,7 @@ void ImagePicker::setTooltip(QString value) {
 void ImagePicker::setInfoDialog(QString value, QString title, int minWidth) {
     _infodialog->setWindowTitle(title);
     _infodialog->addHtml(value, minWidth);
+    _infodialog->showTemplatesButton();
 }
 
 void ImagePicker::setDimensions(QSize size) {

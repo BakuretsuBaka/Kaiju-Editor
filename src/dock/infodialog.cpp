@@ -39,6 +39,7 @@ InfoDialog::InfoDialog(QWidget * parent) : QDialog(parent) {
     _docsbutton->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
     _templatesbutton = new QPushButton(TEXTURE_TEMPLATES);
     _templatesbutton->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+    _templatesbutton->hide();
 
     _controlsLayout = new QHBoxLayout();
     _controlsLayout->addWidget(_closebutton);
@@ -85,6 +86,10 @@ void InfoDialog::show() {
     QWidget::show();
     raise();
     activateWindow();
+}
+
+void InfoDialog::showTemplatesButton() {
+    _templatesbutton->show();
 }
 
 void InfoDialog::docsClicked() {

@@ -31,6 +31,7 @@ class InfoDialog : public QDialog {
         void addWidget(QWidget *widget);
         void addLayout(QLayout *layout);
         void addHtml(QString html, int minWidth = 256, int maxWidth = QWIDGETSIZE_MAX);
+        void showTemplatesButton();
 
     public slots:
         void show();
