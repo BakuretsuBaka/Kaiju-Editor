@@ -222,7 +222,8 @@ void OpenCloseButton::paintEvent(QPaintEvent *) {
         p.setClipping(false);
     }
 
-    QFont font = QFont("Nimbus Sans", 13);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(17);
     font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
 
     p.setFont(font);

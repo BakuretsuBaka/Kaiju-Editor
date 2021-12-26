@@ -690,7 +690,8 @@ void TopView::drawButtons(QPainter *p) {
 
     path.addEllipse(36 + cameraOffsetX, cameraOffsetY - 1, 14, 14);
 
-    QFont font = QFont("Nimbus Sans", 8);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(11);
 
     path.addText(39.3 + cameraOffsetX, 10.5 + cameraOffsetY, font, "Y");
 
@@ -736,7 +737,7 @@ void TopView::drawButtons(QPainter *p) {
     path.quadTo(54 + cameraOffsetX, 3.5 + cameraOffsetY, 56 + cameraOffsetX, 14 + cameraOffsetY);
     path.lineTo(69 + cameraOffsetX, 14 + cameraOffsetY);
     
-    font.setPointSize(8);
+    font.setPixelSize(11);
     path.addText(26.5 + cameraOffsetX, 11.5 + cameraOffsetY, font, "L");
     path.addText(58 + cameraOffsetX, 11.5 + cameraOffsetY, font, "R");
 
@@ -786,7 +787,8 @@ void TopView::drawStatus(QPainter *p) {
     p->setBrush(gradient);
     p->drawPath(path);
 
-    QFont font = QFont("Nimbus Sans", 9.5);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(12.5);
     font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
 
     p->setBrush(QColor(Qt::transparent));
@@ -821,7 +823,7 @@ void TopView::drawStatus(QPainter *p) {
     p->drawPath(path);
 
     // Draw text
-    font.setPointSize(12);
+    font.setPixelSize(16);
     //font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
 
     path = QPainterPath();
@@ -854,7 +856,8 @@ void TopView::drawText(QPainter *p) {
 
     p->fillRect(0, Preview::TOP_SCREEN_HEIGHT - 20, Preview::TOP_SCREEN_WIDTH, 20, QBrush(gradient));
 
-    QFont font = QFont("Nimbus Sans", 12);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(16);
     QFontMetrics metrics(font);
 
     int scrollWidth = metrics.horizontalAdvance(_text);
@@ -888,7 +891,8 @@ void TopView::drawFolderLabel(QPainter *p) {
 
     p->drawPath(path);
 
-    QFont font = QFont("Nimbus Sans", 10);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(13);
 
     p->setFont(font);
     p->setPen(QColor(Qt::black));
