@@ -183,6 +183,17 @@ bool ImagePicker::isImageValid(QString path, bool isUser) {
     return !path.isEmpty() && _thumbnail->validateDimensions(path, isUser);
 }
 
+bool ImagePicker::fileChanged() {
+    QFileInfo fileInfo(_filepath);
+    return !_filepath.isEmpty() && (_lastChanged < fileInfo.lastModified() || _filesize != fileInfo.size());
+}
+
+void ImagePicker::reload() {
+    setImage(_filepath, true);
+    // Prevents infinite message box errors
+    setFileData(_filepath);
+}
+
 void ImagePicker::setImage(QString path, bool isUser) {
     if (isImageValid(path, isUser)) {
         _setImage(path);
@@ -194,14 +205,12 @@ void ImagePicker::setImage(QString path, bool isUser) {
                 _warning->show();
             } else {
                 QFile file(fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png");
-                if (!file.exists()) {
-                    qDebug() << "dither" << path;
-                    connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
+                qDebug() << "dither" << path;
+                connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
 
-                    _filepath = path;
-                    QString ditherpath = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png";
-                    _kametools->convertImageRGB565(path, ditherpath);
-                }
+                _filepath = path;
+                QString ditherpath = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png";
+                _kametools->convertImageRGB565(path, ditherpath);
                 _warning->hide();
             }
         }
@@ -213,6 +222,13 @@ void ImagePicker::_setImage(QString path) {
     _fileinput->setText(path);
     _fileinput->setToolTip(path);
     _filepath = path;
+    setFileData(path);
+}
+
+void ImagePicker::setFileData(QString path) {
+    QFileInfo fileInfo(path);
+    _lastChanged = fileInfo.lastModified();
+    _filesize = fileInfo.size();
 }
 
 void ImagePicker::onUserDithered(bool success, QString output) {

@@ -194,6 +194,7 @@ void KameWidget::createDockWidgets() {
     _consoleWidget->colorsButton()->setChecked(_colorDockWidget->isVisible());
 
     connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
+    connect(this, &KameWidget::windowActive, _smdhWidget, &SMDHWidget::onActive);
 
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _settingsWidget, &SettingsWidget::resetPath);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _smdhWidget, &SMDHWidget::resetFields);
@@ -335,6 +336,8 @@ void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {
     connect(textureWidget, &TextureWidget::folderImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderTextureChanged);
     connect(textureWidget, &TextureWidget::fileImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFileTextureChanged);
     connect(textureWidget, &TextureWidget::fileImageChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::onFileTextureChanged);
+
+    connect(this, &KameWidget::windowActive, textureWidget, &TextureWidget::onActive);
 }
 
 void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {

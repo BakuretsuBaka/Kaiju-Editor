@@ -35,6 +35,7 @@ class SMDHWidget : public AccordionWidget {
         ~SMDHWidget();
 
     public slots:
+        void onActive();
         void resetFields();
         void loadFields();
         void onKameTools();

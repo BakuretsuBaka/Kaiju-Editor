@@ -149,7 +149,7 @@ void AudioWidget::pauseAll() {
 
 void AudioWidget::restoreAll() {
     disconnect(_sfxes["resume"], &AudioPicker::mediaEnd, this, &AudioWidget::restoreAll);
-    if (_bgmstate) {
+    if (_bgmstate && !_bgm->isLoading()) {
         _bgm->play();
     }
     if (_inputstate) {
@@ -162,12 +162,47 @@ void AudioWidget::restoreAll() {
     }
 }
 
-void AudioWidget::playResume() {
-    if (_sfxes["resume"]->filepath().isEmpty()) {
-        restoreAll();
+void AudioWidget::resumeLoaded() {
+    _resumeloaded = true;
+    disconnect(_sfxes["resume"], &AudioPicker::fileLoaded, this, &AudioWidget::resumeLoaded);
+    _sfxes["resume"]->play();
+    connect(_sfxes["resume"], &AudioPicker::mediaEnd, this, &AudioWidget::restoreAll);
+}
+
+void AudioWidget::bgmLoaded() {
+    disconnect(_bgm, &AudioPicker::fileLoaded, this, &AudioWidget::bgmLoaded);
+    if (!_sfxes["resume"]->isPlaying() && _bgmstate && _resumeloaded) {
+        _bgm->play();
     } else {
-        connect(_sfxes["resume"], &AudioPicker::mediaEnd, this, &AudioWidget::restoreAll);
-        _sfxes["resume"]->play();
+        _bgm->pause();
+    }
+}
+
+void AudioWidget::playResume() {
+    if (_bgm->fileChanged()) {
+        connect(_bgm, &AudioPicker::fileLoaded, this, &AudioWidget::bgmLoaded);
+        _bgm->reload();
+    }
+    if (_input->fileChanged()) {
+        _input->reload();
+        _inputstate = false;
+    }
+    for (auto key : _sfxes.keys()) {
+        if (key != "resume" && _sfxes[key]->fileChanged()) {
+            _sfxes[key]->reload();
+            _state[key] = false;
+        }
+    }
+    _resumeloaded = false;
+    if (_sfxes["resume"]->fileChanged()) {
+        connect(_sfxes["resume"], &AudioPicker::fileLoaded, this, &AudioWidget::resumeLoaded);
+        _sfxes["resume"]->reload();
+    } else {
+        if (_sfxes["resume"]->filepath().isEmpty() || _sfxes["resume"]->isMuted()) {
+            restoreAll();
+        } else {
+            resumeLoaded();
+        }
     }
 }
 

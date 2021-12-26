@@ -85,6 +85,9 @@ class AudioWidget : public AccordionWidget {
         void resumeChanged(bool value);
         void toggleResume(bool value);
 
+        void resumeLoaded();
+        void bgmLoaded();
+
         void updateSFXTotal();
 
         void changeFormat(int index);
@@ -104,6 +107,7 @@ class AudioWidget : public AccordionWidget {
         QMap<QString, AudioPicker*> _sfxes;
         bool _inputstate;
         bool _bgmstate;
+        bool _resumeloaded;
         QMap<QString, bool> _state;
 
         QProgressBar *_totalsfxbar;

@@ -50,6 +50,7 @@ class TextureWidget : public AccordionWidget {
         void reset();
         void load();
         void onKameTools();
+        void onActive();
 
     signals:
         void topDrawTypeChanged(QString path);

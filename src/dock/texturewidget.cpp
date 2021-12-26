@@ -201,6 +201,38 @@ void TextureWidget::reset() {
     SourceFile::recentlyModified = false;
 }
 
+void TextureWidget::onActive() {
+    if (_toptexture->fileChanged()) {
+        _toptexture->reload();
+        emit topDrawTypeChanged(SourceFile::toptexture[getTopFrameType()]);
+    }
+    if (_toptextureext->fileChanged()) {
+        _toptextureext->reload();
+        emit topDrawTypeChanged(SourceFile::toptexture[getTopFrameType()]);
+    }
+    if (_bottomtexture->fileChanged()) {
+        _bottomtexture->reload();
+        emit bottomDrawTypeChanged(SourceFile::bottomtexture[getBottomFrameType()]);
+    }
+
+    if (_folderclose->fileChanged()) {
+        _folderclose->reload();
+        emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(_folderclose->filepath()));
+    }
+    if (_folderopen->fileChanged()) {
+        _folderopen->reload();
+        emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(_folderopen->filepath()));
+    }
+    if (_filelarge->fileChanged()) {
+        _filelarge->reload();
+        emit fileImageChanged(GridIcon::Size::LARGE, QPixmap(_filelarge->filepath()));
+    }
+    if (_filesmall->fileChanged()) {
+        _filesmall->reload();
+        emit fileImageChanged(GridIcon::Size::SMALL, QPixmap(_filesmall->filepath()));
+    }
+}
+
 void TextureWidget::onKameTools() {
     QSettings settings;
     bool dither = settings.value("kame-tools/available").toBool() && settings.value("kame-tools/nodither").toBool();

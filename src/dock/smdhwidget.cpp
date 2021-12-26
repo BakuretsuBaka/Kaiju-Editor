@@ -62,6 +62,16 @@ SMDHWidget::~SMDHWidget() {
     delete _streetpass;
 }
 
+void SMDHWidget::onActive() {
+    if (_iconpicker->fileChanged()) {
+        _iconpicker->reload();
+    }
+
+    if (_smalliconpicker->fileChanged()) {
+        _iconpicker->reload();
+    }
+}
+
 void SMDHWidget::loadFields() {
     QFileInfo fileInfo(SourceFile::smdhIconPath);
     if (!fileInfo.isDir() && fileInfo.exists()) {

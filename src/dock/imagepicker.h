@@ -21,6 +21,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QFileDialog>
+#include <QDateTime>
 
 #include "thumbnailwidget.h"
 #include "accordionwidget.h"
@@ -41,6 +42,8 @@ class ImagePicker : public QWidget {
         void setImage(QString path, bool isUser = true);
         void setClearable(bool value);
         void setDither(bool value);
+        bool fileChanged();
+        void reload();
         QString filepath();
         void reset();
 
@@ -58,6 +61,7 @@ class ImagePicker : public QWidget {
 
     protected:
         void _setImage(QString path);
+        void setFileData(QString path);
         bool isImageValid(QString path, bool isUser = true);
         void _onDithered(bool, QString);
 
@@ -77,6 +81,8 @@ class ImagePicker : public QWidget {
         KameTools *_kametools;
 
         QString _rgb565warning;
+        QDateTime _lastChanged;
+        int _filesize;
 };
 
 #endif // IMAGEPICKER_H
