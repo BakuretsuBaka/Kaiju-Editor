@@ -1354,6 +1354,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             QFile originalSource(filepath);
             originalSource.copy(rgb565path);
             QSettings * rgb565source = new QSettings(rgb565path, QSettings::IniFormat);
+            rgb565source->setIniCodec("UTF-8");
             if (!rgb565Icon.isEmpty()) {
                 rgb565source->setValue("info/icon", rgb565Icon);
             }
