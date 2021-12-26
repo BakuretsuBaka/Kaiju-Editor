@@ -491,7 +491,7 @@ void ConsoleMenu::handleImport(bool success, QString output) {
         //We don't want autosave in the temporary directory; it's of no use to anybody there
         QSettings settings;
         QDir tmp(settings.value("import/tmp").toString());
-        if (tmp.exists(_filepath)) {
+        if (!tmp.cleanPath(tmp.relativeFilePath(_filepath)).startsWith("..")) {
             _filepath = _currentAutosavePath;
             generateSuffix();
         }
@@ -532,7 +532,7 @@ void ConsoleMenu::handleDeploy(bool success, QString output) {
     QSettings settings;
     QDir tmp(settings.value("import/tmp").toString());
 
-    if (tmp.exists(_filepath)) {
+    if (!tmp.cleanPath(tmp.relativeFilePath(_filepath)).startsWith("..")) {
         _filepath = "";
         SourceFile::recentlyModified = true;
     }
@@ -564,7 +564,7 @@ void ConsoleMenu::resetImportOutputPath(QString input, bool recreate) {
     QString outputDir = importOutputPath(input);
     QFileInfo fileInfo(input);
     QDir dir(outputDir);
-    if (dir.exists()) {
+    if (dir.exists() && dir.absolutePath() != fileInfo.absoluteFilePath()) {
         dir.removeRecursively();
     }
     if (recreate) {
@@ -965,7 +965,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             settings.setValue("autosaveFilename", fileName);
         } else if (rgb565 && _filepath.isEmpty()) {
             QString path = settings.value("import/tmp").toString() + "/deploy";
-            QDir(path).mkpath("");
+            QDir(path).mkpath(".");
             filepath = path + "/" + _suffix + ".rc";
             _filepath = filepath;
         } else {
