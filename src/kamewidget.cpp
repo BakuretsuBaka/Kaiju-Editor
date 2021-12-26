@@ -220,6 +220,7 @@ void KameWidget::createDockWidgets() {
     connect(_settingsWidget, &SettingsWidget::folderLetterChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderLetterChanged);
     connect(_settingsWidget, &SettingsWidget::autosaveRestored, _consoleWidget->consoleMenu(), &ConsoleMenu::restoreAutosave);
     connect(_settingsWidget, &SettingsWidget::deployTypeChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::changeDeployType);
+    connect(_settingsWidget, &SettingsWidget::restart, _consoleWidget, &ConsoleWidget::onRestart);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::autosaveDeleted, _settingsWidget, &SettingsWidget::autosaveDeleted);
 
     connectColorWidget(_colorWidget);

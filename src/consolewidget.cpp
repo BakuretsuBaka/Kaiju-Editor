@@ -347,6 +347,14 @@ void ConsoleWidget::onPowerButton() {
     }
 }
 
+void ConsoleWidget::onRestart() {
+    if (checkQuit()) {
+        dynamic_cast<KameWidget*>(parent())->saveWindowState();
+        QApplication::quit();
+        QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
+    }
+}
+
 bool ConsoleWidget::checkQuit() {
     if (SourceFile::recentlyModified) {
         QMessageBox::StandardButton reply;

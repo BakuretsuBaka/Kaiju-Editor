@@ -45,6 +45,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     if (settings.contains("locale")) {
         localeIndex = LOCALE.indexOf(settings.value("locale").toString());
     }
+    settings.setValue("currentLocale", LOCALE[localeIndex]);
     _languageselect->setCurrentIndex(localeIndex);
 
     QLabel *skin = new QLabel(tr("Console Skin: ", "Title for selecting console appearance."));
@@ -172,6 +173,10 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _resetbutton->setText(tr("Reset"));
     _resetbutton->setEnabled(false);
 
+    _restartbutton = new QPushButton();
+    _restartbutton->setText(tr("Restart"));
+    _restartbutton->hide();
+
     _branding = new QCheckBox(tr("Branded Preview", "Option to add branding to preview screenshots"));
     _branding->setToolTip(tr("Preview screenshot contains additional \"Made with Kame Editor\" text.", "Tooltip for branded preview option"));
     _isbranding = settings.contains("branding") ? settings.value("branding").toBool() : false;
@@ -197,11 +202,13 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(_branding);
     layout->addWidget(_savebutton);
     layout->addWidget(_resetbutton);
+    layout->addWidget(_restartbutton);
 
     setLayout(layout);
 
     connect(_savebutton, &QAbstractButton::clicked, this, &SettingsWidget::saveSettings);
     connect(_resetbutton, &QAbstractButton::clicked, this, &SettingsWidget::resetSettings);
+    connect(_restartbutton, &QAbstractButton::clicked, this, &SettingsWidget::onRestart);
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
     connect(_skinselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::selectSkin);
     connect(_importselect, &QAbstractButton::clicked, this, &SettingsWidget::selectImportPath);
@@ -242,6 +249,7 @@ SettingsWidget::~SettingsWidget() {
     delete _autosavedelete;
     delete _savebutton;
     delete _resetbutton;
+    delete _restartbutton;
     delete _branding;
 }
 
@@ -268,8 +276,17 @@ void SettingsWidget::enableSave(int) {
     _resetbutton->setEnabled(true);
 }
 
+void SettingsWidget::onRestart() {
+    emit restart();
+}
+
 void SettingsWidget::saveSettings() {
     QSettings settings;
+    if (LOCALE[_languageselect->currentIndex()] != settings.value("currentLocale").toString()) {
+        _restartbutton->show();
+    } else {
+        _restartbutton->hide();
+    }
     settings.setValue("locale", LOCALE[_languageselect->currentIndex()]);
     SourceFile::recentlyModified = SourceFile::deploypath != _deploypath;
     SourceFile::deploypath = _deploypath;
@@ -316,6 +333,11 @@ void SettingsWidget::resetSettings() {
     _importtype->setChecked(_isfolderimport);
     int index = LOCALE.indexOf(settings.value("locale").toString());
     _languageselect->setCurrentIndex(index);
+    if (settings.value("currentLocale").toString() == settings.value("locale").toString()) {
+        _restartbutton->hide();
+    } else {
+        _restartbutton->show();
+    }
     index = SKIN.indexOf(settings.value("skin").toString());
     _skinselect->setCurrentIndex(index);
     _isbgmautoplay = settings.contains("bgmautoplay") ? settings.value("bgmautoplay").toBool() : false;

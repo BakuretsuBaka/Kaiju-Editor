@@ -47,6 +47,7 @@ class SettingsWidget : public QFrame {
         void autosaveChanged(int interval);
         void autosaveRestored(QString path);
         void deployTypeChanged(bool enabled);
+        void restart();
 
     public slots:
         void updatePath();
@@ -59,6 +60,7 @@ class SettingsWidget : public QFrame {
         QHBoxLayout *restartLayout(QLabel *label);
         void saveSettings();
         void resetSettings();
+        void onRestart();
         void enableSave(int index);
         void selectPath();
         void selectImportPath();
@@ -95,6 +97,7 @@ class SettingsWidget : public QFrame {
         QPushButton *_autosavedelete;
         QPushButton *_savebutton;
         QPushButton *_resetbutton;
+        QPushButton *_restartbutton;
         QCheckBox *_branding;
         QTemporaryDir *_tempimportdir;
 
