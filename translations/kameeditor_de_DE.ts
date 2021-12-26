@@ -1029,7 +1029,7 @@ Danksagung:
     <message>
         <location filename="../src/dock/colorwidget.cpp" line="1588"/>
         <source>Only appears when certain items are selected. In this preview, any file icon will have a demo text, but not every app on a real device has a demo text.</source>
-        <translation>Nut gezeigt wenn bestimmte Gegenstände ausgewählt sind. In diese Vorschau, alle Dateiicons haben ein Demotext, aber nicht jedes Programm auf ein echtes Gerät hat ein Demotext.</translation>
+        <translation>Nur gezeigt wenn bestimmte Gegenstände ausgewählt sind. In diese Vorschau, alle Dateiicons haben ein Demotext, aber nicht jedes Programm auf ein echtes Gerät hat ein Demotext.</translation>
     </message>
     <message>
         <location filename="../src/dock/colorwidget.cpp" line="1307"/>
