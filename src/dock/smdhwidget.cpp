@@ -239,7 +239,7 @@ void SMDHWidget::regionChanged(const QModelIndex &) {
 void SMDHWidget::flagsChanged(bool state) {
     QCheckBox *checkbox = dynamic_cast<QCheckBox*>(QObject::sender());
     int index = _flagslayout->indexOf(checkbox);
-    if (state) {
+    if (state && !SourceFile::flags.contains(SourceFile::FLAGS[index])) {
         SourceFile::flags.append(SourceFile::FLAGS[index]);
     } else {
         int sourceindex = SourceFile::flags.indexOf(SourceFile::FLAGS[index]);
