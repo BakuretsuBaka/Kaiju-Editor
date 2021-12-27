@@ -76,7 +76,7 @@ ColorDialog::ColorDialog(QWidget *parent, Qt::WindowFlags f) :
     p->ui.swatches->hide();
     p->ui.swatchesTitle->hide();
 
-    connect(p->ui.swatches, &Swatch::colorSelected, this, &ColorDialog::setColor);
+    connect(p->ui.swatches, &Swatch::colorSelected, this, &ColorDialog::setColorInternal);
     connect(p->ui.wheel,&ColorWheel::displayFlagsChanged,this, &ColorDialog::wheelFlagsChanged);
 }
 
