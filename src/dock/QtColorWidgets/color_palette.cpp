@@ -36,7 +36,7 @@ public:
     int             columns;
     QString         name;
     QString         fileName;
-    bool            dirty;
+    bool            dirty = false;
 
     bool valid_index(int index)
     {
