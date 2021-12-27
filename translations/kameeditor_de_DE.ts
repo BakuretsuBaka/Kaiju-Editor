@@ -38,7 +38,7 @@ Danksagung:
 <context>
     <name>AudioPicker</name>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="550"/>
+        <location filename="../src/dock/audiopicker.cpp" line="554"/>
         <source>(No file selected)</source>
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
@@ -111,19 +111,19 @@ Danksagung:
         <translation type="vanished">Nintendo BCWAV Audiodatei (*.bcwav *cwav)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="530"/>
+        <location filename="../src/dock/audiopicker.cpp" line="532"/>
         <source>SFX File Selection</source>
         <comment>Dialog title for selecting SFX files.</comment>
         <translation>SFXDatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="533"/>
+        <location filename="../src/dock/audiopicker.cpp" line="535"/>
         <source>WAV Input File Selection</source>
         <comment>Dialog title for selecting WAV files for conversion.</comment>
         <translation>WAV Eingabedatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="536"/>
+        <location filename="../src/dock/audiopicker.cpp" line="538"/>
         <source>BGM File Selection</source>
         <comment>Dialog title for selecting BGM files.</comment>
         <translation>BGMDatei Auswahl</translation>
@@ -134,7 +134,7 @@ Danksagung:
         <translation type="vanished">HINWEIS: Ihre ausgewählte bcwav Datei ist über 1 Sekunde zu lang. Die Datei wurde noch in das Theme hinzufügt, aber darf nicht richtig auf das 3DS Gerät abspielen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="532"/>
+        <location filename="../src/dock/audiopicker.cpp" line="534"/>
         <source>WAV Audio Files (*.wav)</source>
         <translation>WAV Audiodatei (*.wav)</translation>
     </message>
@@ -2050,8 +2050,8 @@ Danksagung:
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../src/dock/imagepicker.cpp" line="142"/>
-        <location filename="../src/dock/imagepicker.cpp" line="271"/>
+        <location filename="../src/dock/imagepicker.cpp" line="143"/>
+        <location filename="../src/dock/imagepicker.cpp" line="272"/>
         <source>(No file selected)</source>
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
@@ -2172,24 +2172,24 @@ Danksagung:
         <translation>Dokumentation</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="95"/>
+        <location filename="../src/dock/infodialog.cpp" line="100"/>
         <source>Download Texture Templates...</source>
         <comment>Dialogue title when choosing to download templates</comment>
         <translation>Texturvorlagen herunterladen...</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="103"/>
+        <location filename="../src/dock/infodialog.cpp" line="108"/>
         <source>File Write Error</source>
         <comment>Dialog title when attempting to open texture templates file for download failed</comment>
         <translation>Datei Schreibfehler</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="103"/>
+        <location filename="../src/dock/infodialog.cpp" line="108"/>
         <source>Unable to write to destination file for texture templates download: %1</source>
         <translation>Kann Zieldatei für Textuvorlagen herunterladen nicht schreiben: %1</translation>
     </message>
     <message>
-        <location filename="../src/dock/infodialog.cpp" line="104"/>
+        <location filename="../src/dock/infodialog.cpp" line="109"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -3723,19 +3723,19 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Falsche Texturbildgroße</translation>
     </message>
     <message>
-        <location filename="../src/dock/thumbnailwidget.cpp" line="47"/>
+        <location filename="../src/dock/thumbnailwidget.cpp" line="46"/>
         <source>Incorrect Texture Image Size</source>
         <comment>Title for error message.</comment>
         <translation>Falsche Texturbildgröße</translation>
     </message>
     <message>
-        <location filename="../src/dock/thumbnailwidget.cpp" line="47"/>
+        <location filename="../src/dock/thumbnailwidget.cpp" line="46"/>
         <source>The image you have selected is the wrong dimensions. Please use an image with a resolution of %1 x %2.</source>
         <comment>This message shows up when you try to select an image in the texture widget that&apos;s not the correct dimensions.</comment>
         <translation>Das Bild die Sie ausgewählt haben ist das falsche Große. Bitte ein Bild mit %1 x %2 Auflösung verwenden.</translation>
     </message>
     <message>
-        <location filename="../src/dock/thumbnailwidget.cpp" line="48"/>
+        <location filename="../src/dock/thumbnailwidget.cpp" line="47"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
