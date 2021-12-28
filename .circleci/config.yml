@@ -86,7 +86,7 @@ jobs:
                     cd ~/project/test
                     qmake ../kame-editor.pro "CONFIG += test"
                     make -j4
-                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/kame-tools:/tmp/vgmstream/cli/
+                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/:/tmp/vgmstream/cli/
                     ./test/build/kame-tests > results
             - store_artifacts:
                 path: ~/project/test/results
