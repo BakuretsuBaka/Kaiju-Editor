@@ -749,7 +749,7 @@ void ConsoleMenu::loadSourceFile() {
         SourceFile::ratings[i] = rating;
     }
 
-    QStringList regionlist = _sourcefile->value("info/regions", "").toString().split(',', Qt::SkipEmptyParts);
+    QStringList regionlist = _sourcefile->value("info/regions", "").toString().split(',', QString::SkipEmptyParts);
     if (regionlist.contains("regionfree")) {
         SourceFile::isRegionFree = true;
     } else {
@@ -760,7 +760,7 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::matchmakerid = _sourcefile->value("info/matchmakerid", "").toString();
     SourceFile::matchmakerbitid = _sourcefile->value("info/matchmakerbitid", "").toString();
 
-    SourceFile::flags = _sourcefile->value("info/flags", "").toString().split(",", Qt::SkipEmptyParts);
+    SourceFile::flags = _sourcefile->value("info/flags", "").toString().split(",", QString::SkipEmptyParts);
     SourceFile::eulaversion = _sourcefile->value("info/eulaversion", "").toString();
     SourceFile::optimalbannerframe = _sourcefile->value("info/optimalbannerframe", "").toFloat();
     SourceFile::streetpassid = _sourcefile->value("info/streetpassid", "").toString();

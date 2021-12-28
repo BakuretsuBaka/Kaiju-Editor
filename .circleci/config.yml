@@ -86,6 +86,7 @@ jobs:
                     cd ~/project/test
                     qmake ../kame-editor.pro "CONFIG += test"
                     make -j4
+                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/kame-tools:/tmp/vgmstream/cli/
                     ./test/build/kame-tests > results
             - store_artifacts:
                 path: ~/project/test/results
@@ -109,6 +110,9 @@ jobs:
         docker:
             - image: circleci/buildpack-deps:focal
         steps:
+            - run:
+                name: "Update apt-get"
+                command: sudo apt-get update
             - run:
                 name: "install qt5"
                 command: sudo apt-get install qt5-default
@@ -155,6 +159,9 @@ jobs:
             image: ubuntu-2004:202101-01
         resource_class: arm.medium
         steps:
+            - run:
+                name: "Update apt-get"
+                command: sudo apt-get update
             - run:
                 name: "install qt5"
                 command: sudo apt-get install qt5-default
