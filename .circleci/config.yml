@@ -38,7 +38,7 @@ commands:
 jobs:
     build:
         macos:
-            xcode: "10.1.0"
+            xcode: "12.4.0"
         steps:
             - run:
                 name: build qt5 base
@@ -107,7 +107,7 @@ jobs:
 
     build-debs:
         docker:
-            - image: circleci/buildpack-deps:bionic
+            - image: circleci/buildpack-deps:focal
         steps:
             - run:
                 name: "install qt5"
@@ -151,8 +151,9 @@ jobs:
             - store_artifacts:
                 path: ~/project/kame-editor_version_amd64.deb
     build-aarch64:
-        docker:
-            - image: arm64v8/ubuntu:bionic
+        machine:
+            - image: ubuntu-2004:202101-01
+        resource_class: arm.medium
         steps:
             - run:
                 name: "install qt5"
