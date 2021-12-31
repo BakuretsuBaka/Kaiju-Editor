@@ -85,7 +85,7 @@ Qt5 provides some of the translations for standard buttons, so we don't have to 
 ### Qt5
 
 * modified [qAccordion](https://github.com/crapp/qaccordion) by Christian Rapp, GPL 3.0
-* ColorDialog from [Qt Color Widgets](https://gitlab.com/mattia.basaglia/Qt-Color-Widgets) by Mattia Basaglia, LGPLv3+
+* ColorDialog from [Qt Color Widgets](https://gitlab.com/mattbas/Qt-Color-Widgets) by Mattia Basaglia, LGPLv3+
 
 ### Other libs
 
