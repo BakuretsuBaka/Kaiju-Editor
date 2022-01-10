@@ -1573,7 +1573,9 @@ QPixmap ConsoleMenu::warningTexture(QString path) {
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.drawPixmap(0, 0, pixmap);
 
-    QFont font = QFont("Nimbus Sans", 8, QFont::Bold);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(11);
+    font.setWeight(QFont::Bold);
     QPainterPath ppath;
     ppath.addEllipse(pixmap.width() + 4, 2, 12, 12);
 

@@ -211,12 +211,13 @@ QPixmap ConsoleWidget::capturePreview() {
     p.drawPixmap((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2, Preview::TOP_SCREEN_HEIGHT, bottom);
     if (settings.contains("branding") && settings.value("branding").toBool()) {
         QPen pen;
-        QFont font("Nimbus Sans", 12);
-        font.setWeight(QFont::Medium);
+        QFont font("Nimbus Sans");
+        font.setPixelSize(16);
+        font.setWeight(QFont::Bold);
         pen.setBrush(QBrush(Qt::white));
         pen.setWidth(2);
         QPainterPath path;
-        path.addText(6, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT - 6, font, "Made with Kame Editor");
+        path.addText(((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2) + 6, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT - 6, font, "Made with Kame Editor");
         p.strokePath(path, pen);
         p.fillPath(path, QBrush(Qt::black));
     }
