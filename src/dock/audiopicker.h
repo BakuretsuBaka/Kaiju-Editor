@@ -117,7 +117,8 @@ class AudioPicker : public QWidget {
         QPushButton *_mute;
         InfoIcon *_info;
         QProgressBar *_trackbar;
-        QFileDialog *_filedialog;
+        QStringList _filters;
+        QString _dialogtitle;
         QLabel *_description;
         QLabel *_warning;
 

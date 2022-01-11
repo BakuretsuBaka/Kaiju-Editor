@@ -20,7 +20,6 @@
 #include <QWidget>
 #include <QLabel>
 #include <QPushButton>
-#include <QFileDialog>
 #include <QDateTime>
 
 #include "thumbnailwidget.h"
@@ -74,7 +73,6 @@ class ImagePicker : public QWidget {
         InfoIcon *_infoicon;
         QLabel *_warning;
         QString _filepath;
-        QFileDialog *_filedialog;
         QPushButton *_reset;
         InfoDialog *_infodialog;
         bool _dither;

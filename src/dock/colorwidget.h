@@ -69,6 +69,7 @@ class ColorWidget : public AccordionWidget {
         void addTopCornerButtonColors();
         void addBottomCornerButtonColors();
         void addDemoTextColors();
+        void createDialog(QFileDialog *dialog);
 
         int applyPaletteColors(QMap<QString, QColor> *colors, int offset=0);
         void savePaletteFile(QTextStream *stream, QString swatch);
@@ -122,7 +123,6 @@ class ColorWidget : public AccordionWidget {
         Warning *_warning;
         UnknownIcon *_unknown;
 
-        QFileDialog *_palettedialog;
         PaletteView *_palette;
         QLabel *_palettelabel;
 

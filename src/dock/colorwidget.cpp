@@ -95,7 +95,6 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
 ColorWidget::~ColorWidget() {
     delete _warning;
     delete _unknown;
-    delete _palettedialog;
     delete _palette;
     delete _palettelabel;
     delete _assignOptions;
@@ -404,11 +403,13 @@ void ColorWidget::reset() {
 }
 
 void ColorWidget::loadPalette() {
-    _palettedialog->setAcceptMode(QFileDialog::AcceptOpen);
-    _palettedialog->setWindowTitle(tr("Load Palette File...", "Dialog title when choosing to load a color palette."));
+    QFileDialog palettedialog;
+    createDialog(&palettedialog);
+    palettedialog.setAcceptMode(QFileDialog::AcceptOpen);
+    palettedialog.setWindowTitle(tr("Load Palette File...", "Dialog title when choosing to load a color palette."));
 
-    if (_palettedialog->exec()) {
-        QString path = _palettedialog->selectedFiles().first();
+    if (palettedialog.exec()) {
+        QString path = palettedialog.selectedFiles().first();
 
         QString title = tr("Failed to load palette", "Title for loading palette error message");
         QString message = tr("Not a valid palette. The file you have chosen is either corrupted or does not contain valid palette data.");
@@ -499,11 +500,13 @@ void ColorWidget::paletteQuickLoad() {
 }
 
 void ColorWidget::savePalette() {
-    _palettedialog->setAcceptMode(QFileDialog::AcceptSave);
-    _palettedialog->setWindowTitle(tr("Save Palette...", "Dialog title when saving palette colors."));
+    QFileDialog palettedialog;
+    createDialog(&palettedialog);
+    palettedialog.setAcceptMode(QFileDialog::AcceptSave);
+    palettedialog.setWindowTitle(tr("Save Palette...", "Dialog title when saving palette colors."));
 
-    if (_palettedialog->exec()) {
-        QString path = _palettedialog->selectedFiles().first();
+    if (palettedialog.exec()) {
+        QString path = palettedialog.selectedFiles().first();
         QFile file(path);
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
             return;
@@ -861,10 +864,12 @@ void ColorWidget::demoTextVisibilityChanged(bool visible) {
     emit demotextColorChanged(!visible);
 }
 
+void ColorWidget::createDialog(QFileDialog *dialog) {
+    dialog->setDefaultSuffix("pal");
+    dialog->setNameFilters(QStringList() << tr("Palette Files (*.pal)"));
+}
+
 void ColorWidget::addPalette() {
-    _palettedialog = new QFileDialog();
-    _palettedialog->setDefaultSuffix("pal");
-    _palettedialog->setNameFilters(QStringList() << tr("Palette Files (*.pal)"));
     _palettelabel = new QLabel(tr("(No file selected)", "Palette file path text."));
     QPushButton *select = new QPushButton();
     Folder *folder = new Folder();

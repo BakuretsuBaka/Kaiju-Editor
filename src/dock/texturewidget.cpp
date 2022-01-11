@@ -17,6 +17,7 @@
 #include <QLabel>
 #include <QVBoxLayout>
 #include <QSettings>
+#include <QFileInfo>
 
 #include "texturewidget.h"
 #include "../sourcefile.h"

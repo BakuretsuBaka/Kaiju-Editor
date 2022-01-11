@@ -16,6 +16,7 @@
 
 #include <QHBoxLayout>
 #include <QVBoxLayout>
+#include <QFileDialog>
 #include <QDebug>
 
 #include "imagepicker.h"
@@ -38,10 +39,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _warning = new QLabel();
     _warning->setPixmap(warning->icon());
     _warning->hide();
-    _filedialog = new QFileDialog();
-    _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
-    _filedialog->setNameFilters(ResourcesDialog::FILETYPES["texture"].filters);
-    _filedialog->setWindowTitle(tr("Texture Image Selection", "Title for image selection dialog"));
+
     QPixmap pixmap = folder->icon();
     QIcon icon(pixmap);
     _select->setIcon(icon);
@@ -113,7 +111,6 @@ ImagePicker::~ImagePicker() {
     delete _warning;
     delete _infoicon;
     delete _caption;
-    delete _filedialog;
     delete _infodialog;
     delete _kametools;
 }
@@ -150,8 +147,12 @@ void ImagePicker::onSelectClicked() {
     emit stateChanged(false);
 
     QString selectedFilter;
-    if (_filedialog->exec()) {
-        QString fileName = _filedialog->selectedFiles().first();
+    QFileDialog filedialog;
+    filedialog.setAcceptMode(QFileDialog::AcceptOpen);
+    filedialog.setNameFilters(ResourcesDialog::FILETYPES["texture"].filters);
+    filedialog.setWindowTitle(tr("Texture Image Selection", "Title for image selection dialog"));
+    if (filedialog.exec()) {
+        QString fileName = filedialog.selectedFiles().first();
         if (isImageValid(fileName)) {
             if (_dither) {
                 QFileInfo pathInfo(fileName);
