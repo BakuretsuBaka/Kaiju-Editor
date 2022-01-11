@@ -22,6 +22,8 @@
 #include <QStandardPaths>
 #include <QDateTime>
 #include <memory>
+#include <QMap>
+#include <QDebug>
 
 #include "consolemenu.h"
 #include "consolewidget.h"
@@ -41,6 +43,26 @@
     Deploy - contains options for deploying theme files
 */
 
+QString ConsoleMenu::DEFAULT_IMPORT_RC = "theme.rc";
+
+QStringList ConsoleMenu::DEFAULT_SHORTTITLE = {
+    "Theme",
+    "テーマ",
+    "Theme"
+};
+
+QStringList ConsoleMenu::DEFAULT_LONGTITLE = {
+    "Generic Theme",
+    "汎用テーマ",
+    "Generic Theme"
+};
+
+QStringList ConsoleMenu::DEFAULT_PUBLISHER = {
+    "Kame Editor",
+    "カメエディタ",
+    "Kame Editor"
+};
+
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _unsavedChangesTitle = tr("Theme has unsaved changes", "Title for the dialog");
     _unsavedChanges = tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before creating a new theme.");
@@ -49,9 +71,11 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
 
     _kametoolsFound = true;
     _importEnabled = false;
+    _noditherEnabled = false;
+    _warnLossy = "";
     _deploytype = false;
 
-    _kametools = new QProcess();
+    _kametools = new KameTools();
     _progress = nullptr;
 
     setFixedSize(371, 20);
@@ -70,9 +94,6 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _rightButton = new QPushButton();
     _rightButton->setFlat(true);
     _rightButton->setCursor(Qt::PointingHandCursor);
-
-    _importdialog = new ImportDialog();
-    _importdialog->hide();
 
     init();
 
@@ -110,7 +131,6 @@ ConsoleMenu::~ConsoleMenu() {
         delete _progress;
     }
 
-    delete _importdialog;
     delete _autosavetimer;
 }
 
@@ -241,14 +261,21 @@ void ConsoleMenu::onLeftButtonClicked() {
             break;
         case State::DEPLOY:
             if (_kametoolsFound && _importEnabled) {
-                if (_importdialog->exec()) {
-                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleImport);
-                    QStringList cmd = QStringList() << "extract3dstheme" << "-i" << _importdialog->inputPath() << "-o" << _importdialog->outputPath() << "-r" << _importdialog->resourcesPath();
-                    QFileInfo inputpath = QFileInfo(_importdialog->inputPath());
-                    if (inputpath.isDir()) {
-                        cmd << "-f" << "1";
+                QSettings settings;
+                bool isFolder = settings.contains("import/folder") && settings.value("import/folder").toBool();
+                if (isFolder) {
+                    _importpath = QFileDialog::getExistingDirectory(this, tr("Import Theme from Folder...", "Dialog when choosing theme folder for import."));
+                } else {
+                    auto _filedialog = getImportDialog();
+                    if (_filedialog->exec()) {
+                        _importpath = _filedialog->selectedFiles().first();
                     }
-                    _kametools->start("kame-tools", cmd);
+                }
+                if (!_importpath.isEmpty()) {
+                    connect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
+                    resetImportOutputPath(_importpath);
+                    QString output = importOutputPath(_importpath);
+                    _kametools->extractTheme(_importpath, output + "/" + ConsoleMenu::DEFAULT_IMPORT_RC, output);
                     QProgressBar *bar = new QProgressBar();
                     QPalette pal = bar->palette();
                     pal.setColor(QPalette::Highlight, Color::MAIN);
@@ -345,7 +372,7 @@ void ConsoleMenu::onRightButtonClicked() {
             }
             break;
         case State::DEPLOY:
-            if (_isvalid && _kametoolsFound) {
+            if (_kametoolsFound) {
                 _deploypath = SourceFile::deploypath;
                 if (_deploypath.isEmpty()) {
                     if (_deploytype) {
@@ -379,13 +406,9 @@ void ConsoleMenu::onRightButtonClicked() {
                         }
                     }
                 }
-                if (saveSourceFile()) {
-                    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
-                    QStringList cmd = QStringList() << "make3dstheme" << "-c" << _filepath << "-o" << _deploypath;
-                    if (_deploytype) {
-                        cmd << "-n" << "1";
-                    }
-                    _kametools->start("kame-tools", cmd);
+                if (saveSourceFile(false, true)) {
+                    connect(_kametools, &KameTools::themeDeployed, this, &ConsoleMenu::handleDeploy);
+                    _kametools->makeTheme(SourceFile::rgb565path(_filepath, "rc"), _deploypath, _deploytype);
                     QProgressBar *bar = new QProgressBar();
                     QPalette pal = bar->palette();
                     pal.setColor(QPalette::Highlight, Color::MAIN);
@@ -433,39 +456,56 @@ void ConsoleMenu::showLoadDialog() {
                 return;
             }
         }
-        _currentAutosavePath = autosavePath;
-        _filepath = filepath;
-        loadSourceFile();
-        emit sourceLoaded();
+        if (checkMissingResources(filepath)) {
+            _currentAutosavePath = autosavePath;
+            _filepath = filepath;
+            loadSourceFile();
+            emit sourceLoaded();
+        }
     }
 }
 
-void ConsoleMenu::handleImport(int exitCode, QProcess::ExitStatus exitStatus) {
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleImport);
+void ConsoleMenu::handleImport(bool success, QString output) {
+    disconnect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
     QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Import Results", "Title of the message that appears after a theme finished importing"), tr("Theme imported.", "Message that appears when a theme finishes importing"), QFlag(0), this);
     _progress->cancel();
-    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
+    if (!success) {
         msgBox.setText("Theme import failed.");
+        resetImportOutputPath(_importpath, false);
     } else {
         deleteAutosave();
-        _filepath = _importdialog->outputPath();
+        _filepath = importOutputPath(_importpath) + "/" + ConsoleMenu::DEFAULT_IMPORT_RC;
         _currentAutosavePath = _filepath + ".autosave";
-        _importdialog->clear();
+        delete _sourcefile;
+        _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
+        if (_sourcefile->value("frames/top.type").toString() == "texture") {
+            importRGB565Texture("textures/top.image");
+        }
+        importRGB565Texture("textures/bottom.image");
+        importRGB565Texture("info/icon");
+        importRGB565Texture("info/smallicon");
+        _sourcefile->sync();
         loadSourceFile();
+        //We don't want autosave in the temporary directory; it's of no use to anybody there
+        QSettings settings;
+        QDir tmp(settings.value("import/tmp").toString());
+        if (!tmp.cleanPath(tmp.relativeFilePath(_filepath)).startsWith("..")) {
+            _filepath = _currentAutosavePath;
+            generateSuffix();
+        }
         emit sourceLoaded();
     }
-    QString output = _kametools->readAllStandardOutput();
-    _kametools->close();
+    _importpath = "";
     msgBox.setDetailedText(output);
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
 }
 
-void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::handleDeploy);
+void ConsoleMenu::handleDeploy(bool success, QString output) {
+    disconnect(_kametools, &KameTools::themeDeployed, this, &ConsoleMenu::handleDeploy);
     QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Deploy Results", "Title of the message that appears after a theme finished deploying"), tr("Theme deployed.", "Message that appears when a theme finishes deploying"), QFlag(0), this);
     _progress->cancel();
-    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
+    if (!success) {
         msgBox.setText("Theme failed to deploy.");
     } else {
         QPixmap preview = dynamic_cast<ConsoleWidget*>(parent())->capturePreview();
@@ -484,47 +524,80 @@ void ConsoleMenu::handleDeploy(int exitCode, QProcess::ExitStatus exitStatus) {
             mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
         }
     }
-    QString output = _kametools->readAllStandardOutput();
-    _kametools->close();
+    QFile rgb565source(SourceFile::rgb565path(_filepath, "rc"));
+    rgb565source.remove();
+
+    QSettings settings;
+    QDir tmp(settings.value("import/tmp").toString());
+
+    if (!tmp.cleanPath(tmp.relativeFilePath(_filepath)).startsWith("..")) {
+        _filepath = "";
+        SourceFile::recentlyModified = true;
+    }
+
     msgBox.setDetailedText(output);
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
 }
 
-void ConsoleMenu::checkKameTools() {
-    connect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
-    connect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
-    _kametools->start("kame-tools", QStringList() << "-v");
-}
-
-void ConsoleMenu::kameToolsSuccess(int, QProcess::ExitStatus) {
-    QString output = _kametools->readAllStandardOutput();
-    QString version = output.trimmed().split("kame-tools v")[1];
-    QStringList versionList = version.split(".");
-    _kametoolsVersion[0] = versionList[0].toInt();
-    _kametoolsVersion[1] = versionList[1].toInt();
-    _kametoolsVersion[2] = versionList[2].toInt();
-    _kametools->close();
-
-    int minversion[3] = {1, 3, 2};
-
-    if (SemVer::semver_compare_version(_kametoolsVersion, minversion) >= 0) {
-        _importEnabled = true;
-    } else {
-        _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(_kametoolsVersion[0]).arg(_kametoolsVersion[1]).arg(_kametoolsVersion[2]).arg(QString::number(minversion[0]) + "." + QString::number(minversion[1]) + "." + QString::number(minversion[2]));
+void ConsoleMenu::importRGB565Texture(QString key) {
+    QDir sourceDir = QFileInfo(_filepath).dir();
+    if (_sourcefile->contains(key)) {
+        QFileInfo texture(sourceDir, _sourcefile->value(key, "").toString());
+        QFile file(texture.canonicalFilePath());
+        QString newpath = texture.dir().path() + "/" + texture.completeBaseName() + ".rgb565.png";
+        file.rename(newpath);
+        _sourcefile->setValue(key, sourceDir.cleanPath(sourceDir.relativeFilePath(newpath)));
     }
-
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
-    disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
 }
 
-void ConsoleMenu::kameToolsError(QProcess::ProcessError) {
-    disconnect(_kametools, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &ConsoleMenu::kameToolsSuccess);
-    disconnect(_kametools, &QProcess::errorOccurred, this, &ConsoleMenu::kameToolsError);
-    _kametools->close();
-    _kametoolsFound = false;
-    _validateSaveMessage = tr("kame-tools could not be found. You can still save theme source files, but you won't be able to deploy them and use them on actual 3DS hardware.", "Warn users when kame-tools is not available.");
-    _validateLoadMessage = tr("kame-tools could not be found. You can still load theme source files, but you won't be able to import theme archives.", "Warn users when kame-tools is not available.");
+QString ConsoleMenu::importOutputPath(QString input) {
+    QFileInfo fileInfo(input);
+    QSettings settings;
+    QString outputDir = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty() ? settings.value("import/path").toString() : settings.value("import/tmp").toString() + "/imports";
+    return outputDir + "/" + fileInfo.baseName();
+}
+
+void ConsoleMenu::resetImportOutputPath(QString input, bool recreate) {
+    QString outputDir = importOutputPath(input);
+    QFileInfo fileInfo(input);
+    QDir dir(outputDir);
+    if (dir.exists() && dir.absolutePath() != fileInfo.absoluteFilePath()) {
+        dir.removeRecursively();
+    }
+    if (recreate) {
+        dir.mkpath(".");
+    }
+}
+
+void ConsoleMenu::checkKameTools() {
+    connect(_kametools, &KameTools::checkCompleted, this, &ConsoleMenu::onKameToolsCheck);
+    _kametools->checkAvailable();
+}
+
+void ConsoleMenu::onKameToolsCheck(bool success) {
+    disconnect(_kametools, &KameTools::checkCompleted, this, &ConsoleMenu::onKameToolsCheck);
+    if (success) {
+        QSettings settings;
+        _kametoolsFound = true;
+        _importEnabled = settings.value("kame-tools/import").toBool();
+        _noditherEnabled = settings.value("kame-tools/nodither").toBool();
+
+        int version[3] = {settings.value("kame-tools/version/major").toInt(), settings.value("kame-tools/version/minor").toInt(), settings.value("kame-tools/version/patch").toInt()};
+
+        if (!_importEnabled) {
+            _validateLoadMessage = tr("kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.", "Warn users about the required version of kame-tools for importing theme archives.").arg(version[0]).arg(version[1]).arg(version[2]).arg(QString::number(KameTools::MIN_VERSION[0]) + "." + QString::number(KameTools::MIN_VERSION[1]) + "." + QString::number(KameTools::MIN_VERSION[2]));
+        }
+
+        if (!_noditherEnabled) {
+            _warnLossy = "<p>" + tr("kame-tools v%1.%2.%3 currently installed. Subsequent importing and deploying of themes will cause lossy behavior in texture images. Please upgrade kame-tools to at least v%4 to prevent this from happening.", "Warn users about newer version of kame-tools which prevents images from being saved in a lossy manner when using deploy options.").arg(version[0]).arg(version[1]).arg(version[2]).arg(QString::number(KameTools::LOSSY_VERSION[0]) + "." + QString::number(KameTools::LOSSY_VERSION[1]) + "." + QString::number(KameTools::LOSSY_VERSION[2])) + "</p>";
+        }
+        emit kameToolsCheckComplete();
+    } else {
+        _kametoolsFound = false;
+        _validateSaveMessage = tr("kame-tools could not be found. You can still save theme source files, but you won't be able to deploy them and use them on actual 3DS hardware.", "Warn users when kame-tools is not available.");
+        _validateLoadMessage = tr("kame-tools could not be found. You can still load theme source files, but you won't be able to import theme archives.", "Warn users when kame-tools is not available.");
+    }
 }
 
 void ConsoleMenu::processAutosave() {
@@ -537,13 +610,95 @@ void ConsoleMenu::processAutosave() {
     }
 }
 
+void ConsoleMenu::addMissingResource(QString id, QString path, QString type, QString title) {
+    if (!path.isEmpty() && !QFile(path).exists()) {
+        missingResource resource;
+        resource.title = title;
+        resource.type = type;
+        resource.id = id;
+        _missing.append(resource);
+    }
+}
+
+bool ConsoleMenu::checkMissingResources(QString file) {
+    QSettings *sourcefile = new QSettings(file, QSettings::IniFormat);
+
+    QDir sourceDir = QFileInfo(file).dir();
+
+    _missing.clear();
+
+    QString smdhIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("info/icon", "").toString()));
+    QString smdhSmallIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("info/smallicon", "").toString()));
+
+    addMissingResource("info/icon", smdhIconPath, "texture", tr("Theme Icon", "Title for missing theme icon resource"));
+    addMissingResource("info/smallicon", smdhSmallIconPath, "texture", tr("Small Theme Icon", "Title for missing small theme icon resource"));
+
+    QString toptexture = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/top.image", "").toString()));
+    QString bottomtexture = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/bottom.image", "").toString()));
+
+    addMissingResource("textures/top.image", toptexture, "texture", tr("Top Screen Texture", "Title for missing top screen texture"));
+    addMissingResource("textures/bottom.image", bottomtexture, "texture", tr("Bottom Screen Texture", "Title for missing bottom screen texture"));
+
+    QString folderclose = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/folderclose.image", "").toString()));
+    QString folderopen = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/folderopen.image", "").toString()));
+
+    QString filelarge = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/filelarge.image", "").toString()));
+    QString filesmall = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("textures/filesmall.image", "").toString()));
+
+    addMissingResource("textures/folderclose.image", folderclose, "texture", tr("Closed Folder Texture", "Title for missing closed folder texture"));
+    addMissingResource("textures/folderopen.image", folderopen, "texture", tr("Opened Folder Texture", "Title for missing opened folder texture"));
+
+    addMissingResource("textures/filelarge.image", filelarge, "texture", tr("Large File Texture", "Title for missing large file texture"));
+    addMissingResource("textures/filesmall.image", filesmall, "texture", tr("Small File Texture", "Title for missing small file texture"));
+
+    //Load audio
+    QString bgm = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/bgm", "").toString()));
+
+    addMissingResource("audio/bgm", bgm, "bgm", tr("Background Music", "Title for missing BGM"));
+
+    QString cursor = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.cursor", "").toString()));
+    QString launch = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.launch", "").toString()));
+    QString folder = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.folder", "").toString()));
+    QString close = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.close", "").toString()));
+    QString frame0 = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.frame0", "").toString()));
+    QString frame1 = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.frame1", "").toString()));
+    QString frame2 = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.frame2", "").toString()));
+    QString resume = sourceDir.cleanPath(sourceDir.absoluteFilePath(sourcefile->value("audio/sfx.openlid", "").toString()));
+
+    addMissingResource("audio/sfx.cursor", cursor, "sfx", tr("Cursor SFX", "Title for missing cursor SFX"));
+    addMissingResource("audio/sfx.launch", launch, "sfx", tr("Launch SFX", "Title for missing launch SFX"));
+    addMissingResource("audio/sfx.folder", folder, "sfx", tr("Folder SFX", "Title for missing folder SFX"));
+    addMissingResource("audio/sfx.close", close, "sfx", tr("Close SFX", "Title for missing close SFX"));
+    addMissingResource("audio/sfx.frame0", frame0, "sfx", tr("Frame 0 SFX", "Title for missing frame0 SFX"));
+    addMissingResource("audio/sfx.frame1", frame1, "sfx", tr("Frame 1 SFX", "Title for missing frame1 SFX"));
+    addMissingResource("audio/sfx.frame2", frame2, "sfx", tr("Frame 2 SFX", "Title for missing frame2 SFX"));
+    addMissingResource("audio/sfx.openlid", resume, "sfx", tr("Open Lid SFX", "Title for missing open lid SFX"));
+
+    if (!_missing.empty()) {
+        ResourcesDialog *resourcesdialog = new ResourcesDialog();
+        resourcesdialog->setList(_missing, sourcefile);
+        if (resourcesdialog->exec()) {
+            delete resourcesdialog;
+            return true;
+        } else {
+            delete resourcesdialog;
+            return false;
+        }
+    }
+    return true;
+}
+
+void ConsoleMenu::generateSuffix() {
+    _suffix = QDateTime::currentDateTime().toString("dd-MM-yyyy_HH-mm-ss-zzz");
+}
+
 void ConsoleMenu::resetSourceFile() {
     deleteAutosave();
     SourceFile::reset();
     emit resetSource();
     _filepath = "";
     checkSourceFile();
-    _suffix = QDateTime::currentDateTime().toString("dd-MM-yyyy_HH-mm-ss-zzz");
+    generateSuffix();
     _currentAutosavePath = "";
 }
 
@@ -793,7 +948,7 @@ void ConsoleMenu::loadSourceFile() {
     checkSourceFile();
 }
 
-bool ConsoleMenu::saveSourceFile(bool autosave) {
+bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
     QString filepath = autosave ? _currentAutosavePath : _filepath;
     QSettings settings;
     if (_filepath.isEmpty() || _filepath == _currentAutosavePath) {
@@ -804,6 +959,11 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             filepath = QDir(cachePath + "/" + fileName).path();
             _currentAutosavePath = filepath;
             settings.setValue("autosaveFilename", fileName);
+        } else if (rgb565 && _filepath.isEmpty()) {
+            QString path = settings.value("import/tmp").toString() + "/deploy";
+            QDir(path).mkpath(".");
+            filepath = path + "/" + _suffix + ".rc";
+            _filepath = filepath;
         } else {
             auto _filedialog = getSaveDialog();
             if (_filedialog->exec()) {
@@ -816,30 +976,52 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
         QFileInfo fileInfo = QFileInfo(filepath);
         QDir sourceDir = fileInfo.dir();
 
+        QString rgb565Icon;
+        QString rgb565SmallIcon;
+        QString rgb565TopTexture;
+        QString rgb565BottomTexture;
+
         delete _sourcefile;
         _sourcefile = new QSettings(filepath, QSettings::IniFormat);
         _sourcefile->clear();
         _sourcefile->beginGroup("info");
         // Save SMDH info
+        bool hasShortTitle = false;
+        bool hasLongTitle = false;
+        bool hasPublisher = false;
         for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
             if (!SourceFile::shorttitle[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "shorttitle", SourceFile::shorttitle[i].trimmed());
+                hasShortTitle = true;
             }
             if (!SourceFile::longtitle[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "longtitle", SourceFile::longtitle[i].trimmed());
+                hasLongTitle = true;
             }
             if (!SourceFile::publisher[i].isEmpty()) {
                 _sourcefile->setValue(SourceFile::LANGUAGES[i] + "publisher", SourceFile::publisher[i].trimmed());
+                hasPublisher = true;
             }
         }
         if (!SourceFile::smdhIconPath.isEmpty()) {
             _sourcefile->setValue("icon", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::smdhIconPath)));
+            if (rgb565) {
+                rgb565Icon = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::smdhIconPath)));
+            }
+        } else {
+            QFile defaultIcon(":/defaults/smdh.rgb565.png");
+            QString destPath = settings.value("import/tmp").toString() + "/deploy/smdh.rgb565.png";
+            defaultIcon.copy(destPath);
+            rgb565Icon = destPath;
         }
 
         // Optional SMDH data
         QString smallIconPath = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::smdhSmallIconPath));
         if (!SourceFile::smdhSmallIconPath.isEmpty() && smallIconPath != "." && smallIconPath != "..") {
             _sourcefile->setValue("smallicon", smallIconPath);
+            if (rgb565) {
+                rgb565SmallIcon = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::smdhSmallIconPath)));
+            }
         }
         for (int i = 0; i < SourceFile::ratings->size(); i++) {
             QMap<QString, QVariant> rating = SourceFile::ratings[i];
@@ -913,6 +1095,9 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             case TopView::DrawType::TEXTURE:
                 index = std::min(SourceFile::topframe, 1);
                 _sourcefile->setValue("textures/top.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::toptexture[index])));
+                if (rgb565) {
+                    rgb565TopTexture = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::toptexture[index])));
+                }
                 break;
             case TopView::DrawType::NONE:
             default:
@@ -947,6 +1132,9 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             case BottomView::DrawType::TEXTURE:
                 index = std::min(SourceFile::bottomframe, 1);
                 _sourcefile->setValue("textures/bottom.image", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::bottomtexture[index])));
+                if (rgb565) {
+                    rgb565BottomTexture = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::bottomtexture[index])));
+                }
                 break;
             case BottomView::DrawType::NONE:
             default:
@@ -1155,6 +1343,44 @@ bool ConsoleMenu::saveSourceFile(bool autosave) {
             deleteAutosave();
             _currentAutosavePath = _filepath + ".autosave";
         }
+
+        if (rgb565) {
+            QString rgb565path = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.rc";
+            QFile originalSource(filepath);
+            originalSource.copy(rgb565path);
+            QSettings * rgb565source = new QSettings(rgb565path, QSettings::IniFormat);
+            if (!rgb565Icon.isEmpty()) {
+                rgb565source->setValue("info/icon", rgb565Icon);
+            }
+            if (!rgb565SmallIcon.isEmpty()) {
+                rgb565source->setValue("info/smallicon", rgb565SmallIcon);
+            }
+            if (!rgb565TopTexture.isEmpty()) {
+                rgb565source->setValue("textures/top.image", rgb565TopTexture);
+            }
+            if (!rgb565BottomTexture.isEmpty()) {
+                rgb565source->setValue("textures/bottom.image", rgb565BottomTexture);
+            }
+
+            if (!hasShortTitle) {
+                for (int i = 0; i < DEFAULT_SHORTTITLE.size(); i++) {
+                    rgb565source->setValue("info/" + SourceFile::LANGUAGES[i] + "shorttitle", DEFAULT_SHORTTITLE[i].trimmed());
+                }
+            }
+            if (!hasLongTitle) {
+                for (int i = 0; i < DEFAULT_LONGTITLE.size(); i++) {
+                    rgb565source->setValue("info/" + SourceFile::LANGUAGES[i] + "longtitle", DEFAULT_LONGTITLE[i].trimmed());
+                }
+            }
+            if (!hasPublisher) {
+                for (int i = 0; i < DEFAULT_PUBLISHER.size(); i++) {
+                    rgb565source->setValue("info/" + SourceFile::LANGUAGES[i] + "publisher", DEFAULT_PUBLISHER[i].trimmed());
+                }
+            }
+
+            rgb565source->sync();
+            delete rgb565source;
+        }
         return true;
     }
     return false;
@@ -1189,11 +1415,13 @@ void ConsoleMenu::restoreAutosave(QString path) {
             return;
         }
     }
-    deleteAutosave();
-    _filepath = cachePath;
-    _currentAutosavePath = cachePath;
-    loadSourceFile();
-    emit sourceLoaded();
+    if (checkMissingResources(cachePath)) {
+        deleteAutosave();
+        _filepath = cachePath;
+        _currentAutosavePath = cachePath;
+        loadSourceFile();
+        emit sourceLoaded();
+    }
 }
 
 void ConsoleMenu::changeDeployType(bool enabled) {
@@ -1206,18 +1434,18 @@ void ConsoleMenu::updateSaveButton() {
     bool isRow = skin.value("menu/type").toString() == "row";
     if (_isvalid && _kametoolsFound) {
         if (isRow) {
-            _rightButton->setIcon(QIcon(path));
+            _rightButton->setIcon(QIcon(_warnLossy.isEmpty() ? path : warningTexture(path)));
         } else {
-            drawOptionButton(_rightButton, "save", 2);
+            drawOptionButton(_rightButton, "save", 2, !_warnLossy.isEmpty());
         }
-        _rightButton->setToolTip(tr("Deploy Theme Archive", "Display a tooltip for the deploy theme button"));
+        _rightButton->setToolTip(tr("Deploy Theme Archive", "Display a tooltip for the deploy theme button") + _warnLossy);
     } else {
         if (isRow) {
             _rightButton->setIcon(QIcon(warningTexture(path)));
         } else {
             drawOptionButton(_rightButton, "save", 2, true);
         }
-        _rightButton->setToolTip(_validateSaveMessage);
+        _rightButton->setToolTip(_validateSaveMessage + _warnLossy);
     }
 }
 
@@ -1282,7 +1510,9 @@ bool ConsoleMenu::validateSourceFile() {
         _validateSaveMessage += foundIcon ? "" : "<li>" + tr("Theme Icon", "Name of the SMDH image ") + "</li>";
         _validateSaveMessage += invalidTopTexture ? "<li>" + tr("Top Screen Color Texture/Texture Type Image", "Indicates one of the top screen variables is not valid") + "</li>" : "";
         _validateSaveMessage += invalidBottomTexture ? "<li>" + tr("Bottom Screen Texture Type Image", "Indicates one of the bottom screen variables is not valid") + "</li>" : "";
-        _validateSaveMessage += "</ul></body></html>";
+        _validateSaveMessage += "</ul>";
+        _validateSaveMessage += tr("Kame Editor will fill in the required missing fields with sensible defaults, but it's recommended to fill in those fields yourself.", "Validation message note at the bottom");
+        _validateSaveMessage += "</body></html>";
     }
 
     return (foundShortTitle && foundLongTitle && foundPublisher && foundIcon && !invalidTopTexture && !invalidBottomTexture);
@@ -1337,7 +1567,9 @@ QPixmap ConsoleMenu::warningTexture(QString path) {
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.drawPixmap(0, 0, pixmap);
 
-    QFont font = QFont("Nimbus Sans", 8, QFont::Bold);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(11);
+    font.setWeight(QFont::Bold);
     QPainterPath ppath;
     ppath.addEllipse(pixmap.width() + 4, 2, 12, 12);
 
@@ -1367,8 +1599,8 @@ std::unique_ptr<QFileDialog> ConsoleMenu::getLoadDialog() {
     QFileDialog* _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     _filedialog->setWindowTitle(tr("Load Source File...", "Dialogue title when choosing to load a theme source file."));
-    _filedialog->setDefaultSuffix("rc");
-    _filedialog->setNameFilters(QStringList() << tr("Source Files (*.rc)"));
+    _filedialog->setDefaultSuffix(ResourcesDialog::FILETYPES["rc"].defaultExt);
+    _filedialog->setNameFilters(ResourcesDialog::FILETYPES["rc"].filters);
     return std::unique_ptr<QFileDialog>(_filedialog);
 }
 
@@ -1376,6 +1608,17 @@ std::unique_ptr<QFileDialog> ConsoleMenu::getDeployDialog() {
     QFileDialog* _filedialog = new QFileDialog();
     _filedialog->setAcceptMode(QFileDialog::AcceptSave);
     _filedialog->setWindowTitle(tr("Deploy Theme File...", "Dialogue title when choosing to deploy a theme."));
+    _filedialog->setDefaultSuffix(ResourcesDialog::FILETYPES["zip"].defaultExt);
+    _filedialog->setNameFilters(ResourcesDialog::FILETYPES["zip"].filters);
+    return std::unique_ptr<QFileDialog>(_filedialog);
+}
+
+std::unique_ptr<QFileDialog> ConsoleMenu::getImportDialog() {
+    QFileDialog* _filedialog = new QFileDialog();
+    _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
+    _filedialog->setFileMode(QFileDialog::ExistingFile);
+    _filedialog->setOption(QFileDialog::ShowDirsOnly, false);
+    _filedialog->setWindowTitle(tr("Import Theme File...", "Dialogue title when choosing to import a theme zip."));
     _filedialog->setDefaultSuffix("zip");
     _filedialog->setNameFilters(QStringList() << tr("Zip Archives (*.zip)"));
     return std::unique_ptr<QFileDialog>(_filedialog);

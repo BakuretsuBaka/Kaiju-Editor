@@ -60,6 +60,7 @@ class ConsoleWidget : public QFrame {
 
         void updateSkin();
         void setSkinId(QString value);
+        void onRestart();
 
     protected:
         void paintEvent(QPaintEvent *event);

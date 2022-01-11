@@ -194,6 +194,7 @@ void KameWidget::createDockWidgets() {
     _consoleWidget->colorsButton()->setChecked(_colorDockWidget->isVisible());
 
     connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
+    connect(this, &KameWidget::windowActive, _smdhWidget, &SMDHWidget::onActive);
 
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _settingsWidget, &SettingsWidget::resetPath);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _smdhWidget, &SMDHWidget::resetFields);
@@ -206,6 +207,12 @@ void KameWidget::createDockWidgets() {
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _textureWidget, &TextureWidget::load);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _colorWidget, &ColorWidget::load);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _audioWidget, &AudioWidget::load);
+    if (settings.contains("kame-tools/available") && settings.contains("kame-tools/nodither")) {
+        _textureWidget->onKameTools();
+        _smdhWidget->onKameTools();
+    }
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::kameToolsCheckComplete, _textureWidget, &TextureWidget::onKameTools);
+    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::kameToolsCheckComplete, _smdhWidget, &SMDHWidget::onKameTools);
 
     connect(_settingsWidget, &SettingsWidget::bgmAutoplayChanged, _audioWidget, &AudioWidget::enableBGMAutoplay);
     connect(_settingsWidget, &SettingsWidget::skinChanged, _consoleWidget, &ConsoleWidget::setSkinId);
@@ -213,6 +220,7 @@ void KameWidget::createDockWidgets() {
     connect(_settingsWidget, &SettingsWidget::folderLetterChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderLetterChanged);
     connect(_settingsWidget, &SettingsWidget::autosaveRestored, _consoleWidget->consoleMenu(), &ConsoleMenu::restoreAutosave);
     connect(_settingsWidget, &SettingsWidget::deployTypeChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::changeDeployType);
+    connect(_settingsWidget, &SettingsWidget::restart, _consoleWidget, &ConsoleWidget::onRestart);
     connect(_consoleWidget->consoleMenu(), &ConsoleMenu::autosaveDeleted, _settingsWidget, &SettingsWidget::autosaveDeleted);
 
     connectColorWidget(_colorWidget);
@@ -329,6 +337,8 @@ void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {
     connect(textureWidget, &TextureWidget::folderImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderTextureChanged);
     connect(textureWidget, &TextureWidget::fileImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFileTextureChanged);
     connect(textureWidget, &TextureWidget::fileImageChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::onFileTextureChanged);
+
+    connect(this, &KameWidget::windowActive, textureWidget, &TextureWidget::onActive);
 }
 
 void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {

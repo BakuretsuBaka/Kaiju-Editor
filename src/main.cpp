@@ -80,20 +80,16 @@ int main(int argc, char *argv[]) {
     pal.setColor(QPalette::Link, Color::MAIN);
 
     a.setPalette(pal);
-    KameWidget k(NULL);
-    k.show();
-
-    QObject::connect(&a, &QGuiApplication::applicationStateChanged, &k, &KameWidget::handleFocus);
 
     QFont font = QFont("Nimbus Sans", 10);
     a.setFont(font);
 
-    a.setStyleSheet("QScrollArea {background-color: transparent;}"
+    QString styles = "QScrollArea {background-color: transparent;}"
             "QScrollArea > QWidget > QWidget {background-color: transparent;}"
             "QScrollArea > QWidget > QScrollBar {background-color: " + Color::BLACK.name() + ";}"
             "QScrollBar {background: " + Color::BLACK.name() + "; border-radius: 7px;}"
-            "QScrollBar:vertical {margin: 14px 0 14px 0;}"
-            "QScrollBar:horizontal {margin: 0 14px 0 14px;}"
+            "QScrollBar:vertical {margin: 14px 0 14px 0; width: 15px;}"
+            "QScrollBar:horizontal {margin: 0 14px 0 14px; height: 15px;}"
             "QScrollBar::handle {background: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius: 7px;}"
             "QScrollBar::handle:vertical {min-height: 14px;}"
             "QScrollBar::handle:horizontal {min-width: 14px;}"
@@ -125,7 +121,7 @@ int main(int argc, char *argv[]) {
             "titlebar-normal-icon: url(:/resources/dock/floatbutton.png);"
             "titlebar-close-icon: url(:/resources/dock/closebutton.png);"
             "color: " + Color::MAIN.name() + ";}"
-            "KameDockWidget::title {background: " + Color::BLACK.name() + ";}"
+            "KameDockWidget::title {background: " + Color::BLACK.name() + "; padding-top: 3px;}"
             "KameDockWidget::close-button {background: transparent; border: none;}"
             "KameDockWidget::close-button:hover, KameDockWidget::float-button:hover {"
             "background: transparent; border: 1px solid " + Color::MAIN.name() + "; border-radius: 3px;}"
@@ -157,6 +153,15 @@ int main(int argc, char *argv[]) {
             "QListView::item:selected, QListView::item:selected:active, QListView::item:selected:alternate {background: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
             "QListView::item:alternate {background: #1D2225;}"
             "QListView::item:disabled, QListView::item:disabled:alternate {background: " + Color::DARK.name() + "; color: #33513F;}"
+            "QTableView::item {color: " + Color::MAIN.name() + "; padding: 3px 0 3px 0;}"
+            "QTableView::item:active {color: " + Color::MAIN.name() + "; background: " + Color::BLACK.name() + ";}"
+            "QTableView::item:selected, QTableView::item:selected:active, QTableView::item:selected:alternate {background: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
+            "QTableView::item:alternate {background: #1D2225;}"
+            "QTableView::item:disabled, QtableView::item:disabled:alternate {background: " + Color::DARK.name() + "; color: #33513F;}"
+            "QTableView#readonly::item:disabled {color: " + Color::MAIN.name() + "; background: " + Color::BLACK.name() + ";}"
+            "QTableView#readonly::item:disabled:alternate {background: #1D2225;}"
+            "QTableView::focus {border: none;}"
+            "QTableView QHeaderView::section {background: " + Color::DARK.name() + "; padding-top: 3px; bottom: 3px; border: 1px solid " + Color::MAIN.name() + ";}"
             "QDialog QWidget {selection-background-color: " + Color::MAIN.name() + ";}"
             "KameDockWidget QPushButton, QDialog QPushButton {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius:3px; padding: 5px;}"
             "KameDockWidget QPushButton:hover, QDialog QPushButton:hover {background-color:#20252A;}"
@@ -165,8 +170,16 @@ int main(int argc, char *argv[]) {
             "ConsolePad QPushButton {background: none; border: none; outline: none;}"
             "QDockWidget QScrollArea {background: " + Color::DARK.name() + ";}"
             "QWidget {color: " + Color::MAIN.name() + ";}"
-            "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}"
-            );
+            "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}";
+
+    a.setStyleSheet(styles);
+
+    KameWidget k(NULL);
+    k.show();
+
+    a.setStyleSheet(styles);
+
+    QObject::connect(&a, &QGuiApplication::applicationStateChanged, &k, &KameWidget::handleFocus);
 
     return k.isValid ? a.exec() : 1;
 }

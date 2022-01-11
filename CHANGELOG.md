@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0
+
+* Resume playing bgm on application focus when openlid sfx is not defined
+* Handle loaded images differently by generating dithered rgb565.png versions
+* Upgrade to kame-tools v1.3.8
+* No longer ask users for import target paths, and provide a configurable one automatically
+* Add tooltips to filepaths in image and audio pickers
+* Detect missing resources on loading themes and display a resolver
+* Provide extra buttons for documentation and downloading texture templates in help dialogs
+* Improve styling consistency
+* Automatically fill missing required SMDH fields on deploy
+* Use pixel sizes for fonts in preview. Hopefully, this will fix font size issues on other OSes.
+* Automatically reload updated resources when app receives focus
+* Add actual restart button to settings widget
+* Change only modified color when selecting a swatch in the color dialog
+* Fix QtColorWidget valgrind errors
+
 ## 1.2.8
 
 * Fix deploy path when switching between zip and folder deploy

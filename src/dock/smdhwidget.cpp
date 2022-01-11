@@ -19,6 +19,7 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QTextEdit>
+#include <QSettings>
 
 #include "smdhwidget.h"
 #include "../sourcefile.h"
@@ -59,6 +60,16 @@ SMDHWidget::~SMDHWidget() {
     delete _eulaversion;
     delete _optimalbannerframe;
     delete _streetpass;
+}
+
+void SMDHWidget::onActive() {
+    if (_iconpicker->fileChanged()) {
+        _iconpicker->reload();
+    }
+
+    if (_smalliconpicker->fileChanged()) {
+        _iconpicker->reload();
+    }
 }
 
 void SMDHWidget::loadFields() {
@@ -238,7 +249,7 @@ void SMDHWidget::regionChanged(const QModelIndex &) {
 void SMDHWidget::flagsChanged(bool state) {
     QCheckBox *checkbox = dynamic_cast<QCheckBox*>(QObject::sender());
     int index = _flagslayout->indexOf(checkbox);
-    if (state) {
+    if (state && !SourceFile::flags.contains(SourceFile::FLAGS[index])) {
         SourceFile::flags.append(SourceFile::FLAGS[index]);
     } else {
         int sourceindex = SourceFile::flags.indexOf(SourceFile::FLAGS[index]);
@@ -315,6 +326,13 @@ QVBoxLayout *SMDHWidget::createTextField(QString title, bool isMultiline) {
     layout->addLayout(hlayout);
 
     return layout;
+}
+
+void SMDHWidget::onKameTools() {
+    QSettings settings;
+    bool dither = settings.value("kame-tools/available").toBool() && settings.value("kame-tools/nodither").toBool();
+    _iconpicker->setDither(dither);
+    _smalliconpicker->setDither(dither);
 }
 
 void SMDHWidget::addRequiredFields() {

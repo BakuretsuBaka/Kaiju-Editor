@@ -24,6 +24,7 @@
 #include <QFileDialog>
 #include <QSpinBox>
 #include <QCheckBox>
+#include <QDateTime>
 
 #include "../preview/adpcmplayer.h"
 #include "accordionwidget.h"
@@ -62,6 +63,9 @@ class AudioPicker : public QWidget {
         void setPlayable(bool value);
         InfoIcon *info();
         int fileSize();
+        bool fileChanged();
+        bool isLoading();
+        void reload();
 
     signals:
         void stateChanged(bool value);
@@ -123,8 +127,10 @@ class AudioPicker : public QWidget {
         QCheckBox *_loopenabled;
         int _filesize;
         bool _isBcwav;
+        QDateTime _lastChanged;
 
         bool _playable;
+        bool _loading;
 };
 
 #endif // AUDIOPICKER_H

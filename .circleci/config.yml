@@ -1,16 +1,52 @@
 version: 2.1
+commands:
+    kame-tools:
+        steps:
+            - run:
+                name: build kame-tools
+                command: |
+                    cd /tmp
+                    git clone https://gitlab.com/beelzy/kame-tools.git
+                    cd kame-tools
+                    git submodule init
+                    git submodule update
+                    cd buildtools
+                    git apply ../aarch64.patch
+                    cd ..
+                    make
+    vgmstream:
+        steps:
+            - run:
+                name: build vgmstream
+                command: |
+                    cd /tmp
+                    git clone https://github.com/losnoco/vgmstream.git
+                    cd vgmstream
+                    git checkout r1050-2579-gcce259d4 --force
+                    make vgmstream_cli
+    rstmcpp:
+        steps:
+            - run:
+                name: build rstmcpp
+                command: |
+                    cd /tmp
+                    git clone https://gitlab.com/beelzy/rstmcpp.git
+                    cd rstmcpp
+                    git submodule init
+                    git submodule update
+                    make
 jobs:
     build:
         macos:
-            xcode: "10.1.0"
+            xcode: "12.4.0"
         steps:
             - run:
                 name: build qt5 base
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/5.13/5.13.0/submodules/qtbase-everywhere-src-5.13.0.tar.xz -L -o qtbase-everywhere-src-5.13.0.tar.xz
-                    tar -xf qtbase-everywhere-src-5.13.0.tar.xz
-                    cd qtbase-everywhere-src-5.13.0
+                    curl https://download.qt.io/official_releases/qt/5.15/5.15.2/submodules/qtbase-everywhere-src-5.15.2.tar.xz -L -o qtbase-everywhere-src-5.15.2.tar.xz
+                    tar -xf qtbase-everywhere-src-5.15.2.tar.xz
+                    cd qtbase-everywhere-src-5.15.2
                     ./configure -nomake examples -nomake tests -confirm-license -opensource -prefix /usr/local -release
                     make -j4
                     sudo make install
@@ -18,9 +54,9 @@ jobs:
                 name: build qt5 tools
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/5.13/5.13.0/submodules/qttools-everywhere-src-5.13.0.tar.xz -L -o qttools-everywhere-src-5.13.0.tar.xz
-                    tar -xf qttools-everywhere-src-5.13.0.tar.xz
-                    cd qttools-everywhere-src-5.13.0
+                    curl https://download.qt.io/official_releases/qt/5.15/5.15.2/submodules/qttools-everywhere-src-5.15.2.tar.xz -L -o qttools-everywhere-src-5.15.2.tar.xz
+                    tar -xf qttools-everywhere-src-5.15.2.tar.xz
+                    cd qttools-everywhere-src-5.15.2
                     qmake
                     make -j4
                     sudo make install
@@ -34,32 +70,9 @@ jobs:
                     ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
                     make
                     sudo make install
-            - run:
-                name: build kame-tools
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/kame-tools.git
-                    cd kame-tools
-                    git submodule init
-                    git submodule update
-                    make
-            - run:
-                name: build vgmstream
-                command: |
-                    cd /tmp
-                    git clone https://github.com/losnoco/vgmstream.git
-                    cd vgmstream
-                    git checkout r1050-2579-gcce259d4 --force
-                    make vgmstream_cli
-            - run:
-                name: build rstmcpp
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/rstmcpp.git
-                    cd rstmcpp
-                    git submodule init
-                    git submodule update
-                    make
+            - kame-tools
+            - vgmstream
+            - rstmcpp
             - checkout
             - run:
                 name: build Kame Editor
@@ -73,6 +86,7 @@ jobs:
                     cd ~/project/test
                     qmake ../kame-editor.pro "CONFIG += test"
                     make -j4
+                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/:/tmp/vgmstream/cli/
                     ./test/build/kame-tests > results
             - store_artifacts:
                 path: ~/project/test/results
@@ -94,40 +108,20 @@ jobs:
 
     build-debs:
         docker:
-            - image: circleci/buildpack-deps:bionic
+            - image: circleci/buildpack-deps:focal
         steps:
+            - run:
+                name: "Update apt-get"
+                command: sudo apt-get update
             - run:
                 name: "install qt5"
                 command: sudo apt-get install qt5-default
             - run:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
-            - run:
-                name: build kame-tools
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/kame-tools.git
-                    cd kame-tools
-                    git submodule init
-                    git submodule update
-                    make
-            - run:
-                name: build vgmstream
-                command: |
-                    cd /tmp
-                    git clone https://github.com/losnoco/vgmstream.git
-                    cd vgmstream
-                    git checkout r1050-2579-gcce259d4 --force
-                    make vgmstream_cli
-            - run:
-                name: build rstmcpp
-                command: |
-                    cd /tmp
-                    git clone https://gitlab.com/beelzy/rstmcpp.git
-                    cd rstmcpp
-                    git submodule init
-                    git submodule update
-                    make
+            - kame-tools
+            - vgmstream
+            - rstmcpp
             - checkout
             - run:
                 name: build Kame Editor
@@ -142,25 +136,73 @@ jobs:
                 command: |
                     sudo apt-get install fakeroot
                     cd ~/project/
-                    mkdir -p kame-editor_version/DEBIAN
-                    mkdir -p kame-editor_version/usr/bin
-                    mkdir -p kame-editor_version/usr/share/applications
-                    mkdir -p kame-editor_version/usr/share/icons/hicolor
-                    mkdir -p kame-editor_version/usr/share/doc/kame-editor
-                    cp .circleci/deb/control kame-editor_version/DEBIAN/
-                    cp build/kame-editor kame-editor_version/usr/bin/
-                    cp /tmp/kame-tools/output/linux-x86_64/kame-tools kame-editor_version/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/kame-tools
-                    cp /tmp/rstmcpp/rstmcpp kame-editor_version/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version/usr/bin/
-                    cp kame-editor.desktop kame-editor_version/usr/share/applications/
-                    cp .circleci/deb/copyright kame-editor_version/usr/share/doc/kame-editor/
-                    #cp .circleci/deb/changelog kame-editor_version/debian/
-                    cp -a icons/. kame-editor_version/usr/share/icons/hicolor
-                    fakeroot dpkg-deb --build kame-editor_version
+                    mkdir -p kame-editor_version_amd64/DEBIAN
+                    mkdir -p kame-editor_version_amd64/usr/bin
+                    mkdir -p kame-editor_version_amd64/usr/share/applications
+                    mkdir -p kame-editor_version_amd64/usr/share/icons/hicolor
+                    mkdir -p kame-editor_version_amd64/usr/share/doc/kame-editor
+                    cp .circleci/deb/control kame-editor_version_amd64/DEBIAN/
+                    cp build/kame-editor kame-editor_version_amd64/usr/bin/
+                    cp /tmp/kame-tools/output/linux-x86_64/kame-tools kame-editor_version_amd64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/kame-tools
+                    cp /tmp/rstmcpp/rstmcpp kame-editor_version_amd64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/rstmcpp
+                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version_amd64/usr/bin/
+                    cp kame-editor.desktop kame-editor_version_amd64/usr/share/applications/
+                    cp .circleci/deb/copyright kame-editor_version_amd64/usr/share/doc/kame-editor/
+                    cp -a icons/. kame-editor_version_amd64/usr/share/icons/hicolor
+                    fakeroot dpkg-deb --build kame-editor_version_amd64
             - store_artifacts:
-                path: ~/project/kame-editor_version.deb
+                path: ~/project/kame-editor_version_amd64.deb
+    build-aarch64:
+        machine:
+            image: ubuntu-2004:202101-01
+        resource_class: arm.medium
+        steps:
+            - run:
+                name: "Update apt-get"
+                command: sudo apt-get update
+            - run:
+                name: "install qt5"
+                command: sudo apt-get install qt5-default
+            - run:
+                name: "install portaudio"
+                command: sudo apt-get install portaudio19-dev
+            - kame-tools
+            - vgmstream
+            - rstmcpp
+            - checkout
+            - run:
+                name: build Kame Editor
+                command: |
+                    cd ~/project/
+                    qmake
+                    make -j$(nproc)
+                    objcopy --strip-unneeded --strip-debug build/kame-editor
+                    ./buildicons.sh
+            - run:
+                name: package Kame Editor
+                command: |
+                    sudo apt-get install fakeroot
+                    cd ~/project/
+                    mkdir -p kame-editor_version_aarch64/DEBIAN
+                    mkdir -p kame-editor_version_aarch64/usr/bin
+                    mkdir -p kame-editor_version_aarch64/usr/share/applications
+                    mkdir -p kame-editor_version_aarch64/usr/share/icons/hicolor
+                    mkdir -p kame-editor_version_aarch64/usr/share/doc/kame-editor
+                    cp .circleci/aarch64/control kame-editor_version_aarch64/DEBIAN/
+                    cp build/kame-editor kame-editor_version_aarch64/usr/bin/
+                    cp /tmp/kame-tools/output/linux-aarch64/kame-tools kame-editor_version_aarch64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/kame-tools
+                    cp /tmp/rstmcpp/rstmcpp kame-editor_version_aarch64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/rstmcpp
+                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version_aarch64/usr/bin/
+                    cp kame-editor.desktop kame-editor_version_aarch64/usr/share/applications/
+                    cp .circleci/aarch64/copyright kame-editor_version_aarch64/usr/share/doc/kame-editor/
+                    cp -a icons/. kame-editor_version_aarch64/usr/share/icons/hicolor
+                    fakeroot dpkg-deb --build kame-editor_version_aarch64
+            - store_artifacts:
+                path: ~/project/kame-editor_version_aarch64.deb
 
 workflows:
     version: 2
@@ -168,3 +210,4 @@ workflows:
         jobs:
             - build
             - build-debs
+            - build-aarch64

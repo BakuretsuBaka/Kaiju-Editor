@@ -37,10 +37,9 @@ void ThumbnailWidget::setDimensions(QSize size) {
     }
 }
 
-bool ThumbnailWidget::setImage(QString path, bool isUser) {
+bool ThumbnailWidget::validateDimensions(QString path, bool isUser) {
     QImage test(path);
     if (test.width() == _dimensions.width() && test.height() == _dimensions.height()) {
-        _image = test;
         return true;
     } 
     if (isUser) {
@@ -49,6 +48,12 @@ bool ThumbnailWidget::setImage(QString path, bool isUser) {
         msgBox.exec();
     }
     return false;
+}
+
+void ThumbnailWidget::setImage(QString path) {
+    QImage test(path);
+    _image = test;
+    update();
 }
 
 void ThumbnailWidget::reset() {

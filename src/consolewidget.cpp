@@ -211,12 +211,13 @@ QPixmap ConsoleWidget::capturePreview() {
     p.drawPixmap((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2, Preview::TOP_SCREEN_HEIGHT, bottom);
     if (settings.contains("branding") && settings.value("branding").toBool()) {
         QPen pen;
-        QFont font("Nimbus Sans", 12);
-        font.setWeight(QFont::Medium);
+        QFont font("Nimbus Sans");
+        font.setPixelSize(16);
+        font.setWeight(QFont::Bold);
         pen.setBrush(QBrush(Qt::white));
         pen.setWidth(2);
         QPainterPath path;
-        path.addText(6, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT - 6, font, "Made with Kame Editor");
+        path.addText(((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2) + 6, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT - 6, font, "Made with Kame Editor");
         p.strokePath(path, pen);
         p.fillPath(path, QBrush(Qt::black));
     }
@@ -257,7 +258,7 @@ void ConsoleWidget::onTopDrawTypeChanged(QString path) {
             if (!path.isEmpty()) {
                 _topview->setFrameType();
                 _topview->setDrawType();
-                _topview->setTexture(path);
+                _topview->setTexture(SourceFile::rgb565path(path));
             }
             break;
     }
@@ -311,7 +312,7 @@ void ConsoleWidget::onBottomDrawTypeChanged(QString path) {
             if (!path.isEmpty()) {
                 _bottomview->updateDrawType();
                 _bottomview->updateFrameType();
-                _bottomview->setTexture(QPixmap(path));
+                _bottomview->setTexture(QPixmap(SourceFile::rgb565path(path)));
                 _bottomwidget->gridwidget()->setTextureMode(true);
             }
             break;
@@ -344,6 +345,14 @@ void ConsoleWidget::onPowerButton() {
     if (checkQuit()) {
         dynamic_cast<KameWidget*>(parent())->saveWindowState();
         QApplication::quit();
+    }
+}
+
+void ConsoleWidget::onRestart() {
+    if (checkQuit()) {
+        dynamic_cast<KameWidget*>(parent())->saveWindowState();
+        QApplication::quit();
+        QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
     }
 }
 

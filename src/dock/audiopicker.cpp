@@ -28,6 +28,7 @@
 #include "kameaccordion/kameaccordion.h"
 #include "../color.h"
 #include "infodialog.h"
+#include "../resourcesdialog.h"
 
 /*
     TRANSLATOR AudioPicker
@@ -461,11 +462,25 @@ void AudioPicker::onSelectClicked() {
     emit stateChanged(true);
 }
 
+bool AudioPicker::fileChanged() {
+    QFileInfo fileInfo(_player->filepath());
+    return !_player->filepath().isEmpty() && (_lastChanged < fileInfo.lastModified() || _filesize != fileInfo.size());
+}
+
+bool AudioPicker::isLoading() {
+    return _loading;
+}
+
+void AudioPicker::reload() {
+    loadFile(_player->filepath());
+}
+
 void AudioPicker::loadFile(QString path) {
     _play->setChecked(false);
     _filesize = QFileInfo(path).size();
     if (_mode == Mode::ADPCM) {
         _player->loadFile(path);
+        _loading = true;
         disableControls();
         _select->setEnabled(false);
         if (!_isBcwav) {
@@ -480,6 +495,7 @@ void AudioPicker::loadFile(QString path) {
         WavError result = readHeader(path);
         if (result == WavError::NOWAVERROR) {
             _player->loadFile(path);
+            _loading = true;
             disableControls();
             _select->setEnabled(false);
         } else {
@@ -492,6 +508,7 @@ void AudioPicker::loadFile(QString path) {
         }
     }
     _path->setText(path);
+    _path->setToolTip(path);
 }
 
 void AudioPicker::stop() {
@@ -508,16 +525,20 @@ void AudioPicker::pause() {
 
 void AudioPicker::acceptBCWAV(bool value) {
     _isBcwav = value;
+    QStringList filters;
+    QString title;
     if (_isBcwav) {
-        _filedialog->setNameFilters(QStringList() << tr("Nintendo BCWAV Audio Files (*.bcwav *cwav)"));
-        _filedialog->setWindowTitle(tr("SFX File Selection", "Dialog title for selecting SFX files."));
+        filters = ResourcesDialog::FILETYPES["sfx"].filters;
+        title = tr("SFX File Selection", "Dialog title for selecting SFX files.");
     } else if (_mode == Mode::WAV) {
-        _filedialog->setNameFilters(QStringList() << tr("WAV Audio Files (*.wav)"));
-        _filedialog->setWindowTitle(tr("WAV Input File Selection", "Dialog title for selecting WAV files for conversion."));
+        filters << tr("WAV Audio Files (*.wav)");
+        title = tr("WAV Input File Selection", "Dialog title for selecting WAV files for conversion.");
     } else {
-        _filedialog->setNameFilters(QStringList() << tr("Nintendo BCSTM Audio Files (*.bcstm *cstm)"));
-        _filedialog->setWindowTitle(tr("BGM File Selection", "Dialog title for selecting BGM files."));
+        filters = ResourcesDialog::FILETYPES["bgm"].filters;
+        title = tr("BGM File Selection", "Dialog title for selecting BGM files.");
     }
+    _filedialog->setNameFilters(filters);
+    _filedialog->setWindowTitle(title);
 }
 
 void AudioPicker::reset() {
@@ -531,6 +552,7 @@ void AudioPicker::reset() {
     _warning->hide();
     disableControls();
     _path->setText(tr("(No file selected)"));
+    _path->setToolTip("");
     _description->setText("");
 }
 
@@ -585,6 +607,8 @@ AudioPicker::WavError AudioPicker::readHeader(QString path) {
 }
 
 void AudioPicker::onFileLoaded() {
+    _loading = false;
+    _lastChanged = QFileInfo(_player->filepath()).lastModified();
     _description->setText(_player->description());
 
     if (_mode == Mode::WAV) {

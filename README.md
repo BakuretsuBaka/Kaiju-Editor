@@ -4,7 +4,7 @@ A 3DS theme editor made in Qt
 
 ![screenshot](https://gitlab.com/beelzy/kame-editor/raw/master/screenshot.png)
 
-This is the frontend for the command line tool, [kame-tools](https://gitlab.com/beelzy/kame-tools). This is still very much a work in progress, but you can at least make themes with all the graphical functionality provided by kame-tools. Experimental audio support is now included.
+This is the frontend for the command line tool, [kame-tools](https://gitlab.com/beelzy/kame-tools). You can make themes with all the graphical functionality provided by kame-tools. Experimental audio support is now included.
 There are currently some release builds available for macOS 10.12+, Windows 64-bit&ast; and Debian/Ubuntu&ast;&ast; on [Bitbucket](https://bitbucket.org/beelzy/kame-editor/downloads/) and for Archlinux in the [AUR](https://aur.archlinux.org/packages/kame-editor-git/). Linux users of other distros are welcome to contribute their own builds. See the section below on building and packaging considerations for more details.
 Theoretically, it should be possible to build Kame Editor on Windows since Qt6 is supposed to be cross-platform, but I don't really have a good way of testing such builds.
 
@@ -85,7 +85,7 @@ Qt6 provides some of the translations for standard buttons, so we don't have to 
 ### Qt6
 
 * modified and updated for Qt6 [qAccordion](https://github.com/crapp/qaccordion) by Christian Rapp, GPL 3.0
-* ColorDialog updated for Qt6 from [Qt Color Widgets](https://gitlab.com/mattia.basaglia/Qt-Color-Widgets) by Mattia Basaglia, LGPLv3+
+* ColorDialog updated for Qt6 from [Qt Color Widgets](https://gitlab.com/mattbas/Qt-Color-Widgets) by Mattia Basaglia, LGPLv3+
 
 ### Other libs
 

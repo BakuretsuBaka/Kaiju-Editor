@@ -178,7 +178,8 @@ void GameTextWidget::paintEvent(QPaintEvent *) {
     p.setBrush(_main);
     p.drawPath(path);
 
-    QFont font = QFont("Nimbus Sans", 11);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(15);
 
     p.setFont(font);
 

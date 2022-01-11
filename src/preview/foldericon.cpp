@@ -24,7 +24,7 @@
 
 int FolderIcon::FOLDER_SIZE[6] = {72, 72, 50, 38, 30, 26};
 int FolderIcon::FOLDER_OFFSET[6] = {6, 6, 3, 1, 2, 0};
-int FolderIcon::FOLDER_FONTSIZE[6] = {20, 20, 15, 12, 10, 10};
+int FolderIcon::FOLDER_FONTSIZE[6] = {27, 27, 20, 16, 13, 13};
 
 const QColor FolderIcon::DEFAULT_FOLDER_DARK = QColor("#4EAFCD");
 const QColor FolderIcon::DEFAULT_FOLDER_MAIN = QColor("#6BCDE8");
@@ -349,7 +349,8 @@ void FolderIcon::paintEvent(QPaintEvent *) {
 
     // Draw first letter on folder
     if (_showletter) {
-        QFont font = QFont("Nimbus Sans", FOLDER_FONTSIZE[zoomlevel]);
+        QFont font = QFont("Nimbus Sans");
+        font.setPixelSize(FOLDER_FONTSIZE[zoomlevel]);
         QFontMetrics metrics = QFontMetrics(font);
 
         QPen pen(QColor("#FBFBFB"));

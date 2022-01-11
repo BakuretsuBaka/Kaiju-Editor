@@ -16,6 +16,7 @@
 
 #include <QLabel>
 #include <QVBoxLayout>
+#include <QSettings>
 
 #include "texturewidget.h"
 #include "../sourcefile.h"
@@ -198,6 +199,45 @@ void TextureWidget::reset() {
     emit setFileVisibility(true);
 
     SourceFile::recentlyModified = false;
+}
+
+void TextureWidget::onActive() {
+    if (_toptexture->fileChanged()) {
+        _toptexture->reload();
+        emit topDrawTypeChanged(SourceFile::toptexture[getTopFrameType()]);
+    }
+    if (_toptextureext->fileChanged()) {
+        _toptextureext->reload();
+        emit topDrawTypeChanged(SourceFile::toptexture[getTopFrameType()]);
+    }
+    if (_bottomtexture->fileChanged()) {
+        _bottomtexture->reload();
+        emit bottomDrawTypeChanged(SourceFile::bottomtexture[getBottomFrameType()]);
+    }
+
+    if (_folderclose->fileChanged()) {
+        _folderclose->reload();
+        emit folderImageChanged(FolderIcon::State::CLOSE, QPixmap(_folderclose->filepath()));
+    }
+    if (_folderopen->fileChanged()) {
+        _folderopen->reload();
+        emit folderImageChanged(FolderIcon::State::OPEN, QPixmap(_folderopen->filepath()));
+    }
+    if (_filelarge->fileChanged()) {
+        _filelarge->reload();
+        emit fileImageChanged(GridIcon::Size::LARGE, QPixmap(_filelarge->filepath()));
+    }
+    if (_filesmall->fileChanged()) {
+        _filesmall->reload();
+        emit fileImageChanged(GridIcon::Size::SMALL, QPixmap(_filesmall->filepath()));
+    }
+}
+
+void TextureWidget::onKameTools() {
+    QSettings settings;
+    bool dither = settings.value("kame-tools/available").toBool() && settings.value("kame-tools/nodither").toBool();
+    _toptexture->setDither(dither);
+    _bottomtexture->setDither(dither);
 }
 
 void TextureWidget::setTopEmptyData() {
@@ -393,6 +433,12 @@ void TextureWidget::setBottomTextureDimensions() {
 }
 
 void TextureWidget::onTopTextureChanged(bool) {
+    _onTopTextureChanged();
+
+    SourceFile::recentlyModified = true;
+}
+
+void TextureWidget::_onTopTextureChanged() {
     int index = getTopFrameType();
     SourceFile::toptexture[index] = _toptexture->filepath();
     if (static_cast<TopView::DrawType>(_topdrawtype->currentIndex()) == TopView::DrawType::TEXTURE) {
@@ -400,7 +446,6 @@ void TextureWidget::onTopTextureChanged(bool) {
     } else {
         emit topDrawTypeChanged(setTopColorTextureData());
     }
-    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onTopTextureExtChanged(bool) {
@@ -409,9 +454,14 @@ void TextureWidget::onTopTextureExtChanged(bool) {
 }
 
 void TextureWidget::onBottomTextureChanged(bool) {
+    _onBottomTextureChanged();
+
+    SourceFile::recentlyModified = true;
+}
+
+void TextureWidget::_onBottomTextureChanged() {
     SourceFile::bottomtexture[getBottomFrameType()] = _bottomtexture->filepath();
     emit bottomDrawTypeChanged(setBottomTextureData());
-    SourceFile::recentlyModified = true;
 }
 
 void TextureWidget::onFolderOpenTextureChanged(bool value) {
@@ -492,21 +542,24 @@ void TextureWidget::addTopScreenTextures() {
     _toptexture = new ImagePicker();
     _toptexture->setAccordionWidget(this);
     _toptexture->setTitle(tr("Image", "Title for top screen images. Used by top screen frame types TEXTURE and COLOR TEXTURE (main texture)."));
-    _toptexture->setTooltip(tr("Image file for the top screen background, or the moving tiles pattern for the color texture draw type. Click for more details.", "Tooltip for top screen main texture selection."));
-    //: Top screen texture detailed help
-    _toptexture->setInfoDialog("<h3>" + tr("Top Screen with Texture Draw Type", "Title caption for detailed top texture help") + "</h3><p><img src=\":resources/docs/toptexture-single.png\"></img><br><img src=\":/resources/docs/toptexture-scroll.png\"></img></p><ol><li>" + tr("Frame Type Single") + "</li>"
+    QString info = "<h3>" + tr("Top Screen with Texture Draw Type", "Title caption for detailed top texture help") + "</h3><p><img src=\":resources/docs/toptexture-single.png\"></img><br><img src=\":/resources/docs/toptexture-scroll.png\"></img></p><ol><li>" + tr("Frame Type Single") + "</li>"
                 "<li>" + tr("Frame Type Fast Scroll or Slow Scroll") + "</li>"
                 "<li>" + tr("Single Frame Image Dimensions") + "</li>"
                 "<li>" + tr("Single Frame Visible Region (green = visible, gray = not visible)") + "</li>"
                 "<li>" + tr("Scrolling Frames Image Dimensions") + "</li>"
                 "<li>" + tr("Scrolling Frames Visible Region (green = visible, gray = not visible)") + "</li></ol><h3>" + tr("Top Screen with Color Texture Draw Type", "Title caption for detailed top texture help") + "</h3>" +
-            tr("Tiling images are grayscale images where white is used to represent opaque pixels, and black is used for transparent pixels. For best results, do not use images with transparent pixels.", "Detailed information about top color textures."), tr("Top Screen Texture Help", "Title for detailed top texture help"), 512);
+            tr("Tiling images are grayscale images where white is used to represent opaque pixels, and black is used for transparent pixels. For best results, do not use images with transparent pixels.", "Detailed information about top color textures.");
+    QString title = tr("Top Screen Texture Help", "Title for detailed top texture help");
+    _toptexture->setTooltip(tr("Image file for the top screen background, or the moving tiles pattern for the color texture draw type. Click for more details.", "Tooltip for top screen main texture selection."));
+    //: Top screen texture detailed help
+    _toptexture->setInfoDialog(info, title, 512);
     _toptexture->setDimensions(QSize(512, 256));
 
     _toptextureext= new ImagePicker();
     _toptextureext->setAccordionWidget(this);
     _toptextureext->setTitle(tr("Image Extra", "Title for top screen ext image. Only used in top screen frame type COLOR TEXTURE."));
     _toptextureext->setTooltip(tr("Image file for the static tiles.", "Tooltip for top screen ext texture selection."));
+    _toptextureext->setInfoDialog(info, title, 512);
     _toptextureext->setDimensions(QSize(64, 64));
     _toptextureext->setClearable(true);
 
@@ -560,6 +613,7 @@ void TextureWidget::addTopScreenTextures() {
     connect(_topdrawtype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopDrawTypeChanged);
     connect(_topframetype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onTopFrameTypeChanged);
     connect(_toptexture, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureChanged);
+    connect(_toptexture, &ImagePicker::imageDithered, this, &TextureWidget::_onTopTextureChanged);
     connect(_toptextureext, &ImagePicker::stateChanged, this, &TextureWidget::onTopTextureExtChanged);
     connect(_topscreenbg->swatch(), &ColorSwatch::stateChanged, this, &TextureWidget::onTopColorChanged);
     connect(_gradientslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
@@ -692,6 +746,7 @@ void TextureWidget::addBottomScreenTextures() {
     connect(_bottomdrawtype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onBottomDrawTypeChanged);
     connect(_bottomframetype, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TextureWidget::onBottomFrameTypeChanged);
     connect(_bottomtexture, &ImagePicker::stateChanged, this, &TextureWidget::onBottomTextureChanged);
+    connect(_bottomtexture, &ImagePicker::imageDithered, this, &TextureWidget::_onBottomTextureChanged);
 }
 
 void TextureWidget::addBottomScreenColors() {

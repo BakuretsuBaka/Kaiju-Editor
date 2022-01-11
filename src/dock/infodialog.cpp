@@ -17,8 +17,16 @@
 #include <QVBoxLayout>
 #include <QMouseEvent>
 #include <QLabel>
+#include <QDesktopServices>
+#include <QFile>
+#include <QFileDialog>
+#include <QMessageBox>
 
 #include "infodialog.h"
+#include "../color.h"
+#include "../resourcesdialog.h"
+
+QString InfoDialog::TEXTURE_TEMPLATES = QT_TRANSLATE_NOOP("InfoDialog", "Texture Templates");
 
 InfoDialog::InfoDialog(QWidget * parent) : QDialog(parent) {
     _mouseMoveAllowed = false;
@@ -27,26 +35,40 @@ InfoDialog::InfoDialog(QWidget * parent) : QDialog(parent) {
     _closebutton = new QPushButton(tr("Close", "Close button in info dialogs"));
     _closebutton->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
 
+    _docsbutton = new QPushButton(tr("Documentation", "Documentation button in info dialogs"));
+    _docsbutton->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+    _templatesbutton = new QPushButton(TEXTURE_TEMPLATES);
+    _templatesbutton->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+    _templatesbutton->hide();
+
+    _controlsLayout = new QHBoxLayout();
+    _controlsLayout->addWidget(_closebutton);
+    _controlsLayout->addWidget(_docsbutton);
+    _controlsLayout->addWidget(_templatesbutton);
+    _controlsLayout->addStretch();
+
     QVBoxLayout *layout = new QVBoxLayout();
-    layout->addWidget(_closebutton);
+    layout->addLayout(_controlsLayout);
 
     setLayout(layout);
 
     connect(_closebutton, &QAbstractButton::clicked, this, &QDialog::accept);
+    connect(_docsbutton, &QAbstractButton::clicked, this, &InfoDialog::docsClicked);
+    connect(_templatesbutton, &QAbstractButton::clicked, this, &InfoDialog::templatesClicked);
 }
 
 InfoDialog::~InfoDialog() {
-    delete _closebutton;
+    delete _controlsLayout;
 }
 
 void InfoDialog::addWidget(QWidget *widget) {
     QVBoxLayout *vlayout = dynamic_cast<QVBoxLayout*>(layout());
-    vlayout->insertWidget(vlayout->indexOf(_closebutton), widget);
+    vlayout->insertWidget(vlayout->indexOf(_controlsLayout), widget);
 }
 
 void InfoDialog::addLayout(QLayout *newlayout) {
     QVBoxLayout *vlayout = dynamic_cast<QVBoxLayout*>(layout());
-    vlayout->insertLayout(vlayout->indexOf(_closebutton), newlayout);
+    vlayout->insertLayout(vlayout->indexOf(_controlsLayout), newlayout);
 }
 
 void InfoDialog::addHtml(QString html, int minWidth, int maxWidth) {
@@ -64,6 +86,30 @@ void InfoDialog::show() {
     QWidget::show();
     raise();
     activateWindow();
+}
+
+void InfoDialog::showTemplatesButton() {
+    _templatesbutton->show();
+}
+
+void InfoDialog::docsClicked() {
+    QDesktopServices::openUrl(QUrl("https://gitlab.com/beelzy/kame-editor/-/wikis/home"));
+}
+
+void InfoDialog::templatesClicked() {
+    QString path = QFileDialog::getSaveFileName(this, tr("Download Texture Templates...", "Dialogue title when choosing to download templates"), "kame-editor_templates.zip", ResourcesDialog::FILETYPES["zip"].filters[0]);
+    if (!path.isEmpty()) {
+        QFile templates(":/templates/kame-editor_templates.zip");
+
+        QFile dest(path);
+        dest.remove();
+
+        if (!templates.copy(path)) {
+            QMessageBox msgBox(QMessageBox::Critical, tr("File Write Error", "Dialog title when attempting to open texture templates file for download failed"), tr("Unable to write to destination file for texture templates download: %1").arg(templates.errorString()), QFlag(0), this);
+            msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+            msgBox.exec();
+        }
+    }
 }
 
 void InfoDialog::mousePressEvent(QMouseEvent *event) {

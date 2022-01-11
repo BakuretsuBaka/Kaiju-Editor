@@ -21,12 +21,12 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QFileDialog>
-#include <QProcess>
 #include <QProgressDialog>
 #include <QTimer>
 #include <memory>
 
-#include "dock/importdialog.h"
+#include "kametools.h"
+#include "resourcesdialog.h"
 
 class ConsoleMenu : public QWidget {
     Q_OBJECT
@@ -41,7 +41,12 @@ class ConsoleMenu : public QWidget {
             DEPLOY
         };
 
-        bool saveSourceFile(bool autosave=false);
+        static QString DEFAULT_IMPORT_RC;
+        static QStringList DEFAULT_SHORTTITLE;
+        static QStringList DEFAULT_LONGTITLE;
+        static QStringList DEFAULT_PUBLISHER;
+
+        bool saveSourceFile(bool autosave=false, bool rgb565=false);
         void setSkinId(QString value);
         void updateSkin();
         void deleteAutosave();
@@ -57,6 +62,7 @@ class ConsoleMenu : public QWidget {
         void sourceLoaded();
         void deployPathSelected();
         void autosaveDeleted();
+        void kameToolsCheckComplete();
 
     protected:
         void updateSaveButton();
@@ -64,17 +70,24 @@ class ConsoleMenu : public QWidget {
         QPixmap disabledTexture(QString path);
         QPixmap warningTexture(QString path);
         void loadSourceFile();
+        bool checkMissingResources(QString file);
+        void addMissingResource(QString id, QString path, QString type, QString title);
         bool validateSourceFile();
         static std::unique_ptr<QFileDialog> getSaveDialog();
         static std::unique_ptr<QFileDialog> getLoadDialog();
         static std::unique_ptr<QFileDialog> getDeployDialog();
+        static std::unique_ptr<QFileDialog> getImportDialog();
         void showLoadDialog();
         void resetSourceFile();
+        void generateSuffix();
         void checkKameTools();
         void init();
         void drawOptionButton(QPushButton *button, QString icon, int index, bool warning=false);
         void drawHomeButton(QString icon);
         void mouseMoveEvent(QMouseEvent *event);
+        void importRGB565Texture(QString key);
+        QString importOutputPath(QString input);
+        void resetImportOutputPath(QString input, bool recreate=true);
 
         QPixmap combineIcons(QPixmap button, QPixmap option);
         QPixmap overlayIcons(QPixmap button, QPixmap icon, int offsetY = 0);
@@ -83,10 +96,9 @@ class ConsoleMenu : public QWidget {
         void onLeftButtonClicked();
         void onMiddleButtonClicked();
         void onRightButtonClicked();
-        void handleImport(int exitcode, QProcess::ExitStatus exitstatus);
-        void handleDeploy(int exitcode, QProcess::ExitStatus exitstatus);
-        void kameToolsSuccess(int exitcode, QProcess::ExitStatus exitstatus);
-        void kameToolsError(QProcess::ProcessError error);
+        void handleImport(bool success, QString output);
+        void handleDeploy(bool success, QString output);
+        void onKameToolsCheck(bool success);
         void processAutosave();
 
     private:
@@ -102,15 +114,16 @@ class ConsoleMenu : public QWidget {
 
         QString _filepath;
         QString _deploypath;
+        QString _importpath;
 
-        QProcess *_kametools;
+        KameTools *_kametools;
         QProgressDialog *_progress;
 
-        ImportDialog *_importdialog;
-
+        QVector<missingResource> _missing;
         bool _isvalid;
         bool _kametoolsFound;
         bool _importEnabled;
+        bool _noditherEnabled;
         bool _deploytype;
         int _kametoolsVersion[3];
         QString _skinid;
@@ -119,6 +132,7 @@ class ConsoleMenu : public QWidget {
         QString _currentAutosavePath;
         QString _unsavedChangesTitle;
         QString _unsavedChanges;
+        QString _warnLossy;
 };
 
 #endif // CONSOLEMENU_H

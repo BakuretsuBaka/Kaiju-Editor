@@ -25,7 +25,8 @@ class ThumbnailWidget : public QAbstractButton {
         explicit ThumbnailWidget(QWidget *parent = 0);
 
         void setDimensions(QSize size);
-        bool setImage(QString path, bool isUser = true);
+        bool validateDimensions(QString path, bool isUser = true);
+        void setImage(QString path);
         QImage image();
         void reset();
 

@@ -27,7 +27,7 @@
 class Restart : public QObject {
     Q_OBJECT
     public:
-        Restart() : QObject() {
+        Restart(QColor color=QColor(Color::LIGHT)) : QObject() {
             _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);
@@ -38,7 +38,7 @@ class Restart : public QObject {
             path.moveTo(6, 2);
             path.arcTo(1, 1, 12, 12, 135, 270);
 
-            QPen pen = QPen(QColor(Color::LIGHT));
+            QPen pen = QPen(color);
             pen.setWidth(1);
             pen.setCosmetic(true);
 
@@ -53,7 +53,7 @@ class Restart : public QObject {
             path.lineTo(10, 2);
 
             p->setPen(QPen(QColor(Qt::transparent)));
-            p->setBrush(QColor(Color::LIGHT));
+            p->setBrush(color);
 
             p->drawPath(path);
 

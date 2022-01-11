@@ -21,10 +21,12 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QFileDialog>
+#include <QDateTime>
 
 #include "thumbnailwidget.h"
 #include "accordionwidget.h"
 #include "infodialog.h"
+#include "../kametools.h"
 
 class ImagePicker : public QWidget {
     Q_OBJECT
@@ -39,6 +41,9 @@ class ImagePicker : public QWidget {
         void setDimensions(QSize size);
         void setImage(QString path, bool isUser = true);
         void setClearable(bool value);
+        void setDither(bool value);
+        bool fileChanged();
+        void reload();
         QString filepath();
         void reset();
 
@@ -47,9 +52,18 @@ class ImagePicker : public QWidget {
 
     signals:
         void stateChanged(bool value);
+        void imageDithered();
 
     protected slots:
         void onSelectClicked();
+        void onUserDithered(bool, QString);
+        void onDithered(bool, QString);
+
+    protected:
+        void _setImage(QString path);
+        void setFileData(QString path);
+        bool isImageValid(QString path, bool isUser = true);
+        void _onDithered(bool, QString);
 
     private:
         ThumbnailWidget *_thumbnail;
@@ -58,10 +72,17 @@ class ImagePicker : public QWidget {
         QPushButton *_select;
         QLabel *_fileinput;
         InfoIcon *_infoicon;
+        QLabel *_warning;
         QString _filepath;
         QFileDialog *_filedialog;
         QPushButton *_reset;
         InfoDialog *_infodialog;
+        bool _dither;
+        KameTools *_kametools;
+
+        QString _rgb565warning;
+        QDateTime _lastChanged;
+        int _filesize;
 };
 
 #endif // IMAGEPICKER_H

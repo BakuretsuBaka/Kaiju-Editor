@@ -49,6 +49,8 @@ class TextureWidget : public AccordionWidget {
     public slots:
         void reset();
         void load();
+        void onKameTools();
+        void onActive();
 
     signals:
         void topDrawTypeChanged(QString path);
@@ -78,6 +80,8 @@ class TextureWidget : public AccordionWidget {
         void onTopTextureChanged(bool value);
         void onTopTextureExtChanged(bool value);
         void onBottomTextureChanged(bool value);
+        void _onTopTextureChanged();
+        void _onBottomTextureChanged();
         void onTopColorChanged(bool value);
         void onBottomColorChanged(bool value);
         void onTopValuesChanged(int value);

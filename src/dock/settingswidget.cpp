@@ -20,11 +20,13 @@
 #include <QFileDialog>
 #include <QStandardPaths>
 #include <QMessageBox>
+#include <QDebug>
 
 #include "settingswidget.h"
 #include "icons/restart.h"
 #include "icons/folder.h"
 #include "../sourcefile.h"
+#include "../color.h"
 
 const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE";
 const QStringList SettingsWidget::SKIN = QStringList() << "3ds" << "2ds" << "3dsxl" << "new3dsxl" << "new2dsxl";
@@ -43,6 +45,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     if (settings.contains("locale")) {
         localeIndex = LOCALE.indexOf(settings.value("locale").toString());
     }
+    settings.setValue("currentLocale", LOCALE[localeIndex]);
     _languageselect->setCurrentIndex(localeIndex);
 
     QLabel *skin = new QLabel(tr("Console Skin: ", "Title for selecting console appearance."));
@@ -63,11 +66,48 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _showfolderletter = settings.contains("folderletter") ? settings.value("folderletter").toBool() : true;
     _folderletter->setChecked(_showfolderletter);
 
+    _tempimportdir = new QTemporaryDir();
+    if (!_tempimportdir->isValid()) {
+        qDebug() << _tempimportdir->errorString();
+    }
+    QDir(_tempimportdir->path()).mkdir("imports");
+    _defaultimportpath = _tempimportdir->path() + "/imports";
+    settings.setValue("import/tmp", _tempimportdir->path());
+    _isimportenabled = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty();
+    _importenabled = new QCheckBox(tr("Custom Import Path: ", "Title for import path"));
+    _importenabled->setChecked(_isimportenabled);
+    _importenabled->setToolTip(tr("Custom location to save source files for imported themes. If it's disabled, the editor picks a temporary location for these, and will be removed when the app closes. Enable this if you want to keep the source files.", "Tooltip to explain to users the point of having a custom import path."));
+    _importtype = new QCheckBox(tr("Import from Folder", "Title for whether to import from folder or zip"));
+    _importtype->setToolTip(tr("Import themes from a folder instead of from a zip file.", "Tooltip for import from folder option"));
+    _isfolderimport = settings.contains("import/folder") ? settings.value("import/folder").toBool() : false;
+    _importtype->setChecked(_isfolderimport);
+    Folder *folder = new Folder();
+    QIcon icon(folder->icon());
+    _importselect = new QPushButton();
+    _importselect->setIcon(icon);
+    _importselect->setIconSize(folder->icon().rect().size());
+
+    _importselect->setObjectName("select");
+    _importselect->setStyleSheet(folder->selectStyle());
+    _importselect->setCursor(Qt::PointingHandCursor);
+
+    _importselect->setEnabled(_importenabled->isChecked());
+
+    _importlabel = new QLabel();
+    if (!settings.contains("import/path") || settings.value("import/path").toString().isEmpty()) {
+        resetImportPath();
+    } else {
+        _importpath = settings.value("import/path").toString();
+        _importlabel->setText(_importpath);
+    }
+
+    QHBoxLayout *importlayout = new QHBoxLayout();
+    importlayout->addWidget(_importselect);
+    importlayout->addWidget(_importlabel, 1);
+
     QLabel *deploy = new QLabel(tr("Deploy Path: ", "Title for deploy path"));
     _deploytype = new QCheckBox(tr("Deploy Target to Folder", "Title for deploy target"));
     _deployselect = new QPushButton();
-    Folder *folder = new Folder();
-    QIcon icon(folder->icon());
     _deployselect->setIcon(icon);
     _deployselect->setIconSize(folder->icon().rect().size());
 
@@ -133,6 +173,10 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _resetbutton->setText(tr("Reset"));
     _resetbutton->setEnabled(false);
 
+    _restartbutton = new QPushButton();
+    _restartbutton->setText(tr("Restart"));
+    _restartbutton->hide();
+
     _branding = new QCheckBox(tr("Branded Preview", "Option to add branding to preview screenshots"));
     _branding->setToolTip(tr("Preview screenshot contains additional \"Made with Kame Editor\" text.", "Tooltip for branded preview option"));
     _isbranding = settings.contains("branding") ? settings.value("branding").toBool() : false;
@@ -144,6 +188,9 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(_skinselect);
     layout->addWidget(_bgmautoplay);
     layout->addWidget(_folderletter);
+    layout->addWidget(_importtype);
+    layout->addWidget(_importenabled);
+    layout->addLayout(importlayout);
     layout->addWidget(deploy);
     layout->addWidget(_deploytype);
     layout->addLayout(deploylayout);
@@ -155,13 +202,18 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(_branding);
     layout->addWidget(_savebutton);
     layout->addWidget(_resetbutton);
+    layout->addWidget(_restartbutton);
 
     setLayout(layout);
 
     connect(_savebutton, &QAbstractButton::clicked, this, &SettingsWidget::saveSettings);
     connect(_resetbutton, &QAbstractButton::clicked, this, &SettingsWidget::resetSettings);
+    connect(_restartbutton, &QAbstractButton::clicked, this, &SettingsWidget::onRestart);
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
     connect(_skinselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::selectSkin);
+    connect(_importselect, &QAbstractButton::clicked, this, &SettingsWidget::selectImportPath);
+    connect(_importenabled, &QCheckBox::toggled, this, &SettingsWidget::toggleImportEnabled);
+    connect(_importtype, &QCheckBox::toggled, this, &SettingsWidget::toggleImportType);
     connect(_deployselect, &QAbstractButton::clicked, this, &SettingsWidget::selectPath);
     connect(_deploytype, &QCheckBox::toggled, this, &SettingsWidget::toggleDeployType);
     connect(_bgmautoplay, &QCheckBox::toggled, this, &SettingsWidget::toggleBGMAutoplay);
@@ -172,11 +224,18 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_autosaverestore, &QAbstractButton::clicked, this, &SettingsWidget::restoreAutosave);
     connect(_autosavedelete, &QAbstractButton::clicked, this, &SettingsWidget::deleteAutosave);
     connect(_branding, &QCheckBox::toggled, this, &SettingsWidget::toggleBranding);
+
+    delete folder;
 }
 
 SettingsWidget::~SettingsWidget() {
     delete _languageselect;
     delete _skinselect;
+    delete _tempimportdir;
+    delete _importtype;
+    delete _importenabled;
+    delete _importselect;
+    delete _importlabel;
     delete _deploytype;
     delete _deploylabel;
     delete _deployselect;
@@ -190,11 +249,12 @@ SettingsWidget::~SettingsWidget() {
     delete _autosavedelete;
     delete _savebutton;
     delete _resetbutton;
+    delete _restartbutton;
     delete _branding;
 }
 
 QPixmap SettingsWidget::restartIcon() {
-    Restart *restart = new Restart();
+    Restart *restart = new Restart(QColor(Color::MAIN));
     QPixmap icon = restart->icon();
     delete restart;
     return icon;
@@ -216,10 +276,22 @@ void SettingsWidget::enableSave(int) {
     _resetbutton->setEnabled(true);
 }
 
+void SettingsWidget::onRestart() {
+    emit restart();
+}
+
 void SettingsWidget::saveSettings() {
     QSettings settings;
+    if (LOCALE[_languageselect->currentIndex()] != settings.value("currentLocale").toString()) {
+        _restartbutton->show();
+    } else {
+        _restartbutton->hide();
+    }
     settings.setValue("locale", LOCALE[_languageselect->currentIndex()]);
+    SourceFile::recentlyModified = SourceFile::deploypath != _deploypath;
     SourceFile::deploypath = _deploypath;
+    settings.setValue("import/path", _importpath == _defaultimportpath ? "" : _importpath);
+    settings.setValue("import/folder", _isfolderimport);
     settings.setValue("bgmautoplay", _isbgmautoplay);
     settings.setValue("skin", SKIN[_skinselect->currentIndex()]);
     emit bgmAutoplayChanged(_isbgmautoplay);
@@ -239,16 +311,33 @@ void SettingsWidget::saveSettings() {
 }
 
 void SettingsWidget::resetSettings() {
-    if (_deploypath.isEmpty()) {
+    QSettings settings;
+    if (SourceFile::deploypath.isEmpty()) {
         resetPath();
     } else {
+        _deploypath = SourceFile::deploypath;
         QFileInfo deploypath = QFileInfo(_deploypath);
         _deploytype->setChecked(deploypath.suffix() != "zip");
         _deploylabel->setText(_deploypath);
     }
-    QSettings settings;
+    _isimportenabled = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty();
+    _importenabled->setChecked(_isimportenabled);
+    _importselect->setEnabled(_isimportenabled);
+    if (!_isimportenabled) {
+        resetImportPath();
+    } else {
+        _importpath = settings.value("import/path").toString();
+        _importlabel->setText(_importpath);
+    }
+    _isfolderimport = settings.contains("import/folder") ? settings.value("import/folder").toBool() : false;
+    _importtype->setChecked(_isfolderimport);
     int index = LOCALE.indexOf(settings.value("locale").toString());
     _languageselect->setCurrentIndex(index);
+    if (settings.value("currentLocale").toString() == settings.value("locale").toString()) {
+        _restartbutton->hide();
+    } else {
+        _restartbutton->show();
+    }
     index = SKIN.indexOf(settings.value("skin").toString());
     _skinselect->setCurrentIndex(index);
     _isbgmautoplay = settings.contains("bgmautoplay") ? settings.value("bgmautoplay").toBool() : false;
@@ -270,11 +359,30 @@ void SettingsWidget::toggleDeployType(bool enabled) {
     if (SourceFile::deploypath.isEmpty() || (deploypath.isDir() && !enabled) || (deploypath.suffix() == "zip" && enabled)) {
         resetPath();
         _deploypath = "";
-        SourceFile::deploypath = "";
     } else {
         _deploylabel->setText(SourceFile::deploypath);
     }
     emit deployTypeChanged(enabled);
+}
+
+void SettingsWidget::toggleImportType(bool enabled) {
+    _isfolderimport = enabled;
+    enableSave(0);
+}
+
+void SettingsWidget::toggleImportEnabled(bool enabled) {
+    _isimportenabled = enabled;
+    resetImportPath();
+    _importselect->setEnabled(enabled);
+    enableSave(0);
+}
+
+void SettingsWidget::selectImportPath() {
+    _importpath = QFileDialog::getExistingDirectory(this, tr("Select import location", "Title for file dialog to select import folder"));
+    if (!_importpath.isEmpty()) {
+        _importlabel->setText(_importpath);
+    }
+    enableSave(0);
 }
 
 void SettingsWidget::selectPath() {
@@ -302,14 +410,17 @@ void SettingsWidget::selectPath() {
             _deploylabel->setText(_deploypath);
         }
     }
-    SourceFile::deploypath = _deploypath;
-    SourceFile::recentlyModified = true;
     enableSave(0);
 }
 
 void SettingsWidget::selectSkin(int index) {
     emit skinChanged(SKIN[index]);
     enableSave(0);
+}
+
+void SettingsWidget::resetImportPath() {
+    _importpath = _defaultimportpath;
+    _importlabel->setText(_defaultimportpath);
 }
 
 void SettingsWidget::resetPath() {

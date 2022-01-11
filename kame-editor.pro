@@ -6,7 +6,7 @@ TEMPLATE = app
 INCLUDEPATH += .
 LIBS += -lportaudio
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 1.2.8
+VERSION = 1.3.0
 QMAKE_SUBSTITUTES += src/config.h.in
 CONFIG += c++14
 RC_ICONS = resources/icons/kame-editor.ico
@@ -42,6 +42,8 @@ HEADERS += src/kamewidget.h \
            src/consolejoystick.h \
            src/consolemenu.h \
            src/consolepad.h \
+           src/kametools.h \
+           src/resourcesdialog.h \
            src/sourcefile.h \
            src/color.h \
            src/miniz.h \
@@ -66,7 +68,6 @@ HEADERS += src/kamewidget.h \
            src/dock/helpwidget.h \
            src/dock/staticlist.h \
            src/dock/infodialog.h \
-           src/dock/importdialog.h \
            src/dock/paletteview.h \
            src/dock/icons/folder.h \
            src/dock/icons/arrow.h \
@@ -121,6 +122,8 @@ SOURCES += src/main.cpp \
            src/consolejoystick.cpp \
            src/consolepad.cpp \
            src/consolemenu.cpp \
+           src/kametools.cpp \
+           src/resourcesdialog.cpp \
            src/sourcefile.cpp \
            src/color.cpp \
            src/miniz.c \
@@ -143,7 +146,6 @@ SOURCES += src/main.cpp \
            src/dock/helpwidget.cpp \
            src/dock/staticlist.cpp \
            src/dock/infodialog.cpp \
-           src/dock/importdialog.cpp \
            src/dock/paletteview.cpp \
            src/dock/kameaccordion/eyeicon.cpp \
            src/dock/kameaccordion/clickableframe.cpp \
@@ -206,7 +208,8 @@ test {
                 test/topviewtest.h \
                 test/colorwidgettest.h \
                 test/kameslidertest.h \
-                test/sourcefiletest.h
+                test/sourcefiletest.h \
+                test/kametoolstest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
 
