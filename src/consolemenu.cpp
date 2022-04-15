@@ -205,7 +205,7 @@ void ConsoleMenu::init() {
         drawHomeButton("source");
     }
     _leftButton->setToolTip(tr("Create New Theme", "Display a tooltip when hovering over the New button."));
-    _middleButton->setToolTip(tr("Source", "Display a tooltip when hovering over the Source button."));
+    _middleButton->setToolTip(tr("Source Menu: Manage source files used by Kame Editor. - Click here to toggle more menus.", "Display a tooltip when hovering over the Source button."));
     _rightButton->setToolTip(tr("Load Theme Source", "Display a tooltip when hovering over the Load button."));
 
     _leftButton->setEnabled(true);
@@ -332,7 +332,7 @@ void ConsoleMenu::onMiddleButtonClicked() {
                 drawOptionButton(_leftButton, "load", 1, false);
                 drawHomeButton("deploy");
             }
-            _middleButton->setToolTip(tr("Deploy", "Display a tooltip when hovering over the middle button for toggling sections"));
+            _middleButton->setToolTip(tr("Deploy Menu: Manage theme files used on an actual 3DS. - Click here to toggle more menus.", "Display a tooltip when hovering over the middle button for toggling sections"));
             updateSaveButton();
             updateLoadButton();
             break;
