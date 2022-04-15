@@ -57,7 +57,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
 
     _reset->setObjectName("reset");
     _reset->setStyleSheet(
-            "QPushButton#reset {border: none; background-color: none; outline: none;}"
+            "QPushButton#reset {border: none; background-color: none; outline: none; padding: 0;}"
             );
     _reset->setCursor(Qt::PointingHandCursor);
     _reset->hide();
