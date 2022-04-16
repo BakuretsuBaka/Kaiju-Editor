@@ -20,6 +20,7 @@
 #include <QLineEdit>
 #include <QTextEdit>
 #include <QSettings>
+#include <QFileInfo>
 
 #include "smdhwidget.h"
 #include "../sourcefile.h"
