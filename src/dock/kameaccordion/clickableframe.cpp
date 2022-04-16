@@ -202,7 +202,7 @@ void ClickableFrame::mouseDoubleClickEvent(QMouseEvent *event)
         emit this->triggered(event->pos());
         event->accept();
     } else {
-        event->ignore();
+        QWidget::mouseDoubleClickEvent(event);
     }
 }
 
