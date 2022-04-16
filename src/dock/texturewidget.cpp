@@ -26,8 +26,9 @@
 #include "../preview/bottomview.h"
 
 TextureWidget::TextureWidget(QWidget * parent) : AccordionWidget(parent) {
-    addTopScreenTextures();
-    addBottomScreenTextures();
+    ColorDialog *dialog = new ColorDialog();
+    addTopScreenTextures(dialog);
+    addBottomScreenTextures(dialog);
     addFolderTextures();
     addFileTextures();
     _folderEnabled = true;
@@ -394,12 +395,12 @@ int TextureWidget::getBottomFrameType() {
     return std::min(std::max(_bottomframetype->currentIndex(), 0), 1);
 }
 
-ColorDialog *TextureWidget::topColorDialog() {
-    return _topscreenbg->swatch()->dialog();
+ColorSwatch *TextureWidget::topColorSwatch() {
+    return _topscreenbg->swatch();
 }
 
-ColorDialog *TextureWidget::bottomColorDialog(QString layer, QString name) {
-    return _bottomswatches[layer][name]->swatch()->dialog();
+ColorSwatch *TextureWidget::bottomColorSwatch(QString layer, QString name) {
+    return _bottomswatches[layer][name]->swatch();
 }
 
 void TextureWidget::setTopTextureDimensions() {
@@ -527,7 +528,7 @@ void TextureWidget::fileVisibilityChanged(bool value) {
     }
 }
 
-void TextureWidget::addTopScreenTextures() {
+void TextureWidget::addTopScreenTextures(ColorDialog *dialog) {
     
     QLabel *topdrawlabel = new QLabel(tr("Draw Type", "Top screen draw type selection"));
     QLabel *topframelabel = new QLabel(tr("Frame Type", "Top screen frame type selection"));
@@ -564,7 +565,7 @@ void TextureWidget::addTopScreenTextures() {
     _toptextureext->setDimensions(QSize(64, 64));
     _toptextureext->setClearable(true);
 
-    addTopScreenColors();
+    addTopScreenColors(dialog);
 
     _topframetype = new QComboBox();
     _topframetype->addItems(QStringList()
@@ -623,8 +624,8 @@ void TextureWidget::addTopScreenTextures() {
     connect(_gradientcolorslider, &KameSlider::valueChanged, this, &TextureWidget::onTopValuesChanged);
 }
 
-void TextureWidget::addTopScreenColors() {
-    _topscreenbg = new SwatchWidget();
+void TextureWidget::addTopScreenColors(ColorDialog *dialog) {
+    _topscreenbg = new SwatchWidget(0, dialog);
     _topscreenbg->setTitle(tr("Background Color", "Top screen background color text in frame types COLOR and COLOR TEXTURE."));
     _topscreenbg->setAccordionWidget(this);
 
@@ -664,7 +665,7 @@ void TextureWidget::addTopScreenColors() {
     _topcolorgroup->setLayout(layout);
 }
 
-void TextureWidget::addBottomScreenTextures() {
+void TextureWidget::addBottomScreenTextures(ColorDialog *dialog) {
     QVBoxLayout *bottomframelayout = new QVBoxLayout();
 
     bottomframelayout->setContentsMargins(0, 0, 0, 0);
@@ -679,7 +680,7 @@ void TextureWidget::addBottomScreenTextures() {
             << tr("Texture", "Bottom screen draw type selection option")
             );
 
-    addBottomScreenColors();
+    addBottomScreenColors(dialog);
 
     _bottomtexture = new ImagePicker();
     _bottomtexture->setAccordionWidget(this);
@@ -750,21 +751,21 @@ void TextureWidget::addBottomScreenTextures() {
     connect(_bottomtexture, &ImagePicker::imageDithered, this, &TextureWidget::_onBottomTextureChanged);
 }
 
-void TextureWidget::addBottomScreenColors() {
+void TextureWidget::addBottomScreenColors(ColorDialog *dialog) {
     QFont font = QFont("Nimbus Sans", 11);
     QLabel *inner = new QLabel(tr("Inner Frame", "Title for inner frame colors in the bottom screen with frame type COLOR."));
     inner->setFont(font);
 
-    SwatchWidget *dark = new SwatchWidget();
+    SwatchWidget *dark = new SwatchWidget(0, dialog);
     dark->setTitle(tr("Dark", "Bottom screen inner frame dark color title"));
     dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "Bottom screen inner frame main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "Bottom screen inner frame light color title"));
     light->setAccordionWidget(this);
-    SwatchWidget *shadow = new SwatchWidget();
+    SwatchWidget *shadow = new SwatchWidget(0, dialog);
     shadow->setTitle(tr("Shadow", "Bottom screen inner frame shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
@@ -772,13 +773,13 @@ void TextureWidget::addBottomScreenColors() {
     QLabel *outer = new QLabel(tr("Background", "Title for background colors in the bottom screen with frame type COLOR."));
     outer->setFont(font);
 
-    SwatchWidget *darkouter = new SwatchWidget();
+    SwatchWidget *darkouter = new SwatchWidget(0, dialog);
     darkouter->setTitle(tr("Dark", "Bottom screen background dark color title"));
     darkouter->setAccordionWidget(this);
-    SwatchWidget *mainouter = new SwatchWidget();
+    SwatchWidget *mainouter = new SwatchWidget(0, dialog);
     mainouter->setTitle(tr("Main", "Bottom screen background main color title"));
     mainouter->setAccordionWidget(this);
-    SwatchWidget *lightouter = new SwatchWidget();
+    SwatchWidget *lightouter = new SwatchWidget(0, dialog);
     lightouter->setTitle(tr("Light", "Bottom screen background light color title"));
     UnknownIcon *unknown = new UnknownIcon();
     lightouter->setIndicator(unknown->icon(), SwatchWidget::message(1));

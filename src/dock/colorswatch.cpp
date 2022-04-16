@@ -24,22 +24,22 @@
 #include "colorswatch.h"
 #include "../color.h"
 
-ColorSwatch::ColorSwatch(QWidget *parent) : QAbstractButton(parent) {
+ColorSwatch::ColorSwatch(QWidget *parent, ColorDialog *dialog) : QAbstractButton(parent) {
     _showAlpha = false;
     _color = QColor(Qt::transparent);
     QFontMetrics metrics = QFontMetrics(QFont());
     setMinimumSize(QSize(metrics.height(), metrics.height()));
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    _dialog = new ColorDialog();
+    _dialog = dialog ? dialog : new ColorDialog();
     _dialog->setAlphaEnabled(_showAlpha);
 
     connect(this, &QAbstractButton::clicked, this, &ColorSwatch::selectColor);
-    connect(_dialog, &ColorDialog::colorSelected, this, &ColorSwatch::colorSelected);
-    connect(_dialog, &QDialog::finished, this, &ColorSwatch::dialogCleanup);
 }
 
 ColorSwatch::~ColorSwatch() {
-    delete _dialog;
+    if (_dialog) {
+        _dialog->deleteLater();
+    }
 }
 
 void ColorSwatch::setColor(QColor value) {
@@ -62,6 +62,9 @@ void ColorSwatch::colorSelected(QColor color) {
 }
 
 void ColorSwatch::dialogCleanup(int) {
+    disconnect(_dialog, &ColorDialog::colorSelected, this, &ColorSwatch::colorSelected);
+    disconnect(_dialog, &QDialog::finished, this, &ColorSwatch::dialogCleanup);
+    disconnect(_dialog, &ColorDialog::colorChanged, this, &ColorSwatch::colorChanged);
     emit stateChanged(true);
     QSettings settings;
     settings.setValue("colorpicker.position", _dialog->geometry());
@@ -77,6 +80,9 @@ ColorDialog *ColorSwatch::dialog() {
 }
 
 void ColorSwatch::selectColor() {
+    connect(_dialog, &ColorDialog::colorSelected, this, &ColorSwatch::colorSelected);
+    connect(_dialog, &QDialog::finished, this, &ColorSwatch::dialogCleanup);
+    connect(_dialog, &ColorDialog::colorChanged, this, &ColorSwatch::colorChanged);
     emit stateChanged(false);
     KameWidget *root = dynamic_cast<KameWidget*>(window());
     if (root == nullptr) {

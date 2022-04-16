@@ -20,13 +20,14 @@
 #include <QWidget>
 #include <QLabel>
 
+#include "QtColorWidgets/color_dialog.hpp"
 #include "colorswatch.h"
 #include "accordionwidget.h"
 
 class SwatchWidget : public QWidget {
     Q_OBJECT
     public:
-        explicit SwatchWidget(QWidget *parent = 0);
+        explicit SwatchWidget(QWidget *parent = 0, ColorDialog *dialog = NULL);
         ~SwatchWidget();
 
         static const char *messages[];

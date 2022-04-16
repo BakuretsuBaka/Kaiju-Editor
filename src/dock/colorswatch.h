@@ -27,7 +27,7 @@ using namespace color_widgets;
 class ColorSwatch : public QAbstractButton {
     Q_OBJECT
     public:
-        explicit ColorSwatch(QWidget *parent = 0);
+        explicit ColorSwatch(QWidget *parent = 0, ColorDialog *dialog = NULL);
         ~ColorSwatch();
 
         void setColor(QColor value);
@@ -38,6 +38,7 @@ class ColorSwatch : public QAbstractButton {
 
     signals:
         void stateChanged(bool isEnabled);
+        void colorChanged(QColor color);
 
     public slots:
         void selectColor();

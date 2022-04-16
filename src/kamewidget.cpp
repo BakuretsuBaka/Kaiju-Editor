@@ -231,113 +231,113 @@ void KameWidget::createDockWidgets() {
 }
 
 void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
-    connect(colorWidget->colorDialog("cursor", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setDarkColor);
-    connect(colorWidget->colorDialog("cursor", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setMainColor);
-    connect(colorWidget->colorDialog("cursor", "glow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setGlowColor);
-    connect(colorWidget->colorDialog("cursor", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setLightColor);
+    connect(colorWidget->colorSwatch("cursor", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setDarkColor);
+    connect(colorWidget->colorSwatch("cursor", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setMainColor);
+    connect(colorWidget->colorSwatch("cursor", "glow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setGlowColor);
+    connect(colorWidget->colorSwatch("cursor", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::setLightColor);
     connect(colorWidget, &ColorWidget::cursorColorChanged, _consoleWidget->bottomwidget()->cursor(), &CursorWidget::updateColors);
 
-    connect(colorWidget->colorDialog("folder", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderDarkColor);
-    connect(colorWidget->colorDialog("folder", "dark"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFolderDarkColor);
-    connect(colorWidget->colorDialog("folder", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderMainColor);
-    connect(colorWidget->colorDialog("folder", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFolderMainColor);
-    connect(colorWidget->colorDialog("folder", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderLightColor);
-    connect(colorWidget->colorDialog("folder", "light"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFolderLightColor);
+    connect(colorWidget->colorSwatch("folder", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderDarkColor);
+    connect(colorWidget->colorSwatch("folder", "dark"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setFolderDarkColor);
+    connect(colorWidget->colorSwatch("folder", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderMainColor);
+    connect(colorWidget->colorSwatch("folder", "main"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setFolderMainColor);
+    connect(colorWidget->colorSwatch("folder", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderLightColor);
+    connect(colorWidget->colorSwatch("folder", "light"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setFolderLightColor);
     // unused?
-    //connect(colorWidget->colorDialog("folder", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderShadowColor);
+    //connect(colorWidget->colorSwatch("folder", "shadow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFolderShadowColor);
     connect(colorWidget, &ColorWidget::folderColorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::updateFolderColors);
     connect(colorWidget, &ColorWidget::folderColorChanged, _consoleWidget->topview(), &TopView::updateFolderColors);
 
-    connect(colorWidget->colorDialog("file", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileDarkColor);
-    connect(colorWidget->colorDialog("file", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileMainColor);
-    connect(colorWidget->colorDialog("file", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileDarkColor);
-    connect(colorWidget->colorDialog("file", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileMainColor);
-    connect(colorWidget->colorDialog("file", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFileColor);
-    connect(colorWidget->colorDialog("file", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileLightColor);
-    connect(colorWidget->colorDialog("file", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileShadowColor);
-    connect(colorWidget->colorDialog("file", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileLightColor);
-    connect(colorWidget->colorDialog("file", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileShadowColor);
+    connect(colorWidget->colorSwatch("file", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileDarkColor);
+    connect(colorWidget->colorSwatch("file", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileMainColor);
+    connect(colorWidget->colorSwatch("file", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileDarkColor);
+    connect(colorWidget->colorSwatch("file", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileMainColor);
+    connect(colorWidget->colorSwatch("file", "main"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setFileColor);
+    connect(colorWidget->colorSwatch("file", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileLightColor);
+    connect(colorWidget->colorSwatch("file", "shadow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileShadowColor);
+    connect(colorWidget->colorSwatch("file", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileLightColor);
+    connect(colorWidget->colorSwatch("file", "shadow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileShadowColor);
     connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::updateFileColors);
     connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::updateFileColors);
     connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->topview(), &TopView::updateFileColors);
 
-    connect(colorWidget->colorDialog("open", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setDarkColor);
-    connect(colorWidget->colorDialog("open", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setMainColor);
-    connect(colorWidget->colorDialog("open", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setLightColor);
-    connect(colorWidget->colorDialog("open", "textshadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextShadowColor);
-    connect(colorWidget->colorDialog("open", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextMainColor);
-    connect(colorWidget->colorDialog("open", "textselected"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextSelectedColor);
+    connect(colorWidget->colorSwatch("open", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setDarkColor);
+    connect(colorWidget->colorSwatch("open", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setMainColor);
+    connect(colorWidget->colorSwatch("open", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setLightColor);
+    connect(colorWidget->colorSwatch("open", "textshadow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextShadowColor);
+    connect(colorWidget->colorSwatch("open", "textmain"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextMainColor);
+    connect(colorWidget->colorSwatch("open", "textselected"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextSelectedColor);
     connect(colorWidget->slider("open"), &KameSlider::valueChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setTextShadowPos);
 
-    connect(colorWidget->colorDialog("close", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseDarkColor);
-    connect(colorWidget->colorDialog("close", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseMainColor);
-    connect(colorWidget->colorDialog("close", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseLightColor);
-    connect(colorWidget->colorDialog("close", "textshadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextShadowColor);
-    connect(colorWidget->colorDialog("close", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextMainColor);
-    connect(colorWidget->colorDialog("close", "textselected"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextSelectedColor);
+    connect(colorWidget->colorSwatch("close", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseDarkColor);
+    connect(colorWidget->colorSwatch("close", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseMainColor);
+    connect(colorWidget->colorSwatch("close", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseLightColor);
+    connect(colorWidget->colorSwatch("close", "textshadow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextShadowColor);
+    connect(colorWidget->colorSwatch("close", "textmain"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextMainColor);
+    connect(colorWidget->colorSwatch("close", "textselected"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextSelectedColor);
     connect(colorWidget->slider("close"), &KameSlider::valueChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setCloseTextShadowPos);
 
     connect(colorWidget, &ColorWidget::opencloseColorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::updateColors);
 
-    connect(colorWidget->colorDialog("folderbackbutton", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setDarkColor);
-    connect(colorWidget->colorDialog("folderbackbutton", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setMainColor);
-    connect(colorWidget->colorDialog("folderbackbutton", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setLightColor);
-    connect(colorWidget->colorDialog("folderbackbutton", "textshadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextShadowColor);
-    connect(colorWidget->colorDialog("folderbackbutton", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextMainColor);
-    connect(colorWidget->colorDialog("folderbackbutton", "textselected"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextSelectedColor);
+    connect(colorWidget->colorSwatch("folderbackbutton", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setDarkColor);
+    connect(colorWidget->colorSwatch("folderbackbutton", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setMainColor);
+    connect(colorWidget->colorSwatch("folderbackbutton", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setLightColor);
+    connect(colorWidget->colorSwatch("folderbackbutton", "textshadow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextShadowColor);
+    connect(colorWidget->colorSwatch("folderbackbutton", "textmain"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextMainColor);
+    connect(colorWidget->colorSwatch("folderbackbutton", "textselected"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextSelectedColor);
     connect(colorWidget->slider("folderbackbutton"), &KameSlider::valueChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::setTextShadowPos);
 
     connect(colorWidget, &ColorWidget::folderbackbuttonColorChanged, _consoleWidget->bottomwidget()->folderbackbutton(), &FolderBackButton::updateColors);
 
-    connect(colorWidget->colorDialog("arrowbuttonbase", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowDarkColor);
-    connect(colorWidget->colorDialog("arrowbuttonbase", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowMainColor);
-    connect(colorWidget->colorDialog("arrowbuttonbase", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowLightColor);
+    connect(colorWidget->colorSwatch("arrowbuttonbase", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowDarkColor);
+    connect(colorWidget->colorSwatch("arrowbuttonbase", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowMainColor);
+    connect(colorWidget->colorSwatch("arrowbuttonbase", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowLightColor);
     connect(colorWidget, &ColorWidget::arrowbuttonbaseColorChanged, _consoleWidget->bottomwidget(), &BottomWidget::updateArrowBaseColors);
 
-    connect(colorWidget->colorDialog("arrowbuttonarrow", "border"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowBorderColor);
-    connect(colorWidget->colorDialog("arrowbuttonarrow", "unpressed"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowUnpressedColor);
-    connect(colorWidget->colorDialog("arrowbuttonarrow", "pressed"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowPressedColor);
+    connect(colorWidget->colorSwatch("arrowbuttonarrow", "border"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowBorderColor);
+    connect(colorWidget->colorSwatch("arrowbuttonarrow", "unpressed"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowUnpressedColor);
+    connect(colorWidget->colorSwatch("arrowbuttonarrow", "pressed"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setArrowPressedColor);
     connect(colorWidget, &ColorWidget::arrowbuttonarrowColorChanged, _consoleWidget->bottomwidget(), &BottomWidget::updateArrowColors);
 
-    connect(colorWidget->colorDialog("bottomcorner", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonDarkColor);
-    connect(colorWidget->colorDialog("bottomcorner", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonMainColor);
-    connect(colorWidget->colorDialog("bottomcorner", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonLightColor);
-    connect(colorWidget->colorDialog("bottomcorner", "iconmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonIconMainColor);
-    connect(colorWidget->colorDialog("bottomcorner", "iconlight"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonIconLightColor);
+    connect(colorWidget->colorSwatch("bottomcorner", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonDarkColor);
+    connect(colorWidget->colorSwatch("bottomcorner", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonMainColor);
+    connect(colorWidget->colorSwatch("bottomcorner", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonLightColor);
+    connect(colorWidget->colorSwatch("bottomcorner", "iconmain"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonIconMainColor);
+    connect(colorWidget->colorSwatch("bottomcorner", "iconlight"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget(), &BottomWidget::setFakeButtonIconLightColor);
     connect(colorWidget, &ColorWidget::bottomcornerColorChanged, _consoleWidget->bottomwidget(), &BottomWidget::updateFakeButtonColors);
 
-    connect(colorWidget->colorDialog("topcorner", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setMainColor);
-    connect(colorWidget->colorDialog("topcorner", "shadow"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setShadowColor);
-    connect(colorWidget->colorDialog("topcorner", "textmain"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setTextMainColor);
+    connect(colorWidget->colorSwatch("topcorner", "main"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setMainColor);
+    connect(colorWidget->colorSwatch("topcorner", "shadow"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setShadowColor);
+    connect(colorWidget->colorSwatch("topcorner", "textmain"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setTextMainColor);
     connect(colorWidget, &ColorWidget::topcornerColorChanged, _consoleWidget->topview(), &TopView::updateColors);
 
-    connect(colorWidget->colorDialog("folderview", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setIconDarkColor);
-    connect(colorWidget->colorDialog("folderview", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setMainColor);
-    connect(colorWidget->colorDialog("folderview", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setIconLightColor);
-    connect(colorWidget->colorDialog("folderview", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setShadowColor);
+    connect(colorWidget->colorSwatch("folderview", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setIconDarkColor);
+    connect(colorWidget->colorSwatch("folderview", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setMainColor);
+    connect(colorWidget->colorSwatch("folderview", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setIconLightColor);
+    connect(colorWidget->colorSwatch("folderview", "shadow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setShadowColor);
     connect(colorWidget, &ColorWidget::folderviewColorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::updateColors);
 
-    connect(colorWidget->colorDialog("gametext", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::setMainColor);
-    connect(colorWidget->colorDialog("gametext", "textmain"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::setTextMainColor);
+    connect(colorWidget->colorSwatch("gametext", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::setMainColor);
+    connect(colorWidget->colorSwatch("gametext", "textmain"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::setTextMainColor);
     connect(colorWidget, &ColorWidget::gametextColorChanged, _consoleWidget->bottomwidget()->gametextwidget(), &GameTextWidget::updateColors);
 
-    connect(colorWidget->colorDialog("demotext", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setDemoMainColor);
-    connect(colorWidget->colorDialog("demotext", "textmain"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setDemoTextMainColor);
+    connect(colorWidget->colorSwatch("demotext", "main"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setDemoMainColor);
+    connect(colorWidget->colorSwatch("demotext", "textmain"), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setDemoTextMainColor);
     connect(colorWidget, &ColorWidget::demotextColorChanged, _consoleWidget->topview(), &TopView::updateDemoColors);
 
 }
 
 void KameWidget::connectTextureWidget(TextureWidget* textureWidget) {
     connect(textureWidget, &TextureWidget::topDrawTypeChanged, _consoleWidget, &ConsoleWidget::onTopDrawTypeChanged);
-    connect(textureWidget->topColorDialog(), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setColor);
+    connect(textureWidget->topColorSwatch(), &ColorSwatch::colorChanged, _consoleWidget->topview(), &TopView::setColor);
     connect(textureWidget, &TextureWidget::bottomDrawTypeChanged, _consoleWidget, &ConsoleWidget::onBottomDrawTypeChanged);
 
-    connect(textureWidget->bottomColorDialog("outer", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomview(), &BottomView::setDarkColor);
-    connect(textureWidget->bottomColorDialog("outer", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomview(), &BottomView::setMainColor);
-    connect(textureWidget->bottomColorDialog("inner", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setMainColor);
-    connect(textureWidget->bottomColorDialog("inner", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setShadowColor);
-    connect(textureWidget->bottomColorDialog("inner", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setIconDarkColor);
-    connect(textureWidget->bottomColorDialog("inner", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setIconLightColor);
+    connect(textureWidget->bottomColorSwatch("outer", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomview(), &BottomView::setDarkColor);
+    connect(textureWidget->bottomColorSwatch("outer", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomview(), &BottomView::setMainColor);
+    connect(textureWidget->bottomColorSwatch("inner", "main"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setMainColor);
+    connect(textureWidget->bottomColorSwatch("inner", "shadow"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setShadowColor);
+    connect(textureWidget->bottomColorSwatch("inner", "dark"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setIconDarkColor);
+    connect(textureWidget->bottomColorSwatch("inner", "light"), &ColorSwatch::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setIconLightColor);
 
     connect(textureWidget, &TextureWidget::folderImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderTextureChanged);
     connect(textureWidget, &TextureWidget::fileImageChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFileTextureChanged);
