@@ -43,8 +43,8 @@ class TextureWidget : public AccordionWidget {
 
         int getTopFrameType();
         int getBottomFrameType();
-        ColorDialog *topColorDialog();
-        ColorDialog *bottomColorDialog(QString layer, QString name);
+        ColorSwatch *topColorSwatch();
+        ColorSwatch *bottomColorSwatch(QString layer, QString name);
 
     public slots:
         void reset();
@@ -63,10 +63,10 @@ class TextureWidget : public AccordionWidget {
         void setFileVisibility(bool visible);
 
     protected:
-        void addTopScreenTextures();
-        void addBottomScreenTextures();
-        void addTopScreenColors();
-        void addBottomScreenColors();
+        void addTopScreenTextures(ColorDialog *dialog);
+        void addBottomScreenTextures(ColorDialog *dialog);
+        void addTopScreenColors(ColorDialog *dialog);
+        void addBottomScreenColors(ColorDialog *dialog);
         void addFolderTextures();
         void addFileTextures();
         void setTopTextureDimensions();

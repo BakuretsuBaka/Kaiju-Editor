@@ -15,7 +15,6 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QHBoxLayout>
-#include <QColorDialog>
 
 #include "swatchwidget.h"
 
@@ -30,10 +29,10 @@ const char *SwatchWidget::messages[] = {
     QT_TRANSLATE_NOOP("SwatchWidget", "It is unknown what this color does exactly, so it will not show up in the preview. It may show up on your 3DS or in other editors.")
 };
 
-SwatchWidget::SwatchWidget(QWidget *parent) : QWidget(parent) {
+SwatchWidget::SwatchWidget(QWidget *parent, ColorDialog *dialog) : QWidget(parent) {
     QHBoxLayout *layout = new QHBoxLayout();
 
-    _swatch = new ColorSwatch(this);
+    _swatch = new ColorSwatch(this, dialog);
     _title = new QLabel("");
     _indicator = new QLabel("");
     QFontMetrics metrics = QFontMetrics(QFont());

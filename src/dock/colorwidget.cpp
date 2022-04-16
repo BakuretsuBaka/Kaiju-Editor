@@ -75,19 +75,21 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     _sliders = QMap<QString, KameSlider*>();
     _swatches = QMap<QString, QMap<QString, SwatchWidget*>>();
 
+    ColorDialog *dialog = new ColorDialog();
+
     addPalette();
-    addCursorColors();
-    addFolderColors();
-    addFileColors();
-    addGameTextColors();
-    addDemoTextColors();
-    addArrowButtonBaseColors();
-    addArrowButtonArrowColors();
-    addOpenCloseColors();
-    addFolderViewColors();
-    addFolderBackButtonColors();
-    addTopCornerButtonColors();
-    addBottomCornerButtonColors();
+    addCursorColors(dialog);
+    addFolderColors(dialog);
+    addFileColors(dialog);
+    addGameTextColors(dialog);
+    addDemoTextColors(dialog);
+    addArrowButtonBaseColors(dialog);
+    addArrowButtonArrowColors(dialog);
+    addOpenCloseColors(dialog);
+    addFolderViewColors(dialog);
+    addFolderBackButtonColors(dialog);
+    addTopCornerButtonColors(dialog);
+    addBottomCornerButtonColors(dialog);
 
     reset();
 }
@@ -109,8 +111,8 @@ ColorWidget::~ColorWidget() {
     qDeleteAll(_sliders);
 }
 
-ColorDialog *ColorWidget::colorDialog(QString layer, QString name) {
-    return _swatches[layer][name]->swatch()->dialog();
+ColorSwatch *ColorWidget::colorSwatch(QString layer, QString name) {
+    return _swatches[layer][name]->swatch();
 }
 
 KameSlider *ColorWidget::slider(QString name) {
@@ -902,17 +904,17 @@ void ColorWidget::addPalette() {
     connect(_applyPalette, &QPushButton::clicked, this, &ColorWidget::applyPalette);
 }
 
-void ColorWidget::addCursorColors() {
-    SwatchWidget *dark = new SwatchWidget();
+void ColorWidget::addCursorColors(ColorDialog *dialog) {
+    SwatchWidget *dark = new SwatchWidget(0, dialog);
     dark->setTitle(tr("Dark", "Cursor dark color title"));
     dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "Cursor main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "Cursor light color title"));
     light->setAccordionWidget(this);
-    SwatchWidget *glow = new SwatchWidget();
+    SwatchWidget *glow = new SwatchWidget(0, dialog);
     glow->setTitle(tr("Glow", "Cursor glow color title"));
     glow->setAccordionWidget(this);
 
@@ -944,17 +946,17 @@ void ColorWidget::addCursorColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addFolderColors() {
-    SwatchWidget *dark = new SwatchWidget();
+void ColorWidget::addFolderColors(ColorDialog *dialog) {
+    SwatchWidget *dark = new SwatchWidget(0, dialog);
     dark->setTitle(tr("Dark", "3D folder dark color title"));
     dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "3D folder main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "3D folder light color title"));
     light->setAccordionWidget(this);
-    SwatchWidget *shadow = new SwatchWidget();
+    SwatchWidget *shadow = new SwatchWidget(0, dialog);
     shadow->setTitle(tr("Shadow", "3D folder shadow color title"));
     shadow->setIndicator(_warning->icon(), SwatchWidget::message(0));
     shadow->setAccordionWidget(this);
@@ -992,17 +994,17 @@ void ColorWidget::addFolderColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addFileColors() {
-    SwatchWidget *dark = new SwatchWidget();
+void ColorWidget::addFileColors(ColorDialog *dialog) {
+    SwatchWidget *dark = new SwatchWidget(0, dialog);
     dark->setTitle(tr("Dark", "File dark color title"));
     dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "File main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "File light color title"));
     light->setAccordionWidget(this);
-    SwatchWidget *shadow = new SwatchWidget();
+    SwatchWidget *shadow = new SwatchWidget(0, dialog);
     shadow->setTitle(tr("Shadow", "File shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
@@ -1040,17 +1042,17 @@ void ColorWidget::addFileColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addArrowButtonBaseColors() {
-    SwatchWidget *dark = new SwatchWidget();
+void ColorWidget::addArrowButtonBaseColors(ColorDialog *dialog) {
+    SwatchWidget *dark = new SwatchWidget(0, dialog);
     dark->setTitle(tr("Dark", "Arrow button base dark color title"));
     dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "Arrow button base main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "Arrow button base light color title"));
     light->setAccordionWidget(this);
-    SwatchWidget *shadow = new SwatchWidget();
+    SwatchWidget *shadow = new SwatchWidget(0, dialog);
     shadow->setTitle(tr("Shadow", "Arrow button base shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
@@ -1084,14 +1086,14 @@ void ColorWidget::addArrowButtonBaseColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addArrowButtonArrowColors() {
-    SwatchWidget *border = new SwatchWidget();
+void ColorWidget::addArrowButtonArrowColors(ColorDialog *dialog) {
+    SwatchWidget *border = new SwatchWidget(0, dialog);
     border->setTitle(tr("Border", "Border color title"));
     border->setAccordionWidget(this);
-    SwatchWidget *unpressed = new SwatchWidget();
+    SwatchWidget *unpressed = new SwatchWidget(0, dialog);
     unpressed->setTitle(tr("Unpressed", "Unpressed color title"));
     unpressed->setAccordionWidget(this);
-    SwatchWidget *pressed = new SwatchWidget();
+    SwatchWidget *pressed = new SwatchWidget(0, dialog);
     pressed->setTitle(tr("Pressed", "Pressed color title"));
     pressed->setAccordionWidget(this);
 
@@ -1120,7 +1122,7 @@ void ColorWidget::addArrowButtonArrowColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addOpenCloseColors() {
+void ColorWidget::addOpenCloseColors(ColorDialog *dialog) {
     QFont font = QFont("Nimbus Sans", 11);
     QLabel *openbutton = new QLabel(tr("Open Button", "Title for Open button."));
     openbutton->setFont(font);
@@ -1131,31 +1133,31 @@ void ColorWidget::addOpenCloseColors() {
     opentextshadowpos->setRange(-10, 10);
     opentextshadowpos->setValue(0.5);
 
-    SwatchWidget *opendark = new SwatchWidget();
+    SwatchWidget *opendark = new SwatchWidget(0, dialog);
     opendark->setTitle(tr("Dark", "Open button dark color title."));
     opendark->setAccordionWidget(this);
-    SwatchWidget *openmain = new SwatchWidget();
+    SwatchWidget *openmain = new SwatchWidget(0, dialog);
     openmain->setTitle(tr("Main", "Open button main color title."));
     openmain->setAccordionWidget(this);
-    SwatchWidget *openlight = new SwatchWidget();
+    SwatchWidget *openlight = new SwatchWidget(0, dialog);
     openlight->setTitle(tr("Light", "Open button light color title."));
     openlight->setAccordionWidget(this);
-    SwatchWidget *openshadow = new SwatchWidget();
+    SwatchWidget *openshadow = new SwatchWidget(0, dialog);
     openshadow->setTitle(tr("Shadow", "Open button shadow color title."));
     openshadow->setShowAlpha(true);
     openshadow->setAccordionWidget(this);
     openshadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *openglow = new SwatchWidget();
+    SwatchWidget *openglow = new SwatchWidget(0, dialog);
     openglow->setTitle(tr("Glow", "Open button glow color title."));
     openglow->setAccordionWidget(this);
     openglow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *opentextshadow = new SwatchWidget();
+    SwatchWidget *opentextshadow = new SwatchWidget(0, dialog);
     opentextshadow->setTitle(tr("Text Shadow", "Open button text shadow color title."));
     opentextshadow->setAccordionWidget(this);
-    SwatchWidget *opentextmain = new SwatchWidget();
+    SwatchWidget *opentextmain = new SwatchWidget(0, dialog);
     opentextmain->setTitle(tr("Text Main", "Open button text main color title."));
     opentextmain->setAccordionWidget(this);
-    SwatchWidget *opentextselected = new SwatchWidget();
+    SwatchWidget *opentextselected = new SwatchWidget(0, dialog);
     opentextselected->setTitle(tr("Text Selected", "Open button text selected color title."));
     opentextselected->setAccordionWidget(this);
 
@@ -1168,31 +1170,31 @@ void ColorWidget::addOpenCloseColors() {
     closetextshadowpos->setRange(-10, 10);
     closetextshadowpos->setValue(0.5);
 
-    SwatchWidget *closedark = new SwatchWidget();
+    SwatchWidget *closedark = new SwatchWidget(0, dialog);
     closedark->setTitle(tr("Dark", "Close button dark color title"));
     closedark->setAccordionWidget(this);
-    SwatchWidget *closemain = new SwatchWidget();
+    SwatchWidget *closemain = new SwatchWidget(0, dialog);
     closemain->setTitle(tr("Main", "Close button main color title"));
     closemain->setAccordionWidget(this);
-    SwatchWidget *closelight = new SwatchWidget();
+    SwatchWidget *closelight = new SwatchWidget(0, dialog);
     closelight->setTitle(tr("Light", "Close button light color title"));
     closelight->setAccordionWidget(this);
-    SwatchWidget *closeshadow = new SwatchWidget();
+    SwatchWidget *closeshadow = new SwatchWidget(0, dialog);
     closeshadow->setTitle(tr("Shadow", "Close button shadow color title"));
     closeshadow->setAccordionWidget(this);
     closeshadow->setShowAlpha(true);
     closeshadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *closeglow = new SwatchWidget();
+    SwatchWidget *closeglow = new SwatchWidget(0, dialog);
     closeglow->setTitle(tr("Glow", "Close button glow color title"));
     closeglow->setAccordionWidget(this);
     closeglow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *closetextshadow = new SwatchWidget();
+    SwatchWidget *closetextshadow = new SwatchWidget(0, dialog);
     closetextshadow->setTitle(tr("Text Shadow", "Close button text shadow color title"));
     closetextshadow->setAccordionWidget(this);
-    SwatchWidget *closetextmain = new SwatchWidget();
+    SwatchWidget *closetextmain = new SwatchWidget(0, dialog);
     closetextmain->setTitle(tr("Text Main", "Close button text main color title"));
     closetextmain->setAccordionWidget(this);
-    SwatchWidget *closetextselected = new SwatchWidget();
+    SwatchWidget *closetextselected = new SwatchWidget(0, dialog);
     closetextselected->setTitle(tr("Text Selected", "Close button text selected color title"));
     closetextselected->setAccordionWidget(this);
 
@@ -1276,20 +1278,20 @@ void ColorWidget::addOpenCloseColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addGameTextColors() {
-    SwatchWidget *main = new SwatchWidget();
+void ColorWidget::addGameTextColors(ColorDialog *dialog) {
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "Game text main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "Game text light color title"));
     light->setAccordionWidget(this);
     light->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *shadow = new SwatchWidget();
+    SwatchWidget *shadow = new SwatchWidget(0, dialog);
     shadow->setTitle(tr("Shadow", "Game text shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
     shadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *textmain = new SwatchWidget();
+    SwatchWidget *textmain = new SwatchWidget(0, dialog);
     textmain->setTitle(tr("Text", "Game text text color title"));
     textmain->setAccordionWidget(this);
 
@@ -1327,17 +1329,17 @@ void ColorWidget::addGameTextColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addFolderViewColors() {
-    SwatchWidget *bgdark = new SwatchWidget();
+void ColorWidget::addFolderViewColors(ColorDialog *dialog) {
+    SwatchWidget *bgdark = new SwatchWidget(0, dialog);
     bgdark->setTitle(tr("Dark", "Folder view dark color title"));
     bgdark->setAccordionWidget(this);
-    SwatchWidget *bgmain = new SwatchWidget();
+    SwatchWidget *bgmain = new SwatchWidget(0, dialog);
     bgmain->setTitle(tr("Main", "Folder view main color title"));
     bgmain->setAccordionWidget(this);
-    SwatchWidget *bglight = new SwatchWidget();
+    SwatchWidget *bglight = new SwatchWidget(0, dialog);
     bglight->setTitle(tr("Light", "Folder view light color title"));
     bglight->setAccordionWidget(this);
-    SwatchWidget *bgshadow = new SwatchWidget();
+    SwatchWidget *bgshadow = new SwatchWidget(0, dialog);
     bgshadow->setTitle(tr("Shadow", "Folder view shadow color title"));
     bgshadow->setAccordionWidget(this);
     bgshadow->setShowAlpha(true);
@@ -1374,38 +1376,38 @@ void ColorWidget::addFolderViewColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addFolderBackButtonColors() {
+void ColorWidget::addFolderBackButtonColors(ColorDialog *dialog) {
     KameSlider *textshadowpos = new KameSlider();
     textshadowpos->setTitle(tr("Text Shadow Position", "Text shadow position for folder back button."));
     textshadowpos->setUnits("px");
     textshadowpos->setRange(-10, 10);
     textshadowpos->setValue(0.5);
 
-    SwatchWidget *dark = new SwatchWidget();
+    SwatchWidget *dark = new SwatchWidget(0, dialog);
     dark->setTitle(tr("Dark", "Folder back button dark color title"));
     dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "Folder back button main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "Folder back button light color title"));
     light->setAccordionWidget(this);
-    SwatchWidget *shadow = new SwatchWidget();
+    SwatchWidget *shadow = new SwatchWidget(0, dialog);
     shadow->setTitle(tr("Shadow", "Folder back button shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setShowAlpha(true);
     shadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *glow = new SwatchWidget();
+    SwatchWidget *glow = new SwatchWidget(0, dialog);
     glow->setTitle(tr("Glow", "Folder back button glow color title"));
     glow->setAccordionWidget(this);
     glow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *textshadow = new SwatchWidget();
+    SwatchWidget *textshadow = new SwatchWidget(0, dialog);
     textshadow->setTitle(tr("Text Shadow", "Folder back button text shadow color title"));
     textshadow->setAccordionWidget(this);
-    SwatchWidget *textmain = new SwatchWidget();
+    SwatchWidget *textmain = new SwatchWidget(0, dialog);
     textmain->setTitle(tr("Text Main", "Folder back button text main color title"));
     textmain->setAccordionWidget(this);
-    SwatchWidget *textselected = new SwatchWidget();
+    SwatchWidget *textselected = new SwatchWidget(0, dialog);
     textselected->setTitle(tr("Text Selected", "Folder back button text selected color title"));
     textselected->setAccordionWidget(this);
 
@@ -1456,18 +1458,18 @@ void ColorWidget::addFolderBackButtonColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addTopCornerButtonColors() {
-    SwatchWidget *main = new SwatchWidget();
+void ColorWidget::addTopCornerButtonColors(ColorDialog *dialog) {
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "Top corner button main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "Top corner button light color title"));
     light->setAccordionWidget(this);
     light->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *shadow = new SwatchWidget();
+    SwatchWidget *shadow = new SwatchWidget(0, dialog);
     shadow->setTitle(tr("Shadow", "Top corner button shadow color title"));
     shadow->setAccordionWidget(this);
-    SwatchWidget *textmain = new SwatchWidget();
+    SwatchWidget *textmain = new SwatchWidget(0, dialog);
     textmain->setTitle(tr("Text", "Top corner button text color title"));
     textmain->setAccordionWidget(this);
 
@@ -1504,27 +1506,27 @@ void ColorWidget::addTopCornerButtonColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addBottomCornerButtonColors() {
-    SwatchWidget *dark = new SwatchWidget();
+void ColorWidget::addBottomCornerButtonColors(ColorDialog *dialog) {
+    SwatchWidget *dark = new SwatchWidget(0, dialog);
     dark->setTitle(tr("Dark", "Bottom corner button dark color title"));
     dark->setAccordionWidget(this);
-    SwatchWidget *main = new SwatchWidget();
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "Bottom corner button main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *light = new SwatchWidget();
+    SwatchWidget *light = new SwatchWidget(0, dialog);
     light->setTitle(tr("Light", "Bottom corner button light color title"));
     light->setAccordionWidget(this);
-    SwatchWidget *shadow = new SwatchWidget();
+    SwatchWidget *shadow = new SwatchWidget(0, dialog);
     shadow->setTitle(tr("Shadow", "Bottom corner button shadow color title"));
     shadow->setAccordionWidget(this);
     shadow->setIndicator(_unknown->icon(), SwatchWidget::message(1));
-    SwatchWidget *iconmain = new SwatchWidget();
+    SwatchWidget *iconmain = new SwatchWidget(0, dialog);
     iconmain->setTitle(tr("Icon Main", "Bottom corner button icon main color title"));
     iconmain->setAccordionWidget(this);
-    SwatchWidget *iconlight = new SwatchWidget();
+    SwatchWidget *iconlight = new SwatchWidget(0, dialog);
     iconlight->setTitle(tr("Icon Light", "Bottom corner button icon light color title"));
     iconlight->setAccordionWidget(this);
-    SwatchWidget *icontextmain = new SwatchWidget();
+    SwatchWidget *icontextmain = new SwatchWidget(0, dialog);
     icontextmain->setTitle(tr("Icon Text Main", "Bottom corner button icon text main color title"));
     icontextmain->setAccordionWidget(this);
     icontextmain->setIndicator(_unknown->icon(), SwatchWidget::message(1));
@@ -1568,11 +1570,11 @@ void ColorWidget::addBottomCornerButtonColors() {
     connect(_accordion->getContentPane(index)->clickableFrame()->saveIcon(), &QAbstractButton::clicked, this, &ColorWidget::savePalette);
 }
 
-void ColorWidget::addDemoTextColors() {
-    SwatchWidget *main = new SwatchWidget();
+void ColorWidget::addDemoTextColors(ColorDialog *dialog) {
+    SwatchWidget *main = new SwatchWidget(0, dialog);
     main->setTitle(tr("Main", "Demo text main color title"));
     main->setAccordionWidget(this);
-    SwatchWidget *textmain = new SwatchWidget();
+    SwatchWidget *textmain = new SwatchWidget(0, dialog);
     textmain->setTitle(tr("Text", "Demo text text color title"));
     textmain->setAccordionWidget(this);
 

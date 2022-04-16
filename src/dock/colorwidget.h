@@ -20,6 +20,7 @@
 #include <QFileDialog>
 #include <QComboBox>
 
+#include "QtColorWidgets/color_dialog.hpp"
 #include "accordionwidget.h"
 #include "kameslider.h"
 #include "swatchwidget.h"
@@ -34,7 +35,7 @@ class ColorWidget : public AccordionWidget {
         explicit ColorWidget(QWidget *parent = 0);
         ~ColorWidget();
 
-        ColorDialog *colorDialog(QString layer, QString name);
+        ColorSwatch *colorSwatch(QString layer, QString name);
         KameSlider *slider(QString name);
 
     public slots:
@@ -57,18 +58,18 @@ class ColorWidget : public AccordionWidget {
 
     protected:
         void addPalette();
-        void addCursorColors();
-        void addFolderColors();
-        void addFileColors();
-        void addArrowButtonBaseColors();
-        void addArrowButtonArrowColors();
-        void addOpenCloseColors();
-        void addGameTextColors();
-        void addFolderViewColors();
-        void addFolderBackButtonColors();
-        void addTopCornerButtonColors();
-        void addBottomCornerButtonColors();
-        void addDemoTextColors();
+        void addCursorColors(ColorDialog *dialog);
+        void addFolderColors(ColorDialog *dialog);
+        void addFileColors(ColorDialog *dialog);
+        void addArrowButtonBaseColors(ColorDialog *dialog);
+        void addArrowButtonArrowColors(ColorDialog *dialog);
+        void addOpenCloseColors(ColorDialog *dialog);
+        void addGameTextColors(ColorDialog *dialog);
+        void addFolderViewColors(ColorDialog *dialog);
+        void addFolderBackButtonColors(ColorDialog *dialog);
+        void addTopCornerButtonColors(ColorDialog *dialog);
+        void addBottomCornerButtonColors(ColorDialog *dialog);
+        void addDemoTextColors(ColorDialog *dialog);
 
         int applyPaletteColors(QMap<QString, QColor> *colors, int offset=0);
         void savePaletteFile(QTextStream *stream, QString swatch);
