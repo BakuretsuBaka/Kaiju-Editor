@@ -836,6 +836,7 @@ void TextureWidget::addFolderTextures() {
     _folderopen->setInfoDialog("<h3>" + tr("Folder Texture: Opened", "Title caption for detailed folder texture help.") + "</h3><p><img src=\":/resources/docs/folder-open.png\"></img></p><ol><li>"
             + tr("Folder Foreground Texture (green)") + "</li>"
                 "<li>" + tr("Folder Background Texture (gray)") + "</li></ol>" + tr("Exact templates can be found at %1.", "Opened folder texture detailed help note").arg("https://gitlab.io/beelzy/kame-editor"), tr("Folder Texture Help", "Window title for folder texture detailed help"));
+    _folderopen->setClearable(true);
 
     _folderclose = new ImagePicker();
     _folderclose->setAccordionWidget(this);
@@ -846,6 +847,7 @@ void TextureWidget::addFolderTextures() {
     _folderclose->setInfoDialog("<h3>" + tr("Folder Texture: Default", "Title caption for detailed folder texture help.") + "</h3><p><img src=\":/resources/docs/folder-close.png\"></img></p><ol><li>"
             + tr("Folder Foreground Texture (green)") + "</li>"
                 "<li>" + tr("Folder Background Texture (gray)") + "</li></ol>" + tr("Exact templates can be found at %1.", "Default folder texture detailed help note").arg("https://gitlab.io/beelzy/kame-editor"), tr("Folder Texture Help", "Window title for folder texture detailed help"));
+    _folderclose->setClearable(true);
 
     int index = createGroup(_accordion, tr("Folder Icons", "Title for folder icons accordion."), tr("Textures for the folder icons in the bottom screen.", "Tooltip for folder icons accordion."), true);
     QFrame *folder = getContent(_accordion, index);
@@ -869,6 +871,7 @@ void TextureWidget::addFileTextures() {
     _filelarge->setInfoDialog("<h3>" + tr("Large File Icon", "Title caption for large file icon detailed help.") + "</h3><p><img src=\":/resources/docs/large-icon.png\"></img></p><ol><li>"
             + tr("Icon Frame Region (gray)") + "</li>"
                 "<li>" + tr("Icon Region (green)") + "</li></ol>" + tr("The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.", "Large file icon detailed help note"), tr("Large File Icon Help", "Window title for large file icon detailed help"));
+    _filelarge->setClearable(true);
 
     _filesmall = new ImagePicker();
     _filesmall->setAccordionWidget(this);
@@ -879,6 +882,7 @@ void TextureWidget::addFileTextures() {
     _filesmall->setInfoDialog("<h3>" + tr("Small File Icon", "Title caption for small file icon detailed help.") + "</h3><p><img src=\":/resources/docs/small-icon.png\"></img></p><ol><li>"
             + tr("Icon Frame Region (gray)") + "</li>"
                 "<li>" + tr("Icon Region (green)") + "</li></ol>" + tr("The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.", "Small file icon detailed help note"), tr("Small File Icon Help", "Window title for small file icon detailed help"));
+    _filesmall->setClearable(true);
 
     int index = createGroup(_accordion, tr("File Icons", "Title for file icons accordion."), tr("Textures for the file icons in the bottom screen.", "Tooltip for file icons accordion."), true);
     QFrame *file = getContent(_accordion, index);

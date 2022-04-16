@@ -250,10 +250,15 @@ void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
 
     connect(colorWidget->colorDialog("file", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileDarkColor);
     connect(colorWidget->colorDialog("file", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileMainColor);
+    connect(colorWidget->colorDialog("file", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileDarkColor);
+    connect(colorWidget->colorDialog("file", "main"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileMainColor);
     connect(colorWidget->colorDialog("file", "main"), &ColorDialog::colorChanged, _consoleWidget->topview(), &TopView::setFileColor);
     connect(colorWidget->colorDialog("file", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileLightColor);
     connect(colorWidget->colorDialog("file", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::setFileShadowColor);
+    connect(colorWidget->colorDialog("file", "light"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileLightColor);
+    connect(colorWidget->colorDialog("file", "shadow"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::setFileShadowColor);
     connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::updateFileColors);
+    connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->bottomwidget()->foldergrid(), &GridWidget::updateFileColors);
     connect(colorWidget, &ColorWidget::fileColorChanged, _consoleWidget->topview(), &TopView::updateFileColors);
 
     connect(colorWidget->colorDialog("open", "dark"), &ColorDialog::colorChanged, _consoleWidget->bottomwidget()->openclosewidget(), &OpenCloseWidget::setDarkColor);
@@ -350,6 +355,9 @@ void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame0, audioWidget->picker("frame0"), &AudioPicker::play);
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame1, audioWidget->picker("frame1"), &AudioPicker::play);
     connect(_consoleWidget->bottomwidget()->gridwidget(), &GridWidget::playFrame2, audioWidget->picker("frame2"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->foldergrid(), &GridWidget::playFrame0, audioWidget->picker("frame0"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->foldergrid(), &GridWidget::playFrame1, audioWidget->picker("frame1"), &AudioPicker::play);
+    connect(_consoleWidget->bottomwidget()->foldergrid(), &GridWidget::playFrame2, audioWidget->picker("frame2"), &AudioPicker::play);
     connect(this, &KameWidget::windowActive, audioWidget, &AudioWidget::playResume);
     connect(this, &KameWidget::windowInactive, audioWidget, &AudioWidget::pauseAll);
 }

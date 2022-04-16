@@ -1378,10 +1378,9 @@ Danksagung:
         <translation>Neue Theme erstellen</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="208"/>
         <source>Source</source>
         <comment>Display a tooltip when hovering over the Source button.</comment>
-        <translation>Quelle</translation>
+        <translation type="vanished">Quelle</translation>
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="209"/>
@@ -1413,10 +1412,9 @@ Danksagung:
         <translation type="vanished">Themenarchiv laden (Nicht entwickelt)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="335"/>
         <source>Deploy</source>
         <comment>Display a tooltip when hovering over the middle button for toggling sections</comment>
-        <translation>Deployen</translation>
+        <translation type="vanished">Deployen</translation>
     </message>
     <message>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
@@ -1450,6 +1448,12 @@ Danksagung:
         <translation>kame-tools fehlt</translation>
     </message>
     <message>
+        <location filename="../src/consolemenu.cpp" line="208"/>
+        <source>Source Menu: Manage source files used by Kame Editor. - Click here to toggle more menus.</source>
+        <comment>Display a tooltip when hovering over the Source button.</comment>
+        <translation>Quellemenü: Quelledateien von Kame Editor verwalten - Hier klicken um mehr Menüs zu sehen.</translation>
+    </message>
+    <message>
         <location filename="../src/consolemenu.cpp" line="268"/>
         <source>Import Theme from Folder...</source>
         <comment>Dialog when choosing theme folder for import.</comment>
@@ -1466,6 +1470,12 @@ Danksagung:
         <source>kame-tools Version</source>
         <comment>Displays a warning message when trying to click on the load button and kame-tools is &lt; v1.3.1.</comment>
         <translation>kame-tools Version</translation>
+    </message>
+    <message>
+        <location filename="../src/consolemenu.cpp" line="335"/>
+        <source>Deploy Menu: Manage theme files used on an actual 3DS. - Click here to toggle more menus.</source>
+        <comment>Display a tooltip when hovering over the middle button for toggling sections</comment>
+        <translation>Deploymenu: Themendateien wie auf ein 3DS Gerät verwalten - Hier klicken um mehr Menüs zu sehen.</translation>
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="380"/>
@@ -1712,36 +1722,36 @@ Danksagung:
         <translation>Kame Editor wird die fehlende Eigenschaften ergänzen, aber es ist empfehlenswert Ihr selbst die Felder zu ergänzen.</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1596"/>
+        <location filename="../src/consolemenu.cpp" line="1598"/>
         <source>Save Source File...</source>
         <comment>Dialogue title when choosing to save the theme source file.</comment>
         <translation>Quelledatei speichern...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1605"/>
+        <location filename="../src/consolemenu.cpp" line="1607"/>
         <source>Load Source File...</source>
         <comment>Dialogue title when choosing to load a theme source file.</comment>
         <translation>Quelledatei laden...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1614"/>
+        <location filename="../src/consolemenu.cpp" line="1616"/>
         <source>Deploy Theme File...</source>
         <comment>Dialogue title when choosing to deploy a theme.</comment>
         <translation>Theme Datei deployen...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1625"/>
+        <location filename="../src/consolemenu.cpp" line="1627"/>
         <source>Import Theme File...</source>
         <comment>Dialogue title when choosing to import a theme zip.</comment>
         <translation>Themedatei importieren...</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1598"/>
+        <location filename="../src/consolemenu.cpp" line="1600"/>
         <source>Source Files (*.rc)</source>
         <translation>Quelledatei (*.rc)</translation>
     </message>
     <message>
-        <location filename="../src/consolemenu.cpp" line="1627"/>
+        <location filename="../src/consolemenu.cpp" line="1629"/>
         <source>Zip Archives (*.zip)</source>
         <translation>Ziparchive (*.zip)</translation>
     </message>
@@ -1812,13 +1822,13 @@ Danksagung:
         <translation>Animationen abspielen/pausieren</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="361"/>
+        <location filename="../src/consolewidget.cpp" line="362"/>
         <source>Theme has unsaved changes</source>
         <comment>Title for the dialog</comment>
         <translation>Theme hat ungespeicherte Veränderungen</translation>
     </message>
     <message>
-        <location filename="../src/consolewidget.cpp" line="362"/>
+        <location filename="../src/consolewidget.cpp" line="363"/>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
         <translation>Das jetzige Theme hat ungespeicherte Veränderungen. Möchten Sie es speichern vor Sie ein neues Theme erstellen?</translation>
@@ -2050,8 +2060,8 @@ Danksagung:
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../src/dock/imagepicker.cpp" line="143"/>
-        <location filename="../src/dock/imagepicker.cpp" line="272"/>
+        <location filename="../src/dock/imagepicker.cpp" line="144"/>
+        <location filename="../src/dock/imagepicker.cpp" line="273"/>
         <source>(No file selected)</source>
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
@@ -3332,7 +3342,7 @@ Danksagung:
         <translation>Untere Bildschirm auf Texturmodus</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="847"/>
+        <location filename="../src/dock/texturewidget.cpp" line="848"/>
         <source>Exact templates can be found at %1.</source>
         <comment>Default folder texture detailed help note</comment>
         <translation>Genauer Vorlagen finden Sie am %1.</translation>
@@ -3405,7 +3415,7 @@ Bottom frame type explanation</extracomment>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="836"/>
-        <location filename="../src/dock/texturewidget.cpp" line="846"/>
+        <location filename="../src/dock/texturewidget.cpp" line="847"/>
         <source>Folder Foreground Texture (green)</source>
         <translation>Verzeichnis Vordergrundtextur (grün)</translation>
     </message>
@@ -3415,14 +3425,14 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Genauer Vorlagen finden Sie am %1</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="869"/>
-        <location filename="../src/dock/texturewidget.cpp" line="879"/>
+        <location filename="../src/dock/texturewidget.cpp" line="871"/>
+        <location filename="../src/dock/texturewidget.cpp" line="882"/>
         <source>Icon Frame Region (gray)</source>
         <translation>Iconrahmen Bereich (grau)</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="870"/>
-        <location filename="../src/dock/texturewidget.cpp" line="880"/>
+        <location filename="../src/dock/texturewidget.cpp" line="872"/>
+        <location filename="../src/dock/texturewidget.cpp" line="883"/>
         <source>Icon Region (green)</source>
         <translation>Icon Bereich (grün)</translation>
     </message>
@@ -3466,14 +3476,14 @@ Bottom frame type explanation</extracomment>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="837"/>
-        <location filename="../src/dock/texturewidget.cpp" line="847"/>
+        <location filename="../src/dock/texturewidget.cpp" line="848"/>
         <source>Folder Texture Help</source>
         <comment>Window title for folder texture detailed help</comment>
         <translation>Verzeichnistextur Hilfe</translation>
     </message>
     <message>
         <location filename="../src/dock/texturewidget.cpp" line="837"/>
-        <location filename="../src/dock/texturewidget.cpp" line="847"/>
+        <location filename="../src/dock/texturewidget.cpp" line="848"/>
         <source>Folder Background Texture (gray)</source>
         <translation>Verzeichnis Hintergrundtextur (grau)</translation>
     </message>
@@ -3484,13 +3494,13 @@ Bottom frame type explanation</extracomment>
         <translation>Genauer Vorlagen finden Sie am %1.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="843"/>
+        <location filename="../src/dock/texturewidget.cpp" line="844"/>
         <source>Image for the folder icon when it is closed. Click for more details.</source>
         <comment>Tooltip for closed folder image selection.</comment>
         <translation>Bild für Verzeichnisicon wenn es geschlossen ist. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="845"/>
+        <location filename="../src/dock/texturewidget.cpp" line="846"/>
         <source>Folder Texture: Default</source>
         <comment>Title caption for detailed folder texture help.</comment>
         <extracomment>Default folder texture detailed help</extracomment>
@@ -3502,26 +3512,26 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Genauer Vorlagen finden Sie am https://gitlab.io/beelzy/kame-editor.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="866"/>
+        <location filename="../src/dock/texturewidget.cpp" line="868"/>
         <source>Image for the file icon when bottom screen grid zoom is large enough. Click for more details.</source>
         <comment>Tooltip for large file frame image selection.</comment>
         <translation>Bild für das Dateiicon wenn die untere Bildschirm Dateiskalierung groß genug ist. Klicken Sie für weitere Einzelheiten.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="868"/>
+        <location filename="../src/dock/texturewidget.cpp" line="870"/>
         <source>Large File Icon</source>
         <comment>Title caption for large file icon detailed help.</comment>
         <extracomment>Large file icon detailed help</extracomment>
         <translation>Großes Dateiicon</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="870"/>
+        <location filename="../src/dock/texturewidget.cpp" line="872"/>
         <source>The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.</source>
         <comment>Large file icon detailed help note</comment>
         <translation>Das 3DS zeigt Iconrahmen mit Rundecken, also Teile von die Ecken dürfen unsichtbar sein. Das Icon ist horizontal gespiegelt, also steht auf das Bild nur die richtige Seite von das Icon. Das Icon darf auch skaliert um verschiedene Dateiskalierungstufe anzupassen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="870"/>
+        <location filename="../src/dock/texturewidget.cpp" line="872"/>
         <source>Large File Icon Help</source>
         <comment>Window title for large file icon detailed help</comment>
         <translation>Großes Dateiicon Hilfe</translation>
@@ -3639,7 +3649,7 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für Verzeichnisicon wenn es öffnet sich.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="841"/>
+        <location filename="../src/dock/texturewidget.cpp" line="842"/>
         <source>Default</source>
         <comment>Title for closed folder image selection.</comment>
         <translation>Standard</translation>
@@ -3650,19 +3660,19 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für Verzeichnisicon wenn es geschlossen ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="849"/>
+        <location filename="../src/dock/texturewidget.cpp" line="851"/>
         <source>Folder Icons</source>
         <comment>Title for folder icons accordion.</comment>
         <translation>Verzeichnisicons</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="849"/>
+        <location filename="../src/dock/texturewidget.cpp" line="851"/>
         <source>Textures for the folder icons in the bottom screen.</source>
         <comment>Tooltip for folder icons accordion.</comment>
         <translation>Texturen für die Verzeichnisicons in untere Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="864"/>
+        <location filename="../src/dock/texturewidget.cpp" line="866"/>
         <source>Large</source>
         <comment>Title for large file frame image selection.</comment>
         <translation>Groß</translation>
@@ -3673,44 +3683,44 @@ Bottom frame type explanation</extracomment>
         <translation type="vanished">Bild für das Dateiicon wenn die untere Bildschirm Dateiskalierung groß genug ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="874"/>
+        <location filename="../src/dock/texturewidget.cpp" line="877"/>
         <source>Small</source>
         <comment>Title for small file frame image selection.</comment>
         <translation>Klein</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="876"/>
+        <location filename="../src/dock/texturewidget.cpp" line="879"/>
         <source>Image for the file icon when bottom screen grid zoom is small enough.</source>
         <comment>Tooltip for small file frame image selection.</comment>
         <translation>Bild für Dateiicon wenn untere Bildschirm Dateiskalierung klein genug ist.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="878"/>
+        <location filename="../src/dock/texturewidget.cpp" line="881"/>
         <source>Small File Icon</source>
         <comment>Title caption for small file icon detailed help.</comment>
         <extracomment>Small file icon detailed help</extracomment>
         <translation>Kleines Dateiicon</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="880"/>
+        <location filename="../src/dock/texturewidget.cpp" line="883"/>
         <source>The 3DS renders icon frames with rounded corners, so some portion of the corners will not be visible. The icon is mirrored horizontally, so the image contains only the right half of the icon. The icon may also be scaled to fit in different zoom levels.</source>
         <comment>Small file icon detailed help note</comment>
         <translation>Das 3DS zeigt Iconrahmen mit Rundecken, also Teile von die Ecken dürfen unsichtbar sein. Das Icon ist horizontal gespiegelt, also steht auf das Bild nur die richtige Seite von das Icon. Das Icon darf auch skaliert um verschiedene Dateiskalierungstufe anzupassen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="880"/>
+        <location filename="../src/dock/texturewidget.cpp" line="883"/>
         <source>Small File Icon Help</source>
         <comment>Window title for small file icon detailed help</comment>
         <translation>Kleines Dateiicon Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="882"/>
+        <location filename="../src/dock/texturewidget.cpp" line="886"/>
         <source>File Icons</source>
         <comment>Title for file icons accordion.</comment>
         <translation>Dateiicons</translation>
     </message>
     <message>
-        <location filename="../src/dock/texturewidget.cpp" line="882"/>
+        <location filename="../src/dock/texturewidget.cpp" line="886"/>
         <source>Textures for the file icons in the bottom screen.</source>
         <comment>Tooltip for file icons accordion.</comment>
         <translation>Texturen für Dateiicons in untere Bildschirm.</translation>

@@ -485,7 +485,7 @@ void AudioPicker::loadFile(QString path) {
         disableControls();
         _select->setEnabled(false);
         if (!_isBcwav) {
-            if (_filesize > 3460300.8) {
+            if (_filesize > 3371008) {
                 _warning->show();
                 _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.", "This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that's over 3.3MB."));
             } else {

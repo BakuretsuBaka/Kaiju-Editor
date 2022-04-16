@@ -410,12 +410,12 @@ void AudioWidget::updateSFXTotal() {
     double total = 0;
 
     for (auto key : _sfxes.keys()) {
-        total += _sfxes[key]->fileSize() / 1024;
+        total += _sfxes[key]->fileSize();
     }
-    _totalsfx->setText(QString::number(total) + "/183KB");
-    _totalsfxbar->setValue(std::min(total, 183.0));
+    _totalsfx->setText(QString::number(int(total / 1024)) + "/183KB");
+    _totalsfxbar->setValue(std::min(total, double(0x2dc00)));
 
-    _totalsfxwarning->setVisible(total > 183);
+    _totalsfxwarning->setVisible(total > 0x2dc00);
 }
 
 void AudioWidget::changeFormat(int index) {
@@ -642,7 +642,7 @@ void AudioWidget::addBGM() {
 void AudioWidget::addSFX() {
     QLabel *totalsfxTitle = new QLabel(tr("SFX Limit", "Title for SFX limit section"));
     _totalsfxbar = new QProgressBar();
-    _totalsfxbar->setMaximum(183);
+    _totalsfxbar->setMaximum(0x2dc00);
     _totalsfxbar->setFixedHeight(4);
     _totalsfxbar->setTextVisible(false);
     QPalette pal = _totalsfxbar->palette();

@@ -55,7 +55,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
 
     _reset->setObjectName("reset");
     _reset->setStyleSheet(
-            "QPushButton#reset {border: none; background-color: none; outline: none;}"
+            "QPushButton#reset {border: none; background-color: none; outline: none; padding: 0;}"
             );
     _reset->setCursor(Qt::PointingHandCursor);
     _reset->hide();
@@ -95,7 +95,6 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
 
     connect(_select, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
     connect(_thumbnail, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
-    connect(_infoicon, &QAbstractButton::clicked, _infodialog, &InfoDialog::show);
 
     delete warning;
     delete folder;
@@ -128,6 +127,8 @@ void ImagePicker::setTooltip(QString value) {
 }
 
 void ImagePicker::setInfoDialog(QString value, QString title, int minWidth) {
+    disconnect(_infoicon, &QAbstractButton::clicked, _infodialog, &InfoDialog::show);
+    connect(_infoicon, &QAbstractButton::clicked, _infodialog, &InfoDialog::show);
     _infodialog->setWindowTitle(title);
     _infodialog->addHtml(value, minWidth);
     _infodialog->showTemplatesButton();
