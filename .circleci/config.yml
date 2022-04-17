@@ -108,7 +108,7 @@ jobs:
 
     build-debs:
         docker:
-            - image: cimg/base:focal
+            - image: cimg/base:2022.04-20.04
         steps:
             - run:
                 name: "Update apt-get"
