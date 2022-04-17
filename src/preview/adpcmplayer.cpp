@@ -144,6 +144,7 @@ void AdpcmPlayer::getLoop() {
     _vgmstream = new QProcess();
     connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::metadataCallback);
     _vgmstream->start("vgmstream-cli", QStringList() << "-m" << _filepath);
+    _vgmstream->waitForFinished(-1);
 }
 
 void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus) {
@@ -174,12 +175,16 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
         _vgmstream->close();
         connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::vgmstreamCallback);
         _vgmstream->start("vgmstream-cli", QStringList() << "-P" << "-l" << "1" << "-F" << _filepath);
+        _vgmstream->waitForFinished(-1);
     } else {
         _vgmstream->close();
     }
 }
 
 void AdpcmPlayer::vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscode) {
+    if (!_vgmstream) {
+        return;
+    }
     disconnect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::vgmstreamCallback);
     if (exitcode == 0 && statuscode == QProcess::NormalExit) {
         QByteArray audioData(_vgmstream->readAllStandardOutput());

@@ -479,10 +479,10 @@ void AudioPicker::loadFile(QString path) {
     _play->setChecked(false);
     _filesize = QFileInfo(path).size();
     if (_mode == Mode::ADPCM) {
-        _player->loadFile(path);
-        _loading = true;
         disableControls();
+        _loading = true;
         _select->setEnabled(false);
+        _player->loadFile(path);
         if (!_isBcwav) {
             if (_filesize > 3371008) {
                 _warning->show();
@@ -494,10 +494,10 @@ void AudioPicker::loadFile(QString path) {
     } else {
         WavError result = readHeader(path);
         if (result == WavError::NOWAVERROR) {
-            _player->loadFile(path);
-            _loading = true;
             disableControls();
+            _loading = true;
             _select->setEnabled(false);
+            _player->loadFile(path);
         } else {
             QString title = result == WavError::INVALID ? tr("Failed to load file", "Title for WAV loading error message") : tr("Wrong Bits per Sample", "Title for WAV loading error message");
             QString message = result == WavError::INVALID ? tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.", "This message appears when users select an audio file that isn't really a WAV.") : tr("Incompatible bits per sample. The file you have chosen needs to have a bits per sample of 8 or 16.", "This message appears when users select a WAV file that doesn't have 8 or 16 bits per sample.");
