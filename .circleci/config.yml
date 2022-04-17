@@ -38,7 +38,7 @@ commands:
 jobs:
     build:
         macos:
-            xcode: "12.4.0"
+            xcode: "12.5.0"
         steps:
             - run:
                 name: build qt5 base
@@ -108,7 +108,7 @@ jobs:
 
     build-debs:
         docker:
-            - image: circleci/buildpack-deps:focal
+            - image: cimg/base:focal
         steps:
             - run:
                 name: "Update apt-get"
