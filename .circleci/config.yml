@@ -64,7 +64,7 @@ jobs:
                 name: build portaudio
                 command: |
                     cd /tmp
-                    curl http://www.portaudio.com/archives/pa_stable_v190600_20161030.tgz -L -o portaudio.tgz
+                    curl http://files.portaudio.com/archives/pa_stable_v190700_20210406.tgz -L -o portaudio.tgz
                     tar -xf portaudio.tgz
                     cd portaudio
                     ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
