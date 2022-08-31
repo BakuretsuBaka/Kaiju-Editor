@@ -49,6 +49,7 @@ class AdpcmPlayer : public QWidget {
 
     signals:
         void fileLoaded();
+        void fileError();
         void positionChanged(qint64 position);
         void durationChanged(qint64 duration);
         void mediaEnd();

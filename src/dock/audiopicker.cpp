@@ -176,6 +176,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
         connect(_loopenabled, &QCheckBox::stateChanged, this, &AudioPicker::enableLoopEdit);
     }
     connect(_player, &AdpcmPlayer::fileLoaded, this, &AudioPicker::onFileLoaded);
+    connect(_player, &AdpcmPlayer::fileError, this, &AudioPicker::onFileError);
     connect(_player, &AdpcmPlayer::positionChanged, this, &AudioPicker::updateTrackbar);
     connect(_player, &AdpcmPlayer::durationChanged, this, &AudioPicker::updateDuration);
     connect(_player, &AdpcmPlayer::mediaEnd, this, &AudioPicker::stop);
@@ -606,10 +607,20 @@ AudioPicker::WavError AudioPicker::readHeader(QString path) {
     return WavError::INVALID;
 }
 
+void AudioPicker::updateDescription(QString text) {
+    _description->setText(text);
+
+    QFontMetrics metrics = QFontMetrics(QFont());
+    QRect descriptionRect = metrics.boundingRect(QRect(0, 0, _description->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _description->text());
+    _description->setMinimumHeight(descriptionRect.height());
+    dynamic_cast<ContentPane*>(_description->parent()->parent()->parent())->setMaximumHeight(descriptionRect.height());
+}
+
 void AudioPicker::onFileLoaded() {
     _loading = false;
     _lastChanged = QFileInfo(_player->filepath()).lastModified();
     _description->setText(_player->description());
+    updateDescription(_player->description());
 
     if (_mode == Mode::WAV) {
         _loopstart->setMaximum(_player->samples());
@@ -619,12 +630,16 @@ void AudioPicker::onFileLoaded() {
 
     updateDuration(_player->total());
 
-    QFontMetrics metrics = QFontMetrics(QFont());
-    QRect descriptionRect = metrics.boundingRect(QRect(0, 0, _description->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _description->text());
-    _description->setMinimumHeight(descriptionRect.height());
-    dynamic_cast<ContentPane*>(_description->parent()->parent()->parent())->setMaximumHeight(descriptionRect.height());
-
     enableControls();
+    _select->setEnabled(true);
+
+    emit fileLoaded();
+}
+
+void AudioPicker::onFileError() {
+    _loading = false;
+
+    updateDescription(_player->description());
     _select->setEnabled(true);
 
     emit fileLoaded();
