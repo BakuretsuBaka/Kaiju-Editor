@@ -91,6 +91,7 @@ class AudioPicker : public QWidget {
         void drawSpeaker();
         void drawMute();
         void drawWarning();
+        void updateDescription(QString text);
 
         QPixmap playIcon(QColor color);
         QPixmap pauseIcon(QColor color);
@@ -98,6 +99,7 @@ class AudioPicker : public QWidget {
 
     protected slots:
         void onFileLoaded();
+        void onFileError();
         WavError readHeader(QString path);
         void enableControls();
         void disableControls();

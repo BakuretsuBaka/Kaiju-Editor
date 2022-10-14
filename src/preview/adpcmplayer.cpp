@@ -177,7 +177,9 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
         _vgmstream->start("vgmstream-cli", QStringList() << "-P" << "-l" << "1" << "-F" << _filepath);
         _vgmstream->waitForFinished(-1);
     } else {
+        _description = _vgmstream->readAllStandardError() + "\n" +  _vgmstream->readAllStandardOutput();
         _vgmstream->close();
+        emit fileError();
     }
 }
 
