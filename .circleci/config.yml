@@ -38,7 +38,7 @@ commands:
 jobs:
     build:
         macos:
-            xcode: "12.5.0"
+            xcode: "12.5.1"
         steps:
             - run:
                 name: build qt5 base
