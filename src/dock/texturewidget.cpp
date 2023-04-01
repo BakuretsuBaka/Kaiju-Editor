@@ -547,6 +547,7 @@ void TextureWidget::addTopScreenTextures(ColorDialog *dialog) {
                 "<li>" + tr("Frame Type Fast Scroll or Slow Scroll") + "</li>"
                 "<li>" + tr("Single Frame Image Dimensions") + "</li>"
                 "<li>" + tr("Single Frame Visible Region (green = visible, gray = not visible)") + "</li>"
+                "<li>" + tr("3D Holographic region bleed") + "</li>"
                 "<li>" + tr("Scrolling Frames Image Dimensions") + "</li>"
                 "<li>" + tr("Scrolling Frames Visible Region (green = visible, gray = not visible)") + "</li></ol><h3>" + tr("Top Screen with Color Texture Draw Type", "Title caption for detailed top texture help") + "</h3>" +
             tr("Tiling images are grayscale images where white is used to represent opaque pixels, and black is used for transparent pixels. For best results, do not use images with transparent pixels.", "Detailed information about top color textures.");
