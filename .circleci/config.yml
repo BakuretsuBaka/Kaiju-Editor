@@ -22,7 +22,9 @@ commands:
                     cd /tmp
                     git clone https://github.com/losnoco/vgmstream.git
                     cd vgmstream
-                    make vgmstream_cli
+                    ./bootstrap
+                    ./configure
+                    make -f Makefile.autotools
     rstmcpp:
         steps:
             - run:
