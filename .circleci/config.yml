@@ -117,7 +117,7 @@ jobs:
                 command: sudo apt-get update
             - run:
                 name: "install vgmstream dependencies"
-                command: sudo apt-get install libspeex-dev libmpg123-dev libvorbis-dev libtool yasm
+                command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
                 name: "install qt5"
                 command: sudo apt-get install qt5-default
@@ -167,6 +167,9 @@ jobs:
             - run:
                 name: "Update apt-get"
                 command: sudo apt-get update
+            - run:
+                name: "install vgmstream dependencies"
+                command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
                 name: "install qt5"
                 command: sudo apt-get install qt5-default
