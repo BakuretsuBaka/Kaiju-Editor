@@ -22,9 +22,10 @@ commands:
                     cd /tmp
                     git clone https://github.com/losnoco/vgmstream.git
                     cd vgmstream
-                    ./bootstrap
-                    ./configure
-                    make -f Makefile.autotools
+                    mkdir -p build
+                    cd build
+                    cmake -D BUILD_AUDACIOUS=OFF ..
+                    make
     rstmcpp:
         steps:
             - run:
@@ -96,7 +97,7 @@ jobs:
                 command: |
                     cd ~/project
                     cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
-                    cp /tmp/vgmstream/cli/vgmstream-cli build/kame-editor.app/Contents/MacOS/
+                    cp /tmp/vgmstream/build/cli/vgmstream-cli build/kame-editor.app/Contents/MacOS/
                     cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
                     macdeployqt build/kame-editor.app/
                     mkdir Kame\ Editor
@@ -114,6 +115,9 @@ jobs:
             - run:
                 name: "Update apt-get"
                 command: sudo apt-get update
+            - run:
+                name: "install vgmstream dependencies"
+                command: sudo apt-get install libspeex-dev libmpg123-dev libvorbis-dev libtool yasm
             - run:
                 name: "install qt5"
                 command: sudo apt-get install qt5-default
@@ -148,7 +152,7 @@ jobs:
                     objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/kame-tools
                     cp /tmp/rstmcpp/rstmcpp kame-editor_version_amd64/usr/bin/
                     objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version_amd64/usr/bin/
+                    cp /tmp/vgmstream/build/cli/vgmstream-cli kame-editor_version_amd64/usr/bin/
                     cp kame-editor.desktop kame-editor_version_amd64/usr/share/applications/
                     cp .circleci/deb/copyright kame-editor_version_amd64/usr/share/doc/kame-editor/
                     cp -a icons/. kame-editor_version_amd64/usr/share/icons/hicolor
@@ -197,7 +201,7 @@ jobs:
                     objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/kame-tools
                     cp /tmp/rstmcpp/rstmcpp kame-editor_version_aarch64/usr/bin/
                     objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version_aarch64/usr/bin/
+                    cp /tmp/vgmstream/build/cli/vgmstream-cli kame-editor_version_aarch64/usr/bin/
                     cp kame-editor.desktop kame-editor_version_aarch64/usr/share/applications/
                     cp .circleci/aarch64/copyright kame-editor_version_aarch64/usr/share/doc/kame-editor/
                     cp -a icons/. kame-editor_version_aarch64/usr/share/icons/hicolor
