@@ -72,6 +72,13 @@ jobs:
                     ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
                     make
                     sudo make install
+            - run:
+                name: vgmstream dependencies
+                command: |
+                    xcode-select --install
+                    brew install cmake
+                    brew install pkg-config
+                    brew install ffmpeg
             - kame-tools
             - vgmstream
             - rstmcpp
