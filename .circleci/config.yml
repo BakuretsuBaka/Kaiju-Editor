@@ -72,15 +72,11 @@ jobs:
                     ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
                     make
                     sudo make install
-            - run:
-                name: vgmstream dependencies
-                command: |
-                    xcode-select --install
-                    brew install cmake
-                    brew install pkg-config
-                    brew install ffmpeg
             - kame-tools
-            - vgmstream
+            - run:
+                name: install vgmstream
+                command: |
+                    HOMEBREW_NO_AUTO_UPDATE=1 brew install vgmstream
             - rstmcpp
             - checkout
             - run:
@@ -95,7 +91,7 @@ jobs:
                     cd ~/project/test
                     qmake ../kame-editor.pro "CONFIG += test"
                     make -j4
-                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/:/tmp/vgmstream/cli/
+                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/
                     ./test/build/kame-tests > results
             - store_artifacts:
                 path: ~/project/test/results
@@ -104,7 +100,7 @@ jobs:
                 command: |
                     cd ~/project
                     cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
-                    cp /tmp/vgmstream/build/cli/vgmstream-cli build/kame-editor.app/Contents/MacOS/
+                    cp /usr/local/bin/vgmstream-cli build/kame-editor.app/Contents/MacOS/
                     cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
                     macdeployqt build/kame-editor.app/
                     mkdir Kame\ Editor
