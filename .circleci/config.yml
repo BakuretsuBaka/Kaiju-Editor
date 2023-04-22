@@ -164,7 +164,7 @@ jobs:
                 path: ~/project/kame-editor_version_amd64.deb
     build-aarch64:
         machine:
-            image: ubuntu-2004:202101-01
+            image: ubuntu-2004:current
         resource_class: arm.medium
         steps:
             - run:
