@@ -92,6 +92,7 @@ class AudioPicker : public QWidget {
         void drawMute();
         void drawWarning();
         void updateDescription(QString text);
+        void buildWarningTooltip();
 
         QPixmap playIcon(QColor color);
         QPixmap pauseIcon(QColor color);
@@ -100,6 +101,7 @@ class AudioPicker : public QWidget {
     protected slots:
         void onFileLoaded();
         void onFileError();
+        void onStreamError();
         WavError readHeader(QString path);
         void enableControls();
         void disableControls();

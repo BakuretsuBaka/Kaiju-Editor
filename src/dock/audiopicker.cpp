@@ -177,6 +177,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     }
     connect(_player, &AdpcmPlayer::fileLoaded, this, &AudioPicker::onFileLoaded);
     connect(_player, &AdpcmPlayer::fileError, this, &AudioPicker::onFileError);
+    connect(_player, &AdpcmPlayer::streamError, this, &AudioPicker::onStreamError);
     connect(_player, &AdpcmPlayer::positionChanged, this, &AudioPicker::updateTrackbar);
     connect(_player, &AdpcmPlayer::durationChanged, this, &AudioPicker::updateDuration);
     connect(_player, &AdpcmPlayer::mediaEnd, this, &AudioPicker::stop);
@@ -345,6 +346,25 @@ void AudioPicker::drawMute() {
     _mute->setIcon(icon);
 }
 
+void AudioPicker::buildWarningTooltip() {
+    _warning->setToolTip("");
+    if (!_isBcwav) {
+        if (_filesize > 3371008) {
+            _warning->show();
+            _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.", "This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that's over 3.3MB."));
+        }
+    }
+    if (!_player->errors().isEmpty()) {
+        _warning->show();
+        QStringList tooltip = QStringList() << _warning->toolTip() << _player->errors();
+        tooltip.removeAll("");
+        _warning->setToolTip(tooltip.join("\n"));
+    }
+    if (_warning->toolTip().isEmpty()) {
+        _warning->hide();
+    }
+}
+
 QPixmap AudioPicker::muteIcon(bool disabled) {
     Speaker *speaker = new Speaker();
 
@@ -484,14 +504,7 @@ void AudioPicker::loadFile(QString path) {
         _loading = true;
         _select->setEnabled(false);
         _player->loadFile(path);
-        if (!_isBcwav) {
-            if (_filesize > 3371008) {
-                _warning->show();
-                _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.", "This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that's over 3.3MB."));
-            } else {
-                _warning->hide();
-            }
-        }
+        buildWarningTooltip();
     } else {
         WavError result = readHeader(path);
         if (result == WavError::NOWAVERROR) {
@@ -643,6 +656,10 @@ void AudioPicker::onFileError() {
     _select->setEnabled(true);
 
     emit fileLoaded();
+}
+
+void AudioPicker::onStreamError() {
+    buildWarningTooltip();
 }
 
 void AudioPicker::enableControls() {

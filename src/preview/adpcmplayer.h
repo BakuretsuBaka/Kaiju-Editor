@@ -38,6 +38,7 @@ class AdpcmPlayer : public QWidget {
         void setLooping(bool value);
         void setVgmstreamAvailable(bool value);
         long long toMSecs(long long duration);
+        QString errors();
 
         typedef struct
         {
@@ -50,6 +51,7 @@ class AdpcmPlayer : public QWidget {
     signals:
         void fileLoaded();
         void fileError();
+        void streamError();
         void positionChanged(qint64 position);
         void durationChanged(qint64 duration);
         void mediaEnd();
@@ -91,6 +93,7 @@ class AdpcmPlayer : public QWidget {
         int _wavstart;
         double _wavscale;
         bool _playing;
+        QString _errors;
 
         QProcess *_vgmstream;
 };
