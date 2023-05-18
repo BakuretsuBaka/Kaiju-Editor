@@ -109,6 +109,7 @@ class AudioPicker : public QWidget {
         void updateDuration(qint64 duration);
         void resizeEvent(QResizeEvent *event);
         void enableLoopEdit(bool state);
+        void clearAudio();
 
     private:
         AdpcmPlayer *_player;
@@ -119,6 +120,7 @@ class AudioPicker : public QWidget {
         QPushButton *_play;
         QPushButton *_stop;
         QPushButton *_mute;
+        QPushButton *_reset;
         InfoIcon *_info;
         QProgressBar *_trackbar;
         QFileDialog *_filedialog;

@@ -22,6 +22,7 @@
 #include <QMessageBox>
 
 #include "audiopicker.h"
+#include "icons/cross.h"
 #include "icons/folder.h"
 #include "icons/speaker.h"
 #include "icons/warning.h"
@@ -45,11 +46,13 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _player = new AdpcmPlayer(this);
     _info = new InfoIcon();
     Folder *folder = new Folder();
+    Cross *cross = new Cross();
     QIcon icon(folder->icon());
     _select = new QPushButton();
     _play  = new QPushButton();
     _stop = new QPushButton();
     _mute = new QPushButton();
+    _reset = new QPushButton();
     _trackbar = new QProgressBar();
     _filedialog = new QFileDialog();
     _description = new QLabel();
@@ -79,15 +82,25 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _mute->setStyleSheet("background: none; outline: none; border: none;");
     _mute->setCursor(Qt::PointingHandCursor);
 
+    QIcon crossicon(cross->icon());
+    _reset->setIcon(crossicon);
+    _reset->setIconSize(cross->icon().rect().size());
+
+    _reset->setObjectName("reset");
+    _reset->setStyleSheet("QPushButton#reset {border: none; background-color: none; outline: none; padding: 0;}");
+    _reset->setCursor(Qt::PointingHandCursor);
+
     Warning *warning = new Warning();
     _warning->setPixmap(warning->icon());
     _warning->hide();
 
     delete warning;
+    delete cross;
 
     _play->setEnabled(false);
     _stop->setEnabled(false);
     _mute->setEnabled(false);
+    _reset->setEnabled(false);
 
     _trackbar->setTextVisible(false);
     _trackbar->setFixedHeight(4);
@@ -126,6 +139,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     titlelayout->addWidget(_info);
     titlelayout->addWidget(_mute);
     titlelayout->addWidget(_warning);
+    titlelayout->addWidget(_reset);
     titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
 
     hlayout->addWidget(_select);
@@ -175,6 +189,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     } else {
         connect(_loopenabled, &QCheckBox::stateChanged, this, &AudioPicker::enableLoopEdit);
     }
+    connect(_reset, &QAbstractButton::clicked, this, &AudioPicker::clearAudio);
     connect(_player, &AdpcmPlayer::fileLoaded, this, &AudioPicker::onFileLoaded);
     connect(_player, &AdpcmPlayer::fileError, this, &AudioPicker::onFileError);
     connect(_player, &AdpcmPlayer::streamError, this, &AudioPicker::onStreamError);
@@ -188,6 +203,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
 AudioPicker::~AudioPicker() {
     delete _warning;
     delete _mute;
+    delete _reset;
     delete _description;
     delete _filedialog;
     delete _trackbar;
@@ -561,6 +577,7 @@ void AudioPicker::reset() {
         _mute->setChecked(true);
         _mute->setEnabled(false);
     }
+    _reset->setEnabled(false);
     _filesize = 0;
     _player->unload();
     _warning->hide();
@@ -568,6 +585,12 @@ void AudioPicker::reset() {
     _path->setText(tr("(No file selected)"));
     _path->setToolTip("");
     _description->setText("");
+}
+
+void AudioPicker::clearAudio() {
+    reset();
+    emit stateChanged(true);
+    emit fileLoaded();
 }
 
 void AudioPicker::play() {
@@ -645,6 +668,7 @@ void AudioPicker::onFileLoaded() {
 
     enableControls();
     _select->setEnabled(true);
+    _reset->setEnabled(true);
 
     emit fileLoaded();
 }
@@ -654,12 +678,15 @@ void AudioPicker::onFileError() {
 
     updateDescription(_player->description());
     _select->setEnabled(true);
+    _reset->setEnabled(true);
 
     emit fileLoaded();
 }
 
 void AudioPicker::onStreamError() {
     buildWarningTooltip();
+    _select->setEnabled(true);
+    _reset->setEnabled(true);
 }
 
 void AudioPicker::enableControls() {
