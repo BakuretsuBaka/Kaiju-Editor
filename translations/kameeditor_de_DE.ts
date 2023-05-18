@@ -38,7 +38,7 @@ Danksagung:
 <context>
     <name>AudioPicker</name>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="555"/>
+        <location filename="../src/dock/audiopicker.cpp" line="568"/>
         <source>(No file selected)</source>
         <translation>(Keine Datei ausgewählt)</translation>
     </message>
@@ -73,13 +73,13 @@ Danksagung:
         <translation>Ende</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="298"/>
+        <location filename="../src/dock/audiopicker.cpp" line="299"/>
         <source>vgmstream-cli cannot be found. You will still be able to manage your theme&apos;s audio, but Kame Editor cannot preview them.</source>
         <comment>This warning appears in a tooltip in a ! icon where the play button was if the program cannot find vgmstream-cli.</comment>
         <translation>vgmstream-cli nicht gefunden. Sie dürfen noch Ihre Themenaudio verwalten, aber Kame Editor kann sie nicht abspielen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="490"/>
+        <location filename="../src/dock/audiopicker.cpp" line="354"/>
         <source>WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.</source>
         <comment>This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that&apos;s over 3.3MB.</comment>
         <translation>HINWEIS: Ihre ausgewählte bcstm Datei ist über 3.3MB zu groß. Bitte die Datei optimieren vor Sie es hinzufügen, sonst ist es während das Deploy verzichten.</translation>
@@ -90,19 +90,19 @@ Danksagung:
         <translation type="vanished">Dateiladen Fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="504"/>
+        <location filename="../src/dock/audiopicker.cpp" line="517"/>
         <source>Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.</source>
         <comment>This message appears when users select an audio file that isn&apos;t really a WAV.</comment>
         <translation>Nicht ein gültige Datei. Die Datei die Sie ausgewählt hat ist entweder kaputt oder hat kein WAV Header.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="504"/>
+        <location filename="../src/dock/audiopicker.cpp" line="517"/>
         <source>Incompatible bits per sample. The file you have chosen needs to have a bits per sample of 8 or 16.</source>
         <comment>This message appears when users select a WAV file that doesn&apos;t have 8 or 16 bits per sample.</comment>
         <translation>Inkompatibel Samplingtiefe. Die Datei die Sie ausgewählt haben muss einen Samplingtiefe von 8 oder 6 haben.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="506"/>
+        <location filename="../src/dock/audiopicker.cpp" line="519"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -111,19 +111,19 @@ Danksagung:
         <translation type="vanished">Nintendo BCWAV Audiodatei (*.bcwav *cwav)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="533"/>
+        <location filename="../src/dock/audiopicker.cpp" line="546"/>
         <source>SFX File Selection</source>
         <comment>Dialog title for selecting SFX files.</comment>
         <translation>SFXDatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="536"/>
+        <location filename="../src/dock/audiopicker.cpp" line="549"/>
         <source>WAV Input File Selection</source>
         <comment>Dialog title for selecting WAV files for conversion.</comment>
         <translation>WAV Eingabedatei Auswahl</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="539"/>
+        <location filename="../src/dock/audiopicker.cpp" line="552"/>
         <source>BGM File Selection</source>
         <comment>Dialog title for selecting BGM files.</comment>
         <translation>BGMDatei Auswahl</translation>
@@ -134,18 +134,18 @@ Danksagung:
         <translation type="vanished">HINWEIS: Ihre ausgewählte bcwav Datei ist über 1 Sekunde zu lang. Die Datei wurde noch in das Theme hinzufügt, aber darf nicht richtig auf das 3DS Gerät abspielen.</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="535"/>
+        <location filename="../src/dock/audiopicker.cpp" line="548"/>
         <source>WAV Audio Files (*.wav)</source>
         <translation>WAV Audiodatei (*.wav)</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="503"/>
+        <location filename="../src/dock/audiopicker.cpp" line="516"/>
         <source>Failed to load file</source>
         <comment>Title for WAV loading error message</comment>
         <translation>Dateiladen Fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/dock/audiopicker.cpp" line="503"/>
+        <location filename="../src/dock/audiopicker.cpp" line="516"/>
         <source>Wrong Bits per Sample</source>
         <comment>Title for WAV loading error message</comment>
         <translation>Falsche Samplingtiefe</translation>
@@ -1771,7 +1771,13 @@ Danksagung:
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../src/consolepad.cpp" line="45"/>
+        <location filename="../src/consolepad.cpp" line="41"/>
+        <source>Toggle Widget Lock</source>
+        <comment>Tooltip for D-Pad left on the left side of the console</comment>
+        <translation>Widget Bewegungen an/ausschalten</translation>
+    </message>
+    <message>
+        <location filename="../src/consolepad.cpp" line="46"/>
         <source>Help</source>
         <comment>Tooltip for displaying help overlay</comment>
         <translation>Hilfe</translation>
@@ -2253,37 +2259,37 @@ Danksagung:
         <translation>Kame Editor</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="145"/>
+        <location filename="../src/kamewidget.cpp" line="146"/>
         <source>About</source>
         <comment>About Dock Widget title</comment>
         <translation>Über</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="150"/>
+        <location filename="../src/kamewidget.cpp" line="151"/>
         <source>Settings</source>
         <comment>Kame Editor configuration</comment>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="156"/>
+        <location filename="../src/kamewidget.cpp" line="157"/>
         <source>Theme Info</source>
         <comment>Theme Info Dock Widget title</comment>
         <translation>Themeninfo</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="164"/>
+        <location filename="../src/kamewidget.cpp" line="166"/>
         <source>Audio</source>
         <comment>Audio Dock Widget title</comment>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="172"/>
+        <location filename="../src/kamewidget.cpp" line="174"/>
         <source>Textures and Screen Appearance</source>
         <comment>Textures and Screen Appearance Dock Widget title</comment>
         <translation>Textur und Bildschirm Erscheinung</translation>
     </message>
     <message>
-        <location filename="../src/kamewidget.cpp" line="179"/>
+        <location filename="../src/kamewidget.cpp" line="181"/>
         <source>Colors</source>
         <comment>Colors Dock Widget title</comment>
         <translation>Farbe</translation>

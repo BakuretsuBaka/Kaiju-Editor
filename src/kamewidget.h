@@ -58,6 +58,9 @@ class KameWidget : public QMainWindow {
         void connectTextureWidget(TextureWidget* texturewidget);
         void connectAudioWidget(AudioWidget* audiowidget);
 
+    protected slots:
+        void toggleWidgets(bool toggled);
+
     private:
         ConsoleWidget *_consoleWidget;
         QPixmap _pixmap;
