@@ -16,6 +16,7 @@
 
 #include <QDebug>
 #include <QtEndian>
+#include <QFileInfo>
 
 #include "../preview/adpcmplayer.h"
 #include <portaudio.h>
@@ -176,6 +177,9 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
         } else if (_loopstart > 0) {
             _loopend = _numsamples;
         }
+        QFileInfo fileInfo = QFileInfo(_filepath);
+        QLocale locale = this->locale();
+        _description += "file size: " + locale.formattedDataSize(fileInfo.size(), 2, QLocale::DataSizeTraditionalFormat) + "\n";
 
         _vgmstream->close();
         connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::vgmstreamCallback);
