@@ -65,6 +65,8 @@ HEADERS += src/kamewidget.h \
            src/dock/smdhwidget.h \
            src/dock/audiopicker.h \
            src/dock/audiowidget.h \
+	   src/dock/sfxbar.h \
+	   src/dock/barsegment.h \
            src/dock/helpwidget.h \
            src/dock/staticlist.h \
            src/dock/infodialog.h \
@@ -143,6 +145,8 @@ SOURCES += src/main.cpp \
            src/dock/audiopicker.cpp \
            src/dock/audiowidget.cpp \
            src/dock/settingswidget.cpp \
+	   src/dock/sfxbar.cpp \
+	   src/dock/barsegment.cpp \
            src/dock/helpwidget.cpp \
            src/dock/staticlist.cpp \
            src/dock/infodialog.cpp \

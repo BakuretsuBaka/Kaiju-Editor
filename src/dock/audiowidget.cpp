@@ -66,7 +66,7 @@ AudioWidget::~AudioWidget() {
     delete _convert;
     delete _converter;
 
-    delete _totalsfxbar;
+    delete _placeholder;
     delete _totalsfx;
     delete _totalsfxwarning;
 
@@ -412,9 +412,14 @@ void AudioWidget::updateSFXTotal() {
     for (auto key : _sfxes.keys()) {
         total += _sfxes[key]->fileSize();
     }
-    _totalsfx->setText(QString::number(int(total / 1024)) + "/183KB");
-    _totalsfxbar->setValue(std::min(total, double(0x2dc00)));
 
+    _placeholder->setMaxValue(std::max(int(total), 0x2dc00));
+
+    for (auto key : _sfxes.keys()) {
+        _placeholder->updateSfx(key, _sfxes[key]->fileSize());
+    }
+
+    _totalsfx->setText(QString::number(int(total / 1024)) + "/183KB");
     _totalsfxwarning->setVisible(total > 0x2dc00);
 }
 
@@ -642,13 +647,18 @@ void AudioWidget::addBGM() {
 
 void AudioWidget::addSFX() {
     QLabel *totalsfxTitle = new QLabel(tr("SFX Limit", "Title for SFX limit section"));
-    _totalsfxbar = new QProgressBar();
-    _totalsfxbar->setMaximum(0x2dc00);
-    _totalsfxbar->setFixedHeight(4);
-    _totalsfxbar->setTextVisible(false);
-    QPalette pal = _totalsfxbar->palette();
-    pal.setColor(QPalette::Highlight, Color::MAIN);
-    _totalsfxbar->setPalette(pal);
+
+    _placeholder = new SfxBar();
+
+    QWidget *container = new QWidget();
+    container->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    QVBoxLayout *layout = new QVBoxLayout();
+    container->setLayout(layout);
+    container->layout()->addWidget(_placeholder);
+    container->layout()->setSpacing(0);
+    container->layout()->setMargin(0);
+    container->layout()->setContentsMargins(QMargins(0, 0, 0, 0));
+    container->setMaximumHeight(10);
 
     _totalsfx = new QLabel("0/183KB");
     _totalsfxwarning = new QLabel();
@@ -667,7 +677,7 @@ void AudioWidget::addSFX() {
     totalTitleLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
 
     QHBoxLayout *totalLayout = new QHBoxLayout();
-    totalLayout->addWidget(_totalsfxbar);
+    totalLayout->addWidget(container);
     totalLayout->addWidget(_totalsfx);
 
     //: SFX detailed help
@@ -765,6 +775,12 @@ void AudioWidget::addSFX() {
     _sfxes["frame2"] = frame2;
     _sfxes["resume"] = resume;
 
+    for (auto key : _sfxes.keys()) {
+        _placeholder->addSfx(key, _sfxes[key]->fileSize());
+    }
+
+    ContentPane* pane = _accordion->getContentPane(index);
+
     connect(cursor, &AudioPicker::stateChanged, this, &AudioWidget::cursorChanged);
     connect(cursor, &AudioPicker::muteChanged, this, &AudioWidget::toggleCursor);
     connect(cursor, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
@@ -789,4 +805,6 @@ void AudioWidget::addSFX() {
     connect(resume, &AudioPicker::stateChanged, this, &AudioWidget::resumeChanged);
     connect(resume, &AudioPicker::muteChanged, this, &AudioWidget::toggleResume);
     connect(resume, &AudioPicker::fileLoaded, this, &AudioWidget::updateSFXTotal);
+
+    updateSFXTotal();
 }

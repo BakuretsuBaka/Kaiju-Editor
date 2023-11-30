@@ -21,6 +21,7 @@
 #include <QSpinBox>
 #include <QProgressDialog>
 
+#include "sfxbar.h"
 #include "accordionwidget.h"
 #include "audiopicker.h"
 
@@ -110,7 +111,7 @@ class AudioWidget : public AccordionWidget {
         bool _resumeloaded;
         QMap<QString, bool> _state;
 
-        QProgressBar *_totalsfxbar;
+        SfxBar * _placeholder;
         QLabel *_totalsfx;
         QLabel *_totalsfxwarning;
 
