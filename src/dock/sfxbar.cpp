@@ -101,10 +101,17 @@ void SfxBar::updateToolTip(QString key) {
 
 void SfxBar::updateBarSize(QString key) {
 	int width = _maxValue ? ceil(contentsRect().width() * _sfxes[key]->value() / _maxValue) : 0;
-	_sfxes[key]->setFixedSize(QSize(width, contentsRect().height() - 2));
+	_sfxes[key]->setFixedSize(QSize(width, std::max(0, contentsRect().height() - 2)));
+}
+
+void SfxBar::updateAll() {
+    for (auto key : _sfxes.keys()) {
+        updateBarSize(key);
+    }
 }
 
 void SfxBar::paintEvent(QPaintEvent *) {
+    updateAll();
 	QPainter p(this);
 
 	p.setRenderHints(QPainter::Antialiasing);

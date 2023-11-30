@@ -50,6 +50,7 @@ class SfxBar : public QFrame {
 		void paintEvent(QPaintEvent *event);
 		void updateBarSize(QString key);
 		void updateToolTip(QString key);
+        void updateAll();
 
 	private:
 		float _maxValue;
