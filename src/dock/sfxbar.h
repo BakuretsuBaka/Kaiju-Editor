@@ -28,14 +28,14 @@ class SfxBar : public QFrame {
 	Q_OBJECT
 
 	public:
-		static const QColor BLUE;
-		static const QColor CYAN;
-		static const QColor GREEN;
-		static const QColor YELLOW;
-		static const QColor ORANGE;
-		static const QColor RED;
-		static const QColor PINK;
-		static const QColor PURPLE;
+		static const QColor COLOR1;
+		static const QColor COLOR2;
+		static const QColor COLOR3;
+		static const QColor COLOR4;
+		static const QColor COLOR5;
+		static const QColor COLOR6;
+		static const QColor COLOR7;
+		static const QColor COLOR8;
 
 		static const char* tooltips[];
 

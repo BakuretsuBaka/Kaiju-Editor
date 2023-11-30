@@ -21,14 +21,14 @@
 #include "sfxbar.h"
 #include "../color.h"
 
-const QColor SfxBar::BLUE = QColor("#003399");
-const QColor SfxBar::CYAN = QColor("#006699");
-const QColor SfxBar::GREEN = QColor("#00ee11");
-const QColor SfxBar::YELLOW = QColor("#ee9900");
-const QColor SfxBar::ORANGE = QColor("#eeee00");
-const QColor SfxBar::RED = QColor("#ee3300");
-const QColor SfxBar::PINK = QColor("#ff0011");
-const QColor SfxBar::PURPLE = QColor("#6600ee");
+const QColor SfxBar::COLOR1 = QColor("#56c7ff");
+const QColor SfxBar::COLOR2 = QColor("#679dff");
+const QColor SfxBar::COLOR3 = QColor("#7b72fd");
+const QColor SfxBar::COLOR4 = QColor("#a15eff");
+const QColor SfxBar::COLOR5 = QColor("#cb5ffa");
+const QColor SfxBar::COLOR6 = QColor("#e778d5");
+const QColor SfxBar::COLOR7 = QColor("#f0c377");
+const QColor SfxBar::COLOR8 = QColor("#fff156");
 
 const char *SfxBar::tooltips[] = {
     QT_TRANSLATE_NOOP("Cursor", "Cursor"),
@@ -42,14 +42,14 @@ const char *SfxBar::tooltips[] = {
 };
 
 SfxBar::SfxBar(QWidget *parent) : QFrame(parent) {
-	_colors.append(SfxBar::BLUE);
-	_colors.append(SfxBar::CYAN);
-	_colors.append(SfxBar::GREEN);
-	_colors.append(SfxBar::YELLOW);
-	_colors.append(SfxBar::ORANGE);
-	_colors.append(SfxBar::RED);
-	_colors.append(SfxBar::PINK);
-	_colors.append(SfxBar::PURPLE);
+	_colors.append(SfxBar::COLOR1);
+	_colors.append(SfxBar::COLOR2);
+	_colors.append(SfxBar::COLOR3);
+	_colors.append(SfxBar::COLOR4);
+	_colors.append(SfxBar::COLOR5);
+	_colors.append(SfxBar::COLOR6);
+	_colors.append(SfxBar::COLOR7);
+	_colors.append(SfxBar::COLOR8);
 	_layout = new QHBoxLayout();
 	setLayout(_layout);
 	_layout->setSpacing(0);
