@@ -25,40 +25,40 @@
 #include "barsegment.h"
 
 class SfxBar : public QFrame {
-	Q_OBJECT
+    Q_OBJECT
 
-	public:
-		static const QColor COLOR1;
-		static const QColor COLOR2;
-		static const QColor COLOR3;
-		static const QColor COLOR4;
-		static const QColor COLOR5;
-		static const QColor COLOR6;
-		static const QColor COLOR7;
-		static const QColor COLOR8;
+    public:
+        static const QColor COLOR1;
+        static const QColor COLOR2;
+        static const QColor COLOR3;
+        static const QColor COLOR4;
+        static const QColor COLOR5;
+        static const QColor COLOR6;
+        static const QColor COLOR7;
+        static const QColor COLOR8;
 
-		static const char* tooltips[];
+        static const char* tooltips[];
 
-		explicit SfxBar(QWidget *parent = 0);
-		~SfxBar();
+        explicit SfxBar(QWidget *parent = 0);
+        ~SfxBar();
 
-		void setMaxValue(float value);
-		void addSfx(QString key, float value);
-		void updateSfx(QString key, float value);
+        void setMaxValue(float value);
+        void addSfx(QString key, float value);
+        void updateSfx(QString key, float value);
 
-	protected:
-		void paintEvent(QPaintEvent *event);
-		void updateBarSize(QString key);
-		void updateToolTip(QString key);
+    protected:
+        void paintEvent(QPaintEvent *event);
+        void updateBarSize(QString key);
+        void updateToolTip(QString key);
         void updateAll();
 
-	private:
-		float _maxValue;
-		QMap<QString, BarSegment*> _sfxes;
-		QHBoxLayout *_layout;
+    private:
+        float _maxValue;
+        QMap<QString, BarSegment*> _sfxes;
+        QHBoxLayout *_layout;
 
-		QVector<QColor> _colors;
-		QMap<QString, int> _translations;
+        QVector<QColor> _colors;
+        QMap<QString, int> _translations;
 };
 
 #endif // SFXBAR_H

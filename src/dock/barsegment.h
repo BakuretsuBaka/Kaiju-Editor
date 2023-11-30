@@ -20,20 +20,20 @@
 #include <QFrame>
 
 class BarSegment : public QFrame {
-	Q_OBJECT
+    Q_OBJECT
 
-	public:
-		explicit BarSegment(QWidget *parent = 0, float value = 0, QColor color = QColor());
+    public:
+        explicit BarSegment(QWidget *parent = 0, float value = 0, QColor color = QColor());
 
-		void setValue(float value);
-		float value();
+        void setValue(float value);
+        float value();
 
-	protected:
-		void paintEvent(QPaintEvent *event);
+    protected:
+        void paintEvent(QPaintEvent *event);
 
-	private:
-		float _value;
-		QColor _color;
+    private:
+        float _value;
+        QColor _color;
 };
 
 #endif // BARSEGMENT_H

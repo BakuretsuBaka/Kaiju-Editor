@@ -19,25 +19,25 @@
 #include "barsegment.h"
 
 BarSegment::BarSegment(QWidget *parent, float value, QColor color) : QFrame(parent) {
-	_color = color;
-	_value = value;
+    _color = color;
+    _value = value;
 }
 
 void BarSegment::setValue(float value) {
-	_value = value;
-	repaint();
+    _value = value;
+    repaint();
 }
 
 float BarSegment::value() {
-	return _value;
+    return _value;
 }
 
 void BarSegment::paintEvent(QPaintEvent *event) {
-	QPainter p(this);
+    QPainter p(this);
 
-	p.setRenderHints(QPainter::Antialiasing);
+    p.setRenderHints(QPainter::Antialiasing);
 
-	p.setBrush(_color);
-	p.setPen(Qt::transparent);
-	p.drawRect(contentsRect());
+    p.setBrush(_color);
+    p.setPen(Qt::transparent);
+    p.drawRect(contentsRect());
 }
