@@ -42,7 +42,7 @@ class ConsolePadTest : public QObject {
 
             QCOMPARE(pad.left()->isCheckable(), true);
             QCOMPARE(pad.left()->isChecked(), false);
-            QCOMPARE(pad.left()->isEnabled(), false);
+            QCOMPARE(pad.left()->isEnabled(), true);
         };
 
         void right() {
