@@ -52,12 +52,12 @@ jobs:
                 name: build qt6 base
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/6.6/6.6.2/submodules/qtbase-everywhere-src-6.6.2.tar.xz -L -o qtbase-everywhere-src-6.6.2.tar.xz
-                    tar -xf qtbase-everywhere-src-6.6.2.tar.xz
+                    curl https://download.qt.io/official_releases/qt/6.5/6.5.2/submodules/qtbase-everywhere-src-6.5.2.tar.xz -L -o qtbase-everywhere-src-6.5.2.tar.xz
+                    tar -xf qtbase-everywhere-src-6.5.2.tar.xz
                     mkdir -p ~/dev/qt-build
                     cd ~/dev/qt-build
-                    /tmp/qtbase-everywhere-src-6.6.2/configure -nomake examples -nomake tests -prefix /usr/local -release -- -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
-                    cmake -- build . --parallel
+                    /tmp/qtbase-everywhere-src-6.5.2/configure -nomake examples -nomake tests -prefix /usr/local -release -- -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
+                    cmake --build . --parallel
                     sudo cmake --install .
             - run:
                 name: build portaudio
