@@ -41,6 +41,8 @@ int main(int argc, char *argv[]) {
     fmt.setAlphaBufferSize(8);
     QSurfaceFormat::setDefaultFormat(fmt);
 
+
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication a(argc, argv);
     QCoreApplication::setApplicationName("kame-editor");
     QCoreApplication::setOrganizationName("beelzy");
