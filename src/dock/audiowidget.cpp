@@ -655,7 +655,6 @@ void AudioWidget::addSFX() {
     container->setLayout(layout);
     container->layout()->addWidget(_placeholder);
     container->layout()->setSpacing(0);
-    container->layout()->setMargin(0);
     container->layout()->setContentsMargins(QMargins(0, 0, 0, 0));
     container->setMaximumHeight(10);
 

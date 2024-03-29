@@ -53,7 +53,6 @@ SfxBar::SfxBar(QWidget *parent) : QFrame(parent) {
     _layout = new QHBoxLayout();
     setLayout(_layout);
     _layout->setSpacing(0);
-    _layout->setMargin(0);
     _layout->setContentsMargins(QMargins(1, 0, 1, 0));
     _translations["cursor"] = 0;
     _translations["launch"] = 1;
