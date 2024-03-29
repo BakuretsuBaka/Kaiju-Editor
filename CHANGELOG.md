@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0
+
+* Update to Qt6
+* Fix bug where fallback icon is not loaded correctly when not provided
+* Various build improvements and updates to vgmstream
+* Better audio file error handling
+* Audio is optional after you add it the first time
+* New widget locking feature
+* Display audio file size in description
+
 ## 1.3.1
 
 * Update file colors in folder view when editing theme colors
