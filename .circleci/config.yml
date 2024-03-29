@@ -40,7 +40,7 @@ commands:
 jobs:
     build:
         macos:
-            xcode: "12.5.1"
+            xcode: "15.3.0"
         steps:
             - run:
                 name: build qt6 base
@@ -119,6 +119,9 @@ jobs:
                 name: "Update apt-get"
                 command: sudo apt-get update
             - run:
+                name: "install libgl"
+                command: sudo apt-get install libgl1-mesa-dev
+            - run:
                 name: "install vgmstream dependencies"
                 command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
@@ -135,7 +138,7 @@ jobs:
                 name: build Kame Editor
                 command: |
                     cd ~/project/
-                    qmake
+                    qmake6
                     make -j18
                     objcopy --strip-unneeded --strip-debug build/kame-editor
                     ./buildicons.sh
@@ -171,6 +174,9 @@ jobs:
                 name: "Update apt-get"
                 command: sudo apt-get update
             - run:
+                name: "Disable apt-get interactive mode"
+                command: sudo sed -i "/#\$nrconf{restart} = 'i';/s/.*/\$nrconf{restart} = 'a';/" /etc/needrestart/needrestart.conf
+            - run:
                 name: "install vgmstream dependencies"
                 command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
@@ -187,7 +193,7 @@ jobs:
                 name: build Kame Editor
                 command: |
                     cd ~/project/
-                    qmake
+                    qmake6
                     make -j$(nproc)
                     objcopy --strip-unneeded --strip-debug build/kame-editor
                     ./buildicons.sh
