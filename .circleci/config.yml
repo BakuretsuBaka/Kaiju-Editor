@@ -43,22 +43,22 @@ jobs:
             xcode: "12.5.1"
         steps:
             - run:
-                name: build qt5 base
+                name: build qt6 base
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/5.15/5.15.2/submodules/qtbase-everywhere-src-5.15.2.tar.xz -L -o qtbase-everywhere-src-5.15.2.tar.xz
-                    tar -xf qtbase-everywhere-src-5.15.2.tar.xz
-                    cd qtbase-everywhere-src-5.15.2
+                    curl https://download.qt.io/official_releases/qt/6.6/6.6.3/submodules/qtbase-everywhere-src-6.6.3.tar.xz -L -o qtbase-everywhere-src-6.6.3.tar.xz
+                    tar -xf qtbase-everywhere-src-6.6.3.tar.xz
+                    cd qtbase-everywhere-src-6.6.3
                     ./configure -nomake examples -nomake tests -confirm-license -opensource -prefix /usr/local -release
                     make -j4
                     sudo make install
             - run:
-                name: build qt5 tools
+                name: build qt6 tools
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/5.15/5.15.2/submodules/qttools-everywhere-src-5.15.2.tar.xz -L -o qttools-everywhere-src-5.15.2.tar.xz
-                    tar -xf qttools-everywhere-src-5.15.2.tar.xz
-                    cd qttools-everywhere-src-5.15.2
+                    curl https://download.qt.io/official_releases/qt/6.6/6.6.3/submodules/qttools-everywhere-src-6.6.3.tar.xz -L -o qttools-everywhere-src-6.6.3.tar.xz
+                    tar -xf qttools-everywhere-src-6.6.3.tar.xz
+                    cd qttools-everywhere-src-6.6.3
                     qmake
                     make -j4
                     sudo make install
@@ -113,7 +113,7 @@ jobs:
 
     build-debs:
         docker:
-            - image: cimg/base:2022.04-20.04
+            - image: cimg/base:2024.02
         steps:
             - run:
                 name: "Update apt-get"
@@ -122,8 +122,8 @@ jobs:
                 name: "install vgmstream dependencies"
                 command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
-                name: "install qt5"
-                command: sudo apt-get install qt5-default
+                name: "install qt6"
+                command: sudo apt-get install qt6-base-dev
             - run:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
@@ -164,7 +164,7 @@ jobs:
                 path: ~/project/kame-editor_version_amd64.deb
     build-aarch64:
         machine:
-            image: ubuntu-2004:current
+            image: ubuntu-2204:current
         resource_class: arm.medium
         steps:
             - run:
@@ -174,8 +174,8 @@ jobs:
                 name: "install vgmstream dependencies"
                 command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
-                name: "install qt5"
-                command: sudo apt-get install qt5-default
+                name: "install qt6"
+                command: sudo apt-get install qt6-base-dev
             - run:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
