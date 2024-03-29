@@ -22,6 +22,7 @@
 #include <QMessageBox>
 
 #include "audiopicker.h"
+#include "icons/cross.h"
 #include "icons/folder.h"
 #include "icons/speaker.h"
 #include "icons/warning.h"
@@ -45,11 +46,13 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _player = new AdpcmPlayer(this);
     _info = new InfoIcon();
     Folder *folder = new Folder();
+    Cross *cross = new Cross();
     QIcon icon(folder->icon());
     _select = new QPushButton();
     _play  = new QPushButton();
     _stop = new QPushButton();
     _mute = new QPushButton();
+    _reset = new QPushButton();
     _trackbar = new QProgressBar();
     _description = new QLabel();
     _warning = new QLabel();
@@ -78,15 +81,25 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _mute->setStyleSheet("background: none; outline: none; border: none;");
     _mute->setCursor(Qt::PointingHandCursor);
 
+    QIcon crossicon(cross->icon());
+    _reset->setIcon(crossicon);
+    _reset->setIconSize(cross->icon().rect().size());
+
+    _reset->setObjectName("reset");
+    _reset->setStyleSheet("QPushButton#reset {border: none; background-color: none; outline: none; padding: 0;}");
+    _reset->setCursor(Qt::PointingHandCursor);
+
     Warning *warning = new Warning();
     _warning->setPixmap(warning->icon());
     _warning->hide();
 
     delete warning;
+    delete cross;
 
     _play->setEnabled(false);
     _stop->setEnabled(false);
     _mute->setEnabled(false);
+    _reset->setEnabled(false);
 
     _trackbar->setTextVisible(false);
     _trackbar->setFixedHeight(4);
@@ -124,6 +137,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     titlelayout->addWidget(_info);
     titlelayout->addWidget(_mute);
     titlelayout->addWidget(_warning);
+    titlelayout->addWidget(_reset);
     titlelayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Preferred));
 
     hlayout->addWidget(_select);
@@ -173,7 +187,10 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     } else {
         connect(_loopenabled, &QCheckBox::stateChanged, this, &AudioPicker::enableLoopEdit);
     }
+    connect(_reset, &QAbstractButton::clicked, this, &AudioPicker::clearAudio);
     connect(_player, &AdpcmPlayer::fileLoaded, this, &AudioPicker::onFileLoaded);
+    connect(_player, &AdpcmPlayer::fileError, this, &AudioPicker::onFileError);
+    connect(_player, &AdpcmPlayer::streamError, this, &AudioPicker::onStreamError);
     connect(_player, &AdpcmPlayer::positionChanged, this, &AudioPicker::updateTrackbar);
     connect(_player, &AdpcmPlayer::durationChanged, this, &AudioPicker::updateDuration);
     connect(_player, &AdpcmPlayer::mediaEnd, this, &AudioPicker::stop);
@@ -184,6 +201,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
 AudioPicker::~AudioPicker() {
     delete _warning;
     delete _mute;
+    delete _reset;
     delete _description;
     delete _trackbar;
     delete _info;
@@ -341,6 +359,25 @@ void AudioPicker::drawMute() {
     _mute->setIcon(icon);
 }
 
+void AudioPicker::buildWarningTooltip() {
+    _warning->setToolTip("");
+    if (!_isBcwav) {
+        if (_filesize > 3371008) {
+            _warning->show();
+            _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.", "This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that's over 3.3MB."));
+        }
+    }
+    if (!_player->errors().isEmpty()) {
+        _warning->show();
+        QStringList tooltip = QStringList() << _warning->toolTip() << _player->errors();
+        tooltip.removeAll("");
+        _warning->setToolTip(tooltip.join("\n"));
+    }
+    if (_warning->toolTip().isEmpty()) {
+        _warning->hide();
+    }
+}
+
 QPixmap AudioPicker::muteIcon(bool disabled) {
     Speaker *speaker = new Speaker();
 
@@ -484,14 +521,7 @@ void AudioPicker::loadFile(QString path) {
         _loading = true;
         _select->setEnabled(false);
         _player->loadFile(path);
-        if (!_isBcwav) {
-            if (_filesize > 3371008) {
-                _warning->show();
-                _warning->setToolTip(tr("WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.", "This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that's over 3.3MB."));
-            } else {
-                _warning->hide();
-            }
-        }
+        buildWarningTooltip();
     } else {
         WavError result = readHeader(path);
         if (result == WavError::NOWAVERROR) {
@@ -544,6 +574,7 @@ void AudioPicker::reset() {
         _mute->setChecked(true);
         _mute->setEnabled(false);
     }
+    _reset->setEnabled(false);
     _filesize = 0;
     _player->unload();
     _warning->hide();
@@ -551,6 +582,12 @@ void AudioPicker::reset() {
     _path->setText(tr("(No file selected)"));
     _path->setToolTip("");
     _description->setText("");
+}
+
+void AudioPicker::clearAudio() {
+    reset();
+    emit stateChanged(true);
+    emit fileLoaded();
 }
 
 void AudioPicker::play() {
@@ -603,10 +640,20 @@ AudioPicker::WavError AudioPicker::readHeader(QString path) {
     return WavError::INVALID;
 }
 
+void AudioPicker::updateDescription(QString text) {
+    _description->setText(text);
+
+    QFontMetrics metrics = QFontMetrics(QFont());
+    QRect descriptionRect = metrics.boundingRect(QRect(0, 0, _description->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _description->text());
+    _description->setMinimumHeight(descriptionRect.height());
+    dynamic_cast<ContentPane*>(_description->parent()->parent()->parent())->setMaximumHeight(descriptionRect.height());
+}
+
 void AudioPicker::onFileLoaded() {
     _loading = false;
     _lastChanged = QFileInfo(_player->filepath()).lastModified();
     _description->setText(_player->description());
+    updateDescription(_player->description());
 
     if (_mode == Mode::WAV) {
         _loopstart->setMaximum(_player->samples());
@@ -616,15 +663,27 @@ void AudioPicker::onFileLoaded() {
 
     updateDuration(_player->total());
 
-    QFontMetrics metrics = QFontMetrics(QFont());
-    QRect descriptionRect = metrics.boundingRect(QRect(0, 0, _description->width(), QWIDGETSIZE_MAX), Qt::TextWordWrap, _description->text());
-    _description->setMinimumHeight(descriptionRect.height());
-    dynamic_cast<ContentPane*>(_description->parent()->parent()->parent())->setMaximumHeight(descriptionRect.height());
-
     enableControls();
     _select->setEnabled(true);
+    _reset->setEnabled(true);
 
     emit fileLoaded();
+}
+
+void AudioPicker::onFileError() {
+    _loading = false;
+
+    updateDescription(_player->description());
+    _select->setEnabled(true);
+    _reset->setEnabled(true);
+
+    emit fileLoaded();
+}
+
+void AudioPicker::onStreamError() {
+    buildWarningTooltip();
+    _select->setEnabled(true);
+    _reset->setEnabled(true);
 }
 
 void AudioPicker::enableControls() {

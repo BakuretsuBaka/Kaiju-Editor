@@ -717,7 +717,7 @@ void ConsoleMenu::loadSourceFile() {
         SourceFile::publisher[i] = _sourcefile->value("info/" + SourceFile::LANGUAGES[i] + "publisher", "").toString();
     }
 
-    SourceFile::smdhIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("info/icon", "").toString()));
+    SourceFile::smdhIconPath = _sourcefile->value("info/icon").toString().isEmpty() ? "" : sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("info/icon", "").toString()));
     SourceFile::smdhSmallIconPath = sourceDir.cleanPath(sourceDir.absoluteFilePath(_sourcefile->value("info/smallicon", "").toString()));
 
     for (int i = 0; i < SourceFile::RATINGS.size(); i++) {
@@ -951,6 +951,8 @@ void ConsoleMenu::loadSourceFile() {
 bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
     QString filepath = autosave ? _currentAutosavePath : _filepath;
     QSettings settings;
+    QString tempPath = settings.value("import/tmp").toString() + "/deploy";
+    QDir(tempPath).mkpath(".");
     if (_filepath.isEmpty() || _filepath == _currentAutosavePath) {
         if (autosave) {
             QString cachePath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
@@ -960,9 +962,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             _currentAutosavePath = filepath;
             settings.setValue("autosaveFilename", fileName);
         } else if (rgb565 && _filepath.isEmpty()) {
-            QString path = settings.value("import/tmp").toString() + "/deploy";
-            QDir(path).mkpath(".");
-            filepath = path + "/" + _suffix + ".rc";
+            filepath = tempPath + "/" + _suffix + ".rc";
             _filepath = filepath;
         } else {
             auto _filedialog = getSaveDialog();

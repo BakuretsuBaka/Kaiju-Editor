@@ -22,8 +22,10 @@ commands:
                     cd /tmp
                     git clone https://github.com/losnoco/vgmstream.git
                     cd vgmstream
-                    git checkout r1050-2579-gcce259d4 --force
-                    make vgmstream_cli
+                    mkdir -p build
+                    cd build
+                    cmake -D BUILD_AUDACIOUS=OFF ..
+                    make
     rstmcpp:
         steps:
             - run:
@@ -38,7 +40,7 @@ commands:
 jobs:
     build:
         macos:
-            xcode: "12.4.0"
+            xcode: "12.5.1"
         steps:
             - run:
                 name: build qt5 base
@@ -64,14 +66,17 @@ jobs:
                 name: build portaudio
                 command: |
                     cd /tmp
-                    curl http://www.portaudio.com/archives/pa_stable_v190600_20161030.tgz -L -o portaudio.tgz
+                    curl http://files.portaudio.com/archives/pa_stable_v190700_20210406.tgz -L -o portaudio.tgz
                     tar -xf portaudio.tgz
                     cd portaudio
                     ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
                     make
                     sudo make install
             - kame-tools
-            - vgmstream
+            - run:
+                name: install vgmstream
+                command: |
+                    HOMEBREW_NO_AUTO_UPDATE=1 brew install vgmstream
             - rstmcpp
             - checkout
             - run:
@@ -86,7 +91,7 @@ jobs:
                     cd ~/project/test
                     qmake ../kame-editor.pro "CONFIG += test"
                     make -j4
-                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/:/tmp/vgmstream/cli/
+                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/
                     ./test/build/kame-tests > results
             - store_artifacts:
                 path: ~/project/test/results
@@ -95,7 +100,7 @@ jobs:
                 command: |
                     cd ~/project
                     cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
-                    cp /tmp/vgmstream/cli/vgmstream-cli build/kame-editor.app/Contents/MacOS/
+                    cp /usr/local/bin/vgmstream-cli build/kame-editor.app/Contents/MacOS/
                     cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
                     macdeployqt build/kame-editor.app/
                     mkdir Kame\ Editor
@@ -108,11 +113,14 @@ jobs:
 
     build-debs:
         docker:
-            - image: circleci/buildpack-deps:focal
+            - image: cimg/base:2022.04-20.04
         steps:
             - run:
                 name: "Update apt-get"
                 command: sudo apt-get update
+            - run:
+                name: "install vgmstream dependencies"
+                command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
                 name: "install qt5"
                 command: sudo apt-get install qt5-default
@@ -147,7 +155,7 @@ jobs:
                     objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/kame-tools
                     cp /tmp/rstmcpp/rstmcpp kame-editor_version_amd64/usr/bin/
                     objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version_amd64/usr/bin/
+                    cp /tmp/vgmstream/build/cli/vgmstream-cli kame-editor_version_amd64/usr/bin/
                     cp kame-editor.desktop kame-editor_version_amd64/usr/share/applications/
                     cp .circleci/deb/copyright kame-editor_version_amd64/usr/share/doc/kame-editor/
                     cp -a icons/. kame-editor_version_amd64/usr/share/icons/hicolor
@@ -156,12 +164,15 @@ jobs:
                 path: ~/project/kame-editor_version_amd64.deb
     build-aarch64:
         machine:
-            image: ubuntu-2004:202101-01
+            image: ubuntu-2004:current
         resource_class: arm.medium
         steps:
             - run:
                 name: "Update apt-get"
                 command: sudo apt-get update
+            - run:
+                name: "install vgmstream dependencies"
+                command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
                 name: "install qt5"
                 command: sudo apt-get install qt5-default
@@ -196,7 +207,7 @@ jobs:
                     objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/kame-tools
                     cp /tmp/rstmcpp/rstmcpp kame-editor_version_aarch64/usr/bin/
                     objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/cli/vgmstream-cli kame-editor_version_aarch64/usr/bin/
+                    cp /tmp/vgmstream/build/cli/vgmstream-cli kame-editor_version_aarch64/usr/bin/
                     cp kame-editor.desktop kame-editor_version_aarch64/usr/share/applications/
                     cp .circleci/aarch64/copyright kame-editor_version_aarch64/usr/share/doc/kame-editor/
                     cp -a icons/. kame-editor_version_aarch64/usr/share/icons/hicolor

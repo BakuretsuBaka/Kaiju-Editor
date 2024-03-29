@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.1
+
+* Update file colors in folder view when editing theme colors
+* Optional folder and file images can be cleared
+* Disable empty dialogs when info icons have no dialog contents
+* More accurate audio file size limits
+* Provide more detailed explanation in tooltips for menu modes
+* Share color dialog instance between swatch widgets in the same dock widget
+* Double clicking no longer eats up single click events in accordion title
+* Ensure vgmstream process is not prematurely terminated
+
 ## 1.3.0
 
 * Resume playing bgm on application focus when openlid sfx is not defined

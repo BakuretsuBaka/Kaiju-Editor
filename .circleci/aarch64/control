@@ -4,7 +4,7 @@ Version: 1.2.8
 Package: kame-editor
 Section: editors
 Priority: optional
-Architecture: aarch64
+Architecture: arm64
 Depends: qtbase5-dev, libportaudio2
 Description: 3DS Theme Editor made with Qt5
  A homebrew 3DS utility for making full featured 3DS themes. Allows users to specify theme colors, textures and audio.

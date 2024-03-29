@@ -38,6 +38,7 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
 
     _left = new QPushButton(_container);
     _left->setCheckable(true);
+    _left->setToolTip(tr("Toggle Widget Lock", "Tooltip for D-Pad left on the left side of the console"));
     _left->setCursor(Qt::PointingHandCursor);
 
     _right = new QPushButton(_container);
@@ -47,8 +48,6 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
 
     _skinid = "3ds";
     updateSkin();
-
-    _left->setEnabled(false);
 }
 
 ConsolePad::~ConsolePad() {

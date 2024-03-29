@@ -101,6 +101,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     connect(_settingsDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedDown);
     connect(_consoleWidget->pad()->right(), &QAbstractButton::toggled, helpwidget, &QWidget::setVisible);
     connect(helpwidget, &HelpWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedRight);
+    connect(_consoleWidget->pad()->left(), &QAbstractButton::toggled, this, &KameWidget::toggleWidgets);
     if (_settingsWidget->autosaveFilesPending) {
         _settingsDockWidget->show();
     }
@@ -360,6 +361,16 @@ void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {
     connect(_consoleWidget->bottomwidget()->foldergrid(), &GridWidget::playFrame2, audioWidget->picker("frame2"), &AudioPicker::play);
     connect(this, &KameWidget::windowActive, audioWidget, &AudioWidget::playResume);
     connect(this, &KameWidget::windowInactive, audioWidget, &AudioWidget::pauseAll);
+}
+
+void KameWidget::toggleWidgets(bool locked) {
+    QFlags<QDockWidget::DockWidgetFeature> flags = locked ? QDockWidget::NoDockWidgetFeatures : QDockWidget::DockWidgetClosable|QDockWidget::DockWidgetMovable|QDockWidget::DockWidgetFloatable;
+    _aboutDockWidget->setFeatures(flags);
+    _audioDockWidget->setFeatures(flags);
+    _settingsDockWidget->setFeatures(flags);
+    _smdhDockWidget->setFeatures(flags);
+    _colorDockWidget->setFeatures(flags);
+    _textureDockWidget->setFeatures(flags);
 }
 
 ConsoleWidget *KameWidget::consolewidget() {

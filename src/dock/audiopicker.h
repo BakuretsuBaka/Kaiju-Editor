@@ -91,6 +91,8 @@ class AudioPicker : public QWidget {
         void drawSpeaker();
         void drawMute();
         void drawWarning();
+        void updateDescription(QString text);
+        void buildWarningTooltip();
 
         QPixmap playIcon(QColor color);
         QPixmap pauseIcon(QColor color);
@@ -98,6 +100,8 @@ class AudioPicker : public QWidget {
 
     protected slots:
         void onFileLoaded();
+        void onFileError();
+        void onStreamError();
         WavError readHeader(QString path);
         void enableControls();
         void disableControls();
@@ -105,6 +109,7 @@ class AudioPicker : public QWidget {
         void updateDuration(qint64 duration);
         void resizeEvent(QResizeEvent *event);
         void enableLoopEdit(bool state);
+        void clearAudio();
 
     private:
         AdpcmPlayer *_player;
@@ -115,6 +120,7 @@ class AudioPicker : public QWidget {
         QPushButton *_play;
         QPushButton *_stop;
         QPushButton *_mute;
+        QPushButton *_reset;
         InfoIcon *_info;
         QProgressBar *_trackbar;
         QStringList _filters;

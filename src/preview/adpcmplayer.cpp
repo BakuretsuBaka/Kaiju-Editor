@@ -17,6 +17,7 @@
 #include <QDebug>
 #include <QtEndian>
 #include <QRegularExpression>
+#include <QFileInfo>
 
 #include "../preview/adpcmplayer.h"
 #include <portaudio.h>
@@ -93,6 +94,10 @@ bool AdpcmPlayer::isPlaying() {
     return Pa_IsStreamActive(_stream) == 1 && _playing;
 }
 
+QString AdpcmPlayer::errors() {
+    return _errors;
+}
+
 void AdpcmPlayer::play() {
     if (!_filepath.isEmpty()) {
         _playing = true;
@@ -137,6 +142,7 @@ long long AdpcmPlayer::toMSecs(long long duration) {
 }
 
 void AdpcmPlayer::getLoop() {
+    _errors = "";
     if (_vgmstream != nullptr) {
         _vgmstream->terminate();
         _vgmstream->close();
@@ -172,13 +178,18 @@ void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus
         } else if (_loopstart > 0) {
             _loopend = _numsamples;
         }
+        QFileInfo fileInfo = QFileInfo(_filepath);
+        QLocale locale = this->locale();
+        _description += "file size: " + locale.formattedDataSize(fileInfo.size(), 2, QLocale::DataSizeTraditionalFormat) + "\n";
 
         _vgmstream->close();
         connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::vgmstreamCallback);
         _vgmstream->start("vgmstream-cli", QStringList() << "-P" << "-l" << "1" << "-F" << _filepath);
         _vgmstream->waitForFinished(-1);
     } else {
+        _description = _vgmstream->readAllStandardError() + "\n" +  _vgmstream->readAllStandardOutput();
         _vgmstream->close();
+        emit fileError();
     }
 }
 
@@ -202,7 +213,10 @@ void AdpcmPlayer::vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscod
         _mediaStream->read(4);
         qFromLittleEndian<quint32>(_mediaStream->read(sizeof(uint32_t)));
         _mediaStream->read(4);
-        while(true) {
+        //if we can't read these in the header, it's not a valid file
+        _wavnumchannels = 0;
+        _wavbitspersample = 0;
+        while(!_mediaStream->atEnd()) {
             QByteArray chunkName = _mediaStream->read(4);
             int chunkLen = qFromLittleEndian<quint32>(_mediaStream->read(sizeof(uint32_t)));
             //qDebug() << "read chunk" << chunkName << chunkLen;
@@ -246,12 +260,15 @@ void AdpcmPlayer::openStream() {
     //qDebug() << "opening stream..." << _stream << outputParameters.sampleFormat << outputParameters.channelCount << (outputParameters.device == paNoDevice) << outputParameters.suggestedLatency << _wavsamplerate;
     PaError ret = Pa_OpenStream(&_stream, NULL, &outputParameters, _wavsamplerate, paFramesPerBufferUnspecified, 0, &AdpcmPlayer::paStreamCallback_map, this);
     if (ret != paNoError) {
-        qDebug() << "error opening stream" << ret << Pa_GetErrorText(ret);
+        _errors = QString("error opening stream ").append(QString::number(ret)).append(" ").append(Pa_GetErrorText(ret));
+        qDebug() << _errors;
         if (_stream) {
             Pa_CloseStream(_stream);
         }
+        emit streamError();
         return;
     }
+    _errors = "";
     _streamOpened = true;
     Pa_StartStream(_stream);
 }
