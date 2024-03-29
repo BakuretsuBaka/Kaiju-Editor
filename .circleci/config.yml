@@ -24,7 +24,7 @@ commands:
                     cd vgmstream
                     mkdir -p build
                     cd build
-                    cmake -D BUILD_AUDACIOUS=OFF ..
+                    cmake -D BUILD_AUDACIOUS=OFF -D USE_CELT=OFF ..
                     make
     rstmcpp:
         steps:
@@ -43,12 +43,15 @@ jobs:
             xcode: "15.3.0"
         steps:
             - run:
+                name: install cmake
+                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install cmake
+            - run:
                 name: build qt6 base
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/6.6/6.6.3/submodules/qtbase-everywhere-src-6.6.3.tar.xz -L -o qtbase-everywhere-src-6.6.3.tar.xz
-                    tar -xf qtbase-everywhere-src-6.6.3.tar.xz
-                    cd qtbase-everywhere-src-6.6.3
+                    curl https://download.qt.io/official_releases/qt/6.6/6.6.2/submodules/qtbase-everywhere-src-6.6.2.tar.xz -L -o qtbase-everywhere-src-6.6.2.tar.xz
+                    tar -xf qtbase-everywhere-src-6.6.2.tar.xz
+                    cd qtbase-everywhere-src-6.6.2
                     ./configure -nomake examples -nomake tests -confirm-license -opensource -prefix /usr/local -release
                     make -j4
                     sudo make install
@@ -56,9 +59,9 @@ jobs:
                 name: build qt6 tools
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/6.6/6.6.3/submodules/qttools-everywhere-src-6.6.3.tar.xz -L -o qttools-everywhere-src-6.6.3.tar.xz
-                    tar -xf qttools-everywhere-src-6.6.3.tar.xz
-                    cd qttools-everywhere-src-6.6.3
+                    curl https://download.qt.io/official_releases/qt/6.6/6.6.2/submodules/qttools-everywhere-src-6.6.2.tar.xz -L -o qttools-everywhere-src-6.6.2.tar.xz
+                    tar -xf qttools-everywhere-src-6.6.2.tar.xz
+                    cd qttools-everywhere-src-6.6.2
                     qmake
                     make -j4
                     sudo make install
@@ -139,7 +142,7 @@ jobs:
                 command: |
                     cd ~/project/
                     qmake6
-                    make -j18
+                    make -j$(nproc)
                     objcopy --strip-unneeded --strip-debug build/kame-editor
                     ./buildicons.sh
             - run:
