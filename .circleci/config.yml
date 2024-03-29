@@ -51,18 +51,9 @@ jobs:
                     cd /tmp
                     curl https://download.qt.io/official_releases/qt/6.6/6.6.2/submodules/qtbase-everywhere-src-6.6.2.tar.xz -L -o qtbase-everywhere-src-6.6.2.tar.xz
                     tar -xf qtbase-everywhere-src-6.6.2.tar.xz
-                    cd qtbase-everywhere-src-6.6.2
-                    ./configure -nomake examples -nomake tests -confirm-license -opensource -prefix /usr/local -release
-                    make -j4
-                    sudo make install
-            - run:
-                name: build qt6 tools
-                command: |
-                    cd /tmp
-                    curl https://download.qt.io/official_releases/qt/6.6/6.6.2/submodules/qttools-everywhere-src-6.6.2.tar.xz -L -o qttools-everywhere-src-6.6.2.tar.xz
-                    tar -xf qttools-everywhere-src-6.6.2.tar.xz
-                    cd qttools-everywhere-src-6.6.2
-                    qmake
+                    mkdir -p ~/dev/qt-build
+                    cd ~/dev/qt-build
+                    /tmp/qtbase-everywhere-src-6.6.2/configure -nomake examples -nomake tests -confirm-license -opensource -prefix /usr/local -release -- -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
                     make -j4
                     sudo make install
             - run:
@@ -142,7 +133,7 @@ jobs:
                 command: |
                     cd ~/project/
                     qmake6
-                    make -j$(nproc)
+                    make -j4
                     objcopy --strip-unneeded --strip-debug build/kame-editor
                     ./buildicons.sh
             - run:
@@ -179,6 +170,9 @@ jobs:
             - run:
                 name: "Disable apt-get interactive mode"
                 command: sudo sed -i "/#\$nrconf{restart} = 'i';/s/.*/\$nrconf{restart} = 'a';/" /etc/needrestart/needrestart.conf
+            - run:
+                name: "install libgl"
+                command: sudo apt-get install libgl1-mesa-dev
             - run:
                 name: "install vgmstream dependencies"
                 command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
