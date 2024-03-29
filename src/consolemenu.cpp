@@ -141,7 +141,6 @@ void ConsoleMenu::setSkinId(QString value) {
 
 void ConsoleMenu::updateSkin() {
     QSettings skin(":/resources/skins/" + _skinid + ".conf", QSettings::IniFormat);
-    skin.setIniCodec("UTF-8");
 
     int width = skin.value("menu/width", 0).toInt();
     int height = skin.value("menu/height", 0).toInt();
@@ -479,7 +478,6 @@ void ConsoleMenu::handleImport(bool success, QString output) {
         _currentAutosavePath = _filepath + ".autosave";
         delete _sourcefile;
         _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
-        _sourcefile->setIniCodec("UTF-8");
         if (_sourcefile->value("frames/top.type").toString() == "texture") {
             importRGB565Texture("textures/top.image");
         }
@@ -624,7 +622,6 @@ void ConsoleMenu::addMissingResource(QString id, QString path, QString type, QSt
 
 bool ConsoleMenu::checkMissingResources(QString file) {
     QSettings *sourcefile = new QSettings(file, QSettings::IniFormat);
-    sourcefile->setIniCodec("UTF-8");
 
     QDir sourceDir = QFileInfo(file).dir();
 
@@ -708,7 +705,6 @@ void ConsoleMenu::resetSourceFile() {
 void ConsoleMenu::loadSourceFile() {
     delete _sourcefile;
     _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
-    _sourcefile->setIniCodec("UTF-8");
 
     QDir sourceDir = QFileInfo(_filepath).dir();
 
@@ -749,7 +745,7 @@ void ConsoleMenu::loadSourceFile() {
         SourceFile::ratings[i] = rating;
     }
 
-    QStringList regionlist = _sourcefile->value("info/regions", "").toString().split(',', QString::SkipEmptyParts);
+    QStringList regionlist = _sourcefile->value("info/regions", "").toString().split(',', Qt::SkipEmptyParts);
     if (regionlist.contains("regionfree")) {
         SourceFile::isRegionFree = true;
     } else {
@@ -760,16 +756,16 @@ void ConsoleMenu::loadSourceFile() {
     SourceFile::matchmakerid = _sourcefile->value("info/matchmakerid", "").toString();
     SourceFile::matchmakerbitid = _sourcefile->value("info/matchmakerbitid", "").toString();
 
-    SourceFile::flags = _sourcefile->value("info/flags", "").toString().split(",", QString::SkipEmptyParts);
+    SourceFile::flags = _sourcefile->value("info/flags", "").toString().split(",", Qt::SkipEmptyParts);
     SourceFile::eulaversion = _sourcefile->value("info/eulaversion", "").toString();
     SourceFile::optimalbannerframe = _sourcefile->value("info/optimalbannerframe", "").toFloat();
     SourceFile::streetpassid = _sourcefile->value("info/streetpassid", "").toString();
 
     // Load textures and frame data
-    SourceFile::topdraw = std::max(0, SourceFile::TOPDRAW.indexOf(_sourcefile->value("frames/top.type", "none").toString()));
-    SourceFile::topframe = std::max(0, SourceFile::TOPFRAME.indexOf(_sourcefile->value("frames/top.frame", "single").toString()));
-    SourceFile::bottomdraw = std::max(0, SourceFile::BOTTOMDRAW.indexOf(_sourcefile->value("frames/bottom.type", "none").toString()));
-    SourceFile::bottomframe = std::max(0, SourceFile::BOTTOMFRAME.indexOf(_sourcefile->value("frames/bottom.frame", "single").toString()));
+    SourceFile::topdraw = std::max(0, static_cast<int>(SourceFile::TOPDRAW.indexOf(_sourcefile->value("frames/top.type", "none").toString())));
+    SourceFile::topframe = std::max(0, static_cast<int>(SourceFile::TOPFRAME.indexOf(_sourcefile->value("frames/top.frame", "single").toString())));
+    SourceFile::bottomdraw = std::max(0, static_cast<int>(SourceFile::BOTTOMDRAW.indexOf(_sourcefile->value("frames/bottom.type", "none").toString())));
+    SourceFile::bottomframe = std::max(0, static_cast<int>(SourceFile::BOTTOMFRAME.indexOf(_sourcefile->value("frames/bottom.frame", "single").toString())));
 
     TopView::DrawType topdrawtype = static_cast<TopView::DrawType>(SourceFile::topdraw);
     int index = 0;
@@ -988,7 +984,6 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
         delete _sourcefile;
         _sourcefile = new QSettings(filepath, QSettings::IniFormat);
         _sourcefile->clear();
-        _sourcefile->setIniCodec("UTF-8");
         _sourcefile->beginGroup("info");
         // Save SMDH info
         bool hasShortTitle = false;
@@ -1354,7 +1349,6 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             QFile originalSource(filepath);
             originalSource.copy(rgb565path);
             QSettings * rgb565source = new QSettings(rgb565path, QSettings::IniFormat);
-            rgb565source->setIniCodec("UTF-8");
             if (!rgb565Icon.isEmpty()) {
                 rgb565source->setValue("info/icon", rgb565Icon);
             }

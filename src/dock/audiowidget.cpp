@@ -450,7 +450,6 @@ void AudioWidget::inputChanged(bool value) {
 void AudioWidget::selectOutput() {
     QFileDialog *dialog = new QFileDialog();
     dialog->setAcceptMode(QFileDialog::AcceptSave);
-    dialog->setNameFilters(QStringList() << tr("Nintendo BCWAV Audio Files (*.bcwav *cwav)"));
     dialog->setWindowTitle(tr("Select BCSTM/BCWAV Destination", "Title for the file dialog when selecting the destination path for audio conversion."));
     QString formatname = _format == Format::BCSTM ? "bcstm" : "bcwav";
     dialog->setDefaultSuffix(formatname);

@@ -90,7 +90,7 @@ class SMDHWidget : public AccordionWidget {
         QDoubleSpinBox *_optimalbannerframe;
         QLineEdit *_streetpass;
         QStringListModel *_regionModel;
-        QRegExpValidator *_rxValidator;
+        QRegularExpressionValidator *_rxValidator;
 
         ImagePicker *_iconpicker;
         ImagePicker *_smalliconpicker;

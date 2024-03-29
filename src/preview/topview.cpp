@@ -794,7 +794,7 @@ void TopView::drawStatus(QPainter *p) {
     p->setBrush(QColor(Qt::transparent));
     p->setFont(font);
     QRect textRect = internetRect;
-    textRect.setY(5);
+    textRect.setY(1);
     p->drawText(textRect, Qt::AlignCenter, tr("Internet", "Internet status text in the top screen."));
 
     // Draw coin icon

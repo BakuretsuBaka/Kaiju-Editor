@@ -6,7 +6,7 @@ TEMPLATE = app
 INCLUDEPATH += .
 LIBS += -lportaudio
 GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 1.3.1
+VERSION = 1.4.0
 QMAKE_SUBSTITUTES += src/config.h.in
 CONFIG += c++14
 RC_ICONS = resources/icons/kame-editor.ico
@@ -20,7 +20,7 @@ macx {
             -L"/usr/local/opt/qt/lib"
 }
 
-QT += widgets
+QT += widgets openglwidgets
 
 # The following define makes your compiler warn you if you use any
 # feature of Qt which has been marked as deprecated (the exact warnings

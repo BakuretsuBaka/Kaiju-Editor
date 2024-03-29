@@ -1,5 +1,17 @@
 version: 2.1
 commands:
+    unit-tests:
+        steps:
+            - run:
+                name: unit tests
+                command: |
+                    cd ~/project/test
+                    qmake ../kame-editor.pro "CONFIG += test"
+                    make -j4
+                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/
+                    ./test/build/kame-tests > results
+            - store_artifacts:
+                path: ~/project/test/results
     kame-tools:
         steps:
             - run:
@@ -24,7 +36,7 @@ commands:
                     cd vgmstream
                     mkdir -p build
                     cd build
-                    cmake -D BUILD_AUDACIOUS=OFF ..
+                    cmake -D BUILD_AUDACIOUS=OFF -D USE_CELT=OFF ..
                     make
     rstmcpp:
         steps:
@@ -40,28 +52,28 @@ commands:
 jobs:
     build:
         macos:
-            xcode: "12.5.1"
+            xcode: "15.0.0"
         steps:
             - run:
-                name: build qt5 base
-                command: |
-                    cd /tmp
-                    curl https://download.qt.io/official_releases/qt/5.15/5.15.2/submodules/qtbase-everywhere-src-5.15.2.tar.xz -L -o qtbase-everywhere-src-5.15.2.tar.xz
-                    tar -xf qtbase-everywhere-src-5.15.2.tar.xz
-                    cd qtbase-everywhere-src-5.15.2
-                    ./configure -nomake examples -nomake tests -confirm-license -opensource -prefix /usr/local -release
-                    make -j4
-                    sudo make install
+                name: install cmake
+                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install cmake
             - run:
-                name: build qt5 tools
+                name: install ninja
+                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install ninja
+            - run:
+                name: link brew properly
+                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install leptonica
+            - run:
+                name: build qt6 base
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/5.15/5.15.2/submodules/qttools-everywhere-src-5.15.2.tar.xz -L -o qttools-everywhere-src-5.15.2.tar.xz
-                    tar -xf qttools-everywhere-src-5.15.2.tar.xz
-                    cd qttools-everywhere-src-5.15.2
-                    qmake
-                    make -j4
-                    sudo make install
+                    curl https://download.qt.io/official_releases/qt/6.6/6.6.2/submodules/qtbase-everywhere-src-6.6.2.tar.xz -L -o qtbase-everywhere-src-6.6.2.tar.xz
+                    tar -xf qtbase-everywhere-src-6.6.2.tar.xz
+                    mkdir -p ~/dev/qt-build
+                    cd ~/dev/qt-build
+                    /tmp/qtbase-everywhere-src-6.6.2/configure -nomake examples -nomake tests -prefix /usr/local -release
+                    cmake --build . --parallel
+                    sudo cmake --install .
             - run:
                 name: build portaudio
                 command: |
@@ -86,16 +98,6 @@ jobs:
                     qmake
                     make -j4
             - run:
-                name: unit tests
-                command: |
-                    cd ~/project/test
-                    qmake ../kame-editor.pro "CONFIG += test"
-                    make -j4
-                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/
-                    ./test/build/kame-tests > results
-            - store_artifacts:
-                path: ~/project/test/results
-            - run:
                 name: bundle Kame Editor
                 command: |
                     cd ~/project
@@ -113,17 +115,20 @@ jobs:
 
     build-debs:
         docker:
-            - image: cimg/base:2022.04-20.04
+            - image: cimg/base:2024.02
         steps:
             - run:
                 name: "Update apt-get"
                 command: sudo apt-get update
             - run:
+                name: "install libgl"
+                command: sudo apt-get install libgl1-mesa-dev
+            - run:
                 name: "install vgmstream dependencies"
                 command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
-                name: "install qt5"
-                command: sudo apt-get install qt5-default
+                name: "install qt6"
+                command: sudo apt-get install qt6-base-dev
             - run:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
@@ -135,8 +140,8 @@ jobs:
                 name: build Kame Editor
                 command: |
                     cd ~/project/
-                    qmake
-                    make -j18
+                    qmake6
+                    make -j4
                     objcopy --strip-unneeded --strip-debug build/kame-editor
                     ./buildicons.sh
             - run:
@@ -164,18 +169,24 @@ jobs:
                 path: ~/project/kame-editor_version_amd64.deb
     build-aarch64:
         machine:
-            image: ubuntu-2004:current
+            image: ubuntu-2204:current
         resource_class: arm.medium
         steps:
             - run:
                 name: "Update apt-get"
                 command: sudo apt-get update
             - run:
+                name: "Disable apt-get interactive mode"
+                command: sudo sed -i "/#\$nrconf{restart} = 'i';/s/.*/\$nrconf{restart} = 'a';/" /etc/needrestart/needrestart.conf
+            - run:
+                name: "install libgl"
+                command: sudo apt-get install libgl1-mesa-dev
+            - run:
                 name: "install vgmstream dependencies"
                 command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
-                name: "install qt5"
-                command: sudo apt-get install qt5-default
+                name: "install qt6"
+                command: sudo apt-get install qt6-base-dev
             - run:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
@@ -187,7 +198,7 @@ jobs:
                 name: build Kame Editor
                 command: |
                     cd ~/project/
-                    qmake
+                    qmake6
                     make -j$(nproc)
                     objcopy --strip-unneeded --strip-debug build/kame-editor
                     ./buildicons.sh

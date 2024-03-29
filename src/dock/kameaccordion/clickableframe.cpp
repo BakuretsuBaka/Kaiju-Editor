@@ -143,12 +143,15 @@ void ClickableFrame::initFrame()
                         QSizePolicy::Policy::Fixed);
     this->setLayout(new QHBoxLayout());
 
+    QFont font = QFont("Nimbus Sans", 10);
+
     this->iconLabel = new QLabel();
     Arrow *arrow = new Arrow();
     this->iconLabel->setPixmap(arrow->right());
     this->layout()->addWidget(this->iconLabel);
 
     this->nameLabel = new QLabel();
+    this->nameLabel->setFont(font);
     nameLabel->setText(this->header);
     this->layout()->addWidget(nameLabel);
     this->eyeIcon = new EyeIcon();
@@ -204,7 +207,7 @@ void ClickableFrame::mouseDoubleClickEvent(QMouseEvent *event)
 }
 
 // TODO: No Stylesheet change when TRIGGER::NONE?
-void ClickableFrame::enterEvent(QEvent *event)
+void ClickableFrame::enterEvent(QEnterEvent *event)
 {
     if (this->headerTrigger != TRIGGER::NONE) {
         this->setStyleSheet(this->hoverStylesheet);

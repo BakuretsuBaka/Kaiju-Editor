@@ -1,12 +1,12 @@
 # <img src="https://gitlab.com/beelzy/kame-editor/raw/master/resources/icons/icon-64x64.png"> Kame Editor
 
-A 3DS theme editor made in Qt5
+A 3DS theme editor made in Qt
 
 ![screenshot](https://gitlab.com/beelzy/kame-editor/raw/master/screenshot.png)
 
 This is the frontend for the command line tool, [kame-tools](https://gitlab.com/beelzy/kame-tools). You can make themes with all the graphical functionality provided by kame-tools. Experimental audio support is now included.
 There are currently some release builds available for macOS 10.12+, Windows 64-bit&ast; and Debian/Ubuntu&ast;&ast; on [Bitbucket](https://bitbucket.org/beelzy/kame-editor/downloads/) and for Archlinux in the [AUR](https://aur.archlinux.org/packages/kame-editor-git/). Linux users of other distros are welcome to contribute their own builds. See the section below on building and packaging considerations for more details.
-Theoretically, it should be possible to build Kame Editor on Windows since Qt5 is supposed to be cross-platform, but I don't really have a good way of testing such builds.
+Theoretically, it should be possible to build Kame Editor on Windows since Qt6 is supposed to be cross-platform, but I don't really have a good way of testing such builds.
 
 &ast; Windows builds are provided by other contributors who were nice enough to put the time and effort in getting it to work. The builds are provided as-is in the hopes that they will be useful to whoever is using them, and so long as these contributors are around to help, any Windows specific bugs may be considered, but I myself would be unable to look at them personally. I don't have the expertise or experience in this area to do so.
 
@@ -35,7 +35,7 @@ Theoretically, it should be possible to build Kame Editor on Windows since Qt5 i
 
 The following libraries should be installed to a location your compiler can find them in. On Linux, this should be provided by the package manager of your distro. We've added extra search paths for Mac users, so they can also have it in `/usr/local` if they are building from Homebrew.
 
-* [Qt5](https://www.qt.io/download-qt-installer)
+* [Qt6](https://www.qt.io/download-qt-installer)
 * [portaudio](http://www.portaudio.com/download.html)
 
 Please make sure you put these tools somewhere on your PATH or in the same directory as the final kame-editor executable.
@@ -52,10 +52,10 @@ Some build instructions for making Windows builds on MinGW have been provided by
 ## Packaging Considerations
 
 ### Shared Library
-Kame-Editor is configured to create shared library builds, which means out of the box, it requires libraries and the Qt5 framework to reside in a shared library location. For most Linux users, this is not normally a problem (the dependency requirements are not too complicated). There is a [PKGBUILD](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=kame-editor-git) for this in the AUR, so distro maintainers who want to package Kame Editor for their distro can look at it. You may also need to look at the PKGBUILDs of [kame-tools](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=kame-tools-git), [rstmcpp](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=rstmcpp-git) and [vgmstream](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=vgmstream-kode54-git) since they aren't normally provided by most distros.
+Kame-Editor is configured to create shared library builds, which means out of the box, it requires libraries and the Qt6 framework to reside in a shared library location. For most Linux users, this is not normally a problem (the dependency requirements are not too complicated). There is a [PKGBUILD](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=kame-editor-git) for this in the AUR, so distro maintainers who want to package Kame Editor for their distro can look at it. You may also need to look at the PKGBUILDs of [kame-tools](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=kame-tools-git), [rstmcpp](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=rstmcpp-git) and [vgmstream](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=vgmstream-kode54-git) since they aren't normally provided by most distros.
 
 ### Standalone/Static
-For users who want to bundle Kame Editor as a standalone app, you can use [macdeployqt](https://doc.qt.io/qt-5.9/osx-deployment.html) or [windeployqt](https://doc.qt.io/qt-5/windows-deployment.html) for non-Linux platforms, so that the Qt5 frameworks and portaudio get bundled with the app. Additionally, you should include the tools listed in the build section above in the same location as the kame-editor executable.
+For users who want to bundle Kame Editor as a standalone app, you can use [macdeployqt](https://doc.qt.io/qt-5.9/osx-deployment.html) or [windeployqt](https://doc.qt.io/qt-5/windows-deployment.html) for non-Linux platforms, so that the Qt6 frameworks and portaudio get bundled with the app. Additionally, you should include the tools listed in the build section above in the same location as the kame-editor executable.
 
 I never actually tried building Kame Editor statically, but you're welcome to try it.
 
@@ -74,18 +74,18 @@ Go into the `test` folder and run `qmake ../kame-editor.pro "CONFIG += test"`. R
 
 ## Translations
 
-German is the only translation currently available at the moment, and it has room for improvement (my German isn't that great). People are free to offer improvements or add translations for other languages. See the [Qt5 guide](https://doc.qt.io/qt-5/linguist-translators.html) for doing this. You will need Qt Linguist, which you can get [here](https://github.com/lelegard/qtlinguist-installers/releases) to avoid installing the entire Qt framework, which as a translator, you probably won't need if you don't plan to build the program yourself. You can find the translation files in [translations/](https://gitlab.com/beelzy/kame-editor/tree/master/translations).
+German is the only translation currently available at the moment, and it has room for improvement (my German isn't that great). People are free to offer improvements or add translations for other languages. See the [Qt6 guide](https://doc.qt.io/qt-6/linguist-translators.html) for doing this. You will need Qt Linguist, which you can get [here](https://github.com/lelegard/qtlinguist-installers/releases) to avoid installing the entire Qt framework, which as a translator, you probably won't need if you don't plan to build the program yourself. You can find the translation files in [translations/](https://gitlab.com/beelzy/kame-editor/tree/master/translations).
 
-### Qt5 Core Translations
+### Qt6 Core Translations
 
-Qt5 provides some of the translations for standard buttons, so we don't have to provide those. To include those, install qt5 translations and use `lconvert -o translations/qtbase_[locale].qm [path/to/qtbase_locale.qm]`. `[locale]` is the two letter locale code for the language you want to include. Also don't forget to include the qm file in `kameeditor.qrc`.
+Qt6 provides some of the translations for standard buttons, so we don't have to provide those. To include those, install qt6 translations and use `lconvert -o translations/qtbase_[locale].qm [path/to/qtbase_locale.qm]`. `[locale]` is the two letter locale code for the language you want to include. Also don't forget to include the qm file in `kameeditor.qrc`.
 
 ## Attribution
 
-### Qt5
+### Qt6
 
-* modified [qAccordion](https://github.com/crapp/qaccordion) by Christian Rapp, GPL 3.0
-* ColorDialog from [Qt Color Widgets](https://gitlab.com/mattbas/Qt-Color-Widgets) by Mattia Basaglia, LGPLv3+
+* modified and updated for Qt6 [qAccordion](https://github.com/crapp/qaccordion) by Christian Rapp, GPL 3.0
+* ColorDialog updated for Qt6 from [Qt Color Widgets](https://gitlab.com/mattbas/Qt-Color-Widgets) by Mattia Basaglia, LGPLv3+
 
 ### Other libs
 

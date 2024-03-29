@@ -54,7 +54,6 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _mute = new QPushButton();
     _reset = new QPushButton();
     _trackbar = new QProgressBar();
-    _filedialog = new QFileDialog();
     _description = new QLabel();
     _warning = new QLabel();
 
@@ -108,7 +107,6 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     pal.setColor(QPalette::Highlight, Color::MAIN);
     _trackbar->setPalette(pal);
 
-    _filedialog->setAcceptMode(QFileDialog::AcceptOpen);
     acceptBCWAV(false);
 
     _description->setWordWrap(true);
@@ -205,7 +203,6 @@ AudioPicker::~AudioPicker() {
     delete _mute;
     delete _reset;
     delete _description;
-    delete _filedialog;
     delete _trackbar;
     delete _info;
     delete _play;
@@ -491,8 +488,12 @@ void AudioPicker::toggleMute() {
 void AudioPicker::onSelectClicked() {
     QString selectedFilter;
     emit stateChanged(false);
-    if (_filedialog->exec()) {
-        QString fileName = _filedialog->selectedFiles().first();
+    QFileDialog filedialog;
+    filedialog.setAcceptMode(QFileDialog::AcceptOpen);
+    filedialog.setNameFilters(_filters);
+    filedialog.setWindowTitle(_dialogtitle);
+    if (filedialog.exec()) {
+        QString fileName = filedialog.selectedFiles().first();
 
         loadFile(fileName);
     }
@@ -555,20 +556,16 @@ void AudioPicker::pause() {
 
 void AudioPicker::acceptBCWAV(bool value) {
     _isBcwav = value;
-    QStringList filters;
-    QString title;
     if (_isBcwav) {
-        filters = ResourcesDialog::FILETYPES["sfx"].filters;
-        title = tr("SFX File Selection", "Dialog title for selecting SFX files.");
+        _filters = ResourcesDialog::FILETYPES["sfx"].filters;
+        _dialogtitle = tr("SFX File Selection", "Dialog title for selecting SFX files.");
     } else if (_mode == Mode::WAV) {
-        filters << tr("WAV Audio Files (*.wav)");
-        title = tr("WAV Input File Selection", "Dialog title for selecting WAV files for conversion.");
+        _filters << tr("WAV Audio Files (*.wav)");
+        _dialogtitle = tr("WAV Input File Selection", "Dialog title for selecting WAV files for conversion.");
     } else {
-        filters = ResourcesDialog::FILETYPES["bgm"].filters;
-        title = tr("BGM File Selection", "Dialog title for selecting BGM files.");
+        _filters = ResourcesDialog::FILETYPES["bgm"].filters;
+        _dialogtitle = tr("BGM File Selection", "Dialog title for selecting BGM files.");
     }
-    _filedialog->setNameFilters(filters);
-    _filedialog->setWindowTitle(title);
 }
 
 void AudioPicker::reset() {

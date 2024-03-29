@@ -342,10 +342,7 @@ void ConsoleWidget::paintEvent(QPaintEvent *) {
 }
 
 void ConsoleWidget::onPowerButton() {
-    if (checkQuit()) {
-        dynamic_cast<KameWidget*>(parent())->saveWindowState();
-        QApplication::quit();
-    }
+    QApplication::quit();
 }
 
 void ConsoleWidget::onRestart() {

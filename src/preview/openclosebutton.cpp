@@ -243,12 +243,12 @@ void OpenCloseButton::paintEvent(QPaintEvent *) {
         p.setPen(_textselected);
     } else {
         p.setPen(_textshadow);
-        p.drawText(QRect(shift, 3 - _textshadowpos, (buttonWidth - shift) * 1 / scale, 26), Qt::AlignCenter, _text);
+        p.drawText(QRect(shift, 3 - _textshadowpos, (buttonWidth - shift) * 1 / scale, 22), Qt::AlignCenter, _text);
 
         p.setPen(_textmain);
     }
 
-    p.drawText(QRect(shift, 3, (buttonWidth - shift) * 1.0 / scale, 26), Qt::AlignCenter, _text);
+    p.drawText(QRect(shift, 3, (buttonWidth - shift) * 1.0 / scale, 22), Qt::AlignCenter, _text);
     p.restore();
 
     if (_isclose) {

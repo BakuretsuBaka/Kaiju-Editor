@@ -171,7 +171,7 @@ protected:
      * @brief Enter event for mouse over effects.
      * @param event
      */
-    void enterEvent(QEvent *event);
+    void enterEvent(QEnterEvent *event);
     /**
      * @brief Leave effect for mouse over effects.
      * @param event
