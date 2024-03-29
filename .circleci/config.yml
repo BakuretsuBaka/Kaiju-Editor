@@ -61,6 +61,9 @@ jobs:
                 name: install ninja
                 command: HOMEBREW_NO_AUTO_UPDATE=1 brew install ninja
             - run:
+                name: link brew properly
+                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install leptonica
+            - run:
                 name: build qt6 base
                 command: |
                     cd /tmp
