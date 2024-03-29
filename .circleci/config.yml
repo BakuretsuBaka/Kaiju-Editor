@@ -1,5 +1,17 @@
 version: 2.1
 commands:
+    unit-tests:
+        steps:
+            - run:
+                name: unit tests
+                command: |
+                    cd ~/project/test
+                    qmake ../kame-editor.pro "CONFIG += test"
+                    make -j4
+                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/
+                    ./test/build/kame-tests > results
+            - store_artifacts:
+                path: ~/project/test/results
     kame-tools:
         steps:
             - run:
@@ -82,16 +94,6 @@ jobs:
                     cd ~/project
                     qmake
                     make -j4
-            - run:
-                name: unit tests
-                command: |
-                    cd ~/project/test
-                    qmake ../kame-editor.pro "CONFIG += test"
-                    make -j4
-                    export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/
-                    ./test/build/kame-tests > results
-            - store_artifacts:
-                path: ~/project/test/results
             - run:
                 name: bundle Kame Editor
                 command: |
