@@ -99,7 +99,8 @@ void SfxBar::updateToolTip(QString key) {
 }
 
 void SfxBar::updateBarSize(QString key) {
-    int width = _maxValue ? ceil(contentsRect().width() * _sfxes[key]->value() / _maxValue) : 0;
+    int maxWidth = std::max(0, contentsRect().width() - _sfxes[key]->geometry().x() - 2);
+    int width = _maxValue ? std::min(float(maxWidth), ceil(contentsRect().width() * _sfxes[key]->value() / _maxValue)) : 0;
     _sfxes[key]->setFixedSize(QSize(width, std::max(0, contentsRect().height() - 2)));
 }
 
