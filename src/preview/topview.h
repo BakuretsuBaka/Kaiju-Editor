@@ -20,11 +20,15 @@
 #include <QOpenGLWidget>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLVertexArrayObject>
+#include <QOpenGLFunctions>
 #include <QOpenGLBuffer>
 #include <QOpenGLTexture>
 #include <QPropertyAnimation>
 
-class TopView : public QOpenGLWidget {
+QT_FORWARD_DECLARE_CLASS(QOpenGLShaderProgram);
+QT_FORWARD_DECLARE_CLASS(QOpenGLTexture)
+
+class TopView : public QOpenGLWidget, protected QOpenGLFunctions {
     Q_OBJECT
     Q_PROPERTY(float scrollpos READ scrollpos WRITE setScrollPos);
 

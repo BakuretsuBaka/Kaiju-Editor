@@ -50,6 +50,13 @@ const QColor TopView::DEFAULT_DEMO_MAIN_COLOR = QColor("#F4F4F4");
 const QColor TopView::DEFAULT_DEMO_TEXTMAIN_COLOR = QColor("#4D4D4D");
 
 TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
+    makeCurrent();
+    _vbo.destroy();
+    _tvbo.destroy();
+    _fvbo.destroy();
+    _filevbo.destroy();
+    doneCurrent();
+
     _tileshader = nullptr;
     _textureshader = nullptr;
     _demoscrollpos = DEMO_OFFSET;
@@ -69,9 +76,6 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
 
     _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
     _textureextimage = QImage(DEFAULT_TEXTURE).mirrored();
-
-    _texture = new QOpenGLTexture(_textureimage);
-    _textureext = new QOpenGLTexture(_textureextimage);
 
     ObjLoader *loader = new ObjLoader();
     _foldervertices = loader->load(":/resources/meshes/folder.obj");
@@ -106,6 +110,8 @@ QSize TopView::sizeHint() const {
 
 void TopView::initializeGL() {
     connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &TopView::cleanup);
+
+    initializeOpenGLFunctions();
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
@@ -210,8 +216,6 @@ void TopView::initializeGL() {
     updateDrawType();
 
     // Tiling animation and texture
-    delete _texture;
-    delete _textureext;
     _texture = new QOpenGLTexture(_textureimage);
     _textureext = new QOpenGLTexture(_textureextimage);
 }
@@ -493,7 +497,6 @@ void TopView::resizeGL(int, int height) {
 }
 
 void TopView::paintGL() {
-    makeCurrent();
     QOpenGLFunctions glFuncs(QOpenGLContext::currentContext());
     glFuncs.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glFuncs.glEnable(GL_CULL_FACE);
@@ -612,7 +615,6 @@ void TopView::paintGL() {
     QPainter p(this);
     drawForeground(&p);
     p.end();
-    doneCurrent();
 }
 
 void TopView::drawButtons(QPainter *p) {
