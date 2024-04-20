@@ -49,6 +49,47 @@ commands:
                     git submodule init
                     git submodule update
                     make
+    build-qt:
+        steps:
+            - run:
+                name: build qt6 base
+                command: |
+                    cd /tmp
+                    curl https://download.qt.io/official_releases/qt/6.6/6.6.2/submodules/qtbase-everywhere-src-6.6.2.tar.xz -L -o qtbase-everywhere-src-6.6.2.tar.xz
+                    tar -xf qtbase-everywhere-src-6.6.2.tar.xz
+                    mkdir -p ~/dev/qt-build
+                    cd ~/dev/qt-build
+                    /tmp/qtbase-everywhere-src-6.6.2/configure -nomake examples -nomake tests -prefix /usr/local -release
+                    cmake --build . --parallel
+                    sudo cmake --install .
+    build-portaudio:
+        steps:
+            - run:
+                name: build portaudio
+                command: |
+                    cd /tmp
+                    curl http://files.portaudio.com/archives/pa_stable_v190700_20210406.tgz -L -o portaudio.tgz
+                    tar -xf portaudio.tgz
+                    cd portaudio
+                    ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
+                    make
+                    sudo make install
+    macbundle:
+        steps:
+            - run:
+                name: bundle Kame Editor
+                command: |
+                    cd ~/project
+                    cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
+                    cp /usr/local/bin/vgmstream-cli build/kame-editor.app/Contents/MacOS/
+                    cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
+                    macdeployqt build/kame-editor.app/
+                    mkdir Kame\ Editor
+                    cp -a build/kame-editor.app/ Kame\ Editor/kame-editor.app/
+                    cp LICENSE.txt Kame\ Editor/
+                    ln -s /Applications Kame\ Editor/Applications
+                    hdiutil create -format UDZO -srcfolder Kame\ Editor/ -fs HFS+ kame-editor.dmg
+
 jobs:
     build:
         macos:
@@ -63,27 +104,8 @@ jobs:
             - run:
                 name: link brew properly
                 command: HOMEBREW_NO_AUTO_UPDATE=1 brew install leptonica
-            - run:
-                name: build qt6 base
-                command: |
-                    cd /tmp
-                    curl https://download.qt.io/official_releases/qt/6.6/6.6.2/submodules/qtbase-everywhere-src-6.6.2.tar.xz -L -o qtbase-everywhere-src-6.6.2.tar.xz
-                    tar -xf qtbase-everywhere-src-6.6.2.tar.xz
-                    mkdir -p ~/dev/qt-build
-                    cd ~/dev/qt-build
-                    /tmp/qtbase-everywhere-src-6.6.2/configure -nomake examples -nomake tests -prefix /usr/local -release
-                    cmake --build . --parallel
-                    sudo cmake --install .
-            - run:
-                name: build portaudio
-                command: |
-                    cd /tmp
-                    curl http://files.portaudio.com/archives/pa_stable_v190700_20210406.tgz -L -o portaudio.tgz
-                    tar -xf portaudio.tgz
-                    cd portaudio
-                    ./configure --disable-debug --disable-dependency-tracking --enable-mac-universal=no --enable-cxx
-                    make
-                    sudo make install
+            - build-qt
+            - build-portaudio
             - kame-tools
             - run:
                 name: install vgmstream
@@ -97,19 +119,40 @@ jobs:
                     cd ~/project
                     qmake
                     make -j4
+            - macbundle
+            - store_artifacts:
+                path: ~/project/kame-editor.dmg
+
+    build-m1:
+        macos:
+            xcode: "15.0.0"
+        resource_class: macos.m1.medium.gen1
+        steps:
             - run:
-                name: bundle Kame Editor
+                name: install cmake
+                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install cmake
+            - run:
+                name: install ninja
+                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install ninja
+            - run:
+                name: link brew properly
+                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install leptonica
+            - build-qt
+            - build-portaudio
+            - kame-tools
+            - run:
+                name: install vgmstream
+                command: |
+                    HOMEBREW_NO_AUTO_UPDATE=1 brew install vgmstream
+            - rstmcpp
+            - checkout
+            - run:
+                name: build Kame Editor
                 command: |
                     cd ~/project
-                    cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
-                    cp /usr/local/bin/vgmstream-cli build/kame-editor.app/Contents/MacOS/
-                    cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
-                    macdeployqt build/kame-editor.app/
-                    mkdir Kame\ Editor
-                    cp -a build/kame-editor.app/ Kame\ Editor/kame-editor.app/
-                    cp LICENSE.txt Kame\ Editor/
-                    ln -s /Applications Kame\ Editor/Applications
-                    hdiutil create -format UDZO -srcfolder Kame\ Editor/ -fs HFS+ kame-editor.dmg
+                    qmake
+                    make -j4
+            - macbundle
             - store_artifacts:
                 path: ~/project/kame-editor.dmg
 
