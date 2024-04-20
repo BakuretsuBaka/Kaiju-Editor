@@ -274,5 +274,6 @@ workflows:
     appbundle:
         jobs:
             - build
+            - build-m1
             - build-debs
             - build-aarch64
