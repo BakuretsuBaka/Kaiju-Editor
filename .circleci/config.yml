@@ -80,7 +80,7 @@ commands:
                 name: bundle Kame Editor
                 command: |
                     cd ~/project
-                    cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
+                    cp /tmp/kame-tools/output/mac-arm64/kame-tools build/kame-editor.app/Contents/MacOS/
                     cp /tmp/vgmstream-cli build/kame-editor.app/Contents/MacOS/
                     cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
                     macdeployqt build/kame-editor.app/
