@@ -81,7 +81,7 @@ commands:
                 command: |
                     cd ~/project
                     cp /tmp/kame-tools/output/mac-x86_64/kame-tools build/kame-editor.app/Contents/MacOS/
-                    cp /usr/local/bin/vgmstream-cli build/kame-editor.app/Contents/MacOS/
+                    cp /tmp/vgmstream-cli build/kame-editor.app/Contents/MacOS/
                     cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
                     macdeployqt build/kame-editor.app/
                     mkdir Kame\ Editor
@@ -94,6 +94,7 @@ jobs:
     build:
         macos:
             xcode: "15.0.0"
+            resource_class: macos.m1.medium.gen1
         steps:
             - run:
                 name: install cmake
@@ -110,7 +111,9 @@ jobs:
             - run:
                 name: install vgmstream
                 command: |
-                    HOMEBREW_NO_AUTO_UPDATE=1 brew install vgmstream
+                    cd /tmp
+                    curl -O -L https://github.com/vgmstream/vgmstream-releases/releases/download/nightly/vgmstream-mac-cli.tar.gz
+                    tar -xvf vgmstream-mac-cli.tar.gz
             - rstmcpp
             - checkout
             - run:
@@ -122,40 +125,6 @@ jobs:
             - macbundle
             - store_artifacts:
                 path: ~/project/kame-editor.dmg
-
-    build-m1:
-        macos:
-            xcode: "15.0.0"
-        resource_class: macos.m1.medium.gen1
-        steps:
-            - run:
-                name: install cmake
-                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install cmake
-            - run:
-                name: install ninja
-                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install ninja
-            - run:
-                name: link brew properly
-                command: HOMEBREW_NO_AUTO_UPDATE=1 brew install leptonica
-            - build-qt
-            - build-portaudio
-            - kame-tools
-            - run:
-                name: install vgmstream
-                command: |
-                    HOMEBREW_NO_AUTO_UPDATE=1 brew install vgmstream
-            - rstmcpp
-            - checkout
-            - run:
-                name: build Kame Editor
-                command: |
-                    cd ~/project
-                    qmake
-                    make -j4
-            - macbundle
-            - store_artifacts:
-                path: ~/project/kame-editor.dmg
-
     build-debs:
         docker:
             - image: cimg/base:2024.02
