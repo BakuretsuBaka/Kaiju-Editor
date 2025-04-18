@@ -55,11 +55,11 @@ commands:
                 name: build qt6 base
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/6.7/6.7.3/submodules/qtbase-everywhere-src-6.7.3.tar.xz -L -o qtbase-everywhere-src-6.7.3.tar.xz
-                    tar -xf qtbase-everywhere-src-6.7.3.tar.xz
+                    curl https://download.qt.io/official_releases/qt/6.9/6.9.0/submodules/qtbase-everywhere-src-6.9.0.tar.xz -L -o qtbase-everywhere-src-6.9.0.tar.xz
+                    tar -xf qtbase-everywhere-src-6.9.0.tar.xz
                     mkdir -p ~/dev/qt-build
                     cd ~/dev/qt-build
-                    /tmp/qtbase-everywhere-src-6.7.3/configure -nomake examples -nomake tests -prefix /usr/local -release
+                    /tmp/qtbase-everywhere-src-6.9.0/configure -nomake examples -nomake tests -prefix /usr/local -release
                     cmake --build . --parallel
                     sudo cmake --install .
     build-portaudio:
