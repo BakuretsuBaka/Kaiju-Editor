@@ -68,6 +68,10 @@ On some graphics configurations, [OpenGL](https://stackoverflow.com/questions/53
 
 `kame-editor --no-msaa`
 
+### Wayland
+
+If you are using Wayland, make sure you run Kame Editor with `WAYLAND_DISPLAY` turned off.
+
 ## Unit Tests
 
 Go into the `test` folder and run `qmake ../kame-editor.pro "CONFIG += test"`. Run `make` and then run `test/build/kame-tests` to build and run the tests.
