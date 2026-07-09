@@ -140,7 +140,7 @@ jobs:
                 command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
             - run:
                 name: "install qt6"
-                command: sudo apt-get install qt6-base-dev
+                command: sudo apt-get install qt6-base-dev libqt6openglwidgets6
             - run:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
