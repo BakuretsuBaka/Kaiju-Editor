@@ -31,14 +31,14 @@ const QColor SfxBar::COLOR7 = QColor("#f0c377");
 const QColor SfxBar::COLOR8 = QColor("#fff156");
 
 const char *SfxBar::tooltips[] = {
-    QT_TRANSLATE_NOOP("Cursor", "Cursor"),
-    QT_TRANSLATE_NOOP("Launch", "Launch"),
-    QT_TRANSLATE_NOOP("Folder", "Folder"),
-    QT_TRANSLATE_NOOP("Close", "Close"),
-    QT_TRANSLATE_NOOP("Frame0", "Frame0"),
-    QT_TRANSLATE_NOOP("Frame1", "Frame1"),
-    QT_TRANSLATE_NOOP("Frame2", "Frame2"),
-    QT_TRANSLATE_NOOP("Resume", "Resume")
+    QT_TRANSLATE_NOOP("SfxBar", "Cursor"),
+    QT_TRANSLATE_NOOP("SfxBar", "Launch"),
+    QT_TRANSLATE_NOOP("SfxBar", "Folder"),
+    QT_TRANSLATE_NOOP("SfxBar", "Close"),
+    QT_TRANSLATE_NOOP("SfxBar", "Frame0"),
+    QT_TRANSLATE_NOOP("SfxBar", "Frame1"),
+    QT_TRANSLATE_NOOP("SfxBar", "Frame2"),
+    QT_TRANSLATE_NOOP("SfxBar", "Open Lid")
 };
 
 SfxBar::SfxBar(QWidget *parent) : QFrame(parent) {

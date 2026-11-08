@@ -1,5 +1,6 @@
 <!DOCTYPE RCC><RCC version="1.0">
 <qresource prefix="/translations/">
     <file>kameeditor_de_DE.qm</file>
+    <file>kameeditor_fr_FR.qm</file>
 </qresource>
 </RCC>

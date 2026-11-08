@@ -11,7 +11,8 @@ QMAKE_SUBSTITUTES += src/config.h.in
 CONFIG += c++14
 RC_ICONS = resources/icons/kame-editor.ico
 ICON = resources/icons/kame-editor.icns
-TRANSLATIONS += translations/kameeditor_de_DE.ts
+TRANSLATIONS += translations/kameeditor_de_DE.ts \
+                translations/kameeditor_fr_FR.ts
 
 macx {
     INCLUDEPATH += /usr/local/include \

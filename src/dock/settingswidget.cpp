@@ -28,7 +28,7 @@
 #include "../sourcefile.h"
 #include "../color.h"
 
-const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE";
+const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE" << "fr_FR";
 const QStringList SettingsWidget::SKIN = QStringList() << "3ds" << "2ds" << "3dsxl" << "new3dsxl" << "new2dsxl";
 
 SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
@@ -38,7 +38,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     QHBoxLayout *languagelayout = restartLayout(language);
 
     _languageselect = new QComboBox();
-    _languageselect->addItems(QStringList() << tr("English", "Language option") << tr("German", "Language option"));
+    _languageselect->addItems(QStringList() << tr("English", "Language option") << tr("German", "Language option") << tr("French", "Language option"));
 
     int localeIndex = std::max(static_cast<int>(LOCALE.indexOf(QLocale::system().name())), 0);
     QSettings settings;
