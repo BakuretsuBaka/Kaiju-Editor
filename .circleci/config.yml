@@ -55,8 +55,8 @@ commands:
                 name: build qt6 base
                 command: |
                     cd /tmp
-                    curl https://download.qt.io/official_releases/qt/6.9/6.9.0/submodules/qtbase-everywhere-src-6.9.0.tar.xz -L -o qtbase-everywhere-src-6.9.0.tar.xz
-                    tar -xf qtbase-everywhere-src-6.9.0.tar.xz
+                    curl https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtbase-everywhere-src-6.12.0.tar.xz -L -o qtbase-everywhere-src-6.12.0.tar.xz
+                    tar -xf qtbase-everywhere-src-6.12.0.tar.xz
                     mkdir -p ~/dev/qt-build
                     cd ~/dev/qt-build
                     /tmp/qtbase-everywhere-src-6.9.0/configure -nomake examples -nomake tests -prefix /usr/local -release
@@ -93,7 +93,7 @@ commands:
 jobs:
     build:
         macos:
-            xcode: "15.4.0"
+            xcode: "16.4.0"
             resource_class: m4pro.medium
         steps:
             - run:
@@ -137,7 +137,7 @@ jobs:
                 command: sudo apt-get install libgl1-mesa-dev
             - run:
                 name: "install vgmstream dependencies"
-                command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
+                command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm nasm
             - run:
                 name: "install qt6"
                 command: sudo apt-get install qt6-base-dev libqt6openglwidgets6
@@ -195,7 +195,7 @@ jobs:
                 command: sudo apt-get install libgl1-mesa-dev
             - run:
                 name: "install vgmstream dependencies"
-                command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm
+                command: sudo apt-get install libspeex-dev libvorbis-dev libtool yasm nasm
             - run:
                 name: "install qt6"
                 command: sudo apt-get install qt6-base-dev
