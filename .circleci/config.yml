@@ -59,7 +59,7 @@ commands:
                     tar -xf qtbase-everywhere-src-6.12.0.tar.xz
                     mkdir -p ~/dev/qt-build
                     cd ~/dev/qt-build
-                    /tmp/qtbase-everywhere-src-6.9.0/configure -nomake examples -nomake tests -prefix /usr/local -release
+                    /tmp/qtbase-everywhere-src-6.12.0/configure -nomake examples -nomake tests -prefix /usr/local -release
                     cmake --build . --parallel
                     sudo cmake --install .
     build-portaudio:
