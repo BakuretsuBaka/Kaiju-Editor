@@ -2960,22 +2960,19 @@ Danksagung:
         <translation>Sprache: </translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="41"/>
         <source>English</source>
         <comment>Language option</comment>
-        <translation>Englisch</translation>
+        <translation type="vanished">Englisch</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="41"/>
         <source>German</source>
         <comment>Language option</comment>
-        <translation>Deutsch</translation>
+        <translation type="vanished">Deutsch</translation>
     </message>
     <message>
-        <location filename="../src/dock/settingswidget.cpp" line="41"/>
         <source>French</source>
         <comment>Language option</comment>
-        <translation>Französisch</translation>
+        <translation type="vanished">Französisch</translation>
     </message>
     <message>
         <location filename="../src/dock/settingswidget.cpp" line="51"/>
@@ -3216,42 +3213,42 @@ Danksagung:
 <context>
     <name>SfxBar</name>
     <message>
-        <location filename="../src/dock/sfxbar.cpp" line="35"/>
+        <location filename="../src/dock/sfxbar.cpp" line="34"/>
         <source>Cursor</source>
         <translation>Anzeiger</translation>
     </message>
     <message>
-        <location filename="../src/dock/sfxbar.cpp" line="36"/>
+        <location filename="../src/dock/sfxbar.cpp" line="35"/>
         <source>Launch</source>
         <translation>Starten</translation>
     </message>
     <message>
-        <location filename="../src/dock/sfxbar.cpp" line="37"/>
+        <location filename="../src/dock/sfxbar.cpp" line="36"/>
         <source>Folder</source>
         <translation>Verzeichnis</translation>
     </message>
     <message>
-        <location filename="../src/dock/sfxbar.cpp" line="38"/>
+        <location filename="../src/dock/sfxbar.cpp" line="37"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../src/dock/sfxbar.cpp" line="39"/>
+        <location filename="../src/dock/sfxbar.cpp" line="38"/>
         <source>Frame0</source>
         <translation>Rahmen 0</translation>
     </message>
     <message>
-        <location filename="../src/dock/sfxbar.cpp" line="40"/>
+        <location filename="../src/dock/sfxbar.cpp" line="39"/>
         <source>Frame1</source>
         <translation>Rahmen 1</translation>
     </message>
     <message>
-        <location filename="../src/dock/sfxbar.cpp" line="41"/>
+        <location filename="../src/dock/sfxbar.cpp" line="40"/>
         <source>Frame2</source>
         <translation>Rahmen 2</translation>
     </message>
     <message>
-        <location filename="../src/dock/sfxbar.cpp" line="42"/>
+        <location filename="../src/dock/sfxbar.cpp" line="41"/>
         <source>Open Lid</source>
         <translation>Aufmachen</translation>
     </message>
