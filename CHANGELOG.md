@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.2
+
+* Minor improvements and bug fixes to new sfx limit bar feature
+* Updated translations
+* Added new French translation
+
+## 1.4.1
+
+* New sfx limit bar feature
+
 ## 1.4.0
 
 * Update to Qt6
