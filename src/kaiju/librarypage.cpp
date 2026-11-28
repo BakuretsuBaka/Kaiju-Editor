@@ -350,7 +350,10 @@ void LibraryPage::refresh() {
         item->setData(Qt::UserRole, files);
         item->setData(Qt::UserRole + 1, own);
         if (category < MUSIC) {
-            item->setIcon(QIcon(files.first()));
+            // The same picture when selected, or the highlight would tint the texture.
+            QIcon icon(files.first());
+            icon.addFile(files.first(), QSize(), QIcon::Selected);
+            item->setIcon(icon);
         }
     };
     QDir dir(root() + "/" + FOLDERS[category]);

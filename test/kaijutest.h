@@ -304,6 +304,9 @@ class KaijuTest : public QObject {
             QVERIFY(library != nullptr);
             library->findChild<QTabBar*>("category")->setCurrentIndex(LibraryPage::FOLDER);
             library->findChild<QListWidget*>()->setCurrentRow(0);
+            // The selection highlight leaves the texture's own colors alone.
+            const QIcon thumbnail = library->findChild<QListWidget*>()->item(0)->icon();
+            QCOMPARE(thumbnail.pixmap(QSize(80, 40), QIcon::Selected).toImage(), thumbnail.pixmap(QSize(80, 40), QIcon::Normal).toImage());
             for (QPushButton *button : library->findChildren<QPushButton*>()) {
                 if (button->text() == "Use in Theme") {
                     button->click();
