@@ -68,9 +68,11 @@ static int chooseGap(QWidget *parent) {
     return ok ? consoles()[names.indexOf(choice)].gap : -1;
 }
 
-void importBothScreens(KameWidget *window) {
-    QString path = QFileDialog::getOpenFileName(window, QObject::tr("Both Screens, One Picture"), QString(),
-        QObject::tr("Images (*.png *.jpg *.jpeg *.gif *.bmp *.webp)"));
+void importBothScreens(KameWidget *window, QString path) {
+    if (path.isEmpty()) {
+        path = QFileDialog::getOpenFileName(window, QObject::tr("Both Screens, One Picture"), QString(),
+            QObject::tr("Images (*.png *.jpg *.jpeg *.gif *.bmp *.webp)"));
+    }
     if (path.isEmpty()) {
         return;
     }

@@ -52,6 +52,10 @@ class TextureWidget : public AccordionWidget {
         void onKameTools();
         void onActive();
         void applyWallpaper(const QString &path, bool top);
+    public:
+        enum class Slot { FOLDER_CLOSED, FOLDER_OPEN, FILE_LARGE, FILE_SMALL };
+        // Puts an image of any size into a folder or file icon slot.
+        void applyIcon(const QString &path, Slot slot);
 
     signals:
         void topDrawTypeChanged(QString path);

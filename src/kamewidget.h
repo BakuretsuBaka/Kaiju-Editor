@@ -23,6 +23,7 @@
 #include "dock/settingswidget.h"
 
 class LibraryPage;
+class PreviewPanel;
 class Updater;
 
 // The single application window: page sidebar, editor page and console preview.
@@ -71,6 +72,7 @@ class KameWidget : public QMainWindow {
         QWidget *createHelpPage();
         QWidget *createColorsPage();
         void reloadFromModel();
+        PreviewPanel *createPreviewPanel(QWidget *preview);
         void updateStatus();
         void updateRecentMenu();
         void showInFileManager();
@@ -95,6 +97,9 @@ class KameWidget : public QMainWindow {
 
         QAction *_undoAction;
         QAction *_redoAction;
+        QAction *_muteAction = nullptr;
+        QAction *_lidAction = nullptr;
+        PreviewPanel *_previewPanel = nullptr;
         QMenu *_recentMenu;
         QLabel *_pathStatus;
         QLabel *_sizeStatus;

@@ -24,7 +24,9 @@ class Themezer : public QObject {
             QString creator;
             QString bgmInfo;
             QString bgmPreviewUrl;
-            QString imageUrl;
+            // Pictures of what was searched for: both screens of a theme, both folder
+            // textures or both file icons. Empty for music and sound effects.
+            QStringList imageUrls;
             QString pageUrl;
         };
         struct Upload {

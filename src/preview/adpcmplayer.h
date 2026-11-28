@@ -20,6 +20,7 @@
 #include <QWidget>
 #include <QBuffer>
 #include <portaudio.h>
+#include <atomic>
 
 class AdpcmPlayer : public QWidget {
     Q_OBJECT
@@ -36,6 +37,8 @@ class AdpcmPlayer : public QWidget {
         int samples();
         int sampleRate() { return _samplerate; }
         void setLooping(bool value);
+        // Playback loudness in percent.
+        void setVolume(int percent) { _volume = percent; }
         void setAvailable(bool value);
         long long toMSecs(long long duration);
         QString errors();
@@ -89,6 +92,7 @@ class AdpcmPlayer : public QWidget {
         int _wavstart;
         double _wavscale;
         bool _playing;
+        std::atomic<int> _volume{100};
         QString _errors;
 };
 

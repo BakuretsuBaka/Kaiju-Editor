@@ -12,6 +12,8 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QImage>
+#include <QTabBar>
+#include <QAction>
 
 class KameWidget;
 class AdpcmPlayer;
@@ -34,6 +36,7 @@ class LibraryPage : public QWidget {
 
     private:
         void refresh();
+        void updateCounts();
         void addFiles();
         void addFolder();
         void addTheme();
@@ -57,7 +60,10 @@ class LibraryPage : public QWidget {
         QString selected() const;
 
         KameWidget *_window;
-        QComboBox *_category;
+        QTabBar *_category;
+        QLabel *_title;
+        QLabel *_second;
+        QList<QPushButton*> _variations;
         QLineEdit *_search;
         QListWidget *_list;
         QComboBox *_target;
@@ -67,8 +73,8 @@ class LibraryPage : public QWidget {
         QSlider *_saturation;
         QSlider *_brightness;
         QPushButton *_apply;
-        QPushButton *_export;
-        QPushButton *_remove;
+        QAction *_export;
+        QAction *_remove;
 };
 
 #endif // LIBRARYPAGE_H

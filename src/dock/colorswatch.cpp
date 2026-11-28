@@ -19,6 +19,7 @@
 
 #include "colorswatch.h"
 #include "../color.h"
+#include "../kaiju/extras.h"
 
 ColorSwatch::ColorSwatch(QWidget *parent, ColorDialog *dialog) : QAbstractButton(parent) {
     _showAlpha = false;
@@ -87,6 +88,25 @@ void ColorSwatch::selectColor() {
     rect.moveCenter(window()->geometry().center());
     _dialog->setGeometry(rect);
     _dialog->showColor(_color);
+}
+
+void ColorSwatch::pickFromScreen() {
+    QPointer<ColorSwatch> self(this);
+    Extras::pickScreenColor([self](const QColor &picked) {
+        if (!self) {
+            return;
+        }
+        QColor color = picked;
+        // A screen pixel has no transparency, so a see-through color stays as see-through as it was.
+        if (self->_showAlpha && self->_color.alpha() > 0) {
+            color.setAlpha(self->_color.alpha());
+        }
+        // The same steps as choosing it in the color picker.
+        emit self->stateChanged(false);
+        self->setColor(color);
+        emit self->colorChanged(color);
+        emit self->stateChanged(true);
+    });
 }
 
 void ColorSwatch::paintEvent(QPaintEvent *) {

@@ -556,6 +556,10 @@ void AudioPicker::stop() {
     emit mediaEnd();
 }
 
+void AudioPicker::setVolume(int percent) {
+    _player->setVolume(percent);
+}
+
 void AudioPicker::pause() {
     _play->setChecked(false);
 }

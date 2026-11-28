@@ -68,6 +68,7 @@ class ColorWidget : public AccordionWidget {
         void addFolderViewColors(ColorDialog *dialog);
         void addFolderBackButtonColors(ColorDialog *dialog);
         void addTopCornerButtonColors(ColorDialog *dialog);
+        void arrangeInGrids();
         void addBottomCornerButtonColors(ColorDialog *dialog);
         void addDemoTextColors(ColorDialog *dialog);
         void createDialog(QFileDialog *dialog);

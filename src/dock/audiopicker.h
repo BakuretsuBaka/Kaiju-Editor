@@ -57,6 +57,7 @@ class AudioPicker : public QWidget {
         bool loopEditEnabled();
         void invokeLoopEdit(bool value);
         void setPlayable(bool value);
+        void setVolume(int percent);
         InfoIcon *info();
         int fileSize();
         bool fileChanged();

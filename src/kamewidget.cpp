@@ -12,6 +12,7 @@
 
 #include "kamewidget.h"
 #include "dock/pathlabel.h"
+#include "kaiju/previewpanel.h"
 #include "sourcefile.h"
 #include "color.h"
 #include "preview/preview.h"
@@ -80,7 +81,8 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent) {
     QSplitter *splitter = new QSplitter(Qt::Horizontal);
     splitter->setObjectName("main");
     splitter->addWidget(_pages);
-    splitter->addWidget(preview);
+    _previewPanel = createPreviewPanel(preview);
+    splitter->addWidget(_previewPanel);
     splitter->setStretchFactor(0, 1);
     splitter->setStretchFactor(1, 0);
     splitter->setChildrenCollapsible(false);
@@ -105,6 +107,9 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent) {
     connect(splitter, &QSplitter::splitterMoved, this, [splitter]() {
         QSettings().setValue("window/splitter", splitter->saveState());
     });
+
+    // The library needs the whole window; every other page keeps the console preview beside it.
+    connect(_pages, &QStackedWidget::currentChanged, _previewPanel, [this](int page) { _previewPanel->setVisible(page != LIBRARY); });
 
     resetHistory();
     QTimer *timer = new QTimer(this);
@@ -160,14 +165,7 @@ void KameWidget::createPages() {
     _libraryPage = new LibraryPage(this);
 
     _smdhWidget->setPage(addPage(tr("Theme Info"), _smdhWidget->contents()));
-    QWidget *textures = new QWidget();
-    QVBoxLayout *textureLayout = new QVBoxLayout(textures);
-    textureLayout->setContentsMargins(0, 0, 0, 0);
-    QPushButton *bothScreens = new QPushButton(tr("Both Screens, One Picture..."));
-    connect(bothScreens, &QPushButton::clicked, this, [this]() { Extras::importBothScreens(this); });
-    textureLayout->addWidget(bothScreens);
-    textureLayout->addWidget(_textureWidget->contents(), 1);
-    _textureWidget->setPage(addPage(tr("Textures"), textures));
+    _textureWidget->setPage(addPage(tr("Textures"), _textureWidget->contents()));
     _colorWidget->setPage(addPage(tr("Colors"), createColorsPage()));
     _audioWidget->setPage(addPage(tr("Audio"), _audioWidget->contents()));
     addPage(tr("Library"), _libraryPage);
@@ -337,7 +335,7 @@ void KameWidget::createActions() {
     _undoAction = action(edit, tr("Undo"), QKeySequence::Undo, [this]() { undo(); });
     _redoAction = action(edit, tr("Redo"), QKeySequence::Redo, [this]() { redo(); });
     edit->addSeparator();
-    QAction *autoAction = action(edit, tr("Auto Colors..."), QKeySequence("Ctrl+Shift+A"), [this]() { AutoColors::run(this); });
+    action(edit, tr("Auto Colors..."), QKeySequence("Ctrl+Shift+A"), [this]() { AutoColors::run(this); });
 
     edit->addSeparator();
     action(edit, tr("Import Colors or Flags..."), QKeySequence(), [this]() { Extras::importSettings(this); });
@@ -362,11 +360,14 @@ void KameWidget::createActions() {
     }
 
     view->addSeparator();
-    QAction *mute = view->addAction(tr("Mute Preview Sounds"));
+    _muteAction = view->addAction(tr("Mute Preview Sounds"));
+    _muteAction->setIconText(tr("Mute"));
+    QAction *mute = _muteAction;
     mute->setCheckable(true);
     mute->setChecked(QSettings().value("preview/mute").toBool());
     connect(mute, &QAction::toggled, this, [](bool muted) { QSettings().setValue("preview/mute", muted); });
-    action(view, tr("Open Lid (play sound)"), QKeySequence("Ctrl+L"), [this]() { _audioWidget->picker("resume")->play(); });
+    _lidAction = action(view, tr("Open Lid (play sound)"), QKeySequence("Ctrl+L"), [this]() { _audioWidget->picker("resume")->play(); });
+    _lidAction->setIconText(tr("Open Lid"));
 
     QMenu *help = menuBar()->addMenu(tr("&Help"));
     action(help, tr("Check for Updates..."), QKeySequence(), [this]() { checkForUpdates(false); });
@@ -381,8 +382,6 @@ void KameWidget::createActions() {
     toolbar->addSeparator();
     toolbar->addAction(_undoAction);
     toolbar->addAction(_redoAction);
-    toolbar->addSeparator();
-    toolbar->addAction(autoAction);
     QWidget *spacer = new QWidget();
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     toolbar->addWidget(spacer);
@@ -516,7 +515,34 @@ void KameWidget::reloadFromModel() {
     updateStatus();
 }
 
+PreviewPanel *KameWidget::createPreviewPanel(QWidget *preview) {
+    PreviewPanel *panel = new PreviewPanel(preview, _consoleWidget, _audioWidget->picker("bgm"), _muteAction, _lidAction);
+    auto wallpaper = [this](bool top) {
+        return [this, top](const QString &path) {
+            showPage(TEXTURES);
+            _textureWidget->applyWallpaper(path, top);
+        };
+    };
+    auto icon = [this](TextureWidget::Slot slot) {
+        return [this, slot](const QString &path) {
+            showPage(TEXTURES);
+            _textureWidget->applyIcon(path, slot);
+        };
+    };
+    panel->addTile(new DropTile(DropTile::TOP, tr("Top"), []() { return SourceFile::topdraw >= 2 ? SourceFile::toptexture.value(SourceFile::topdraw == 3 ? SourceFile::topframe : 0) : QString(); }, wallpaper(true)));
+    panel->addTile(new DropTile(DropTile::BOTTOM, tr("Bottom"), []() { return SourceFile::bottomdraw == 2 ? SourceFile::bottomtexture.value(SourceFile::bottomframe) : QString(); }, wallpaper(false)));
+    panel->addTile(new DropTile(DropTile::BOTH, tr("Both"), []() { return QString(); }, [this](const QString &path) { Extras::importBothScreens(this, path); }));
+    panel->addTile(new DropTile(DropTile::LARGE_ICON, tr("Large icon"), []() { return SourceFile::fileicons.value(0); }, icon(TextureWidget::Slot::FILE_LARGE)));
+    panel->addTile(new DropTile(DropTile::SMALL_ICON, tr("Small icon"), []() { return SourceFile::fileicons.value(1); }, icon(TextureWidget::Slot::FILE_SMALL)));
+    panel->addTile(new DropTile(DropTile::FOLDER, tr("Folder"), []() { return SourceFile::foldericons.value(0); }, icon(TextureWidget::Slot::FOLDER_CLOSED)));
+    panel->addTile(new DropTile(DropTile::OPEN_FOLDER, tr("Open folder"), []() { return SourceFile::foldericons.value(1); }, icon(TextureWidget::Slot::FOLDER_OPEN)));
+    return panel;
+}
+
 void KameWidget::updateStatus() {
+    if (_previewPanel != nullptr) {
+        _previewPanel->refresh();
+    }
     QString path = _consoleWidget->consoleMenu()->themePath();
     bool modified = SourceFile::recentlyModified;
     setWindowModified(modified);

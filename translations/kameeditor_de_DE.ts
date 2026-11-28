@@ -1580,6 +1580,42 @@
 <context>
     <name>KameWidget</name>
     <message>
+        <source>Open folder</source>
+        <translation>Offener Ordner</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Small icon</source>
+        <translation>Kleines Icon</translation>
+    </message>
+    <message>
+        <source>Large icon</source>
+        <translation>Großes Icon</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation>Beide</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Unten</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Oben</translation>
+    </message>
+    <message>
+        <source>Open Lid</source>
+        <translation>Aufklappen</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Stumm</translation>
+    </message>
+    <message>
         <source>OpenGL Version Not Supported</source>
         <comment>Title for message box warning users about not having adequate OpenGL support</comment>
         <translation>OpenGL-Version nicht unterstützt</translation>
@@ -1872,6 +1908,14 @@
 </context>
 <context>
     <name>LibraryPage</name>
+    <message>
+        <source>Color variations</source>
+        <translation>Farbvarianten</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importieren</translation>
+    </message>
     <message>
         <source>Wallpapers</source>
         <translation>Hintergrundbilder</translation>
@@ -3291,6 +3335,10 @@ Stil:</translation>
 <context>
     <name>SwatchWidget</name>
     <message>
+        <source>Pick this color from anywhere on the screen</source>
+        <translation>Diese Farbe von einer beliebigen Stelle des Bildschirms übernehmen</translation>
+    </message>
+    <message>
         <source>This color appears to be unused. You can modify it, and it will be saved into your theme, but it will not appear in the preview and may not show up on your 3DS.</source>
         <translation>Diese Farbe scheint nicht verwendet zu werden. Sie können sie ändern und sie wird im Design gespeichert, erscheint aber nicht in der Vorschau und möglicherweise auch nicht auf Ihrem 3DS.</translation>
     </message>
@@ -4204,6 +4252,68 @@ Stil:</translation>
     <message>
         <source>Red</source>
         <translation>Rot</translation>
+    </message>
+</context>
+<context>
+    <name>DropTile</name>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.gif *.bmp *.webp)</source>
+        <translation>Bilder (*.png *.jpg *.jpeg *.gif *.bmp *.webp)</translation>
+    </message>
+    <message>
+        <source>Click to choose an image, or drop one here.</source>
+        <translation>Klicken Sie, um ein Bild auszuwählen, oder legen Sie eines hier ab.</translation>
+    </message>
+</context>
+<context>
+    <name>PreviewPanel</name>
+    <message>
+        <source>Music</source>
+        <translation>Musik</translation>
+    </message>
+    <message>
+        <source>Music volume in this preview</source>
+        <translation>Lautstärke der Musik in dieser Vorschau</translation>
+    </message>
+    <message>
+        <source>Stop the background music</source>
+        <translation>Hintergrundmusik anhalten</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Play the background music</source>
+        <translation>Hintergrundmusik abspielen</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>Choose the background music</source>
+        <translation>Hintergrundmusik auswählen</translation>
+    </message>
+    <message>
+        <source>Load...</source>
+        <translation>Laden...</translation>
+    </message>
+    <message>
+        <source>Show the inside of a folder</source>
+        <translation>Das Innere eines Ordners anzeigen</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Play/Pause Animations</source>
+        <translation>Animationen abspielen/anhalten</translation>
+    </message>
+    <message>
+        <source>Animate</source>
+        <translation>Animation</translation>
     </message>
 </context>
 </TS>

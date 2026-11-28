@@ -43,6 +43,8 @@ class ColorSwatch : public QAbstractButton {
 
     public slots:
         void selectColor();
+        // Takes the color of any point on the screen.
+        void pickFromScreen();
         void colorSelected(QColor color);
         void dialogCleanup(int result);
 

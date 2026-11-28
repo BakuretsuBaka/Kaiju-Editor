@@ -91,8 +91,49 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     addFolderBackButtonColors(dialog);
     addTopCornerButtonColors(dialog);
     addBottomCornerButtonColors(dialog);
+    arrangeInGrids();
 
     reset();
+}
+
+// Lays the colors of each group out three to a row. Headings and sliders keep a whole row.
+void ColorWidget::arrangeInGrids() {
+    const int columns = 3;
+    for (int index : _accordionindex) {
+        QFrame *content = getContent(_accordion, index);
+        if (content == nullptr || content->findChildren<SwatchWidget*>().isEmpty()) {
+            continue;
+        }
+        QList<QWidget*> widgets;
+        while (QLayoutItem *item = content->layout()->takeAt(0)) {
+            if (item->widget() != nullptr) {
+                widgets << item->widget();
+            }
+            delete item;
+        }
+        delete content->layout();
+        QGridLayout *grid = new QGridLayout(content);
+        int row = 0, column = 0;
+        for (QWidget *widget : widgets) {
+            if (qobject_cast<SwatchWidget*>(widget) != nullptr) {
+                grid->addWidget(widget, row, column, Qt::AlignTop);
+                if (++column == columns) {
+                    column = 0;
+                    row++;
+                }
+                continue;
+            }
+            if (column > 0) {
+                column = 0;
+                row++;
+            }
+            grid->addWidget(widget, row++, 0, 1, columns);
+        }
+        for (int i = 0; i < columns; i++) {
+            grid->setColumnStretch(i, 1);
+        }
+        _accordion->getContentPane(index)->setMaximumHeight(content->sizeHint().height());
+    }
 }
 
 ColorWidget::~ColorWidget() {

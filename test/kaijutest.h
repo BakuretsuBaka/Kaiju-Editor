@@ -12,6 +12,9 @@
 #include "../src/kaiju/extras.h"
 #include "../src/kaiju/credits.h"
 #include "../src/kametools.h"
+#include "../src/kaiju/previewpanel.h"
+#include <QMimeData>
+#include <QToolButton>
 
 class KaijuTest : public QObject {
     Q_OBJECT
@@ -270,7 +273,7 @@ class KaijuTest : public QObject {
             QTest::qWait(1500);
             LibraryPage *library = window.findChild<LibraryPage*>();
             QVERIFY(library != nullptr);
-            library->findChild<QComboBox*>("category")->setCurrentIndex(LibraryPage::FOLDER);
+            library->findChild<QTabBar*>("category")->setCurrentIndex(LibraryPage::FOLDER);
             library->findChild<QListWidget*>()->setCurrentRow(0);
             for (QPushButton *button : library->findChildren<QPushButton*>()) {
                 if (button->text() == "Use in Theme") {
@@ -280,6 +283,55 @@ class KaijuTest : public QObject {
             QVERIFY(SourceFile::foldericons[0].startsWith(LibraryPage::root()));
             QDir(LibraryPage::root()).removeRecursively();
             QStandardPaths::setTestModeEnabled(false);
+            SourceFile::recentlyModified = false;
+        }
+
+        void previewControls() {
+            QTemporaryDir dir;
+            KameWidget window(nullptr);
+            window.show();
+            QTest::qWait(1500);
+            window.showPage(KameWidget::TEXTURES);
+
+            // An image dropped on a tile lands in that slot.
+            QString path = image(dir, "large.png", QSize(64, 128), Qt::red);
+            DropTile *tile = nullptr;
+            for (DropTile *candidate : window.findChildren<DropTile*>()) {
+                if (candidate->accessibleName() == "Large icon") {
+                    tile = candidate;
+                }
+            }
+            QVERIFY(tile != nullptr);
+            QMimeData data;
+            data.setUrls(QList<QUrl>() << QUrl::fromLocalFile(path));
+            QDragEnterEvent enter(QPoint(5, 5), Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(tile, &enter);
+            QDropEvent drop(QPointF(5, 5), Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(tile, &drop);
+            QTRY_COMPARE(SourceFile::fileicons[0], path);
+
+            // The folder switch opens and closes the folder in the preview.
+            QToolButton *folder = nullptr;
+            for (QToolButton *button : window.findChild<PreviewPanel*>()->findChildren<QToolButton*>()) {
+                if (button->text() == "Folder") {
+                    folder = button;
+                }
+            }
+            QVERIFY(folder != nullptr);
+            FolderBackButton *back = window.consolewidget()->bottomwidget()->folderbackbutton();
+            folder->click();
+            QTRY_VERIFY(back->isVisible());
+            QVERIFY(folder->isChecked());
+            QTest::qWait(600);
+            folder->click();
+            QTRY_VERIFY(!back->isVisible());
+            QVERIFY(!folder->isChecked());
+
+            // The library takes the preview's place and gives it back.
+            window.showPage(KameWidget::LIBRARY);
+            QVERIFY(!window.findChild<PreviewPanel*>()->isVisible());
+            window.showPage(KameWidget::COLORS);
+            QVERIFY(window.findChild<PreviewPanel*>()->isVisible());
             SourceFile::recentlyModified = false;
         }
 

@@ -15,8 +15,12 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QHBoxLayout>
+#include <QPainter>
+#include <QToolButton>
+#include <QVBoxLayout>
 
 #include "swatchwidget.h"
+#include "../color.h"
 
 /*
     TRANSLATOR SwatchWidget
@@ -29,18 +33,54 @@ const char *SwatchWidget::messages[] = {
     QT_TRANSLATE_NOOP("SwatchWidget", "It is unknown what this color does exactly, so it will not show up in the preview. It may show up on your 3DS or in other editors.")
 };
 
+// A small drawing of an eyedropper, in the color of the interface.
+static QIcon eyedropperIcon() {
+    QPixmap pixmap(32, 32);
+    pixmap.fill(Qt::transparent);
+    QPainter p(&pixmap);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(Color::MAIN, 3, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.drawPolyline(QPolygon() << QPoint(5, 27) << QPoint(8, 20) << QPoint(19, 9));
+    p.drawPolyline(QPolygon() << QPoint(5, 27) << QPoint(12, 24) << QPoint(23, 13));
+    p.setPen(QPen(Color::MAIN, 5, Qt::SolidLine, Qt::RoundCap));
+    p.drawLine(QPoint(17, 7), QPoint(25, 15));
+    p.setBrush(Color::MAIN);
+    p.drawEllipse(QPoint(24, 8), 4, 4);
+    return QIcon(pixmap);
+}
+
+// A cell of the color grid: the name above its swatch and eyedropper.
 SwatchWidget::SwatchWidget(QWidget *parent, ColorDialog *dialog) : QWidget(parent) {
-    QHBoxLayout *layout = new QHBoxLayout();
+    QVBoxLayout *layout = new QVBoxLayout();
+    layout->setContentsMargins(4, 4, 4, 4);
+    layout->setSpacing(3);
 
     _swatch = new ColorSwatch(this, dialog);
+    _swatch->setFixedSize(72, 26);
     _title = new QLabel("");
+    _title->setWordWrap(true);
     _indicator = new QLabel("");
     QFontMetrics metrics = QFontMetrics(QFont());
     _title->setMinimumHeight(metrics.height());
 
-    layout->addWidget(_swatch, Qt::AlignVCenter);
-    layout->addWidget(_indicator, 0, Qt::AlignVCenter);
-    layout->addWidget(_title, Qt::AlignVCenter);
+    QToolButton *dropper = new QToolButton();
+    dropper->setObjectName("eyedropper");
+    dropper->setIcon(eyedropperIcon());
+    dropper->setIconSize(QSize(16, 16));
+    dropper->setCursor(Qt::PointingHandCursor);
+    dropper->setToolTip(tr("Pick this color from anywhere on the screen"));
+    dropper->setStyleSheet("QToolButton#eyedropper {border: none; padding: 2px;}");
+    connect(dropper, &QToolButton::clicked, _swatch, &ColorSwatch::pickFromScreen);
+
+    QHBoxLayout *row = new QHBoxLayout();
+    row->setSpacing(4);
+    row->addWidget(_swatch);
+    row->addWidget(dropper);
+    row->addWidget(_indicator, 0, Qt::AlignVCenter);
+    row->addStretch();
+
+    layout->addWidget(_title);
+    layout->addLayout(row);
 
     setLayout(layout);
 }

@@ -227,6 +227,13 @@ int AdpcmPlayer::paStreamCallback(const void *, void *outputBuffer, unsigned lon
             result = paComplete;
         }
     }
+    const int volume = _volume;
+    if (volume < 100) {
+        short *samples = static_cast<short*>(outputBuffer);
+        for (unsigned long i = 0; i < framesPerBuffer * _wavnumchannels; i++) {
+            samples[i] = static_cast<short>(samples[i] * volume / 100);
+        }
+    }
     _position = _mediaStream->pos();
     emit positionChanged(_position);
     if (result == paComplete) {

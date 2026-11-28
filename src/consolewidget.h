@@ -40,6 +40,8 @@ class ConsoleWidget : public QFrame {
         ConsoleButton *colorsButton();
         ConsoleButton *texturesButton();
         ConsoleButton *audioButton();
+        // The joystick plays and pauses the animations.
+        QAbstractButton *animationButton() { return _animationbutton; }
 
         ConsoleMenu *consoleMenu();
 

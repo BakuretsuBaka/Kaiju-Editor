@@ -213,7 +213,8 @@ void Themezer::graphql(const QString &query, const QJsonObject &variables, Answe
 void Themezer::search(const QString &text, Search kind, std::function<void(const QList<Theme> &, const QString &)> done) {
     static const char *filters[] = {"", "hasBgm:true, ", "hasCustomFolderModel:true, ", "hasCustomGamecardIcon:true, ", "hasCustomSfx:true, "};
     QString query = QString("query($q:String){ threeDs { theme { themes(query:$q, %1paginationArgs:{limit:50}) "
-        "{ nodes { hexId name pageUrl bgmInfo bgmPreviewUrl folderClosedUrl iconBorderLargeUrl creator { username } } } } } }").arg(filters[kind]);
+        "{ nodes { hexId name pageUrl bgmInfo bgmPreviewUrl topImageUrl bottomImageUrl folderClosedUrl folderOpenUrl "
+        "iconBorderLargeUrl iconBorderSmallUrl creator { username } } } } } }").arg(filters[kind]);
     QJsonObject variables;
     variables["q"] = text;
     graphql(query, variables, [this, done, kind, text](const QJsonObject &data, const QString &error, const QString &code) {
@@ -235,10 +236,16 @@ void Themezer::search(const QString &text, Search kind, std::function<void(const
             theme.creator = n["creator"]["username"].toString();
             theme.bgmInfo = n["bgmInfo"].toString().trimmed();
             theme.bgmPreviewUrl = n["bgmPreviewUrl"].toString();
-            theme.imageUrl = n[kind == ICONS ? "iconBorderLargeUrl" : "folderClosedUrl"].toString();
+            static const char *pictures[][2] = {{"topImageUrl", "bottomImageUrl"}, {nullptr, nullptr},
+                {"folderClosedUrl", "folderOpenUrl"}, {"iconBorderLargeUrl", "iconBorderSmallUrl"}, {nullptr, nullptr}};
+            for (const char *field : pictures[kind]) {
+                if (field != nullptr && !n[field].toString().isEmpty()) {
+                    theme.imageUrls << n[field].toString();
+                }
+            }
             theme.pageUrl = n["pageUrl"].toString();
             // Themezer's icon and folder markers are broad; a picture exists only when the texture does.
-            if ((kind == FOLDERS || kind == ICONS) && theme.imageUrl.isEmpty()) {
+            if ((kind == FOLDERS || kind == ICONS) && theme.imageUrls.isEmpty()) {
                 continue;
             }
             themes << theme;

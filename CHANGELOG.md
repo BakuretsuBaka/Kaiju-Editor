@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+* Themezer search shows pictures of themes, folder textures and file icons; Listen only appears for music searches
+* The Library uses the whole window, with categories and counts, large previews, colour variation thumbnails and Import / Export menus
+* Drop targets above the console preview, and animation, folder, sound and music controls below it
+* Colors are shown three to a row, each with a screen eyedropper
+* Removed the duplicate Auto Colors toolbar button and the separate Both Screens button
+
 ## 2.0.1 (Kaiju Editor)
 
 * Fixed dropdown lists cutting off long entries

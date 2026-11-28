@@ -56,7 +56,7 @@ static QString themeName() {
 ThemezerDialog::ThemezerDialog(KameWidget *window, Tab tab, Themezer::Search kind)
         : QDialog(window), _window(window), _themezer(Themezer::shared()), _waiting(false) {
     setWindowTitle(tr("Themezer"));
-    resize(560, 620);
+    resize(820, 620);
     _player = new AdpcmPlayer(this);
     _player->hide();
     _tools = new KameTools(this);
@@ -118,6 +118,18 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     connect(_query, &QLineEdit::returnPressed, this, &ThemezerDialog::search);
     _results = new QListWidget();
     connect(_results, &QListWidget::currentRowChanged, this, &ThemezerDialog::updateButtons);
+    connect(_results, &QListWidget::currentRowChanged, this, &ThemezerDialog::showPictures);
+    _pictureColumn = new QWidget();
+    _pictureColumn->setFixedWidth(260);
+    QVBoxLayout *pictures = new QVBoxLayout(_pictureColumn);
+    pictures->setContentsMargins(0, 0, 0, 0);
+    for (QLabel *&picture : _pictures) {
+        picture = new QLabel();
+        picture->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
+        pictures->addWidget(picture);
+    }
+    pictures->addStretch();
+    _pictureColumn->setVisible(kind != Themezer::MUSIC && kind != Themezer::SOUNDS);
     _open = new QPushButton(tr("Open Theme"));
     _add = new QPushButton(tr("Add to Library"));
     _listen = new QPushButton(tr("Listen"));
@@ -145,7 +157,10 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     bottom->addWidget(_add);
     bottom->addWidget(_open);
     layout->addLayout(top);
-    layout->addWidget(_results, 1);
+    QHBoxLayout *middle = new QHBoxLayout();
+    middle->addWidget(_results, 1);
+    middle->addWidget(_pictureColumn);
+    layout->addLayout(middle, 1);
     layout->addLayout(bottom);
     updateButtons();
     return page;
@@ -246,15 +261,20 @@ void ThemezerDialog::signInOrOut() {
 void ThemezerDialog::search() {
     _status->setText(tr("Searching..."));
     QPointer<ThemezerDialog> self(this);
-    _themezer->search(_query->text(), static_cast<Themezer::Search>(_kind->currentIndex()), [self](const QList<Themezer::Theme> &themes, const QString &error) {
+    const Themezer::Search kind = static_cast<Themezer::Search>(_kind->currentIndex());
+    _themezer->search(_query->text(), kind, [self, kind](const QList<Themezer::Theme> &themes, const QString &error) {
         if (!self) {
             return;
         }
+        self->_shownKind = kind;
+        self->_player->unload();
+        // Music and sound effects have no pictures.
+        self->_pictureColumn->setVisible(kind != Themezer::MUSIC && kind != Themezer::SOUNDS);
         self->_themes = themes;
         self->_results->clear();
         for (const Themezer::Theme &theme : themes) {
             QString text = theme.creator.isEmpty() ? theme.name : tr("%1 by %2").arg(theme.name, theme.creator);
-            if (self->_kind->currentIndex() == Themezer::MUSIC && !theme.bgmInfo.isEmpty()) {
+            if (kind == Themezer::MUSIC && !theme.bgmInfo.isEmpty()) {
                 text = theme.bgmInfo + "  (" + text + ")";
             }
             self->_results->addItem(text);
@@ -270,7 +290,52 @@ void ThemezerDialog::updateButtons() {
     _open->setEnabled(chosen);
     _add->setEnabled(chosen);
     _page->setEnabled(chosen);
+    // Only a music search is about the music; elsewhere a Listen button would be misleading.
+    _listen->setVisible(_shownKind == Themezer::MUSIC);
     _listen->setEnabled(chosen && !_themes[row].bgmPreviewUrl.isEmpty());
+}
+
+void ThemezerDialog::showPictures() {
+    for (QLabel *picture : _pictures) {
+        picture->clear();
+    }
+    const QStringList urls = _themes.value(_results->currentRow()).imageUrls;
+    for (int i = 0; i < urls.size() && i < 2; i++) {
+        const QString address = urls[i];
+        const QUrl url(address);
+        if (url.scheme() != "https") {
+            continue;
+        }
+        if (_cache.contains(address)) {
+            _pictures[i]->setPixmap(_cache.value(address));
+            continue;
+        }
+        _pictures[i]->setText(tr("Loading preview..."));
+        QPointer<ThemezerDialog> self(this);
+        const Themezer::Search kind = _shownKind;
+        _themezer->download(url, [self, address, kind, i](const QByteArray &data, const QString &) {
+            if (!self) {
+                return;
+            }
+            QPixmap picture;
+            if (picture.loadFromData(data)) {
+                // Icons are small, so they are shown enlarged with sharp pixels.
+                const bool small = picture.width() <= 128 && picture.height() <= 128;
+                picture = small ? picture.scaled(picture.size() * (kind == Themezer::ICONS ? 1 : 2), Qt::KeepAspectRatio, Qt::FastTransformation)
+                                : picture.scaledToWidth(qMin(picture.width(), 256), Qt::SmoothTransformation);
+                self->_cache.insert(address, picture);
+            }
+            // Another result may have been picked meanwhile.
+            const int index = self->_themes.value(self->_results->currentRow()).imageUrls.indexOf(address);
+            if (index == i) {
+                if (picture.isNull()) {
+                    self->_pictures[i]->clear();
+                } else {
+                    self->_pictures[i]->setPixmap(picture);
+                }
+            }
+        });
+    }
 }
 
 void ThemezerDialog::downloadSelected(bool toLibrary) {

@@ -26,7 +26,8 @@ namespace Extras {
     void splitBothScreens(const QImage &source, bool crop, int gap, QImage *top, QImage *bottom);
     // The reverse: both visible areas as they sit on the console.
     QImage joinBothScreens(const QImage &top, const QImage &bottom, int gap);
-    void importBothScreens(KameWidget *window);
+    // Asks for the picture when path is empty.
+    void importBothScreens(KameWidget *window, QString path = QString());
     void exportBothScreens(KameWidget *window);
 
     // Theme colors or screen settings as a JSON file, to move between themes.

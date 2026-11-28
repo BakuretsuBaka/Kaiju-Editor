@@ -55,7 +55,8 @@ SOURCES += src/dock/editorpage.cpp \
            src/kaiju/colortools.cpp \
            src/kaiju/webthemes.cpp \
            src/kaiju/sendtoconsole.cpp \
-           src/kaiju/librarypage.cpp
+           src/kaiju/librarypage.cpp \
+           src/kaiju/previewpanel.cpp
 
 macx: LIBS += -framework Security -framework CoreFoundation
 win32: LIBS += -ladvapi32
@@ -108,6 +109,7 @@ HEADERS += src/kamewidget.h \
 	   src/dock/barsegment.h \
            src/dock/staticlist.h \
            src/dock/pathlabel.h \
+           src/kaiju/previewpanel.h \
            src/dock/infodialog.h \
            src/dock/paletteview.h \
            src/dock/icons/folder.h \

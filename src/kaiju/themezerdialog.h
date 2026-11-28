@@ -7,6 +7,8 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
+#include <QHash>
+#include <QPixmap>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -36,6 +38,7 @@ class ThemezerDialog : public QDialog {
         void signInOrOut();
         void search();
         void updateButtons();
+        void showPictures();
         void downloadSelected(bool toLibrary);
         void listen();
         void upload();
@@ -60,6 +63,10 @@ class ThemezerDialog : public QDialog {
         QPushButton *_add;
         QPushButton *_listen;
         QPushButton *_page;
+        QLabel *_pictures[2];
+        QWidget *_pictureColumn;
+        Themezer::Search _shownKind = Themezer::ALL;
+        QHash<QString, QPixmap> _cache;
         QList<Themezer::Theme> _themes;
         AdpcmPlayer *_player;
         KameTools *_tools;

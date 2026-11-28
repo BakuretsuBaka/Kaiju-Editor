@@ -117,27 +117,140 @@ QImage LibraryPage::recolor(const QImage &source, int hue, int saturation, int b
     return image;
 }
 
+// The most common strong hue of an image, or -1 for a gray one.
+static int mainHue(const QImage &image) {
+    int bins[36] = {0};
+    for (int y = 0; y < image.height(); y++) {
+        for (int x = 0; x < image.width(); x++) {
+            QColor c = image.pixelColor(x, y);
+            if (c.alpha() > 128 && c.hsvSaturation() > 40 && c.value() > 40) {
+                bins[c.hsvHue() / 10 % 36]++;
+            }
+        }
+    }
+    int best = 0;
+    for (int i = 1; i < 36; i++) {
+        if (bins[i] > bins[best]) {
+            best = i;
+        }
+    }
+    return bins[best] > 0 ? best * 10 + 5 : -1;
+}
+
+// The pack entry kind shown in a category, or -1.
+static int packKind(int category) {
+    static const QMap<int, int> kinds = {{LibraryPage::FOLDER, Packs::FOLDER_TEXTURE}, {LibraryPage::FILE_LARGE, Packs::ICON_TEXTURE},
+        {LibraryPage::FILE_SMALL, Packs::ICON_TEXTURE}, {LibraryPage::MUSIC, Packs::MUSIC}, {LibraryPage::SOUND_SET, Packs::SOUND_SET}};
+    return kinds.value(category, -1);
+}
+
+// The one click colors offered next to a texture.
+static const QList<QColor> &variationColors() {
+    static const QList<QColor> colors = {QColor("#e23b3b"), QColor("#f08c28"), QColor("#f2d22e"), QColor("#43b649"),
+        QColor("#2bbfbf"), QColor("#3877e0"), QColor("#8e52d6"), QColor("#e04fa0")};
+    return colors;
+}
+
 LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _targetHue = -1;
-    _category = new QComboBox();
+    _tools = nullptr;
+    _player = new AdpcmPlayer(this);
+    _player->hide();
+
+    // Categories across the top, with importing and exporting beside them.
+    _category = new QTabBar();
     _category->setObjectName("category");
-    _category->addItems(QStringList() << tr("Wallpapers") << tr("Folder textures") << tr("Large file icons")
-                        << tr("Small file icons") << tr("Music") << tr("Sound effects") << tr("Sound effect sets"));
+    _category->setExpanding(false);
+    _category->setUsesScrollButtons(true);
+    _category->setDrawBase(false);
+    for (int i = 0; i < CATEGORIES; i++) {
+        _category->addTab(QString());
+    }
+
+    QMenu *importing = new QMenu(this);
+    importing->addAction(tr("Add Files..."), this, &LibraryPage::addFiles);
+    importing->addAction(tr("Add Folder..."), this, &LibraryPage::addFolder);
+    QAction *current = importing->addAction(tr("Add Open Theme"), this, &LibraryPage::addTheme);
+    current->setToolTip(tr("Copies the textures and sounds of the open theme into the library."));
+    importing->setToolTipsVisible(true);
+    importing->addSeparator();
+    importing->addAction(tr("Import .umamipack..."), this, &LibraryPage::importPack);
+    importing->addAction(tr("Resource Pack..."), this, &LibraryPage::managePack);
+    importing->addSeparator();
+    importing->addAction(tr("Search Themezer..."), this, [this]() {
+        // Start the search on the kind of thing being browsed.
+        static const Themezer::Search kinds[] = {Themezer::ALL, Themezer::FOLDERS, Themezer::ICONS, Themezer::ICONS,
+            Themezer::MUSIC, Themezer::SOUNDS, Themezer::SOUNDS};
+        ThemezerDialog(_window, ThemezerDialog::SEARCH, kinds[_category->currentIndex()]).exec();
+        refresh();
+    });
+    QPushButton *importButton = new QPushButton(tr("Import"));
+    importButton->setObjectName("menu");
+    importButton->setMenu(importing);
+
+    QMenu *exporting = new QMenu(this);
+    _export = exporting->addAction(tr("Export..."), this, &LibraryPage::exportItem);
+    _remove = exporting->addAction(tr("Remove"), this, &LibraryPage::removeItem);
+    exporting->addSeparator();
+    exporting->addAction(tr("Free Up Space..."), this, &LibraryPage::freeUpSpace);
+    QPushButton *exportButton = new QPushButton(tr("Export"));
+    exportButton->setObjectName("menu");
+    exportButton->setMenu(exporting);
+
+    QHBoxLayout *header = new QHBoxLayout();
+    header->addWidget(_category, 1);
+    header->addWidget(importButton);
+    header->addWidget(exportButton);
+
+    // The list on the left.
+    _show = new QComboBox();
+    _show->addItems(QStringList() << tr("Show: all") << tr("Show: resource pack") << tr("Show: my imports"));
     _search = new QLineEdit();
     _search->setPlaceholderText(tr("Search..."));
     _search->setClearButtonEnabled(true);
     _list = new QListWidget();
     _list->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    _list->setMinimumHeight(200);
-    _list->setIconSize(QSize(64, 48));
+    _list->setIconSize(QSize(80, 56));
+    QWidget *browse = new QWidget();
+    browse->setFixedWidth(320);
+    QVBoxLayout *browseLayout = new QVBoxLayout(browse);
+    browseLayout->setContentsMargins(0, 0, 0, 0);
+    browseLayout->addWidget(_show);
+    browseLayout->addWidget(_search);
+    browseLayout->addWidget(_list, 1);
+
+    // The chosen item on the right.
+    _title = new QLabel();
+    _title->setObjectName("libraryTitle");
+    _title->setWordWrap(true);
     _preview = new QLabel();
     _preview->setAlignment(Qt::AlignCenter);
-    _preview->setMinimumHeight(110);
-    _preview->setWordWrap(true);
+    _second = new QLabel();
+    _second->setAlignment(Qt::AlignCenter);
+    QHBoxLayout *pictures = new QHBoxLayout();
+    pictures->addWidget(_preview);
+    pictures->addWidget(_second);
+    pictures->addStretch();
 
     _recolor = new QWidget();
-    QFormLayout *sliders = new QFormLayout(_recolor);
-    sliders->setContentsMargins(0, 0, 0, 0);
+    _recolor->setMaximumWidth(640);
+    QVBoxLayout *recoloring = new QVBoxLayout(_recolor);
+    recoloring->setContentsMargins(0, 0, 0, 0);
+    recoloring->addWidget(new QLabel(tr("Color variations")));
+    QHBoxLayout *variations = new QHBoxLayout();
+    for (const QColor &color : variationColors()) {
+        QPushButton *swatch = new QPushButton();
+        swatch->setIconSize(QSize(48, 36));
+        swatch->setFixedSize(58, 46);
+        swatch->setObjectName("variation");
+        swatch->setToolTip(tr("Color variation"));
+        connect(swatch, &QPushButton::clicked, this, [this, color]() { applyVariation(color); });
+        variations->addWidget(swatch);
+        _variations << swatch;
+    }
+    variations->addStretch();
+    recoloring->addLayout(variations);
+    QFormLayout *sliders = new QFormLayout();
     sliders->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     auto slider = [this, sliders](const QString &name, int low, int high, int value) {
         QSlider *s = new QSlider(Qt::Horizontal);
@@ -150,99 +263,43 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _hue = slider(tr("Hue"), -180, 180, 0);
     _saturation = slider(tr("Saturation"), 0, 200, 100);
     _brightness = slider(tr("Brightness"), 0, 200, 100);
+    recoloring->addLayout(sliders);
 
     _target = new QComboBox();
-    _target->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    _target->setMinimumWidth(180);
     _apply = new QPushButton(tr("Use in Theme"));
-    _export = new QPushButton(tr("Export..."));
-    _player = new AdpcmPlayer(this);
-    _player->hide();
-    _tools = nullptr;
     _listen = new QPushButton(tr("Listen"));
-    _remove = new QPushButton(tr("Remove"));
-    QPushButton *add = new QPushButton(tr("Add Files..."));
-    QPushButton *folder = new QPushButton(tr("Add Folder..."));
-    QPushButton *current = new QPushButton(tr("Add Open Theme"));
-    current->setToolTip(tr("Copies the textures and sounds of the open theme into the library."));
-
-    // Two columns, so translated labels still fit the narrow panel.
-    QGridLayout *adding = new QGridLayout();
-    adding->addWidget(add, 0, 0);
-    adding->addWidget(folder, 0, 1);
-    adding->addWidget(current, 1, 0, 1, 2);
-    QHBoxLayout *item = new QHBoxLayout();
-    item->addWidget(_target, 1);
-    item->addWidget(_apply);
-    QHBoxLayout *manage = new QHBoxLayout();
-    manage->addWidget(_listen);
-    manage->addStretch();
     connect(_listen, &QPushButton::clicked, this, &LibraryPage::listen);
-    manage->addWidget(_export);
-    manage->addWidget(_remove);
+    QHBoxLayout *use = new QHBoxLayout();
+    use->addWidget(_target);
+    use->addWidget(_apply);
+    use->addWidget(_listen);
+    use->addStretch();
 
-    QPushButton *pack = new QPushButton(tr("Resource Pack..."));
-    pack->setToolTip(tr("Download or remove the ready-made textures, sounds and music."));
-    QPushButton *importPack = new QPushButton(tr("Import .umamipack..."));
-    QGridLayout *packs = new QGridLayout();
-    packs->addWidget(pack, 0, 0);
-    packs->addWidget(importPack, 0, 1);
-    QPushButton *online = new QPushButton(tr("Search Themezer..."));
-    packs->addWidget(online, 1, 0, 1, 2);
-    connect(online, &QPushButton::clicked, this, [this]() {
-        // Start the search on the kind of thing being browsed.
-        static const Themezer::Search kinds[] = {Themezer::ALL, Themezer::FOLDERS, Themezer::ICONS, Themezer::ICONS,
-            Themezer::MUSIC, Themezer::SOUNDS, Themezer::SOUNDS};
-        ThemezerDialog(_window, ThemezerDialog::SEARCH, kinds[_category->currentIndex()]).exec();
-        refresh();
-    });
-    connect(pack, &QPushButton::clicked, this, &LibraryPage::managePack);
-    connect(importPack, &QPushButton::clicked, this, &LibraryPage::importPack);
+    QWidget *detail = new QWidget();
+    QVBoxLayout *detailLayout = new QVBoxLayout(detail);
+    detailLayout->setContentsMargins(12, 0, 0, 0);
+    detailLayout->setSpacing(10);
+    detailLayout->addWidget(_title);
+    detailLayout->addLayout(pictures);
+    detailLayout->addLayout(use);
+    detailLayout->addWidget(_recolor);
+    detailLayout->addStretch();
 
-    _show = new QComboBox();
-    _show->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    _show->addItems(QStringList() << tr("Show: all") << tr("Show: resource pack") << tr("Show: my imports"));
-    connect(_show, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &LibraryPage::refresh);
-    QPushButton *freeSpace = new QPushButton(tr("Free Up Space..."));
-    connect(freeSpace, &QPushButton::clicked, this, &LibraryPage::freeUpSpace);
-    QHBoxLayout *housekeeping = new QHBoxLayout();
-    housekeeping->addWidget(_show, 1);
-    housekeeping->addWidget(freeSpace);
+    QHBoxLayout *body = new QHBoxLayout();
+    body->addWidget(browse);
+    body->addWidget(detail, 1);
 
-    // One click colors, like the sliders but aimed at a real color.
-    QHBoxLayout *variations = new QHBoxLayout();
-    const QList<QColor> targets = {QColor("#e23b3b"), QColor("#f08c28"), QColor("#f2d22e"), QColor("#43b649"),
-        QColor("#2bbfbf"), QColor("#3877e0"), QColor("#8e52d6"), QColor("#e04fa0")};
-    for (const QColor &color : targets) {
-        QPushButton *swatch = new QPushButton();
-        swatch->setFixedHeight(20);
-        swatch->setToolTip(tr("Color variation"));
-        swatch->setStyleSheet("background: " + color.name() + "; border: 1px solid #555; border-radius: 3px; padding: 0;");
-        connect(swatch, &QPushButton::clicked, this, [this, color]() { applyVariation(color); });
-        variations->addWidget(swatch);
-    }
-    sliders->addRow(variations);
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->addLayout(header);
+    layout->addLayout(body, 1);
+
     _preview->setToolTip(tr("Click a color in the picture to change only that color."));
     _preview->installEventFilter(this);
 
-    QVBoxLayout *layout = new QVBoxLayout(this);
-    layout->addLayout(adding);
-    layout->addLayout(packs);
-    layout->addLayout(housekeeping);
-    layout->addWidget(_category);
-    layout->addWidget(_search);
-    layout->addWidget(_list, 1);
-    layout->addWidget(_preview);
-    layout->addWidget(_recolor);
-    layout->addLayout(item);
-    layout->addLayout(manage);
-
-    connect(add, &QPushButton::clicked, this, &LibraryPage::addFiles);
-    connect(folder, &QPushButton::clicked, this, &LibraryPage::addFolder);
-    connect(current, &QPushButton::clicked, this, &LibraryPage::addTheme);
     connect(_apply, &QPushButton::clicked, this, &LibraryPage::apply);
-    connect(_export, &QPushButton::clicked, this, &LibraryPage::exportItem);
-    connect(_remove, &QPushButton::clicked, this, &LibraryPage::removeItem);
-    connect(_category, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &LibraryPage::refresh);
+    connect(_show, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &LibraryPage::refresh);
+    connect(_category, &QTabBar::currentChanged, this, &LibraryPage::refresh);
     connect(_search, &QLineEdit::textChanged, this, &LibraryPage::refresh);
     connect(_list, &QListWidget::currentRowChanged, this, [this]() {
         for (QSlider *s : {_saturation, _brightness}) {
@@ -267,6 +324,21 @@ QStringList LibraryPage::filesOf(const QListWidgetItem *item) const {
     return item == nullptr ? QStringList() : item->data(Qt::UserRole).toStringList();
 }
 
+// How many entries each category holds, whatever is filtered out at the moment.
+void LibraryPage::updateCounts() {
+    const QStringList names = {tr("Wallpapers"), tr("Folder textures"), tr("Large file icons"),
+        tr("Small file icons"), tr("Music"), tr("Sound effects"), tr("Sound effect sets")};
+    QList<Packs::Item> packed = Packs::read(importedFolder());
+    packed += Packs::read(packFolder());
+    for (int category = 0; category < CATEGORIES; category++) {
+        int count = QDir(root() + "/" + FOLDERS[category]).entryList(QDir::Files).size();
+        for (const Packs::Item &item : packed) {
+            count += packKind(category) == item.kind ? 1 : 0;
+        }
+        _category->setTabText(category, QString("%1 (%2)").arg(names[category]).arg(count));
+    }
+}
+
 void LibraryPage::refresh() {
     int category = _category->currentIndex();
     _list->clear();
@@ -289,12 +361,10 @@ void LibraryPage::refresh() {
             add(name.left(name.lastIndexOf('_')), QStringList() << info.absoluteFilePath(), true);
         }
     }
-    static const QMap<int, int> kinds = {{FOLDER, Packs::FOLDER_TEXTURE}, {FILE_LARGE, Packs::ICON_TEXTURE},
-        {FILE_SMALL, Packs::ICON_TEXTURE}, {MUSIC, Packs::MUSIC}, {SOUND_SET, Packs::SOUND_SET}};
     for (const QString &folder : {importedFolder(), packFolder()}) {
         const QList<Packs::Item> items = Packs::read(folder);
         for (const Packs::Item &item : items) {
-            if (kinds.value(category, -1) != item.kind) {
+            if (packKind(category) != item.kind) {
                 continue;
             }
             // The small icon category shows the second file of an icon pair.
@@ -311,27 +381,62 @@ void LibraryPage::refresh() {
         default: break;
     }
     _target->setVisible(_target->count() > 0);
-    _preview->setVisible(category < MUSIC);
+    updateCounts();
+    // Show something straight away instead of an empty right hand side.
+    if (_list->count() > 0) {
+        _list->setCurrentRow(0);
+    }
     updatePreview();
 }
 
+// A picture sized for the detail view; small textures are enlarged with sharp pixels.
+static QPixmap enlarged(const QImage &image) {
+    if (image.isNull()) {
+        return QPixmap();
+    }
+    const bool small = image.width() <= 128 && image.height() <= 128;
+    const QSize bounds = small ? image.size() * 2 : QSize(420, 220);
+    return QPixmap::fromImage(image.scaled(bounds, Qt::KeepAspectRatio, small ? Qt::FastTransformation : Qt::SmoothTransformation));
+}
+
 void LibraryPage::updatePreview() {
-    QString path = selected();
+    const QString path = selected();
+    const int category = _category->currentIndex();
+    const bool picture = !path.isEmpty() && category < MUSIC;
+    QListWidgetItem *entry = _list->currentItem();
     _apply->setEnabled(!path.isEmpty());
     _export->setEnabled(!path.isEmpty());
-    _listen->setVisible(_category->currentIndex() >= MUSIC);
+    _listen->setVisible(category >= MUSIC);
     _listen->setEnabled(!path.isEmpty());
-    _remove->setEnabled(!path.isEmpty());
-    _recolor->setVisible(!path.isEmpty() && _category->currentIndex() < MUSIC);
-    QListWidgetItem *entry = _list->currentItem();
-    _remove->setEnabled(entry != nullptr && entry->data(Qt::UserRole + 1).toBool() && filesOf(entry).first().contains(root() + "/" + FOLDERS[_category->currentIndex()]));
-    if (path.isEmpty() || _category->currentIndex() >= MUSIC) {
+    _remove->setEnabled(!path.isEmpty() && entry->data(Qt::UserRole + 1).toBool() && path.contains(root() + "/" + FOLDERS[category]));
+    _recolor->setVisible(picture);
+    _title->setText(path.isEmpty() ? QString() : entry->text());
+    _second->setVisible(false);
+    if (!picture) {
+        // Wrapping suits the message but would flatten a picture to nothing.
+        _preview->setWordWrap(true);
         _preview->setPixmap(QPixmap());
         _preview->setText(_list->count() == 0 ? tr("Nothing here yet. Add files, a folder, or the open theme.") : QString());
+        _preview->setVisible(_list->count() == 0);
         return;
     }
-    QImage image = recolor(QImage(path), _hue->value(), _saturation->value(), _brightness->value(), _targetHue);
-    _preview->setPixmap(QPixmap::fromImage(image.scaled(360, 128, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
+    _preview->setVisible(true);
+    _preview->setWordWrap(false);
+    auto adjusted = [this](const QImage &image) { return recolor(image, _hue->value(), _saturation->value(), _brightness->value(), _targetHue); };
+    const QImage source(path);
+    _preview->setPixmap(enlarged(adjusted(source)));
+    // Pairs, such as the closed and open folder, show both.
+    const QStringList files = filesOf(entry);
+    if (files.size() == 2) {
+        _second->setPixmap(enlarged(adjusted(QImage(files[1]))));
+        _second->setVisible(true);
+    }
+    const QImage thumbnail = source.scaled(48, 36, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    const int from = _targetHue >= 0 ? _targetHue : mainHue(thumbnail);
+    for (int i = 0; i < _variations.size(); i++) {
+        const int shift = from < 0 ? 0 : (variationColors()[i].hsvHue() - from + 540) % 360 - 180;
+        _variations[i]->setIcon(QIcon(QPixmap::fromImage(recolor(thumbnail, shift, 100, 100, _targetHue))));
+    }
 }
 
 void LibraryPage::addFiles() {
@@ -748,26 +853,6 @@ void LibraryPage::apply() {
         }
     });
     _window->statusBar()->showMessage(tr("Applied to the theme. Use Undo to revert."), 4000);
-}
-
-// The most common strong hue of an image, or -1 for a gray one.
-static int mainHue(const QImage &image) {
-    int bins[36] = {0};
-    for (int y = 0; y < image.height(); y++) {
-        for (int x = 0; x < image.width(); x++) {
-            QColor c = image.pixelColor(x, y);
-            if (c.alpha() > 128 && c.hsvSaturation() > 40 && c.value() > 40) {
-                bins[c.hsvHue() / 10 % 36]++;
-            }
-        }
-    }
-    int best = 0;
-    for (int i = 1; i < 36; i++) {
-        if (bins[i] > bins[best]) {
-            best = i;
-        }
-    }
-    return bins[best] > 0 ? best * 10 + 5 : -1;
 }
 
 void LibraryPage::applyVariation(const QColor &color) {

@@ -441,6 +441,16 @@ void TextureWidget::setBottomTextureDimensions() {
     _bottomtexture->setImage(SourceFile::bottomtexture[index]);
 }
 
+void TextureWidget::applyIcon(const QString &path, Slot slot) {
+    ImagePicker *picker = slot == Slot::FOLDER_CLOSED ? _folderclose : slot == Slot::FOLDER_OPEN ? _folderopen
+        : slot == Slot::FILE_LARGE ? _filelarge : _filesmall;
+    const QSize size = slot == Slot::FILE_LARGE ? QSize(64, 128) : slot == Slot::FILE_SMALL ? QSize(32, 64) : QSize(128, 64);
+    const QString fitted = ImageFit::ensureSize(path, size, size, QApplication::activeWindow());
+    if (!fitted.isEmpty()) {
+        picker->useFile(fitted);
+    }
+}
+
 // Used by drag and drop: choose the single or scrolling layout from the image's shape.
 void TextureWidget::applyWallpaper(const QString &path, bool top) {
     QSize size = QImageReader(path).size();
