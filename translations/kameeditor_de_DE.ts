@@ -81,7 +81,7 @@
     <message>
         <source>vgmstream-cli cannot be found. You will still be able to manage your theme&apos;s audio, but Kaiju Editor cannot preview them.</source>
         <comment>This warning appears in a tooltip in a ! icon where the play button was if the program cannot find vgmstream-cli.</comment>
-        <translation>vgmstream-cli wurde nicht gefunden. Sie können die Audiodateien Ihres Themes weiterhin verwalten, aber Kaiju Editor kann sie nicht abspielen.</translation>
+        <translation>vgmstream-cli wurde nicht gefunden. Sie können die Audiodateien Ihres Designs weiterhin verwalten, aber Kaiju Editor kann sie nicht abspielen.</translation>
     </message>
     <message>
         <source>WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.</source>
@@ -237,7 +237,7 @@
     <message>
         <source>The total size of all the SFXes in this theme is over the 183KB limit. Your theme may not have sound effects on deploy.</source>
         <comment>Tooltip warning when users have a total SFX size &gt; 183KB.</comment>
-        <translation>Alle Soundeffekte zusammen überschreiten das Limit von 183 KB. Das fertige Theme hat dann möglicherweise keine Soundeffekte.</translation>
+        <translation>Alle Soundeffekte zusammen überschreiten das Limit von 183 KB. Das fertige Design hat dann möglicherweise keine Soundeffekte.</translation>
     </message>
     <message>
         <source>SFX Help</source>
@@ -1035,12 +1035,12 @@
     <message>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before creating a new theme.</comment>
-        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie sie speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
+        <translation>Das aktuelle Design hat ungespeicherte Änderungen. Möchten Sie sie speichern, bevor Sie ein anderes Design laden oder ein neues beginnen?</translation>
     </message>
     <message>
         <source>Create New Theme</source>
         <comment>Display a tooltip when hovering over the New button.</comment>
-        <translation>Neues Theme erstellen</translation>
+        <translation>Neues Design erstellen</translation>
     </message>
     <message>
         <source>Source Menu: Manage source files used by Kaiju Editor. - Click here to toggle more menus.</source>
@@ -1050,16 +1050,16 @@
     <message>
         <source>Load Theme Source</source>
         <comment>Display a tooltip when hovering over the Load button.</comment>
-        <translation>Theme-Quelle laden</translation>
+        <translation>Design-Quelle laden</translation>
     </message>
     <message>
         <source>Import Theme from Folder...</source>
         <comment>Dialog when choosing theme folder for import.</comment>
-        <translation>Theme aus Ordner importieren...</translation>
+        <translation>Design aus Ordner importieren...</translation>
     </message>
     <message>
         <source>Theme Import Results</source>
-        <translation>Ergebnis des Theme-Imports</translation>
+        <translation>Ergebnis des Design-Imports</translation>
     </message>
     <message>
         <source>The folder %1 already exists and was not made by an import. Move it or choose another import path.</source>
@@ -1092,16 +1092,16 @@
     <message>
         <source>Deploy Theme Folder...</source>
         <comment>Dialogue title when choosing to deploy a theme to a folder.</comment>
-        <translation>Theme-Ordner deployen...</translation>
+        <translation>Design-Ordner deployen...</translation>
     </message>
     <message>
         <source>Theme Files Already Exist</source>
         <comment>Title for message box warning users deploy folder already contains theme files</comment>
-        <translation>Theme-Dateien bereits vorhanden</translation>
+        <translation>Design-Dateien bereits vorhanden</translation>
     </message>
     <message>
         <source>The folder you have chosen for theme deploy already contains theme files. These files will be overwritten if you deploy your current theme. Continue with theme deploy anyways?</source>
-        <translation>Der gewählte Ordner enthält bereits Theme-Dateien. Diese werden überschrieben, wenn Sie das aktuelle Theme deployen. Trotzdem fortfahren?</translation>
+        <translation>Der gewählte Ordner enthält bereits Design-Dateien. Diese werden überschrieben, wenn Sie das aktuelle Design deployen. Trotzdem fortfahren?</translation>
     </message>
     <message>
         <source>Deploy</source>
@@ -1123,11 +1123,11 @@
     </message>
     <message>
         <source>Export Theme Folder...</source>
-        <translation>Theme-Ordner exportieren...</translation>
+        <translation>Design-Ordner exportieren...</translation>
     </message>
     <message>
         <source>Export Theme ZIP...</source>
-        <translation>Theme-ZIP exportieren...</translation>
+        <translation>Design-ZIP exportieren...</translation>
     </message>
     <message>
         <source>Zip archive (*.zip)</source>
@@ -1146,7 +1146,7 @@
     <message>
         <source>Deploy Menu: Manage theme files used on an actual 3DS. - Click here to toggle more menus.</source>
         <comment>Display a tooltip when hovering over the middle button for toggling sections</comment>
-        <translation>Deploy-Menü: Theme-Dateien für einen echten 3DS verwalten. – Klicken Sie hier, um weitere Menüs anzuzeigen.</translation>
+        <translation>Deploy-Menü: Design-Dateien für einen echten 3DS verwalten. – Klicken Sie hier, um weitere Menüs anzuzeigen.</translation>
     </message>
     <message>
         <source>Theme has an autosave file</source>
@@ -1156,17 +1156,17 @@
     <message>
         <source>The current theme has an autosave file. Would you like to load it? If you load it, the original file will still be intact, but the autosave file will disappear if you close it without saving it. The autosave file will be deleted if you choose not to open it.</source>
         <comment>Asks the user whether or not they want to load the autosaved theme.</comment>
-        <translation>Für das aktuelle Theme gibt es eine automatische Sicherung. Soll sie geladen werden? Die Originaldatei bleibt dabei erhalten. Wird die Sicherung ohne Speichern geschlossen, ist sie verloren. Wird sie nicht geöffnet, wird sie gelöscht.</translation>
+        <translation>Für das aktuelle Design gibt es eine automatische Sicherung. Soll sie geladen werden? Die Originaldatei bleibt dabei erhalten. Wird die Sicherung ohne Speichern geschlossen, ist sie verloren. Wird sie nicht geöffnet, wird sie gelöscht.</translation>
     </message>
     <message>
         <source>Theme Import Results</source>
         <comment>Title of the message that appears after a theme finished importing</comment>
-        <translation>Ergebnis des Theme-Imports</translation>
+        <translation>Ergebnis des Design-Imports</translation>
     </message>
     <message>
         <source>Theme imported.</source>
         <comment>Message that appears when a theme finishes importing</comment>
-        <translation>Theme importiert.</translation>
+        <translation>Design importiert.</translation>
     </message>
     <message>
         <source>Theme Deploy Results</source>
@@ -1176,12 +1176,12 @@
     <message>
         <source>Theme deployed.</source>
         <comment>Message that appears when a theme finishes deploying</comment>
-        <translation>Theme wurde deployt.</translation>
+        <translation>Design wurde deployt.</translation>
     </message>
     <message>
         <source>kame-tools v%1.%2.%3 currently installed. Importing theme archives requires kame-tools v%4 or later. Please upgrade kame-tools to use this functionality.</source>
         <comment>Warn users about the required version of kame-tools for importing theme archives.</comment>
-        <translation>kame-tools v%1.%2.%3 ist installiert. Zum Importieren von Theme-Archiven wird kame-tools v%4 oder neuer benötigt. Bitte aktualisieren Sie kame-tools, um diese Funktion zu nutzen.</translation>
+        <translation>kame-tools v%1.%2.%3 ist installiert. Zum Importieren von Design-Archiven wird kame-tools v%4 oder neuer benötigt. Bitte aktualisieren Sie kame-tools, um diese Funktion zu nutzen.</translation>
     </message>
     <message>
         <source>kame-tools v%1.%2.%3 currently installed. Subsequent importing and deploying of themes will cause lossy behavior in texture images. Please upgrade kame-tools to at least v%4 to prevent this from happening.</source>
@@ -1196,17 +1196,17 @@
     <message>
         <source>kame-tools could not be found. You can still load theme source files, but you won&apos;t be able to import theme archives.</source>
         <comment>Warn users when kame-tools is not available.</comment>
-        <translation>kame-tools wurde nicht gefunden. Sie können weiterhin Quelldateien laden, aber keine Theme-Archive importieren.</translation>
+        <translation>kame-tools wurde nicht gefunden. Sie können weiterhin Quelldateien laden, aber keine Design-Archive importieren.</translation>
     </message>
     <message>
         <source>Theme Icon</source>
         <comment>Title for missing theme icon resource</comment>
-        <translation>Theme-Icon</translation>
+        <translation>Design-Icon</translation>
     </message>
     <message>
         <source>Small Theme Icon</source>
         <comment>Title for missing small theme icon resource</comment>
-        <translation>Kleines Theme-Icon</translation>
+        <translation>Kleines Design-Icon</translation>
     </message>
     <message>
         <source>Top Screen Texture</source>
@@ -1289,22 +1289,22 @@
     </message>
     <message>
         <source>The theme could not be saved to %1.</source>
-        <translation>Das Theme konnte nicht unter %1 gespeichert werden.</translation>
+        <translation>Das Design konnte nicht unter %1 gespeichert werden.</translation>
     </message>
     <message>
         <source>Deploy Theme Archive</source>
         <comment>Display a tooltip for the deploy theme button</comment>
-        <translation>Theme-Archiv deployen</translation>
+        <translation>Design-Archiv deployen</translation>
     </message>
     <message>
         <source>Import Theme Archive</source>
         <comment>Display a tooltip for the import theme button</comment>
-        <translation>Theme-Archiv importieren</translation>
+        <translation>Design-Archiv importieren</translation>
     </message>
     <message>
         <source>The following properties are missing and required to deploy this theme:</source>
         <comment>Displays a validation message in the deploy button tooltip</comment>
-        <translation>Folgende Angaben fehlen und werden zum Deployen dieses Themes benötigt:</translation>
+        <translation>Folgende Angaben fehlen und werden zum Deployen dieses Designs benötigt:</translation>
     </message>
     <message>
         <source>Short Title</source>
@@ -1324,7 +1324,7 @@
     <message>
         <source>Theme Icon</source>
         <comment>Name of the SMDH image </comment>
-        <translation>Theme-Icon</translation>
+        <translation>Design-Icon</translation>
     </message>
     <message>
         <source>Top Screen Color Texture/Texture Type Image</source>
@@ -1358,12 +1358,12 @@
     <message>
         <source>Deploy Theme File...</source>
         <comment>Dialogue title when choosing to deploy a theme.</comment>
-        <translation>Theme-Datei deployen...</translation>
+        <translation>Design-Datei deployen...</translation>
     </message>
     <message>
         <source>Import Theme File...</source>
         <comment>Dialogue title when choosing to import a theme zip.</comment>
-        <translation>Theme-Datei importieren...</translation>
+        <translation>Design-Datei importieren...</translation>
     </message>
     <message>
         <source>Zip Archives (*.zip)</source>
@@ -1398,7 +1398,7 @@
     <message>
         <source>Show/Hide Theme Info Widget</source>
         <comment>Console Button</comment>
-        <translation>Theme-Info ein-/ausblenden</translation>
+        <translation>Design-Info ein-/ausblenden</translation>
     </message>
     <message>
         <source>Show/Hide Colors Widget</source>
@@ -1433,7 +1433,7 @@
     <message>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
-        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie sie speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
+        <translation>Das aktuelle Design hat ungespeicherte Änderungen. Möchten Sie sie speichern, bevor Sie ein anderes Design laden oder ein neues beginnen?</translation>
     </message>
 </context>
 <context>
@@ -1594,7 +1594,7 @@
     </message>
     <message>
         <source>Theme Info</source>
-        <translation>Theme-Info</translation>
+        <translation>Design-Info</translation>
     </message>
     <message>
         <source>Both Screens, One Picture...</source>
@@ -1630,11 +1630,11 @@
     </message>
     <message>
         <source>&lt;h2&gt;Working with Kaiju Editor&lt;/h2&gt;&lt;p&gt;Pick a page in the sidebar, or use the four buttons on the console preview. Hover over anything for a tooltip.&lt;/p&gt;&lt;h3&gt;Preview&lt;/h3&gt;&lt;p&gt;Click icons and buttons as you would on the console.&lt;br&gt;&lt;b&gt;Arrow keys&lt;/b&gt; move the cursor, &lt;b&gt;Page Up / Down&lt;/b&gt; flip pages, &lt;b&gt;+ / -&lt;/b&gt; zoom, &lt;b&gt;Enter&lt;/b&gt; opens, &lt;b&gt;Esc&lt;/b&gt; goes back.&lt;/p&gt;&lt;h3&gt;Drag and drop&lt;/h3&gt;&lt;p&gt;Drop an image on the top or bottom screen to use it as that wallpaper. Drop a theme source (.rc) or theme ZIP anywhere to open it.&lt;/p&gt;&lt;h3&gt;Editing&lt;/h3&gt;&lt;p&gt;Every change can be undone from the Edit menu. Right-click a color group header to copy or paste its colors.&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;Arbeiten mit Kaiju Editor&lt;/h2&gt;&lt;p&gt;Wählen Sie eine Seite in der Seitenleiste oder nutzen Sie die vier Knöpfe auf der Konsolenvorschau. Fahren Sie mit der Maus über ein Element, um einen Hinweis zu sehen.&lt;/p&gt;&lt;h3&gt;Vorschau&lt;/h3&gt;&lt;p&gt;Klicken Sie auf Icons und Knöpfe wie auf der Konsole.&lt;br&gt;&lt;b&gt;Pfeiltasten&lt;/b&gt; bewegen den Cursor, &lt;b&gt;Bild auf / ab&lt;/b&gt; blättert, &lt;b&gt;+ / -&lt;/b&gt; zoomt, &lt;b&gt;Enter&lt;/b&gt; öffnet, &lt;b&gt;Esc&lt;/b&gt; geht zurück.&lt;/p&gt;&lt;h3&gt;Ziehen und Ablegen&lt;/h3&gt;&lt;p&gt;Legen Sie ein Bild auf dem oberen oder unteren Bildschirm ab, um es dort als Hintergrund zu verwenden. Legen Sie eine Theme-Quelle (.rc) oder Theme-ZIP an beliebiger Stelle ab, um sie zu öffnen.&lt;/p&gt;&lt;h3&gt;Bearbeiten&lt;/h3&gt;&lt;p&gt;Jede Änderung lässt sich im Menü „Bearbeiten“ rückgängig machen. Mit einem Rechtsklick auf die Überschrift einer Farbgruppe kopieren Sie deren Farben oder fügen sie ein.&lt;/p&gt;</translation>
+        <translation>&lt;h2&gt;Arbeiten mit Kaiju Editor&lt;/h2&gt;&lt;p&gt;Wählen Sie eine Seite in der Seitenleiste oder nutzen Sie die vier Knöpfe auf der Konsolenvorschau. Fahren Sie mit der Maus über ein Element, um einen Hinweis zu sehen.&lt;/p&gt;&lt;h3&gt;Vorschau&lt;/h3&gt;&lt;p&gt;Klicken Sie auf Icons und Knöpfe wie auf der Konsole.&lt;br&gt;&lt;b&gt;Pfeiltasten&lt;/b&gt; bewegen den Cursor, &lt;b&gt;Bild auf / ab&lt;/b&gt; blättert, &lt;b&gt;+ / -&lt;/b&gt; zoomt, &lt;b&gt;Enter&lt;/b&gt; öffnet, &lt;b&gt;Esc&lt;/b&gt; geht zurück.&lt;/p&gt;&lt;h3&gt;Ziehen und Ablegen&lt;/h3&gt;&lt;p&gt;Legen Sie ein Bild auf dem oberen oder unteren Bildschirm ab, um es dort als Hintergrund zu verwenden. Legen Sie eine Design-Quelle (.rc) oder Design-ZIP an beliebiger Stelle ab, um sie zu öffnen.&lt;/p&gt;&lt;h3&gt;Bearbeiten&lt;/h3&gt;&lt;p&gt;Jede Änderung lässt sich im Menü „Bearbeiten“ rückgängig machen. Mit einem Rechtsklick auf die Überschrift einer Farbgruppe kopieren Sie deren Farben oder fügen sie ein.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Texture and theme documentation</source>
-        <translation>Dokumentation zu Texturen und Themes</translation>
+        <translation>Dokumentation zu Texturen und Designs</translation>
     </message>
     <message>
         <source>Download texture templates...</source>
@@ -1666,7 +1666,7 @@
     </message>
     <message>
         <source>New Theme</source>
-        <translation>Neues Theme</translation>
+        <translation>Neues Design</translation>
     </message>
     <message>
         <source>Open...</source>
@@ -1678,7 +1678,7 @@
     </message>
     <message>
         <source>Import Theme ZIP or Folder...</source>
-        <translation>Theme-ZIP oder -Ordner importieren...</translation>
+        <translation>Design-ZIP oder -Ordner importieren...</translation>
     </message>
     <message>
         <source>Open from the Web...</source>
@@ -1698,11 +1698,11 @@
     </message>
     <message>
         <source>Export Theme ZIP...</source>
-        <translation>Theme-ZIP exportieren...</translation>
+        <translation>Design-ZIP exportieren...</translation>
     </message>
     <message>
         <source>Export Theme Folder...</source>
-        <translation>Theme-Ordner exportieren...</translation>
+        <translation>Design-Ordner exportieren...</translation>
     </message>
     <message>
         <source>Save Preview Image...</source>
@@ -1822,7 +1822,7 @@
     </message>
     <message>
         <source>Untitled theme (not saved)</source>
-        <translation>Unbenanntes Theme (nicht gespeichert)</translation>
+        <translation>Unbenanntes Design (nicht gespeichert)</translation>
     </message>
     <message>
         <source>  • unsaved changes</source>
@@ -1842,7 +1842,7 @@
     </message>
     <message>
         <source>Save the theme first.</source>
-        <translation>Speichern Sie zuerst das Theme.</translation>
+        <translation>Speichern Sie zuerst das Design.</translation>
     </message>
     <message>
         <source>Both screens (*.png)</source>
@@ -1913,7 +1913,7 @@
     </message>
     <message>
         <source>Use in Theme</source>
-        <translation>Im Theme verwenden</translation>
+        <translation>Im Design verwenden</translation>
     </message>
     <message>
         <source>Export...</source>
@@ -1937,11 +1937,11 @@
     </message>
     <message>
         <source>Add Open Theme</source>
-        <translation>Offenes Theme hinzufügen</translation>
+        <translation>Offenes Design hinzufügen</translation>
     </message>
     <message>
         <source>Copies the textures and sounds of the open theme into the library.</source>
-        <translation>Kopiert die Texturen und Töne des geöffneten Themes in die Bibliothek.</translation>
+        <translation>Kopiert die Texturen und Töne des geöffneten Designs in die Bibliothek.</translation>
     </message>
     <message>
         <source>Resource Pack...</source>
@@ -2005,7 +2005,7 @@
     </message>
     <message>
         <source>Nothing here yet. Add files, a folder, or the open theme.</source>
-        <translation>Hier ist noch nichts. Fügen Sie Dateien, einen Ordner oder das geöffnete Theme hinzu.</translation>
+        <translation>Hier ist noch nichts. Fügen Sie Dateien, einen Ordner oder das geöffnete Design hinzu.</translation>
     </message>
     <message>
         <source>Add to Library</source>
@@ -2021,7 +2021,7 @@
     </message>
     <message>
         <source>Add Themes Folder to Library</source>
-        <translation>Theme-Ordner zur Bibliothek hinzufügen</translation>
+        <translation>Design-Ordner zur Bibliothek hinzufügen</translation>
     </message>
     <message numerus="yes">
         <source>Added %n item(s) to the library.</source>
@@ -2032,13 +2032,13 @@
     </message>
     <message>
         <source>Unpacking themes: %1 left</source>
-        <translation>Themes werden entpackt: noch %1</translation>
+        <translation>Designs werden entpackt: noch %1</translation>
     </message>
     <message numerus="yes">
         <source>Added %n item(s) from the open theme.</source>
         <translation>
-            <numerusform>%n Element aus dem geöffneten Theme hinzugefügt.</numerusform>
-            <numerusform>%n Elemente aus dem geöffneten Theme hinzugefügt.</numerusform>
+            <numerusform>%n Element aus dem geöffneten Design hinzugefügt.</numerusform>
+            <numerusform>%n Elemente aus dem geöffneten Design hinzugefügt.</numerusform>
         </translation>
     </message>
     <message>
@@ -2157,7 +2157,7 @@
     </message>
     <message>
         <source>Remove &quot;%1&quot; from the library? Themes that use this library file will report it as missing.</source>
-        <translation>„%1“ aus der Bibliothek entfernen? Themes, die diese Bibliotheksdatei verwenden, melden sie dann als fehlend.</translation>
+        <translation>„%1“ aus der Bibliothek entfernen? Designs, die diese Bibliotheksdatei verwenden, melden sie dann als fehlend.</translation>
     </message>
     <message>
         <source>The recolored texture could not be saved.</source>
@@ -2169,7 +2169,7 @@
     </message>
     <message>
         <source>Applied to the theme. Use Undo to revert.</source>
-        <translation>Auf das Theme angewendet. Mit „Rückgängig“ machen Sie es ungeschehen.</translation>
+        <translation>Auf das Design angewendet. Mit „Rückgängig“ machen Sie es ungeschehen.</translation>
     </message>
     <message>
         <source>This picture has no strong color to change.</source>
@@ -2189,7 +2189,7 @@
     </message>
     <message>
         <source>Delete your imports, or everything including the resource pack? Themes that use deleted files will report them as missing.</source>
-        <translation>Nur Ihre Importe löschen oder alles einschließlich des Ressourcenpakets? Themes, die gelöschte Dateien verwenden, melden diese als fehlend.</translation>
+        <translation>Nur Ihre Importe löschen oder alles einschließlich des Ressourcenpakets? Designs, die gelöschte Dateien verwenden, melden diese als fehlend.</translation>
     </message>
     <message>
         <source>My Imports</source>
@@ -2352,7 +2352,7 @@
 Undo brings your colors back.
 
 Style:</source>
-        <translation>Wählt alle Theme-Farben anhand der Bildschirmbilder.
+        <translation>Wählt alle Design-Farben anhand der Bildschirmbilder.
 Mit „Rückgängig“ erhalten Sie Ihre Farben zurück.
 
 Stil:</translation>
@@ -2403,7 +2403,7 @@ Stil:</translation>
     </message>
     <message>
         <source>The theme needs a single frame wallpaper on at least one screen.</source>
-        <translation>Das Theme benötigt auf mindestens einem Bildschirm ein Hintergrundbild mit dem Frame-Typ „Einzeln“.</translation>
+        <translation>Das Design benötigt auf mindestens einem Bildschirm ein Hintergrundbild mit dem Frame-Typ „Einzeln“.</translation>
     </message>
     <message>
         <source>Export</source>
@@ -2431,11 +2431,11 @@ Stil:</translation>
     </message>
     <message>
         <source>The music is %1 KB, over the %2 KB a theme may have.</source>
-        <translation>Die Musik ist %1 KB groß und überschreitet die %2 KB, die ein Theme haben darf.</translation>
+        <translation>Die Musik ist %1 KB groß und überschreitet die %2 KB, die ein Design haben darf.</translation>
     </message>
     <message>
         <source>The music is not stereo; theme music has to be.</source>
-        <translation>Die Musik ist nicht in Stereo; Theme-Musik muss es sein.</translation>
+        <translation>Die Musik ist nicht in Stereo; Design-Musik muss es sein.</translation>
     </message>
     <message>
         <source>The music does not loop, so it plays once and then stops.</source>
@@ -2443,15 +2443,15 @@ Stil:</translation>
     </message>
     <message>
         <source>The sound effects take %1 KB, over the %2 KB a theme may have.</source>
-        <translation>Die Soundeffekte belegen %1 KB und überschreiten die %2 KB, die ein Theme haben darf.</translation>
+        <translation>Die Soundeffekte belegen %1 KB und überschreiten die %2 KB, die ein Design haben darf.</translation>
     </message>
     <message>
         <source>Theme Check</source>
-        <translation>Theme-Prüfung</translation>
+        <translation>Design-Prüfung</translation>
     </message>
     <message>
         <source>This theme will not work properly on a 3DS:</source>
-        <translation>Dieses Theme wird auf einem 3DS nicht richtig funktionieren:</translation>
+        <translation>Dieses Design wird auf einem 3DS nicht richtig funktionieren:</translation>
     </message>
     <message>
         <source>Continue Anyway</source>
@@ -2491,7 +2491,7 @@ Stil:</translation>
     </message>
     <message>
         <source>The theme has no sound effects.</source>
-        <translation>Das Theme hat keine Soundeffekte.</translation>
+        <translation>Das Design hat keine Soundeffekte.</translation>
     </message>
     <message>
         <source>This image is %1 x %2, but this texture needs %3 x %4. How should it be fitted?</source>
@@ -2641,11 +2641,11 @@ Stil:</translation>
     <message>
         <source>Missing Theme Resources</source>
         <comment>title for missing theme resources dialog</comment>
-        <translation>Fehlende Theme-Ressourcen</translation>
+        <translation>Fehlende Design-Ressourcen</translation>
     </message>
     <message>
         <source>Kaiju Editor cannot find some resources used in this theme. Please correct the paths to the missing resources before continuing.</source>
-        <translation>Kaiju Editor findet einige in diesem Theme verwendete Ressourcen nicht. Bitte korrigieren Sie die Pfade, bevor Sie fortfahren.</translation>
+        <translation>Kaiju Editor findet einige in diesem Design verwendete Ressourcen nicht. Bitte korrigieren Sie die Pfade, bevor Sie fortfahren.</translation>
     </message>
     <message>
         <source>Resource</source>
@@ -3012,7 +3012,7 @@ Stil:</translation>
     </message>
     <message>
         <source>On the 3DS, start CHMM2&apos;s theme receiver, then enter the console&apos;s IP address. The theme is built (and saved) with kame-tools first.</source>
-        <translation>Starten Sie auf dem 3DS den Theme-Empfänger von CHMM2 und geben Sie dann die IP-Adresse der Konsole ein. Das Theme wird vorher mit kame-tools erstellt (und gespeichert).</translation>
+        <translation>Starten Sie auf dem 3DS den Design-Empfänger von CHMM2 und geben Sie dann die IP-Adresse der Konsole ein. Das Design wird vorher mit kame-tools erstellt (und gespeichert).</translation>
     </message>
     <message>
         <source>Send</source>
@@ -3028,15 +3028,15 @@ Stil:</translation>
     </message>
     <message>
         <source>Building theme...</source>
-        <translation>Theme wird erstellt...</translation>
+        <translation>Design wird erstellt...</translation>
     </message>
     <message>
         <source>The theme could not be built. Check that kame-tools is installed.</source>
-        <translation>Das Theme konnte nicht erstellt werden. Prüfen Sie, ob kame-tools installiert ist.</translation>
+        <translation>Das Design konnte nicht erstellt werden. Prüfen Sie, ob kame-tools installiert ist.</translation>
     </message>
     <message>
         <source>The theme could not be built.</source>
-        <translation>Das Theme konnte nicht erstellt werden.</translation>
+        <translation>Das Design konnte nicht erstellt werden.</translation>
     </message>
     <message>
         <source>Connecting...</source>
@@ -3052,7 +3052,7 @@ Stil:</translation>
     </message>
     <message>
         <source>Theme sent.</source>
-        <translation>Theme gesendet.</translation>
+        <translation>Design gesendet.</translation>
     </message>
     <message>
         <source>Sending failed: %1</source>
@@ -3114,7 +3114,7 @@ Stil:</translation>
     <message>
         <source>Custom location to save source files for imported themes. If it&apos;s disabled, the editor picks a temporary location for these, and will be removed when the app closes. Enable this if you want to keep the source files.</source>
         <comment>Tooltip to explain to users the point of having a custom import path.</comment>
-        <translation>Eigener Speicherort für die Quelldateien importierter Themes. Ist diese Option deaktiviert, wählt der Editor einen temporären Ort, der beim Beenden gelöscht wird. Aktivieren Sie die Option, wenn Sie die Quelldateien behalten möchten.</translation>
+        <translation>Eigener Speicherort für die Quelldateien importierter Designs. Ist diese Option deaktiviert, wählt der Editor einen temporären Ort, der beim Beenden gelöscht wird. Aktivieren Sie die Option, wenn Sie die Quelldateien behalten möchten.</translation>
     </message>
     <message>
         <source>Import from Folder</source>
@@ -3124,7 +3124,7 @@ Stil:</translation>
     <message>
         <source>Import themes from a folder instead of from a zip file.</source>
         <comment>Tooltip for import from folder option</comment>
-        <translation>Themes aus einem Ordner statt aus einer ZIP-Datei importieren.</translation>
+        <translation>Designs aus einem Ordner statt aus einer ZIP-Datei importieren.</translation>
     </message>
     <message>
         <source>Deploy Path: </source>
@@ -3232,11 +3232,11 @@ Stil:</translation>
     <message>
         <source>Theme Files Already Exist</source>
         <comment>Title for message box warning users deploy folder already contains theme files</comment>
-        <translation>Theme-Dateien bereits vorhanden</translation>
+        <translation>Design-Dateien bereits vorhanden</translation>
     </message>
     <message>
         <source>The folder you have chosen for theme deploy already contains theme files. Please note that these files will be overwritten. If this is not what you want to happen, please pick a different deploy folder.</source>
-        <translation>Der gewählte Ordner enthält bereits Theme-Dateien. Diese werden überschrieben. Wenn Sie das nicht möchten, wählen Sie bitte einen anderen Ordner.</translation>
+        <translation>Der gewählte Ordner enthält bereits Design-Dateien. Diese werden überschrieben. Wenn Sie das nicht möchten, wählen Sie bitte einen anderen Ordner.</translation>
     </message>
     <message>
         <source>Zip archive (*.zip)</source>
@@ -3287,7 +3287,7 @@ Stil:</translation>
     <name>SwatchWidget</name>
     <message>
         <source>This color appears to be unused. You can modify it, and it will be saved into your theme, but it will not appear in the preview and may not show up on your 3DS.</source>
-        <translation>Diese Farbe scheint nicht verwendet zu werden. Sie können sie ändern und sie wird im Theme gespeichert, erscheint aber nicht in der Vorschau und möglicherweise auch nicht auf Ihrem 3DS.</translation>
+        <translation>Diese Farbe scheint nicht verwendet zu werden. Sie können sie ändern und sie wird im Design gespeichert, erscheint aber nicht in der Vorschau und möglicherweise auch nicht auf Ihrem 3DS.</translation>
     </message>
     <message>
         <source>It is unknown what this color does exactly, so it will not show up in the preview. It may show up on your 3DS or in other editors.</source>
@@ -3781,7 +3781,7 @@ Stil:</translation>
     </message>
     <message>
         <source>Themezer did not return the new theme.</source>
-        <translation>Themezer hat das neue Theme nicht zurückgegeben.</translation>
+        <translation>Themezer hat das neue Design nicht zurückgegeben.</translation>
     </message>
     <message>
         <source>Themezer did not start the install.</source>
@@ -3824,7 +3824,7 @@ Stil:</translation>
     </message>
     <message>
         <source>Themes</source>
-        <translation>Themes</translation>
+        <translation>Designs</translation>
     </message>
     <message>
         <source>Music</source>
@@ -3844,7 +3844,7 @@ Stil:</translation>
     </message>
     <message>
         <source>Open Theme</source>
-        <translation>Theme öffnen</translation>
+        <translation>Design öffnen</translation>
     </message>
     <message>
         <source>Add to Library</source>
@@ -3896,7 +3896,7 @@ Stil:</translation>
     </message>
     <message>
         <source>Puts the open theme on Themezer for a short while, without publishing it, and shows a QR code to scan with Anemone3DS.</source>
-        <translation>Stellt das geöffnete Theme kurzzeitig auf Themezer bereit, ohne es zu veröffentlichen, und zeigt einen QR-Code, den Sie mit Anemone3DS scannen.</translation>
+        <translation>Stellt das geöffnete Design kurzzeitig auf Themezer bereit, ohne es zu veröffentlichen, und zeigt einen QR-Code, den Sie mit Anemone3DS scannen.</translation>
     </message>
     <message>
         <source>Upload and Show QR Code</source>
@@ -3948,7 +3948,7 @@ Stil:</translation>
     </message>
     <message>
         <source>The theme could not be downloaded. %1</source>
-        <translation>Das Theme konnte nicht heruntergeladen werden. %1</translation>
+        <translation>Das Design konnte nicht heruntergeladen werden. %1</translation>
     </message>
     <message>
         <source>Unpacking...</source>
@@ -3963,7 +3963,7 @@ Stil:</translation>
     </message>
     <message>
         <source>The theme could not be unpacked. Check that kame-tools is installed.</source>
-        <translation>Das Theme konnte nicht entpackt werden. Prüfen Sie, ob kame-tools installiert ist.</translation>
+        <translation>Das Design konnte nicht entpackt werden. Prüfen Sie, ob kame-tools installiert ist.</translation>
     </message>
     <message>
         <source>Loading preview...</source>
@@ -3975,15 +3975,15 @@ Stil:</translation>
     </message>
     <message>
         <source>Building theme...</source>
-        <translation>Theme wird erstellt...</translation>
+        <translation>Design wird erstellt...</translation>
     </message>
     <message>
         <source>The theme could not be built. Check that kame-tools is installed.</source>
-        <translation>Das Theme konnte nicht erstellt werden. Prüfen Sie, ob kame-tools installiert ist.</translation>
+        <translation>Das Design konnte nicht erstellt werden. Prüfen Sie, ob kame-tools installiert ist.</translation>
     </message>
     <message>
         <source>Give the theme a name.</source>
-        <translation>Geben Sie dem Theme einen Namen.</translation>
+        <translation>Geben Sie dem Design einen Namen.</translation>
     </message>
     <message>
         <source>Add at least one tag.</source>
@@ -3991,19 +3991,19 @@ Stil:</translation>
     </message>
     <message>
         <source>The theme could not be built.</source>
-        <translation>Das Theme konnte nicht erstellt werden.</translation>
+        <translation>Das Design konnte nicht erstellt werden.</translation>
     </message>
     <message>
         <source>Checking your themes...</source>
-        <translation>Ihre Themes werden geprüft...</translation>
+        <translation>Ihre Designs werden geprüft...</translation>
     </message>
     <message>
         <source>Theme Already Uploaded</source>
-        <translation>Theme bereits hochgeladen</translation>
+        <translation>Design bereits hochgeladen</translation>
     </message>
     <message>
         <source>You already have a theme with this name. Replace it, or upload a second one?</source>
-        <translation>Sie haben bereits ein Theme mit diesem Namen. Möchten Sie es ersetzen oder ein zweites hochladen?</translation>
+        <translation>Sie haben bereits ein Design mit diesem Namen. Möchten Sie es ersetzen oder ein zweites hochladen?</translation>
     </message>
     <message>
         <source>Replace</source>
@@ -4127,7 +4127,7 @@ Stil:</translation>
     </message>
     <message>
         <source>Enter a Themezer quick ID (like T1A20D) or theme link, a Theme Plaza number or link, a 3DSThem.es link, an official theme such as EU-0012, or a direct https link to a theme ZIP. Or type a name to search the archives.</source>
-        <translation>Geben Sie eine Themezer-Kurz-ID (wie T1A20D) oder einen Theme-Link, eine Theme-Plaza-Nummer oder einen Link, einen 3DSThem.es-Link, ein offizielles Theme wie EU-0012 oder einen direkten https-Link zu einer Theme-ZIP ein. Oder geben Sie einen Namen ein, um die Archive zu durchsuchen.</translation>
+        <translation>Geben Sie eine Themezer-Kurz-ID (wie T1A20D) oder einen Design-Link, eine Theme-Plaza-Nummer oder einen Link, einen 3DSThem.es-Link, ein offizielles Design wie EU-0012 oder einen direkten https-Link zu einer Design-ZIP ein. Oder geben Sie einen Namen ein, um die Archive zu durchsuchen.</translation>
     </message>
     <message>
         <source>Official</source>
@@ -4139,7 +4139,7 @@ Stil:</translation>
     </message>
     <message>
         <source>That does not look like a theme ID or link.</source>
-        <translation>Das sieht nicht nach einer Theme-ID oder einem Link aus.</translation>
+        <translation>Das sieht nicht nach einer Design-ID oder einem Link aus.</translation>
     </message>
     <message>
         <source>Downloading...</source>
@@ -4151,7 +4151,7 @@ Stil:</translation>
     </message>
     <message>
         <source>No theme could be downloaded. %1</source>
-        <translation>Es konnte kein Theme heruntergeladen werden. %1</translation>
+        <translation>Es konnte kein Design heruntergeladen werden. %1</translation>
     </message>
     <message>
         <source>The download could not be saved.</source>
