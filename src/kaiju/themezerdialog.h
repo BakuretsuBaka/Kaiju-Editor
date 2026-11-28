@@ -41,6 +41,9 @@ class ThemezerDialog : public QDialog {
         void updateButtons();
         void showPictures();
         void downloadSelected(bool toLibrary);
+        // Puts only the searched part (music, folders, icons or sounds) into the open theme.
+        void applySelected();
+        void applyFiles(const Themezer::Theme &theme, Themezer::Search kind, const QString &unpacked);
         void listen();
         void stopListening();
         void listenToPreview(const Themezer::Theme &theme);
@@ -65,6 +68,7 @@ class ThemezerDialog : public QDialog {
         QListWidget *_results;
         QPushButton *_open;
         QPushButton *_add;
+        QPushButton *_apply;
         QPushButton *_listen;
         QPushButton *_page;
         QLabel *_pictures[2];

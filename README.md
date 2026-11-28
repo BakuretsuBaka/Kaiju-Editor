@@ -20,7 +20,7 @@ Theme files are built by the command line tool [kame-tools](https://gitlab.com/b
 * Auto Colors in four styles, taken from the wallpapers with readable text, a color group filter, copy and paste of color groups, an image palette
 * Built-in audio: imports WAV, MP3, OGG, BCSTM, BFSTM, BRSTM, BCWAV, BFWAV, DSP, IDSP, ADX and HPS, writes BCSTM and BCWAV, and plays them without external tools
 * Resource library with categories, large previews and recoloring, the downloadable resource pack of Umami, and `.umamipack` import and export
-* Themezer: search with pictures of the results, open, add to the library, play a theme's music, upload, and install on a 3DS with a QR code
+* Themezer: search with pictures of the results, apply found parts to the open theme, open, add to the library, play a theme's music, upload, and install on a 3DS with a QR code
 * Open from the Web: Themezer, Theme Plaza, 3DSThem.es and official themes from their archives, direct ZIP links, and search by name
 * Uploads credit the creators of borrowed parts and fill in the music info from the audio tags
 * Export Theme ZIP / folder, save the preview image, send to CHMM2 over the network

@@ -3959,6 +3959,18 @@ Stil:</translation>
 <context>
     <name>ThemezerDialog</name>
     <message>
+        <source>Applied to the theme. Use Undo to revert.</source>
+        <translation>Auf das Design angewendet. Mit „Rückgängig“ machen Sie es ungeschehen.</translation>
+    </message>
+    <message>
+        <source>This theme has nothing of that kind to apply.</source>
+        <translation>Dieses Design enthält nichts dieser Art zum Anwenden.</translation>
+    </message>
+    <message>
+        <source>Apply to Theme</source>
+        <translation>Auf Design anwenden</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>Stopp</translation>
     </message>

@@ -991,7 +991,7 @@ void LibraryPage::freeUpSpace() {
         for (const char *folder : FOLDERS) {
             QDir(root() + "/" + folder).removeRecursively();
         }
-        for (const char *folder : {"imported", "recolored", "sets"}) {
+        for (const char *folder : {"imported", "recolored", "sets", "themezer"}) {
             QDir(root() + "/" + folder).removeRecursively();
         }
     }

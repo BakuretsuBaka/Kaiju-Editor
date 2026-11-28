@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Themezer search: Apply to Theme puts found music, folder textures, file icons or sound effects straight into the open theme
 * Settings: light, dark or automatic appearance (following the device when the app starts), and an accent color picked with the color wheel; the dark green look stays the default
 * Themezer: choosing something else in the search dropdown searches again right away, so the list always matches it
 

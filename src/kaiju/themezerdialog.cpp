@@ -9,6 +9,7 @@
 #include "credits.h"
 #include "audio.h"
 #include "sendtoconsole.h"
+#include "packs.h"
 #include "../kamewidget.h"
 #include "../kametools.h"
 #include "../sourcefile.h"
@@ -145,6 +146,8 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     _pictureColumn->setVisible(kind != Themezer::MUSIC && kind != Themezer::SOUNDS);
     _open = new QPushButton(tr("Open Theme"));
     _add = new QPushButton(tr("Add to Library"));
+    _apply = new QPushButton(tr("Apply to Theme"));
+    connect(_apply, &QPushButton::clicked, this, &ThemezerDialog::applySelected);
     _listen = new QPushButton(tr("Listen"));
     _page = new QPushButton(tr("View Page"));
     connect(_open, &QPushButton::clicked, this, [this]() { downloadSelected(false); });
@@ -168,6 +171,7 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     bottom->addWidget(_listen);
     bottom->addWidget(_page);
     bottom->addStretch();
+    bottom->addWidget(_apply);
     bottom->addWidget(_add);
     bottom->addWidget(_open);
     layout->addLayout(top);
@@ -309,6 +313,9 @@ void ThemezerDialog::updateButtons() {
     _open->setEnabled(chosen);
     _add->setEnabled(chosen);
     _page->setEnabled(chosen);
+    // A whole theme is opened instead.
+    _apply->setVisible(_shownKind != Themezer::ALL);
+    _apply->setEnabled(chosen);
     // Only a music search is about the music; elsewhere a Listen button would be misleading.
     _listen->setVisible(_shownKind == Themezer::MUSIC);
     _listen->setEnabled(chosen && !_themes[row].bgmPreviewUrl.isEmpty());
@@ -409,6 +416,123 @@ void ThemezerDialog::downloadSelected(bool toLibrary) {
         });
         self->_tools->extractTheme(archive, output + "/theme.rc", output);
     });
+}
+
+void ThemezerDialog::applySelected() {
+    const Themezer::Theme theme = _themes.value(_results->currentRow());
+    const Themezer::Search kind = _shownKind;
+    if (theme.hexId.isEmpty() || kind == Themezer::ALL) {
+        return;
+    }
+    stopListening();
+    busy(true);
+    _status->setText(tr("Downloading..."));
+    QPointer<ThemezerDialog> self(this);
+    _themezer->download(_themezer->themeDownloadUrl(theme.hexId), [self, theme, kind](const QByteArray &data, const QString &error) {
+        if (!self) {
+            return;
+        }
+        self->busy(false);
+        // Closing the window cancels.
+        if (!self->isVisible()) {
+            return;
+        }
+        const QString archive = self->_temp.filePath("apply.zip");
+        if (!data.startsWith("PK") || !writeFile(archive, data)) {
+            self->_status->setText(tr("The theme could not be downloaded. %1").arg(error.toHtmlEscaped()));
+            return;
+        }
+        const QString unpacked = self->_temp.filePath("apply");
+        QDir(unpacked).removeRecursively();
+        QDir().mkpath(unpacked);
+        // The music is a file of its own in the archive, so it needs no unpacking.
+        if (kind == Themezer::MUSIC) {
+            const QByteArray music = fromArchive(archive, "bgm.bcstm");
+            if (!music.isEmpty()) {
+                writeFile(unpacked + "/bgm.bcstm", music);
+            }
+            self->applyFiles(theme, kind, unpacked);
+            return;
+        }
+        self->busy(true);
+        self->_status->setText(tr("Unpacking..."));
+        connect(self->_tools, &KameTools::themeExtracted, self, [self, theme, kind, unpacked](bool success, const QString &) {
+            self->_tools->disconnect(self);
+            self->busy(false);
+            if (!self->isVisible()) {
+                return;
+            }
+            if (!success) {
+                self->_status->setText(tr("The theme could not be unpacked. Check that kame-tools is installed."));
+                return;
+            }
+            self->applyFiles(theme, kind, unpacked);
+        });
+        self->_tools->extractTheme(archive, unpacked + "/theme.rc", unpacked);
+    });
+}
+
+void ThemezerDialog::applyFiles(const Themezer::Theme &theme, Themezer::Search kind, const QString &unpacked) {
+    // The names kame-tools gives the parts, in the order of the places they go to.
+    QStringList names;
+    switch (kind) {
+        case Themezer::MUSIC: names = {"bgm.bcstm"}; break;
+        case Themezer::FOLDERS: names = {"defaultfolder.png", "openedfolder.png"}; break;
+        case Themezer::ICONS: names = {"largefile.png", "smallfile.png"}; break;
+        case Themezer::SOUNDS:
+            names = {"cursor.bcwav", "launch.bcwav", "folder.bcwav", "close.bcwav", "frame0.bcwav", "frame1.bcwav",
+                     "frame2.bcwav", "openlid.bcwav"};
+            break;
+        default: return;
+    }
+    // The theme keeps pointing at these files, so they are stored with the library.
+    QString id = theme.hexId;
+    id.remove(QRegularExpression("[^A-Za-z0-9]"));
+    const QString folder = LibraryPage::root() + "/themezer/T" + id;
+    QDir().mkpath(folder);
+    QStringList files;
+    int found = 0;
+    for (const QString &name : names) {
+        const QByteArray data = readFile(unpacked + "/" + name);
+        QString path = data.isEmpty() ? QString() : folder + "/" + name;
+        if (!path.isEmpty() && !writeFile(path, data)) {
+            _status->setText(tr("The theme could not be downloaded. %1").arg(QString()));
+            return;
+        }
+        if (!path.isEmpty()) {
+            Credits::remember(path, theme.name, theme.creator, theme.pageUrl);
+            found++;
+        }
+        files << path;
+    }
+    if (found == 0) {
+        _status->setText(tr("This theme has nothing of that kind to apply."));
+        return;
+    }
+    // Places the theme has no file for keep what they had.
+    _window->applyEdit([&files, &theme, kind]() {
+        if (kind == Themezer::MUSIC) {
+            SourceFile::bgm = files[0];
+            if (!theme.bgmInfo.isEmpty()) {
+                Credits::rememberTitle(files[0], theme.bgmInfo);
+            }
+        } else if (kind == Themezer::SOUNDS) {
+            const QStringList slotNames = Packs::slotNames();
+            for (int i = 0; i < files.size(); i++) {
+                if (!files[i].isEmpty()) {
+                    SourceFile::sfxes[slotNames[i]] = files[i];
+                }
+            }
+        } else {
+            QStringList &icons = kind == Themezer::FOLDERS ? SourceFile::foldericons : SourceFile::fileicons;
+            for (int i = 0; i < files.size() && i < icons.size(); i++) {
+                if (!files[i].isEmpty()) {
+                    icons[i] = files[i];
+                }
+            }
+        }
+    });
+    _status->setText(tr("Applied to the theme. Use Undo to revert."));
 }
 
 // Plays the music file of the theme itself, which sounds as it will on the console. Themezer's

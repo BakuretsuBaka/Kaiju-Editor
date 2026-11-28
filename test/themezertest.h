@@ -11,6 +11,7 @@
 #include "../src/kamewidget.h"
 #include "../src/sourcefile.h"
 #include "../src/miniz.h"
+#include "../src/consolemenu.h"
 
 class ThemezerTest : public QObject {
     Q_OBJECT
@@ -184,6 +185,102 @@ class ThemezerTest : public QObject {
                 QCOMPARE(results->item(0)->text(), QString("Song"));
             }
             shared->apiBase = base;
+            SourceFile::recentlyModified = false;
+        }
+
+        // Apply to Theme takes only the searched part from a theme.
+        void applyPartToTheme() {
+            QTemporaryDir dir;
+            auto picture = [&dir](const QString &name, QSize size, QColor color) {
+                QImage image(size, QImage::Format_RGB888);
+                image.fill(color);
+                image.save(dir.filePath(name), "PNG");
+                return dir.filePath(name);
+            };
+            Audio::Data silence;
+            silence.rate = 32728;
+            silence.channels = {QVector<qint16>(32728, 0), QVector<qint16>(32728, 0)};
+            // Music that does not loop would bring up a warning while building.
+            silence.loop = true;
+            silence.loopEnd = silence.samples();
+            QFile music(dir.filePath("music.bcstm"));
+            QVERIFY(music.open(QIODevice::WriteOnly));
+            music.write(Audio::toBcstm(silence));
+            music.close();
+
+            SourceFile::reset();
+            KameWidget window(nullptr);
+            window.show();
+            QTest::qWait(1500);
+            const QString cursor = QFileInfo("mock/cursor.bcwav").absoluteFilePath();
+            window.applyEdit([&]() {
+                SourceFile::foldericons = {picture("closed.png", QSize(128, 64), Qt::red), picture("open.png", QSize(128, 64), Qt::blue)};
+                SourceFile::fileicons = {picture("large.png", QSize(64, 128), Qt::green), picture("small.png", QSize(32, 64), Qt::yellow)};
+                SourceFile::bgm = music.fileName();
+                SourceFile::sfxes["cursor"] = cursor;
+            });
+            QTest::qWait(1000);
+            QSignalSpy built(window.consolewidget()->consoleMenu(), &ConsoleMenu::archiveBuilt);
+            const QString zip = dir.filePath("theme.zip");
+            QVERIFY2(window.consolewidget()->consoleMenu()->buildArchive(zip), "kame-tools must be on PATH");
+            QVERIFY(built.wait(30000));
+            QFile archive(zip);
+            QVERIFY(archive.open(QIODevice::ReadOnly));
+            const QByteArray theme = archive.readAll();
+
+            QTcpServer server;
+            QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+            connect(&server, &QTcpServer::newConnection, &server, [&]() {
+                QTcpSocket *socket = server.nextPendingConnection();
+                connect(socket, &QTcpSocket::readyRead, socket, [socket, theme]() {
+                    const QByteArray request = socket->readAll();
+                    const QByteArray body = request.startsWith("GET ") ? theme
+                        : QByteArray("{\"data\":{\"threeDs\":{\"theme\":{\"themes\":{\"nodes\":[{\"hexId\":\"9\",\"name\":\"Parts\","
+                            "\"folderClosedUrl\":\"x\",\"iconBorderLargeUrl\":\"x\"}]}}}}}");
+                    socket->write("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                    socket->disconnectFromHost();
+                });
+            });
+            Themezer *shared = Themezer::shared();
+            const QString base = shared->apiBase;
+            shared->apiBase = "http://127.0.0.1:" + QString::number(server.serverPort());
+            for (Themezer::Search kind : {Themezer::MUSIC, Themezer::FOLDERS, Themezer::ICONS, Themezer::SOUNDS}) {
+                window.applyEdit([]() { SourceFile::reset(); });
+                ThemezerDialog dialog(&window, ThemezerDialog::SEARCH, kind);
+                dialog.show();
+                QListWidget *results = dialog.findChild<QListWidget*>();
+                QPushButton *apply = nullptr;
+                for (QPushButton *button : dialog.findChildren<QPushButton*>()) {
+                    if (button->text() == "Search") {
+                        button->click();
+                    } else if (button->text() == "Apply to Theme") {
+                        apply = button;
+                    }
+                }
+                QVERIFY(apply != nullptr);
+                QTRY_COMPARE(results->count(), 1);
+                results->setCurrentRow(0);
+                QVERIFY(apply->isEnabled() && apply->isVisible());
+                apply->click();
+                auto stored = [](const QString &path) { return path.contains("/themezer/T9/") && QFileInfo(path).size() > 0; };
+                QTRY_VERIFY_WITH_TIMEOUT(stored(SourceFile::bgm) || stored(SourceFile::foldericons[0])
+                    || stored(SourceFile::fileicons[0]) || stored(SourceFile::sfxes["cursor"]), 20000);
+                QCOMPARE(stored(SourceFile::bgm), kind == Themezer::MUSIC);
+                QCOMPARE(stored(SourceFile::foldericons[0]) && stored(SourceFile::foldericons[1]), kind == Themezer::FOLDERS);
+                QCOMPARE(stored(SourceFile::fileicons[0]) && stored(SourceFile::fileicons[1]), kind == Themezer::ICONS);
+                QCOMPARE(stored(SourceFile::sfxes["cursor"]), kind == Themezer::SOUNDS);
+                dialog.close();
+            }
+            // A whole theme is opened, not applied.
+            ThemezerDialog dialog(&window);
+            dialog.show();
+            for (QPushButton *button : dialog.findChildren<QPushButton*>()) {
+                if (button->text() == "Apply to Theme") {
+                    QVERIFY(!button->isVisible());
+                }
+            }
+            shared->apiBase = base;
+            SourceFile::reset();
             SourceFile::recentlyModified = false;
         }
 
