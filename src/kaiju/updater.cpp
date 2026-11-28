@@ -216,7 +216,10 @@ void Updater::install(const QString &image) {
         QMessageBox::warning(_window, tr("Updates"), error);
         return;
     }
-    QProcess::startDetached("/usr/bin/open", {"-n", bundlePath()});
+    // The new version opens only once this one has gone. Starting it earlier runs the two
+    // side by side, which can leave a second icon in the Dock.
+    QProcess::startDetached("/bin/sh", {"-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open \"$1\"",
+                                        QString::number(QCoreApplication::applicationPid()), bundlePath()});
     window->saveWindowState();
     QCoreApplication::quit();
 }
