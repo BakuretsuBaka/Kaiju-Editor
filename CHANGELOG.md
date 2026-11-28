@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1 (Kaiju Editor)
 
 * German and French cover the whole interface, including the standard dialog buttons, and the older wording was corrected
 * Fixed the About page and palette tooltips never being translated
