@@ -14,6 +14,11 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+#include <QAbstractScrollArea>
+#include <QCoreApplication>
+#include <QPainter>
+#include <QVariantAnimation>
+#include <cmath>
 #include "contentpane.h"
 #include "../icons/arrow.h"
 #include "../../color.h"
@@ -203,9 +208,9 @@ void ContentPane::openContentPane()
     if (this->getActive()) {
         return;
     }
-    this->openAnimation->start();
     this->header->setIcon(this->headerIconActive);
     this->active = true;
+    this->slide(true);
 }
 
 void ContentPane::closeContentPane()
@@ -213,9 +218,94 @@ void ContentPane::closeContentPane()
     if (!this->getActive()) {
         return;
     }
-    this->closeAnimation->start();
     this->header->setIcon(this->headerIconInActive);
     this->active = false;
+    this->slide(false);
+}
+
+namespace {
+    // Shows a group sliding open or shut, drawn over the page from a picture of each end.
+    // Each frame only copies parts of the two pictures, so it stays smooth.
+    class SlideOverlay : public QWidget {
+        public:
+            SlideOverlay(QWidget *viewport, const QPixmap &opened, const QPixmap &closed, int top, int distance, bool opening)
+                    : QWidget(viewport), _opened(opened), _closed(closed), _top(top), _distance(distance) {
+                setObjectName("slide");
+                setAttribute(Qt::WA_TransparentForMouseEvents);
+                setAttribute(Qt::WA_OpaquePaintEvent);
+                resize(viewport->size());
+                _offset = opening ? 0 : distance;
+                QVariantAnimation *animation = new QVariantAnimation(this);
+                animation->setDuration(200);
+                animation->setEasingCurve(QEasingCurve::OutCubic);
+                animation->setStartValue(_offset);
+                animation->setEndValue(opening ? double(distance) : 0.0);
+                QObject::connect(animation, &QVariantAnimation::valueChanged, this, [this](const QVariant &value) {
+                    _offset = value.toDouble();
+                    update();
+                });
+                QObject::connect(animation, &QVariantAnimation::finished, this, &QObject::deleteLater);
+                show();
+                raise();
+                animation->start();
+            }
+
+        protected:
+            void paintEvent(QPaintEvent *) override {
+                QPainter painter(this);
+                const qreal ratio = _opened.devicePixelRatio();
+                const qreal offset = std::round(_offset * ratio) / ratio;
+                auto copy = [&](const QPixmap &picture, qreal from, qreal to, qreal height) {
+                    if (height > 0) {
+                        painter.drawPixmap(QRectF(0, to, width(), height), picture,
+                                           QRectF(0, from * ratio, width() * ratio, height * ratio));
+                    }
+                };
+                // Everything above, and as much of the group as has appeared.
+                copy(_opened, 0, 0, qMin<qreal>(height(), _top + offset));
+                // What follows the group, moved down by the same amount.
+                copy(_closed, _top, _top + offset, height() - _top - offset);
+            }
+
+        private:
+            QPixmap _opened;
+            QPixmap _closed;
+            int _top;
+            int _distance;
+            qreal _offset;
+    };
+}
+
+void ContentPane::slide(bool open) {
+    delete this->overlay;
+    QAbstractScrollArea *area = nullptr;
+    for (QWidget *parent = parentWidget(); parent != nullptr && area == nullptr; parent = parent->parentWidget()) {
+        area = qobject_cast<QAbstractScrollArea*>(parent);
+    }
+    QPropertyAnimation *resizing = open ? this->openAnimation.get() : this->closeAnimation.get();
+    if (area == nullptr || !isVisible() || !window()->isVisible()) {
+        resizing->start();
+        return;
+    }
+    QWidget *viewport = area->viewport();
+    const QSize size = viewport->size();
+    const int top = this->container->mapTo(viewport, QPoint()).y();
+    const int before = this->container->height();
+    const QPixmap old = area->grab(viewport->geometry());
+    resizing->start();
+    // Lay the page out now, so that it can be pictured as it will be.
+    for (int pass = 0; pass < 4; pass++) {
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    }
+    const int distance = std::abs(this->container->height() - before);
+    // If the page scrolled or changed width meanwhile the pictures would not line up.
+    if (distance == 0 || viewport->size() != size || this->container->mapTo(viewport, QPoint()).y() != top
+            || top < 0 || top >= size.height()) {
+        return;
+    }
+    const QPixmap now = area->grab(viewport->geometry());
+    this->overlay = new SlideOverlay(viewport, open ? now : old, open ? old : now, top,
+                                     qMin(distance, size.height() - top), open);
 }
 
 ClickableFrame *ContentPane::clickableFrame() {
@@ -296,8 +386,8 @@ void ContentPane::initAnimations()
     this->closeAnimation->setTargetObject(this->container);
     this->closeAnimation->setPropertyName("maximumHeight");
 
-    // Groups open and close at once. Animating the height lays out and repaints the whole
-    // page on every frame, which stutters.
+    // The height changes at once. Animating it would lay out and repaint the whole page on
+    // every frame, which stutters; the movement is drawn from two pictures instead (slide).
     this->openAnimation->setDuration(0);
     this->closeAnimation->setDuration(0);
     this->openAnimation->setStartValue(0);

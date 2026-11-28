@@ -17,6 +17,7 @@
 #ifndef CONTENTPANE_H
 #define CONTENTPANE_H
 
+#include <QPointer>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QPainter>
@@ -375,6 +376,9 @@ private:
     void initHeaderFrame(QString header);
     void initContainerContentFrame();
     void initAnimations();
+    // Opens or closes the group, with the movement drawn over the page.
+    void slide(bool open);
+    QPointer<QWidget> overlay;
     
 protected:
     /**
