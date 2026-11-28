@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A newer push of the same branch or tag replaces a run that is still going.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   QT_VERSION: 6.8.3
   VERSION: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '0.0.0-dev' }}
@@ -25,6 +30,8 @@ jobs:
           - { name: linux-arm64, os: ubuntu-24.04-arm, host: linux_arm64, arch: linux_gcc_arm64, dir: gcc_arm64 }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    # A build takes a few minutes; stop one that hangs.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,6 +70,8 @@ jobs:
           - { name: windows-arm64, os: windows-11-arm, msystem: CLANGARM64, prefix: mingw-w64-clang-aarch64, compiler: clang }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    # A build takes a few minutes; stop one that hangs.
+    timeout-minutes: 30
     defaults:
       run:
         shell: msys2 {0}
@@ -111,4 +120,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd dist && sha256sum * > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Kaiju Editor $GITHUB_REF_NAME" --notes-file packaging/release-notes.md
+          # Replace the files if an older run of the same tag published first.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "Kaiju Editor $GITHUB_REF_NAME" --notes-file packaging/release-notes.md
+          fi

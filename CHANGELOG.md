@@ -1,14 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.0.1 (Kaiju Editor)
 
 * Fixed dropdown lists cutting off long entries
 * Fixed narrow fields in the Themezer upload form, loop point boxes and the region list
 * Long file paths are shortened in the middle and no longer widen the Audio page
 * The German text uses Nintendo's word "Design" for themes
-
-## 2.0.1 (Kaiju Editor)
-
 * German and French cover the whole interface, including the standard dialog buttons, and the older wording was corrected
 * Fixed the About page and palette tooltips never being translated
 * Fixed the Library page being cut off with longer labels
