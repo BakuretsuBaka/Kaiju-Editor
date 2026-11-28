@@ -15,11 +15,12 @@ Theme files are built by the command line tool [kame-tools](https://gitlab.com/b
 * Both screens from one picture, split around the hinge of the chosen console, and export of the two as one image
 * Export of single textures, preview images per screen, theme colors and flags, music (BCSTM or WAV) and sound effect sets
 * A check before deploying that warns about music or sound effects a console would reject
-* Screen color picker
-* Auto Colors in four styles, a color group filter, copy and paste of color groups, an image palette
+* A screen eyedropper next to every color
+* Drop targets for every texture above the preview, with animation, folder, sound and music controls below it
+* Auto Colors in four styles, taken from the wallpapers with readable text, a color group filter, copy and paste of color groups, an image palette
 * Built-in audio: imports WAV, MP3, OGG, BCSTM, BFSTM, BRSTM, BCWAV, BFWAV, DSP, IDSP, ADX and HPS, writes BCSTM and BCWAV, and plays them without external tools
-* Resource library with recoloring, the downloadable resource pack of Umami, and `.umamipack` import and export
-* Themezer: search, open, add to the library, preview music, upload, and install on a 3DS with a QR code
+* Resource library with categories, large previews and recoloring, the downloadable resource pack of Umami, and `.umamipack` import and export
+* Themezer: search with pictures of the results, open, add to the library, play a theme's music, upload, and install on a 3DS with a QR code
 * Open from the Web: Themezer, Theme Plaza, 3DSThem.es and official themes from their archives, direct ZIP links, and search by name
 * Uploads credit the creators of borrowed parts and fill in the music info from the audio tags
 * Export Theme ZIP / folder, save the preview image, send to CHMM2 over the network
@@ -29,6 +30,30 @@ Theme files are built by the command line tool [kame-tools](https://gitlab.com/b
 Themezer sign-in uses the app registration of Umami 3DS Theme Editor, so Themezer's permission page shows that name.
 
 Compared with Umami, the extra interface languages are still missing: Kaiju is available in English, German and French.
+
+## Bugs fixed from Kame Editor
+
+Reported in Kame Editor's tracker:
+
+* A looping song could click where it repeats ([#22](https://gitlab.com/beelzy/kame-editor/-/work_items/22))
+* Palettes from other programs could not be loaded; JASC and Microsoft `.pal`, GIMP `.gpl` and hex lists now work ([#45](https://gitlab.com/beelzy/kame-editor/-/work_items/45))
+* Possible crash at start on Linux under Wayland ([#39](https://gitlab.com/beelzy/kame-editor/-/work_items/39), [#44](https://gitlab.com/beelzy/kame-editor/-/work_items/44))
+* Windows: building a theme could fail with "can't fopen" for paths with unusual characters ([#37](https://gitlab.com/beelzy/kame-editor/-/work_items/37), [#40](https://gitlab.com/beelzy/kame-editor/-/work_items/40))
+
+The Linux and Windows fixes have not been tried on real machines.
+
+Found in the code:
+
+* Cancelling Save on an imported or restored theme wrote to the autosave and then deleted it
+* A save that failed was reported as done
+* Deploying could delete the theme source file, or build from a stale temporary copy
+* Importing could erase an existing folder with the same name in a custom import path
+* Only four of the nine age ratings were saved, and the Autoboot flag was ignored
+* Colors with very low opacity and the hidden back button's shadow position were saved wrongly
+* Playback produced noise at the loop point and ignored the loop end
+* The editor hung or crashed when kame-tools could not start, or without a sound system
+* A crash on exit, and one when quitting during image conversion
+* The About page and the palette tooltips were never translated
 
 ## Features inherited from Kame Editor
 
@@ -78,7 +103,9 @@ On some graphics configurations, [OpenGL](https://stackoverflow.com/questions/53
 
 ### Wayland
 
-If you are using Wayland, make sure you run Kame Editor with `WAYLAND_DISPLAY` turned off.
+OpenGL fails to start under Wayland on some systems, so Kaiju Editor uses X11 (XWayland) when it is available. Set `QT_QPA_PLATFORM` to choose another platform, for example:
+
+`QT_QPA_PLATFORM=wayland kaiju-editor`
 
 ## Unit Tests
 
