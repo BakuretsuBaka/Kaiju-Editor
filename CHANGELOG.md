@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.4 (Kaiju Editor)
 
 * Windows builds no longer wait forever on a packaging tool that hangs
 * macOS: after an update the new version opens only when the old one has quit, to avoid a second Dock icon
