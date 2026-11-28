@@ -48,12 +48,11 @@ AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
     _progress = nullptr;
     _format = Format::BCSTM;
 
-    if (Pa_Initialize() == paNoError) {
-        addConverter();
-        addBGM();
-        addSFX();
-
-    }
+    // The pages exist even if no sound system is available; only playback fails then.
+    Pa_Initialize();
+    addConverter();
+    addBGM();
+    addSFX();
 }
 
 AudioWidget::~AudioWidget() {

@@ -12,6 +12,15 @@
 * Update check and self-update on macOS
 * Fixed a crash on exit when the OpenGL context was destroyed, and when quitting during image conversion
 * Builds with macOS SDKs that no longer ship AGL
+* Fixed bugs inherited from Kame Editor:
+  * Cancelling Save on an imported or restored theme wrote to the autosave and then deleted it
+  * Deploying could delete the theme source file, or build from a stale temporary copy
+  * Importing could erase an existing folder with the same name in a custom import path
+  * Only four of the nine age ratings were saved, and the Autoboot flag was ignored
+  * Colors with very low opacity and the hidden back button's shadow position were saved wrongly
+  * A save that failed was reported as done
+  * Playback produced noise at the loop point and ignored the loop end
+  * The editor hung or crashed when kame-tools could not start, or without a sound system
 * New icon: a red version of the Kame Editor shell
 
 ## 1.4.2

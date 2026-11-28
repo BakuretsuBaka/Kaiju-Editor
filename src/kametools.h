@@ -50,9 +50,13 @@ class KameTools : public QObject {
 
     protected:
         void cleanupCheck();
+        enum class Task { NONE, EXTRACT, DEPLOY, CONVERT };
+        void run(Task task, const QStringList &arguments);
+        void onStartError(QProcess::ProcessError error);
 
     private:
         QProcess * _process;
+        Task _task;
 };
 
 #endif // KAMETOOLS_H

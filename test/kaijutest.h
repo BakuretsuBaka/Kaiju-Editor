@@ -11,6 +11,7 @@
 #include "../src/kaiju/sendtoconsole.h"
 #include "../src/kaiju/extras.h"
 #include "../src/kaiju/credits.h"
+#include "../src/kametools.h"
 
 class KaijuTest : public QObject {
     Q_OBJECT
@@ -198,6 +199,63 @@ class KaijuTest : public QObject {
             QCOMPARE(grid->screenIndex(), 0);
             grid->moveSelection(-1, 0);
             QCOMPARE(moved.count(), 2);
+        }
+
+        // Bugs inherited from Kame Editor.
+        void savedThemeKeepsEverything() {
+            QTemporaryDir dir;
+            QFile::copy("mock/kameeditor.rc", dir.filePath("theme.rc"));
+            const QStringList files = QDir("mock").entryList(QDir::Files);
+            for (const QString &name : files) {
+                QFile::copy("mock/" + name, dir.filePath(name));
+            }
+            KameWidget window(nullptr);
+            window.show();
+            QTest::qWait(1500);
+            ConsoleMenu *menu = window.consolewidget()->consoleMenu();
+            SourceFile::recentlyModified = false;
+            menu->openPath(dir.filePath("theme.rc"));
+            QTest::qWait(2500);
+            // The ninth rating board used to be dropped.
+            SourceFile::ratings[8]["age"] = 15;
+            SourceFile::ratings[8]["active"] = true;
+            SourceFile::folderbackbuttoncolorEnabled = false;
+            SourceFile::folderbackbuttoncolors["textshadowpos"] = 3.0;
+            QCheckBox *autoboot = nullptr;
+            for (QCheckBox *box : window.findChildren<QCheckBox*>()) {
+                if (box->text() == "Autoboot") {
+                    autoboot = box;
+                }
+            }
+            QVERIFY(autoboot != nullptr);
+            autoboot->setChecked(!autoboot->isChecked());
+            QCOMPARE(SourceFile::flags.contains("autoboot"), autoboot->isChecked());
+            QVERIFY(menu->saveTheme());
+            SourceFile::reset();
+            menu->openPath(dir.filePath("theme.rc"));
+            QCOMPARE(SourceFile::ratings[8]["age"].toInt(), 15);
+            QCOMPARE(SourceFile::folderbackbuttoncolors["textshadowpos"].toDouble(), 3.0);
+            QTest::qWait(1000);
+            SourceFile::recentlyModified = false;
+        }
+
+        void colorsKeepTwoAlphaDigits() {
+            QColor faint(0x11, 0x22, 0x33, 0x05);
+            QString text = SourceFile::colorToHex(faint, QColor::HexArgb);
+            QCOMPARE(text, QString("0x11223305"));
+            QCOMPARE(SourceFile::hexToColor(text), faint);
+        }
+
+        void missingToolReportsFailure() {
+            QByteArray path = qgetenv("PATH");
+            qputenv("PATH", "/nonexistent");
+            KameTools tools;
+            QSignalSpy spy(&tools, &KameTools::themeExtracted);
+            tools.extractTheme("/nonexistent.zip", "/nonexistent/theme.rc", "/nonexistent");
+            bool reported = spy.count() > 0 || spy.wait(5000);
+            qputenv("PATH", path);
+            QVERIFY(reported);
+            QCOMPARE(spy.first().first().toBool(), false);
         }
 
         void libraryApply() {

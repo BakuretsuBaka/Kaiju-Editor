@@ -327,8 +327,15 @@ void ConsoleMenu::importTheme(QString path) {
         }
         if (!_importpath.isEmpty()) {
             connect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
-            resetImportOutputPath(_importpath);
             QString output = importOutputPath(_importpath);
+            QDir existing(output);
+            if (existing.exists() && !existing.isEmpty() && !existing.exists(ConsoleMenu::DEFAULT_IMPORT_RC)) {
+                QMessageBox::warning(window(), tr("Theme Import Results"),
+                    tr("The folder %1 already exists and was not made by an import. Move it or choose another import path.").arg(QDir::toNativeSeparators(output)));
+                _importpath.clear();
+                return;
+            }
+            resetImportOutputPath(_importpath);
             _kametools->extractTheme(_importpath, output + "/" + ConsoleMenu::DEFAULT_IMPORT_RC, output);
             QProgressBar *bar = new QProgressBar();
             QPalette pal = bar->palette();
@@ -555,7 +562,7 @@ void ConsoleMenu::handleImport(bool success, QString output) {
     _progress->cancel();
     if (!success) {
         msgBox.setText("Theme import failed.");
-        resetImportOutputPath(_importpath, false);
+        // A failed import leaves nothing worth deleting.
     } else {
         deleteAutosave();
         _filepath = importOutputPath(_importpath) + "/" + ConsoleMenu::DEFAULT_IMPORT_RC;
@@ -609,8 +616,11 @@ void ConsoleMenu::handleDeploy(bool success, QString output) {
             mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
         }
     }
-    QFile rgb565source(SourceFile::rgb565path(_filepath, "rc"));
-    rgb565source.remove();
+    // Only the temporary copy made for deploying is removed, never the theme itself.
+    QString temporary = SourceFile::rgb565path(_filepath, "rc");
+    if (temporary != _filepath && temporary != QFileInfo(_filepath).canonicalFilePath()) {
+        QFile::remove(temporary);
+    }
 
     QSettings settings;
     QDir tmp(settings.value("import/tmp").toString());
@@ -650,14 +660,18 @@ QString ConsoleMenu::importOutputPath(QString input) {
     QFileInfo fileInfo(input);
     QSettings settings;
     QString outputDir = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty() ? settings.value("import/path").toString() : settings.value("import/tmp").toString() + "/imports";
-    return outputDir + "/" + fileInfo.baseName();
+    QString name = fileInfo.baseName().isEmpty() ? QString("theme") : fileInfo.baseName();
+    return outputDir + "/" + name;
 }
 
 void ConsoleMenu::resetImportOutputPath(QString input, bool recreate) {
     QString outputDir = importOutputPath(input);
     QFileInfo fileInfo(input);
     QDir dir(outputDir);
-    if (dir.exists() && dir.absolutePath() != fileInfo.absoluteFilePath()) {
+    // Only an earlier import (recognised by its theme.rc) is replaced, and never one holding the input.
+    bool earlierImport = !fileInfo.baseName().isEmpty() && dir.exists(ConsoleMenu::DEFAULT_IMPORT_RC)
+        && !(fileInfo.absoluteFilePath() + "/").startsWith(dir.absolutePath() + "/");
+    if (earlierImport) {
         dir.removeRecursively();
     }
     if (recreate) {
@@ -780,6 +794,7 @@ bool ConsoleMenu::checkMissingResources(QString file) {
             return false;
         }
     }
+    delete sourcefile;
     return true;
 }
 
@@ -1061,6 +1076,8 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             filepath = tempPath + "/" + _suffix + ".rc";
             _filepath = filepath;
         } else {
+            // Nothing is written if the dialog is cancelled.
+            filepath.clear();
             auto _filedialog = getSaveDialog();
             if (_filedialog->exec()) {
                 _filepath = _filedialog->selectedFiles().first();
@@ -1119,7 +1136,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
                 rgb565SmallIcon = sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::rgb565path(SourceFile::smdhSmallIconPath)));
             }
         }
-        for (int i = 0; i < SourceFile::ratings->size(); i++) {
+        for (int i = 0; i < SourceFile::RATINGS.size(); i++) {
             QMap<QString, QVariant> rating = SourceFile::ratings[i];
             if (!rating.isEmpty()) {
                 int value = rating["age"].toInt()
@@ -1310,7 +1327,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
         if (SourceFile::folderbackbuttoncolorEnabled) {
             hiddenString = "";
         }
-        _sourcefile->setValue("folderarrowcolor.textshadowpos", QString::number(SourceFile::folderbackbuttoncolors["textshadowpos"].toFloat()));
+        _sourcefile->setValue("folderarrowcolor.textshadowpos" + hiddenString, QString::number(SourceFile::folderbackbuttoncolors["textshadowpos"].toFloat()));
         _sourcefile->setValue("folderarrowcolor.dark" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["dark"]), QColor::HexRgb));
         _sourcefile->setValue("folderarrowcolor.main" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["main"]), QColor::HexRgb));
         _sourcefile->setValue("folderarrowcolor.light" + hiddenString, SourceFile::colorToHex(qvariant_cast<QColor>(SourceFile::folderbackbuttoncolors["light"]), QColor::HexRgb));
@@ -1433,6 +1450,12 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             _sourcefile->setValue("deploy", sourceDir.cleanPath(sourceDir.relativeFilePath(SourceFile::deploypath)));
         }
         _sourcefile->sync();
+        if (_sourcefile->status() != QSettings::NoError) {
+            if (!autosave) {
+                QMessageBox::warning(window(), tr("File Write Error"), tr("The theme could not be saved to %1.").arg(QDir::toNativeSeparators(filepath)));
+            }
+            return false;
+        }
         // No longer need the autosave; the original file is successfully saved.
         if (!autosave) {
             SourceFile::recentlyModified = false;
@@ -1442,8 +1465,10 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
 
         if (rgb565) {
             QString rgb565path = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.rc";
-            QFile originalSource(filepath);
-            originalSource.copy(rgb565path);
+            if (QFileInfo(rgb565path) != QFileInfo(filepath)) {
+                QFile::remove(rgb565path);
+                QFile::copy(filepath, rgb565path);
+            }
             QSettings * rgb565source = new QSettings(rgb565path, QSettings::IniFormat);
             if (!rgb565Icon.isEmpty()) {
                 rgb565source->setValue("info/icon", rgb565Icon);
@@ -1499,17 +1524,8 @@ void ConsoleMenu::autosaveChanged(int interval) {
 
 void ConsoleMenu::restoreAutosave(QString path) {
     QString cachePath = QFileInfo(QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/" + path).filePath();
-    if (SourceFile::recentlyModified) {
-        QMessageBox::StandardButton reply;
-        reply = QMessageBox::question(this, _unsavedChangesTitle,
-                _unsavedChanges,
-                QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
-        if(reply == QMessageBox::Save) {
-            saveSourceFile();
-        }
-        if (reply == QMessageBox::Cancel) {
-            return;
-        }
+    if (!confirmDiscard()) {
+        return;
     }
     if (checkMissingResources(cachePath)) {
         deleteAutosave();

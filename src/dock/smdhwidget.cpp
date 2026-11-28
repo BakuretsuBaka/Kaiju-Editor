@@ -516,6 +516,7 @@ void SMDHWidget::addOptionalFields() {
     connect(_regionfree, &QCheckBox::stateChanged, this, &SMDHWidget::regionFreeChanged);
     connect(_region, &QAbstractItemView::clicked, this, &SMDHWidget::regionChanged);
     connect(visible, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
+    connect(autoboot, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
     connect(allow3d, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
     connect(requireeula, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);
     connect(autosave, &QCheckBox::stateChanged, this, &SMDHWidget::flagsChanged);

@@ -25,6 +25,31 @@ int KameTools::MIN_VERSION[3] = {1, 3, 2};
 
 KameTools::KameTools(QObject *parent) : QObject(parent) {
     _process = new QProcess();
+    _task = Task::NONE;
+}
+
+// A program that cannot start never "finishes", which used to leave progress dialogs open forever.
+void KameTools::onStartError(QProcess::ProcessError error) {
+    if (error != QProcess::FailedToStart || _task == Task::NONE) {
+        return;
+    }
+    Task task = _task;
+    _task = Task::NONE;
+    disconnect(_process, nullptr, this, nullptr);
+    QString message = _process->errorString();
+    if (task == Task::EXTRACT) {
+        emit themeExtracted(false, message);
+    } else if (task == Task::DEPLOY) {
+        emit themeDeployed(false, message);
+    } else {
+        emit imageRGB565Converted(false, message);
+    }
+}
+
+void KameTools::run(Task task, const QStringList &arguments) {
+    _task = task;
+    connect(_process, &QProcess::errorOccurred, this, &KameTools::onStartError, Qt::UniqueConnection);
+    _process->start("kame-tools", arguments);
 }
 
 KameTools::~KameTools() {
@@ -49,7 +74,7 @@ void KameTools::extractTheme(QString input, QString output, QString resources) {
     if (inputpath.isDir()) {
         cmd << "-f" << "1";
     }
-    _process->start("kame-tools", cmd);
+    run(Task::EXTRACT, cmd);
 }
 
 void KameTools::makeTheme(QString input, QString output, bool isFolder) {
@@ -58,20 +83,23 @@ void KameTools::makeTheme(QString input, QString output, bool isFolder) {
     if (isFolder) {
         cmd << "-n" << "1";
     }
-    _process->start("kame-tools", cmd);
+    run(Task::DEPLOY, cmd);
 }
 
 void KameTools::convertImageRGB565(QString input, QString output) {
     connect(_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &KameTools::onImageRGB565Converted);
     QStringList cmd = QStringList() << "convertrgb565" << "-i" << input << "-o" << output;
-    _process->start("kame-tools", cmd);
+    run(Task::CONVERT, cmd);
 }
 
 void KameTools::onCheckComplete(int, QProcess::ExitStatus) {
     cleanupCheck();
     QString output = _process->readAllStandardOutput();
-    QString version = output.trimmed().split("kame-tools v")[1];
-    QStringList versionList = version.split(".");
+    QStringList versionList = output.section("kame-tools v", 1).section('\n', 0, 0).trimmed().split(".");
+    if (versionList.size() < 3) {
+        onCheckError(QProcess::UnknownError);
+        return;
+    }
     QSettings settings;
     settings.setValue("kame-tools/version/major", versionList[0].toInt());
     settings.setValue("kame-tools/version/minor", versionList[1].toInt());

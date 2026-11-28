@@ -453,7 +453,11 @@ void GridWidget::updateIconSelection() {
     int offset = -_scrollpos / gridunit;
     int rows = _isFolder ? _zoomlevel : _zoomlevel + 1;
 
-    emit iconChanged(static_cast<QWidget*>(children()[offset * rows + _screenIndex]));
+    const int index = offset * rows + _screenIndex;
+    if (index < 0 || index >= layout()->count()) {
+        return;
+    }
+    emit iconChanged(layout()->itemAt(index)->widget());
 }
 
 bool GridWidget::isFolder() {

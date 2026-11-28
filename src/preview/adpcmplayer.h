@@ -67,6 +67,7 @@ class AdpcmPlayer : public QWidget {
         int paStreamCallback(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags);
         void decode();
         void openStream();
+        void release();
 
     private:
         QString _filepath;

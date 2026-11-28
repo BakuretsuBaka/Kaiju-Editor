@@ -186,7 +186,7 @@ namespace SourceFile {
 
     QString colorToHex(QColor color, QColor::NameFormat format) {
         QString output = color.name().replace(0, 1, "0x");
-        return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16) : output;
+        return format == QColor::HexArgb ? output + QString::number(color.alpha(), 16).rightJustified(2, '0') : output;
     }
 
     QColor hexToColor(QString hex) {

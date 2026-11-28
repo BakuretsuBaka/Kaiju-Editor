@@ -42,24 +42,23 @@ AdpcmPlayer::AdpcmPlayer(QWidget *parent) : QWidget(parent) {
 }
 
 AdpcmPlayer::~AdpcmPlayer() {
-    if (_mediaStream != nullptr) {
-        _mediaStream->close();
-        delete _mediaStream;
-    }
+    release();
+}
+
+// The stream is stopped before its data goes away: the sound card reads it from another thread.
+void AdpcmPlayer::release() {
     if (_stream != nullptr) {
         Pa_CloseStream(_stream);
+        _stream = nullptr;
     }
+    _streamOpened = false;
+    delete _mediaStream;
+    _mediaStream = nullptr;
 }
 
 void AdpcmPlayer::loadFile(QString filepath) {
     _playing = false;
-    if (_mediaStream != nullptr) {
-        _mediaStream->close();
-        Pa_CloseStream(_stream);
-        _streamOpened = false;
-        delete _mediaStream;
-        _mediaStream = nullptr;
-    }
+    release();
     _filepath = filepath;
     if (_available) {
         decode();
@@ -119,13 +118,7 @@ void AdpcmPlayer::unload() {
     reset();
 
     _filepath = "";
-    if (_mediaStream != nullptr) {
-        _mediaStream->close();
-        Pa_CloseStream(_stream);
-        _streamOpened = false;
-        delete _mediaStream;
-        _mediaStream = nullptr;
-    }
+    release();
     _description = "";
 }
 
@@ -178,6 +171,11 @@ void AdpcmPlayer::decode() {
 void AdpcmPlayer::openStream() {
     PaStreamParameters outputParameters;
     outputParameters.device = Pa_GetDefaultOutputDevice();
+    if (_mediaStream == nullptr || outputParameters.device == paNoDevice) {
+        _errors = tr("No audio output device is available.");
+        emit streamError();
+        return;
+    }
     outputParameters.channelCount = _wavnumchannels;
     outputParameters.sampleFormat = _sampleFormat;
     outputParameters.suggestedLatency = Pa_GetDeviceInfo( outputParameters.device )->defaultHighOutputLatency;
@@ -189,9 +187,7 @@ void AdpcmPlayer::openStream() {
     if (ret != paNoError) {
         _errors = QString("error opening stream ").append(QString::number(ret)).append(" ").append(Pa_GetErrorText(ret));
         qDebug() << _errors;
-        if (_stream) {
-            Pa_CloseStream(_stream);
-        }
+        _stream = nullptr;
         emit streamError();
         return;
     }
@@ -207,43 +203,38 @@ int AdpcmPlayer::paStreamCallback_map(const void *inputBuffer, void *outputBuffe
     return 0;
 }
 
-int AdpcmPlayer::paStreamCallback(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags) {
-    int bytespersample = _wavbitspersample / 8;
-    unsigned long original = framesPerBuffer;
+// Fills the whole buffer: jumps from the loop end back to the loop start without a gap, and pads
+// the end of a sound with silence.
+int AdpcmPlayer::paStreamCallback(const void *, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo*, PaStreamCallbackFlags) {
+    const qint64 frame = _wavnumchannels * (_wavbitspersample / 8);
+    char *output = static_cast<char*>(outputBuffer);
+    qint64 wanted = framesPerBuffer * frame;
+    const bool looping = _loopenabled && _loopend > _loopstart && _loopstart >= 0;
+    const qint64 end = looping ? qMin(_mediaStream->size(), _loopend * frame) : _mediaStream->size();
+    int result = paContinue;
 
-    // Read data from stream
-    qint64 numRead = _mediaStream->read((char*)outputBuffer, framesPerBuffer * _wavnumchannels * bytespersample);
-    outputBuffer = (uint8_t*)outputBuffer + numRead * _wavnumchannels * bytespersample;
-    // Ensure correct number of bytes are read
-    framesPerBuffer -= numRead / bytespersample / _wavnumchannels;
-
-    if (_playing) {
-        _position += numRead;
-    }
-    if (framesPerBuffer > 0) {
-        //qDebug() << "fill remaining buffer" << framesPerBuffer << "was" << original << "is" << numRead / bytespersample / _wavnumchannels << original - numRead / bytespersample / _wavnumchannels;
-        //memset(outputBuffer, 0, framesPerBuffer * _wavnumchannels * bytespersample);
-        emit positionChanged(_position);
-        if (_loopstart < _loopend && _loopenabled) {
-            _position = _loopstart * _wavnumchannels * bytespersample;
-            //qDebug() << "loop" << _wavstart << _position;
-            _mediaStream->seek(_wavstart + _position);
-            emit positionChanged(_position);
-            return paContinue;
+    while (wanted > 0) {
+        const qint64 available = end - _mediaStream->pos();
+        const qint64 count = available > 0 ? _mediaStream->read(output, qMin(wanted, available)) : 0;
+        if (count > 0) {
+            output += count;
+            wanted -= count;
+        } else if (looping && _loopstart * frame < end) {
+            _mediaStream->seek(_loopstart * frame);
         } else {
-            emit mediaEnd();
-            return paComplete;
+            memset(output, 0, wanted);
+            wanted = 0;
+            result = paComplete;
         }
     }
-
-    if (_playing) {
-        emit positionChanged(_position);
-        return paContinue;
-    } else {
-        _position = 0;
-        emit positionChanged(0);
-        return paComplete;
+    _position = _mediaStream->pos();
+    emit positionChanged(_position);
+    if (result == paComplete) {
+        emit mediaEnd();
+    } else if (!_playing) {
+        result = paComplete;
     }
+    return result;
 }
 
 qint64 AdpcmPlayer::total() {
