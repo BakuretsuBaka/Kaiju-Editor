@@ -30,6 +30,7 @@ HEADERS += src/dock/editorpage.h \
            src/kaiju/qrcode.h \
            src/kaiju/credentials.h \
            src/kaiju/themezer.h \
+           src/kaiju/extras.h \
            src/kaiju/updater.h \
            src/kaiju/themezerdialog.h \
            src/kaiju/imagefit.h \
@@ -44,6 +45,7 @@ SOURCES += src/dock/editorpage.cpp \
            src/kaiju/qrcode.cpp \
            src/kaiju/credentials.cpp \
            src/kaiju/themezer.cpp \
+           src/kaiju/extras.cpp \
            src/kaiju/updater.cpp \
            src/kaiju/themezerdialog.cpp \
            src/kaiju/imagefit.cpp \

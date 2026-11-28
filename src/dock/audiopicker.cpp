@@ -232,6 +232,14 @@ int AudioPicker::loopstart() {
     return _loopstart->value();
 }
 
+qint64 AudioPicker::samples() {
+    return _player->filepath().isEmpty() ? 0 : _player->samples();
+}
+
+int AudioPicker::sampleRate() {
+    return _player->sampleRate();
+}
+
 int AudioPicker::loopend() {
     return _loopend->value();
 }

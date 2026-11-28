@@ -18,6 +18,8 @@
 #include <QVBoxLayout>
 #include <QFileDialog>
 #include <QDebug>
+#include <QMenu>
+#include <QMessageBox>
 
 #include "imagepicker.h"
 #include "../kaiju/imagefit.h"
@@ -98,6 +100,22 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
 
     connect(_select, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
     connect(_thumbnail, &QAbstractButton::clicked, this, &ImagePicker::onSelectClicked);
+    setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(this, &QWidget::customContextMenuRequested, this, [this](const QPoint &position) {
+        QMenu menu(this);
+        QAction *load = menu.addAction(tr("Import Image..."));
+        QAction *save = menu.addAction(tr("Export Image..."));
+        save->setEnabled(!_filepath.isEmpty());
+        QAction *chosen = menu.exec(mapToGlobal(position));
+        if (chosen == load) {
+            onSelectClicked();
+        } else if (chosen == save) {
+            QString target = QFileDialog::getSaveFileName(window(), tr("Export Image..."), QFileInfo(_filepath).completeBaseName() + ".png", tr("PNG image (*.png)"));
+            if (!target.isEmpty() && !QImage(_filepath).save(target, "PNG")) {
+                QMessageBox::warning(window(), tr("File Write Error"), tr("The file could not be exported."));
+            }
+        }
+    });
 
     delete warning;
     delete folder;

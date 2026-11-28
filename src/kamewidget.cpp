@@ -24,6 +24,7 @@
 #include "kaiju/webthemes.h"
 #include "kaiju/themezerdialog.h"
 #include "kaiju/updater.h"
+#include "kaiju/extras.h"
 
 static const int HISTORY_LIMIT = 200;
 static const int BGM_LIMIT = 3371008;
@@ -158,7 +159,14 @@ void KameWidget::createPages() {
     _libraryPage = new LibraryPage(this);
 
     _smdhWidget->setPage(addPage(tr("Theme Info"), _smdhWidget->contents()));
-    _textureWidget->setPage(addPage(tr("Textures"), _textureWidget->contents()));
+    QWidget *textures = new QWidget();
+    QVBoxLayout *textureLayout = new QVBoxLayout(textures);
+    textureLayout->setContentsMargins(0, 0, 0, 0);
+    QPushButton *bothScreens = new QPushButton(tr("Both Screens, One Picture..."));
+    connect(bothScreens, &QPushButton::clicked, this, [this]() { Extras::importBothScreens(this); });
+    textureLayout->addWidget(bothScreens);
+    textureLayout->addWidget(_textureWidget->contents(), 1);
+    _textureWidget->setPage(addPage(tr("Textures"), textures));
     _colorWidget->setPage(addPage(tr("Colors"), createColorsPage()));
     _audioWidget->setPage(addPage(tr("Audio"), _audioWidget->contents()));
     addPage(tr("Library"), _libraryPage);
@@ -329,6 +337,23 @@ void KameWidget::createActions() {
     _redoAction = action(edit, tr("Redo"), QKeySequence::Redo, [this]() { redo(); });
     edit->addSeparator();
     QAction *autoAction = action(edit, tr("Auto Colors..."), QKeySequence("Ctrl+Shift+A"), [this]() { AutoColors::run(this); });
+
+    edit->addSeparator();
+    action(edit, tr("Import Colors or Flags..."), QKeySequence(), [this]() { Extras::importSettings(this); });
+    action(edit, tr("Export Colors..."), QKeySequence(), [this]() { Extras::exportSettings(this, false); });
+    action(edit, tr("Export Flags..."), QKeySequence(), [this]() { Extras::exportSettings(this, true); });
+
+    QMenu *image = menuBar()->addMenu(tr("&Image"));
+    action(image, tr("Both Screens, One Picture..."), QKeySequence("Ctrl+Shift+B"), [this]() { Extras::importBothScreens(this); });
+    action(image, tr("Export Both Screens as One Picture..."), QKeySequence(), [this]() { Extras::exportBothScreens(this); });
+
+    QMenu *music = menuBar()->addMenu(tr("&Sound"));
+    action(music, tr("Convert Audio..."), QKeySequence(), [this]() { showPage(AUDIO); });
+    action(music, tr("Export Music..."), QKeySequence(), [this]() { Extras::exportMusic(this); });
+    action(music, tr("Remove Background Music"), QKeySequence(), [this]() { applyEdit([]() { SourceFile::bgm.clear(); }); });
+    music->addSeparator();
+    action(music, tr("Import Sound Effect Set..."), QKeySequence(), [this]() { Extras::importSoundSet(this); });
+    action(music, tr("Export Sound Effects..."), QKeySequence(), [this]() { Extras::exportSoundSet(this); });
 
     QMenu *view = menuBar()->addMenu(tr("&View"));
     for (int i = 0; i < _nav->count(); i++) {
@@ -550,8 +575,22 @@ void KameWidget::showInFileManager() {
 }
 
 void KameWidget::savePreviewImage() {
-    QString path = QFileDialog::getSaveFileName(this, tr("Save Preview Image..."), "preview.png", tr("PNG image (*.png)"));
-    if (!path.isEmpty() && !_consoleWidget->capturePreview().save(path, "PNG")) {
+    QString both = tr("Both screens (*.png)");
+    QString top = tr("Top screen (*.png)");
+    QString bottom = tr("Bottom screen (*.png)");
+    QString filter = both;
+    QString path = QFileDialog::getSaveFileName(this, tr("Save Preview Image..."), "preview.png", both + ";;" + top + ";;" + bottom, &filter);
+    if (path.isEmpty()) {
+        return;
+    }
+    QPixmap preview = _consoleWidget->capturePreview();
+    if (filter == top) {
+        preview = preview.copy(0, 0, Preview::TOP_SCREEN_WIDTH, Preview::TOP_SCREEN_HEIGHT);
+    } else if (filter == bottom) {
+        preview = preview.copy((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2, Preview::TOP_SCREEN_HEIGHT,
+                               Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
+    }
+    if (!preview.save(path, "PNG")) {
         QMessageBox::warning(this, tr("File Write Error"), tr("The preview image could not be written."));
     }
 }

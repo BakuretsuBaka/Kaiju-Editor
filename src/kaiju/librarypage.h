@@ -26,7 +26,7 @@ class LibraryPage : public QWidget {
         // Which category a file belongs to, or -1 if the library cannot use it.
         static int categoryOf(const QString &path);
         // Hue shift in degrees, saturation and brightness in percent.
-        static QImage recolor(const QImage &image, int hue, int saturation, int brightness);
+        static QImage recolor(const QImage &image, int hue, int saturation, int brightness, int onlyHue = -1);
         // Copies one file in, skipping duplicates. Returns true if something new was stored.
         static bool store(const QString &path);
 
@@ -39,6 +39,11 @@ class LibraryPage : public QWidget {
         void removeItem();
         void importPack();
         void managePack();
+        void freeUpSpace();
+        void applyVariation(const QColor &color);
+        bool eventFilter(QObject *object, QEvent *event) override;
+        QComboBox *_show;
+        int _targetHue;
         QStringList filesOf(const QListWidgetItem *item) const;
         void apply();
         void updatePreview();

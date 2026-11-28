@@ -34,6 +34,7 @@ class AdpcmPlayer : public QWidget {
         QString filepath();
         bool isPlaying();
         int samples();
+        int sampleRate() { return _samplerate; }
         void setLooping(bool value);
         void setAvailable(bool value);
         long long toMSecs(long long duration);

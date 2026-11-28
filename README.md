@@ -12,6 +12,10 @@ Theme files are built by the command line tool [kame-tools](https://gitlab.com/b
 * Undo and redo, unsaved-changes marker, recent files, Show in File Manager
 * Drag and drop: images onto either preview screen, themes anywhere in the window
 * Images of any size can be cropped or stretched to fit a texture
+* Both screens from one picture, split around the hinge of the chosen console, and export of the two as one image
+* Export of single textures, preview images per screen, theme colors and flags, music (BCSTM or WAV) and sound effect sets
+* A check before deploying that warns about music or sound effects a console would reject
+* Screen color picker
 * Auto Colors in four styles, a color group filter, copy and paste of color groups, an image palette
 * Built-in audio: imports WAV, MP3, OGG, BCSTM, BFSTM, BRSTM, BCWAV, BFWAV, DSP, IDSP, ADX and HPS, writes BCSTM and BCWAV, and plays them without external tools
 * Resource library with recoloring, the downloadable resource pack of Umami, and `.umamipack` import and export

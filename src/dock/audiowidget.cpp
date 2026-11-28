@@ -582,13 +582,33 @@ void AudioWidget::addConverter() {
     converterframe->layout()->addWidget(_codec);
     converterframe->layout()->addWidget(_rate);
     converterframe->layout()->addWidget(_mono);
+    QLabel *estimate = new QLabel();
+    converterframe->layout()->addWidget(estimate);
+    auto update = [this, estimate]() {
+        qint64 samples = _input->samples();
+        if (samples <= 0 || _input->sampleRate() <= 0) {
+            estimate->clear();
+            return;
+        }
+        int rate = _rate->currentData().toInt();
+        double length = samples * (rate > 0 ? double(rate) / _input->sampleRate() : 1.0);
+        int channels = _mono->isChecked() ? 1 : 2;
+        double bytes = length * channels * (_codec->currentIndex() == 0 ? 8.0 / 14.0 : 2.0) + 1024;
+        bool over = _formatbox->currentIndex() == 0 && bytes > 3371008;
+        estimate->setText(tr("Estimated size: %1 KB").arg(qint64(bytes) / 1024) + (over ? " " + tr("(over the 3292 KB music limit)") : QString()));
+    };
+    connect(_input, &AudioPicker::fileLoaded, estimate, update);
+    for (QComboBox *box : {_codec, _rate, _formatbox}) {
+        connect(box, QOverload<int>::of(&QComboBox::currentIndexChanged), estimate, update);
+    }
+    connect(_mono, &QCheckBox::toggled, estimate, update);
     converterframe->layout()->addWidget(destlabel);
     dynamic_cast<QVBoxLayout*>(converterframe->layout())->addLayout(selectlayout);
     converterframe->layout()->addWidget(assignlabel);
     converterframe->layout()->addWidget(_bgmassignment);
     converterframe->layout()->addWidget(_sfxassignment);
     converterframe->layout()->addWidget(_convert);
-    _accordion->getContentPane(index)->setMaximumHeight(_input->height() + formatlabel->height() + _formatbox->height() + destlabel->height() + _selectoutput->height() + assignlabel->height() + _bgmassignment->height() + _convert->height() + 110);
+    _accordion->getContentPane(index)->setMaximumHeight(_input->height() + formatlabel->height() + _formatbox->height() + destlabel->height() + _selectoutput->height() + assignlabel->height() + _bgmassignment->height() + _convert->height() + 140);
 
     connect(_formatbox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &AudioWidget::changeFormat);
     connect(_selectoutput, &QAbstractButton::clicked, this, &AudioWidget::selectOutput);

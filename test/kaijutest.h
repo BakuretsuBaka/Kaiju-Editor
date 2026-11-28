@@ -9,6 +9,7 @@
 #include "../src/kaiju/librarypage.h"
 #include "../src/kaiju/webthemes.h"
 #include "../src/kaiju/sendtoconsole.h"
+#include "../src/kaiju/extras.h"
 
 class KaijuTest : public QObject {
     Q_OBJECT
@@ -118,6 +119,57 @@ class KaijuTest : public QObject {
             SourceFile::recentlyModified = false;
         }
 
+        // One picture runs across both screens, with the hinge strip left out.
+        void bothScreens() {
+            const int gap = 73;
+            QImage source(412, 480 + gap, QImage::Format_ARGB32);
+            source.fill(Qt::red);
+            QPainter p(&source);
+            p.fillRect(0, 240, 412, gap, Qt::green);
+            p.fillRect(0, 240 + gap, 412, 240, Qt::blue);
+            p.fillRect(46, 240 + gap, 1, 240, Qt::white);
+            p.end();
+            QImage top, bottom;
+            Extras::splitBothScreens(source, true, gap, &top, &bottom);
+            QCOMPARE(top.size(), QSize(512, 256));
+            QCOMPARE(bottom.size(), QSize(512, 256));
+            QCOMPARE(top.pixelColor(200, 239), QColor(Qt::red));
+            QCOMPARE(top.pixelColor(500, 250), QColor(Qt::red));
+            QCOMPARE(bottom.pixelColor(0, 0), QColor(Qt::white));
+            QCOMPARE(bottom.pixelColor(200, 100), QColor(Qt::blue));
+            QImage joined = Extras::joinBothScreens(top, bottom, gap);
+            QCOMPARE(joined.size(), source.size());
+            QCOMPARE(joined.pixelColor(46, 240 + gap), QColor(Qt::white));
+            QCOMPARE(joined.pixelColor(200, 250).alpha(), 0);
+        }
+
+        void colorsAndFlagsRoundTrip() {
+            SourceFile::reset();
+            AutoColors::generate(AutoColors::SOFT);
+            SourceFile::topdraw = 1;
+            SourceFile::opencolors["textshadowpos"] = 2.0;
+            QJsonObject colors = Extras::colorsToJson();
+            QJsonObject flags = Extras::flagsToJson();
+            QColor main = SourceFile::cursorcolors["main"];
+            SourceFile::reset();
+            Extras::colorsFromJson(colors);
+            Extras::flagsFromJson(flags);
+            QCOMPARE(SourceFile::cursorcolors["main"].name(), main.name());
+            QCOMPARE(SourceFile::topdraw, 1);
+            QVERIFY(SourceFile::cursorcolorEnabled);
+            QCOMPARE(SourceFile::opencolors["textshadowpos"].toDouble(), 2.0);
+            QVERIFY(Extras::themeProblems().isEmpty());
+        }
+
+        void recolorOneHue() {
+            QImage image(2, 1, QImage::Format_ARGB32);
+            image.setPixelColor(0, 0, Qt::red);
+            image.setPixelColor(1, 0, Qt::blue);
+            QImage result = LibraryPage::recolor(image, 120, 100, 100, 0);
+            QCOMPARE(result.pixelColor(0, 0), QColor(Qt::green));
+            QCOMPARE(result.pixelColor(1, 0), QColor(Qt::blue));
+        }
+
         void libraryApply() {
             QTemporaryDir dir;
             QStandardPaths::setTestModeEnabled(true);
@@ -130,7 +182,7 @@ class KaijuTest : public QObject {
             QTest::qWait(1500);
             LibraryPage *library = window.findChild<LibraryPage*>();
             QVERIFY(library != nullptr);
-            library->findChildren<QComboBox*>().first()->setCurrentIndex(LibraryPage::FOLDER);
+            library->findChild<QComboBox*>("category")->setCurrentIndex(LibraryPage::FOLDER);
             library->findChild<QListWidget*>()->setCurrentRow(0);
             for (QPushButton *button : library->findChildren<QPushButton*>()) {
                 if (button->text() == "Use in Theme") {

@@ -52,6 +52,8 @@ class AudioPicker : public QWidget {
         bool isPlaying();
         int loopstart();
         int loopend();
+        qint64 samples();
+        int sampleRate();
         bool loopEditEnabled();
         void invokeLoopEdit(bool value);
         void setPlayable(bool value);

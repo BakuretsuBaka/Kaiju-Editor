@@ -20,6 +20,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
  */
+#include <QPointer>
+#include "../../kaiju/extras.h"
 #include "color_dialog.hpp"
 #include "ui_color_dialog.h"
 #include "swatch.hpp"
@@ -64,6 +66,14 @@ ColorDialog::ColorDialog(QWidget *parent, Qt::WindowFlags f) :
     // Add "pick color" button
     QPushButton *pickButton = p->ui.buttonBox->addButton(tr("Pick"), QDialogButtonBox::ActionRole);
     pickButton->setIcon(QIcon::fromTheme(QStringLiteral("color-picker")));
+    connect(pickButton, &QPushButton::clicked, this, [this]() {
+        QPointer<ColorDialog> self(this);
+        Extras::pickScreenColor([self](const QColor &picked) {
+            if (self) {
+                self->setColor(picked);
+            }
+        });
+    });
 
     _swatchToggle = p->ui.buttonBox->addButton("<<", QDialogButtonBox::HelpRole);
 

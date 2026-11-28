@@ -76,7 +76,7 @@ bool LibraryPage::store(const QString &path) {
     return target.open(QIODevice::WriteOnly) && target.write(data) == data.size();
 }
 
-QImage LibraryPage::recolor(const QImage &source, int hue, int saturation, int brightness) {
+QImage LibraryPage::recolor(const QImage &source, int hue, int saturation, int brightness, int onlyHue) {
     QImage image = source.convertToFormat(QImage::Format_ARGB32);
     if (hue == 0 && saturation == 100 && brightness == 100) {
         return image;
@@ -85,6 +85,12 @@ QImage LibraryPage::recolor(const QImage &source, int hue, int saturation, int b
         QRgb *line = reinterpret_cast<QRgb*>(image.scanLine(y));
         for (int x = 0; x < image.width(); x++) {
             QColor c = QColor::fromRgba(line[x]);
+            if (onlyHue >= 0) {
+                int distance = std::abs(c.hsvHue() - onlyHue);
+                if (c.hsvHue() < 0 || std::min(distance, 360 - distance) > 30) {
+                    continue;
+                }
+            }
             int h = c.hsvHue() < 0 ? -1 : (c.hsvHue() + hue + 360) % 360;
             QColor out = QColor::fromHsv(h, qBound(0, c.hsvSaturation() * saturation / 100, 255),
                                          qBound(0, c.value() * brightness / 100, 255), c.alpha());
@@ -95,7 +101,9 @@ QImage LibraryPage::recolor(const QImage &source, int hue, int saturation, int b
 }
 
 LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
+    _targetHue = -1;
     _category = new QComboBox();
+    _category->setObjectName("category");
     _category->addItems(QStringList() << tr("Wallpapers") << tr("Folder textures") << tr("Large file icons")
                         << tr("Small file icons") << tr("Music") << tr("Sound effects") << tr("Sound effect sets"));
     _search = new QLineEdit();
@@ -163,9 +171,35 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     connect(pack, &QPushButton::clicked, this, &LibraryPage::managePack);
     connect(importPack, &QPushButton::clicked, this, &LibraryPage::importPack);
 
+    _show = new QComboBox();
+    _show->addItems(QStringList() << tr("Show: all") << tr("Show: resource pack") << tr("Show: my imports"));
+    connect(_show, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &LibraryPage::refresh);
+    QPushButton *freeSpace = new QPushButton(tr("Free Up Space..."));
+    connect(freeSpace, &QPushButton::clicked, this, &LibraryPage::freeUpSpace);
+    QHBoxLayout *housekeeping = new QHBoxLayout();
+    housekeeping->addWidget(_show, 1);
+    housekeeping->addWidget(freeSpace);
+
+    // One click colors, like the sliders but aimed at a real color.
+    QHBoxLayout *variations = new QHBoxLayout();
+    const QList<QColor> targets = {QColor("#e23b3b"), QColor("#f08c28"), QColor("#f2d22e"), QColor("#43b649"),
+        QColor("#2bbfbf"), QColor("#3877e0"), QColor("#8e52d6"), QColor("#e04fa0")};
+    for (const QColor &color : targets) {
+        QPushButton *swatch = new QPushButton();
+        swatch->setFixedHeight(20);
+        swatch->setToolTip(tr("Color variation"));
+        swatch->setStyleSheet("background: " + color.name() + "; border: 1px solid #555; border-radius: 3px; padding: 0;");
+        connect(swatch, &QPushButton::clicked, this, [this, color]() { applyVariation(color); });
+        variations->addWidget(swatch);
+    }
+    sliders->addRow(variations);
+    _preview->setToolTip(tr("Click a color in the picture to change only that color."));
+    _preview->installEventFilter(this);
+
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->addLayout(adding);
     layout->addLayout(packs);
+    layout->addLayout(housekeeping);
     layout->addWidget(_category);
     layout->addWidget(_search);
     layout->addWidget(_list, 1);
@@ -189,6 +223,7 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
         }
         QSignalBlocker blocker(_hue);
         _hue->setValue(0);
+        _targetHue = -1;
         updatePreview();
     });
     connect(_list, &QListWidget::itemDoubleClicked, this, &LibraryPage::apply);
@@ -208,7 +243,7 @@ void LibraryPage::refresh() {
     int category = _category->currentIndex();
     _list->clear();
     auto add = [this, category](const QString &name, const QStringList &files, bool own) {
-        if (!name.contains(_search->text(), Qt::CaseInsensitive)) {
+        if (!name.contains(_search->text(), Qt::CaseInsensitive) || (_show->currentIndex() == 1 && own) || (_show->currentIndex() == 2 && !own)) {
             return;
         }
         QListWidgetItem *item = new QListWidgetItem(name, _list);
@@ -265,7 +300,7 @@ void LibraryPage::updatePreview() {
         _preview->setText(_list->count() == 0 ? tr("Nothing here yet. Add files, a folder, or the open theme.") : QString());
         return;
     }
-    QImage image = recolor(QImage(path), _hue->value(), _saturation->value(), _brightness->value());
+    QImage image = recolor(QImage(path), _hue->value(), _saturation->value(), _brightness->value(), _targetHue);
     _preview->setPixmap(QPixmap::fromImage(image.scaled(360, 128, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
 }
 
@@ -387,6 +422,11 @@ void LibraryPage::managePack() {
             finish(tr("The resource pack could not be found."));
             return;
         }
+        QFile installed(packFolder() + "/digest");
+        if (installed.open(QIODevice::ReadOnly) && QString::fromLatin1(installed.readAll()) == digest) {
+            finish(tr("The resource pack is already up to date."));
+            return;
+        }
         QDir().mkpath(root());
         QFile *file = new QFile(root() + "/pack.download", progress);
         if (!file->open(QIODevice::WriteOnly)) {
@@ -435,6 +475,10 @@ void LibraryPage::managePack() {
                 } else {
                     QDir(packFolder()).removeRecursively();
                     QDir().rename(staging, packFolder());
+                    QFile marker(packFolder() + "/digest");
+                    if (marker.open(QIODevice::WriteOnly)) {
+                        marker.write(digest.toLatin1());
+                    }
                     message = tr("Installed %n item(s).", "", added);
                 }
                 QDir(staging).removeRecursively();
@@ -523,9 +567,9 @@ void LibraryPage::apply() {
     if (category < MUSIC && (_hue->value() != 0 || _saturation->value() != 100 || _brightness->value() != 100)) {
         QDir dir(root() + "/recolored");
         dir.mkpath(".");
-        QString copy = dir.filePath(QString("%1_%2_%3_%4.png").arg(QFileInfo(path).completeBaseName())
-            .arg(_hue->value()).arg(_saturation->value()).arg(_brightness->value()));
-        if (!recolor(QImage(path), _hue->value(), _saturation->value(), _brightness->value()).save(copy, "PNG")) {
+        QString copy = dir.filePath(QString("%1_h%5_%2_%3_%4.png").arg(QFileInfo(path).completeBaseName())
+            .arg(_hue->value()).arg(_saturation->value()).arg(_brightness->value()).arg(_targetHue));
+        if (!recolor(QImage(path), _hue->value(), _saturation->value(), _brightness->value(), _targetHue).save(copy, "PNG")) {
             QMessageBox::warning(_window, tr("File Write Error"), tr("The recolored texture could not be saved."));
             return;
         }
@@ -538,7 +582,7 @@ void LibraryPage::apply() {
     // A folder pair recolors both images and applies both.
     if (category == FOLDER && files.size() == 2 && path != selected()) {
         QString open = path + ".open.png";
-        recolor(QImage(files[1]), _hue->value(), _saturation->value(), _brightness->value()).save(open, "PNG");
+        recolor(QImage(files[1]), _hue->value(), _saturation->value(), _brightness->value(), _targetHue).save(open, "PNG");
         files[1] = open;
     }
     if (category == SOUND_SET) {
@@ -608,4 +652,66 @@ void LibraryPage::apply() {
         }
     });
     _window->statusBar()->showMessage(tr("Applied to the theme. Use Undo to revert."), 4000);
+}
+
+// The most common strong hue of an image, or -1 for a gray one.
+static int mainHue(const QImage &image) {
+    int bins[36] = {0};
+    for (int y = 0; y < image.height(); y++) {
+        for (int x = 0; x < image.width(); x++) {
+            QColor c = image.pixelColor(x, y);
+            if (c.alpha() > 128 && c.hsvSaturation() > 40 && c.value() > 40) {
+                bins[c.hsvHue() / 10 % 36]++;
+            }
+        }
+    }
+    int best = 0;
+    for (int i = 1; i < 36; i++) {
+        if (bins[i] > bins[best]) {
+            best = i;
+        }
+    }
+    return bins[best] > 0 ? best * 10 + 5 : -1;
+}
+
+void LibraryPage::applyVariation(const QColor &color) {
+    int from = _targetHue >= 0 ? _targetHue : mainHue(QImage(selected()));
+    if (from < 0) {
+        _window->statusBar()->showMessage(tr("This picture has no strong color to change."), 5000);
+        return;
+    }
+    int shift = (color.hsvHue() - from + 540) % 360 - 180;
+    _hue->setValue(shift);
+}
+
+// Clicking the preview picks the color the hue controls act on.
+bool LibraryPage::eventFilter(QObject *object, QEvent *event) {
+    if (object == _preview && event->type() == QEvent::MouseButtonPress && !selected().isEmpty()) {
+        QColor color = _preview->grab().toImage().pixelColor(static_cast<QMouseEvent*>(event)->position().toPoint() * _preview->devicePixelRatioF());
+        _targetHue = color.hsvSaturation() > 40 ? color.hsvHue() : -1;
+        _window->statusBar()->showMessage(_targetHue < 0 ? tr("The hue controls change all colors.") : tr("The hue controls now change only that color."), 5000);
+        updatePreview();
+        return true;
+    }
+    return QWidget::eventFilter(object, event);
+}
+
+void LibraryPage::freeUpSpace() {
+    QMessageBox box(QMessageBox::Question, tr("Free Up Space"),
+        tr("Delete your imports, or everything including the resource pack? Themes that use deleted files will report them as missing."),
+        QMessageBox::Cancel, _window);
+    QPushButton *mine = box.addButton(tr("My Imports"), QMessageBox::DestructiveRole);
+    QPushButton *everything = box.addButton(tr("Everything"), QMessageBox::DestructiveRole);
+    box.exec();
+    if (box.clickedButton() == everything) {
+        QDir(root()).removeRecursively();
+    } else if (box.clickedButton() == mine) {
+        for (const char *folder : FOLDERS) {
+            QDir(root() + "/" + folder).removeRecursively();
+        }
+        for (const char *folder : {"imported", "recolored", "sets"}) {
+            QDir(root() + "/" + folder).removeRecursively();
+        }
+    }
+    refresh();
 }

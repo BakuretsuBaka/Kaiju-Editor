@@ -26,6 +26,7 @@
 #include <QDebug>
 
 #include "consolemenu.h"
+#include "kaiju/extras.h"
 #include "consolewidget.h"
 #include "sourcefile.h"
 #include "preview/topview.h"
@@ -355,6 +356,17 @@ void ConsoleMenu::importTheme(QString path) {
 
 void ConsoleMenu::deployTheme() {
     if (_kametoolsFound) {
+        if (!Extras::confirmProblems(window())) {
+            if (_exporting) {
+                _exporting = false;
+                _deploytype = _exportType;
+                if (_quiet) {
+                    _quiet = false;
+                    emit archiveBuilt(false);
+                }
+            }
+            return;
+        }
         _deploypath = SourceFile::deploypath;
         if (_deploypath.isEmpty()) {
             if (_deploytype) {
