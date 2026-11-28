@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.2 (Kaiju Editor)
 
 * Fixed reports filed against Kame Editor that also affected Kaiju:
   * A looping song could click where it repeats
