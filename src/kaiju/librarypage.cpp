@@ -133,6 +133,7 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _preview = new QLabel();
     _preview->setAlignment(Qt::AlignCenter);
     _preview->setMinimumHeight(110);
+    _preview->setWordWrap(true);
 
     _recolor = new QWidget();
     QFormLayout *sliders = new QFormLayout(_recolor);
@@ -150,6 +151,7 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _brightness = slider(tr("Brightness"), 0, 200, 100);
 
     _target = new QComboBox();
+    _target->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     _apply = new QPushButton(tr("Use in Theme"));
     _export = new QPushButton(tr("Export..."));
     _player = new AdpcmPlayer(this);
@@ -162,10 +164,11 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     QPushButton *current = new QPushButton(tr("Add Open Theme"));
     current->setToolTip(tr("Copies the textures and sounds of the open theme into the library."));
 
-    QHBoxLayout *adding = new QHBoxLayout();
-    adding->addWidget(add);
-    adding->addWidget(folder);
-    adding->addWidget(current);
+    // Two columns, so translated labels still fit the narrow panel.
+    QGridLayout *adding = new QGridLayout();
+    adding->addWidget(add, 0, 0);
+    adding->addWidget(folder, 0, 1);
+    adding->addWidget(current, 1, 0, 1, 2);
     QHBoxLayout *item = new QHBoxLayout();
     item->addWidget(_target, 1);
     item->addWidget(_apply);
@@ -179,11 +182,11 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     QPushButton *pack = new QPushButton(tr("Resource Pack..."));
     pack->setToolTip(tr("Download or remove the ready-made textures, sounds and music."));
     QPushButton *importPack = new QPushButton(tr("Import .umamipack..."));
-    QHBoxLayout *packs = new QHBoxLayout();
-    packs->addWidget(pack);
-    packs->addWidget(importPack);
+    QGridLayout *packs = new QGridLayout();
+    packs->addWidget(pack, 0, 0);
+    packs->addWidget(importPack, 0, 1);
     QPushButton *online = new QPushButton(tr("Search Themezer..."));
-    packs->addWidget(online);
+    packs->addWidget(online, 1, 0, 1, 2);
     connect(online, &QPushButton::clicked, this, [this]() {
         // Start the search on the kind of thing being browsed.
         static const Themezer::Search kinds[] = {Themezer::ALL, Themezer::FOLDERS, Themezer::ICONS, Themezer::ICONS,
@@ -195,6 +198,7 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     connect(importPack, &QPushButton::clicked, this, &LibraryPage::importPack);
 
     _show = new QComboBox();
+    _show->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     _show->addItems(QStringList() << tr("Show: all") << tr("Show: resource pack") << tr("Show: my imports"));
     connect(_show, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &LibraryPage::refresh);
     QPushButton *freeSpace = new QPushButton(tr("Free Up Space..."));

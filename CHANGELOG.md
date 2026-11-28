@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* German and French cover the whole interface, including the standard dialog buttons, and the older wording was corrected
+* Fixed the About page and palette tooltips never being translated
+* Fixed the Library page being cut off with longer labels
+
 ## 2.0.0 (Kaiju Editor)
 
 * Forked from Kame Editor 1.4.2 and renamed

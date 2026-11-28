@@ -7,8 +7,11 @@
 #define ABOUTWIDGET_H
 
 #include <QFrame>
+#include <QCoreApplication>
 
 class AboutWidget : public QFrame {
+    Q_DECLARE_TR_FUNCTIONS(AboutWidget)
+
     public:
         AboutWidget(QWidget *parent = 0);
 };

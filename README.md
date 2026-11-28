@@ -28,7 +28,7 @@ Theme files are built by the command line tool [kame-tools](https://gitlab.com/b
 
 Themezer sign-in uses the app registration of Umami 3DS Theme Editor, so Themezer's permission page shows that name.
 
-Compared with Umami, the extra interface languages are still missing: Kaiju has English, and German and French for the text inherited from Kame Editor.
+Compared with Umami, the extra interface languages are still missing: Kaiju is available in English, German and French.
 
 ## Features inherited from Kame Editor
 
@@ -86,9 +86,9 @@ Go into the `test` folder and run `qmake ../kaiju-editor.pro "CONFIG += test"`. 
 
 ## Translations
 
-German and French are available, though the German translation has room for improvement (my German isn't that great). People are free to offer improvements or add translations for other languages. See the [Qt6 guide](https://doc.qt.io/qt-6/linguist-translators.html) for doing this. You will need Qt Linguist, which you can get [here](https://github.com/lelegard/qtlinguist-installers/releases) to avoid installing the entire Qt framework, which as a translator, you probably won't need if you don't plan to build the program yourself. You can find the translation files in [translations/](https://gitlab.com/beelzy/kame-editor/tree/master/translations).
+German and French cover the whole interface. Both were revised and extended by an AI model and have not been checked by native speakers, so corrections are welcome, as are other languages. See the [Qt6 guide](https://doc.qt.io/qt-6/linguist-translators.html) for how to do this. You will need Qt Linguist, which you can get [here](https://github.com/lelegard/qtlinguist-installers/releases) without installing the whole Qt framework. The translation files are in [translations/](translations/).
 
-Text added by Kaiju Editor is currently English only; the German and French files cover the strings inherited from Kame Editor.
+The files also translate the standard dialog buttons and menu entries that Qt provides. If you update them with `lupdate`, keep those entries (the `QPlatformTheme`, `QCocoaTheme`, `MAC_APPLICATION_MENU`, `QLineEdit` and `QWidgetTextControl` contexts).
 
 ### Qt6 Core Translations
 

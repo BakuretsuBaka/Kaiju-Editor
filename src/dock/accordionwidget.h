@@ -18,11 +18,14 @@
 #define ACCORDIONWIDGET_H
 
 #include <QObject>
+#include <QCoreApplication>
 
 #include "kameaccordion/kameaccordion.h"
 #include "editorpage.h"
 
 class AccordionWidget : public QObject {
+    Q_DECLARE_TR_FUNCTIONS(AccordionWidget)
+
     public:
         explicit AccordionWidget(QWidget *parent = 0);
         ~AccordionWidget();
