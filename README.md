@@ -4,7 +4,9 @@ A 3DS HOME Menu theme editor made in Qt. It is a fork of [Kame Editor](https://g
 
 ![screenshot](screenshot.png)
 
-Theme files are built by the command line tool [kame-tools](https://gitlab.com/beelzy/kame-tools). There are no prebuilt downloads yet; see [Building](#building).
+Theme files are built by the command line tool [kame-tools](https://gitlab.com/beelzy/kame-tools). Download the macOS app from the [latest release](https://github.com/BakuretsuBaka/Kaiju-Editor/releases/latest); for other systems see [Building](#building).
+
+The macOS build is for Intel Macs (Apple Silicon needs Rosetta), macOS 12 or later, and includes kame-tools. It is not notarized, so on first launch macOS may block it: right-click the app and choose *Open*, or allow it under *System Settings → Privacy & Security*. Audio preview and conversion also need `vgmstream-cli` and `rstmcpp`, which are not included.
 
 ## What is different from Kame Editor
 
