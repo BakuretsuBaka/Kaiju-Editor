@@ -45,6 +45,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _title = new QLabel();
     _path = new QLabel(tr("(No file selected)", "Displayed when no file in the audio picker is selected."));
     _player = new AdpcmPlayer(this);
+    _path->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     _info = new InfoIcon();
     Folder *folder = new Folder();
     Cross *cross = new Cross();

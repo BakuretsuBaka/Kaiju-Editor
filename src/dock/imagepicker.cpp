@@ -66,6 +66,8 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
 
     _fileinput = new QLabel(tr("(No file selected)", "Displayed near the file selection icon when no file is selected."));
     _thumbnail = new ThumbnailWidget();
+    // Long paths must not widen the page.
+    _fileinput->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     _caption = new QLabel("");
     QFont font = QFont("Nimbus Sans", 6);
     _caption->setFont(font);
