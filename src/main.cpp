@@ -69,10 +69,13 @@ int main(int argc, char *argv[]) {
 
     qputenv("PATH", qgetenv("PATH") + ":" + QCoreApplication::applicationDirPath().toLocal8Bit());
 
+#ifndef Q_OS_MACOS
+    // On macOS the Dock uses the bundle icon, which has the margin the system expects.
     QIcon appIcon;
     appIcon.addFile(":/resources/icons/icon-64x64.png");
     appIcon.addFile(":/resources/icons/icon-256x256.png");
     a.setWindowIcon(appIcon);
+#endif
 
     QPalette pal = QPalette();
     pal.setColor(QPalette::Window, Color::DARK);
