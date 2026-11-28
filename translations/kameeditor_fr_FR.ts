@@ -74,9 +74,9 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/dock/audiopicker.cpp" line="312"/>
-        <source>vgmstream-cli cannot be found. You will still be able to manage your theme&apos;s audio, but Kame Editor cannot preview them.</source>
+        <source>vgmstream-cli cannot be found. You will still be able to manage your theme&apos;s audio, but Kaiju Editor cannot preview them.</source>
         <comment>This warning appears in a tooltip in a ! icon where the play button was if the program cannot find vgmstream-cli.</comment>
-        <translation>vgmstream-cli n&apos;a pas été trouvé. Vous pouvez toujours gérer votre theme audio, mais Kame Editor ne peut pas les prévisualiser.</translation>
+        <translation>vgmstream-cli n&apos;a pas été trouvé. Vous pouvez toujours gérer votre theme audio, mais Kaiju Editor ne peut pas les prévisualiser.</translation>
     </message>
     <message>
         <location filename="../src/dock/audiopicker.cpp" line="367"/>
@@ -385,9 +385,9 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/dock/audiowidget.cpp" line="748"/>
-        <source>Sound that plays when opening the 3DS. In this preview, it will play when Kame Editor receives focus.</source>
+        <source>Sound that plays when opening the 3DS. In this preview, it will play when Kaiju Editor receives focus.</source>
         <comment>Tooltip for open lid audio picker.</comment>
-        <translation>Son joué à l&apos;ouverture de la 3DS. Dans cette preview, il sera joué quand vous revenez sur Kame Editor en premier plan  (ex: quand vous passer d&apos;une app tiers vers Kame Editor).</translation>
+        <translation>Son joué à l&apos;ouverture de la 3DS. Dans cette preview, il sera joué quand vous revenez sur Kaiju Editor en premier plan  (ex: quand vous passer d&apos;une app tiers vers Kaiju Editor).</translation>
     </message>
     <message>
         <source>Sound that plays when opening an application.</source>
@@ -1431,9 +1431,9 @@ Danksagung:
     <message>
         <location filename="../src/consolemenu.cpp" line="287"/>
         <location filename="../src/consolemenu.cpp" line="420"/>
-        <source>Kame Editor</source>
+        <source>Kaiju Editor</source>
         <comment>Titlebar for deploying progress dialog.</comment>
-        <translation>Kame Editor</translation>
+        <translation>Kaiju Editor</translation>
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="421"/>
@@ -1456,9 +1456,9 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="207"/>
-        <source>Source Menu: Manage source files used by Kame Editor. - Click here to toggle more menus.</source>
+        <source>Source Menu: Manage source files used by Kaiju Editor. - Click here to toggle more menus.</source>
         <comment>Display a tooltip when hovering over the Source button.</comment>
-        <translation>Menu Sources : Gérer les fichiers sources utilisés par Kame Editor. – Cliquez ici pour afficher ou masquer d’autres menus.</translation>
+        <translation>Menu Sources : Gérer les fichiers sources utilisés par Kaiju Editor. – Cliquez ici pour afficher ou masquer d’autres menus.</translation>
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="267"/>
@@ -1724,9 +1724,9 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="1514"/>
-        <source>Kame Editor will fill in the required missing fields with sensible defaults, but it&apos;s recommended to fill in those fields yourself.</source>
+        <source>Kaiju Editor will fill in the required missing fields with sensible defaults, but it&apos;s recommended to fill in those fields yourself.</source>
         <comment>Validation message note at the bottom</comment>
-        <translation>Kame Editor renseignera les champs manquants nécessaires avec des valeurs par défaut pertinentes, mais il est recommandé de remplir ces champs vous-même.</translation>
+        <translation>Kaiju Editor renseignera les champs manquants nécessaires avec des valeurs par défaut pertinentes, mais il est recommandé de remplir ces champs vous-même.</translation>
     </message>
     <message>
         <location filename="../src/consolemenu.cpp" line="1592"/>
@@ -1767,9 +1767,9 @@ Danksagung:
     <name>ConsolePad</name>
     <message>
         <location filename="../src/consolepad.cpp" line="31"/>
-        <source>About Kame Editor</source>
+        <source>About Kaiju Editor</source>
         <comment>Tooltip for D-Pad up on the left side of the console.</comment>
-        <translation>A Propos de Kame Editor</translation>
+        <translation>A Propos de Kaiju Editor</translation>
     </message>
     <message>
         <location filename="../src/consolepad.cpp" line="36"/>
@@ -2082,13 +2082,13 @@ Danksagung:
     </message>
     <message>
         <source>This image appears to already be in RGB565 color mode, so it has been loaded without being dithered. If you want to dither it, change the file extension to exclude .rgb565 and load it again.</source>
-        <comment>Warn users that they&apos;re using an image that may already have been dithered, so Kame Editor does not dither it.</comment>
+        <comment>Warn users that they&apos;re using an image that may already have been dithered, so Kaiju Editor does not dither it.</comment>
         <translation type="vanished">Dieses Bild ist bereits im RGB565 Modus, und war ohne Dithering geladen. Wollen Sie das Dithering, bitte &quot;.rgb565&quot; von Ende des Dateiname entfernen und laden Sie es erneut.</translation>
     </message>
     <message>
         <location filename="../src/dock/imagepicker.cpp" line="30"/>
         <source>This image appears to already be in RGB565 color mode, so it has been loaded without being dithered. If you want to dither it, change the file extension to exclude &quot;.rgb565&quot; and load it again.</source>
-        <comment>Warn users that they&apos;re using an image that may already have been dithered, so Kame Editor does not dither it.</comment>
+        <comment>Warn users that they&apos;re using an image that may already have been dithered, so Kaiju Editor does not dither it.</comment>
         <translation>Cette image semble déjà être en mode colorimétrique RGB565 ; elle a donc été chargée sans application de tramage. Si vous souhaitez lui appliquer un tramage, modifiez l&apos;extension du fichier de manière à supprimer « .rgb565 », puis rechargez-le.</translation>
     </message>
     <message>
@@ -2114,9 +2114,9 @@ Danksagung:
         <translation>(Aucun fichier sélectionné)</translation>
     </message>
     <message>
-        <source>The loaded image appears to have come from an earlier version of Kame Editor. To ensure the images are dithered properly for the preview and deploy, please click on the &quot;Dither Images&quot; button in the settings menu.</source>
-        <comment>Warn users that they have images from earlier versions of Kame Editor that may not be dithered in the final deployed theme.</comment>
-        <translation type="vanished">Das ausgewähltes Bild stammt möglicherweise aus ein altere Version von Kame Editor. Um zu sichern daß die Bilder für die Vorschau und Deploy richtig aussieht, bitte auf &quot;Bilder dithern&quot; im Einstellungensmenü klicken.</translation>
+        <source>The loaded image appears to have come from an earlier version of Kaiju Editor. To ensure the images are dithered properly for the preview and deploy, please click on the &quot;Dither Images&quot; button in the settings menu.</source>
+        <comment>Warn users that they have images from earlier versions of Kaiju Editor that may not be dithered in the final deployed theme.</comment>
+        <translation type="vanished">Das ausgewähltes Bild stammt möglicherweise aus ein altere Version von Kaiju Editor. Um zu sichern daß die Bilder für die Vorschau und Deploy richtig aussieht, bitte auf &quot;Bilder dithern&quot; im Einstellungensmenü klicken.</translation>
     </message>
 </context>
 <context>
@@ -2257,9 +2257,9 @@ Danksagung:
         <translation type="vanished">herunterladen...</translation>
     </message>
     <message>
-        <source>Kame Editor</source>
+        <source>Kaiju Editor</source>
         <comment>Titlebar for downloading texture templates</comment>
-        <translation type="vanished">Kame Editor</translation>
+        <translation type="vanished">Kaiju Editor</translation>
     </message>
     <message>
         <source>Downloading Texture Templates...</source>
@@ -2286,8 +2286,8 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/kamewidget.cpp" line="57"/>
-        <source>Your system is currently using OpenGL %1. Kame Editor requires OpenGL 3.0+ to work. Now closing.</source>
-        <translation>Votre système utilise OpenGL %1. OpenGL 3.0 ou une version supérieure est nécessaire pour Kame Editor. Fermeture du logiciel.</translation>
+        <source>Your system is currently using OpenGL %1. Kaiju Editor requires OpenGL 3.0+ to work. Now closing.</source>
+        <translation>Votre système utilise OpenGL %1. OpenGL 3.0 ou une version supérieure est nécessaire pour Kaiju Editor. Fermeture du logiciel.</translation>
     </message>
     <message>
         <location filename="../src/kamewidget.cpp" line="58"/>
@@ -2296,9 +2296,9 @@ Danksagung:
     </message>
     <message>
         <location filename="../src/kamewidget.cpp" line="68"/>
-        <source>Kame Editor</source>
+        <source>Kaiju Editor</source>
         <comment>Application title</comment>
-        <translation>Kame Editor</translation>
+        <translation>Kaiju Editor</translation>
     </message>
     <message>
         <location filename="../src/kamewidget.cpp" line="146"/>
@@ -2309,7 +2309,7 @@ Danksagung:
     <message>
         <location filename="../src/kamewidget.cpp" line="151"/>
         <source>Settings</source>
-        <comment>Kame Editor configuration</comment>
+        <comment>Kaiju Editor configuration</comment>
         <translation>Paramètres</translation>
     </message>
     <message>
@@ -2438,8 +2438,8 @@ remerciements spéciaux:
     </message>
     <message>
         <location filename="../src/resourcesdialog.cpp" line="38"/>
-        <source>Kame Editor cannot find some resources used in this theme. Please correct the paths to the missing resources before continuing.</source>
-        <translation>Kame Editor ne trouve pas certaines ressources utilisées dans ce theme. Veuillez corriger le chemin d&apos;accès des fichiers ressource manquants avant de continuer.</translation>
+        <source>Kaiju Editor cannot find some resources used in this theme. Please correct the paths to the missing resources before continuing.</source>
+        <translation>Kaiju Editor ne trouve pas certaines ressources utilisées dans ce theme. Veuillez corriger le chemin d&apos;accès des fichiers ressource manquants avant de continuer.</translation>
     </message>
     <message>
         <location filename="../src/resourcesdialog.cpp" line="50"/>
@@ -3017,9 +3017,9 @@ remerciements spéciaux:
         <translation>Afficher la lettre du dossier</translation>
     </message>
     <message>
-        <source>Generates dithered images in RGB565 format. You generally shouldn&apos;t need this, but if your theme was made with an earlier version of Kame Editor &lt; 1.3.0, then click on the button below to ensure top and bottom textures are dithered properly when the theme is deployed.</source>
+        <source>Generates dithered images in RGB565 format. You generally shouldn&apos;t need this, but if your theme was made with an earlier version of Kaiju Editor &lt; 1.3.0, then click on the button below to ensure top and bottom textures are dithered properly when the theme is deployed.</source>
         <comment>Explain what the dither images button is for</comment>
-        <translation type="vanished">Generiert geditherte Bilder in RGB565 Format. Es ist normalerweise nicht gebraucht, aber wenn Ihre Theme mit ein altere Version von Kame Editor &lt; 1.3.0 erstellt war, dann klicken Sie auf das Knopf unten um zu sichern daß die obere und untere Texturen bei deployen richtig aussieht.</translation>
+        <translation type="vanished">Generiert geditherte Bilder in RGB565 Format. Es ist normalerweise nicht gebraucht, aber wenn Ihre Theme mit ein altere Version von Kaiju Editor &lt; 1.3.0 erstellt war, dann klicken Sie auf das Knopf unten um zu sichern daß die obere und untere Texturen bei deployen richtig aussieht.</translation>
     </message>
     <message>
         <source>Dither Images</source>
@@ -3139,9 +3139,9 @@ remerciements spéciaux:
     </message>
     <message>
         <location filename="../src/dock/settingswidget.cpp" line="181"/>
-        <source>Preview screenshot contains additional &quot;Made with Kame Editor&quot; text.</source>
+        <source>Preview screenshot contains additional &quot;Made with Kaiju Editor&quot; text.</source>
         <comment>Tooltip for branded preview option</comment>
-        <translation>La capture d’écran de prévisualisation comporte une mention : « Made with Kame Editor ».</translation>
+        <translation>La capture d’écran de prévisualisation comporte une mention : « Made with Kaiju Editor ».</translation>
     </message>
     <message>
         <location filename="../src/dock/settingswidget.cpp" line="267"/>

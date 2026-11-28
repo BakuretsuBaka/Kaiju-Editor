@@ -15,25 +15,20 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QDebug>
-#include <QtEndian>
-#include <QRegularExpression>
 #include <QFileInfo>
+#include <QLocale>
 
 #include "../preview/adpcmplayer.h"
+#include "../kaiju/audio.h"
 #include <portaudio.h>
 
 /*
- * AdpcmPlayer takes output from vgmstream and plays and loops the pcm output from it. It makes a
- * call to vgmstream to obtain metadata for display and to get the looping parameters, then it makes
- * another vgmstream call to get actual PCM data. Then we open a portaudio stream when the user wants to
- * play and read data into a portaudio callback. The PCM data also includes a WAV/RIFF header, so we use
- * that instead to get the correct parameters for portaudio. The loop values will be converted for the
- * playback so they stop and start at the right places.
+ * AdpcmPlayer decodes a theme sound (or any supported source file) to PCM and plays and loops it
+ * through portaudio.
  */
 
 AdpcmPlayer::AdpcmPlayer(QWidget *parent) : QWidget(parent) {
-    _vgmstream = nullptr;
-    _vgmstreamFound = true;
+    _available = true;
     _mediaStream = nullptr;
     _stream = nullptr;
     _streamOpened = false;
@@ -54,9 +49,6 @@ AdpcmPlayer::~AdpcmPlayer() {
     if (_stream != nullptr) {
         Pa_CloseStream(_stream);
     }
-    if (_vgmstream != nullptr) {
-        delete _vgmstream;
-    }
 }
 
 void AdpcmPlayer::loadFile(QString filepath) {
@@ -69,8 +61,8 @@ void AdpcmPlayer::loadFile(QString filepath) {
         _mediaStream = nullptr;
     }
     _filepath = filepath;
-    if (_vgmstreamFound) {
-        getLoop();
+    if (_available) {
+        decode();
     }
 }
 
@@ -86,8 +78,8 @@ void AdpcmPlayer::setLooping(bool value) {
     _loopenabled = value;
 }
 
-void AdpcmPlayer::setVgmstreamAvailable(bool value) {
-    _vgmstreamFound = value;
+void AdpcmPlayer::setAvailable(bool value) {
+    _available = value;
 }
 
 bool AdpcmPlayer::isPlaying() {
@@ -141,111 +133,46 @@ long long AdpcmPlayer::toMSecs(long long duration) {
     return duration * 1000 * 1000 * _wavscale / _samplerate / _samplerate;
 }
 
-void AdpcmPlayer::getLoop() {
+// Decodes the whole file to 16 bit PCM; loop points are kept in samples.
+void AdpcmPlayer::decode() {
     _errors = "";
-    if (_vgmstream != nullptr) {
-        _vgmstream->terminate();
-        _vgmstream->close();
-        _vgmstream->deleteLater();
-    }
-    _vgmstream = new QProcess();
-    connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::metadataCallback);
-    _vgmstream->start("vgmstream-cli", QStringList() << "-m" << _filepath);
-    _vgmstream->waitForFinished(-1);
-}
-
-void AdpcmPlayer::metadataCallback(int exitcode, QProcess::ExitStatus exitstatus) {
-    disconnect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::metadataCallback);
-    if (exitcode == 0 && exitstatus == QProcess::NormalExit) {
-        _loopstart = 0;
-        _loopend = -1;
-        _description = _vgmstream->readAllStandardOutput();
-        QRegularExpression regex("sample rate: ([0-9]+) Hz");
-        QRegularExpressionMatch match = regex.match(_description);
-        _samplerate = match.captured(1).toInt();
-        QRegularExpression totalRx("stream total samples: ([0-9]+) \\(");
-        QRegularExpressionMatch totalRxMatch = totalRx.match(_description);
-        _numsamples = totalRxMatch.captured(1).toLongLong();
-        if (_description.contains("loop start:")) {
-            QRegularExpression startRx("loop start: ([0-9]+) samples");
-            QRegularExpressionMatch startRxMatch = startRx.match(_description);
-            _loopstart = startRxMatch.captured(1).toLongLong();
-        }
-        if (_description.contains("loop end:")) {
-            QRegularExpression endRx("loop end: ([0-9]+) samples");
-            QRegularExpressionMatch endRxMatch = endRx.match(_description);
-            _loopend = endRxMatch.captured(1).toLongLong();
-        } else if (_loopstart > 0) {
-            _loopend = _numsamples;
-        }
-        QFileInfo fileInfo = QFileInfo(_filepath);
-        QLocale locale = this->locale();
-        _description += "file size: " + locale.formattedDataSize(fileInfo.size(), 2, QLocale::DataSizeTraditionalFormat) + "\n";
-
-        _vgmstream->close();
-        connect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::vgmstreamCallback);
-        _vgmstream->start("vgmstream-cli", QStringList() << "-P" << "-l" << "1" << "-F" << _filepath);
-        _vgmstream->waitForFinished(-1);
-    } else {
-        _description = _vgmstream->readAllStandardError() + "\n" +  _vgmstream->readAllStandardOutput();
-        _vgmstream->close();
+    QString error;
+    Audio::Data audio = Audio::load(_filepath, &error);
+    if (!audio.isValid()) {
+        _description = error;
         emit fileError();
-    }
-}
-
-void AdpcmPlayer::vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscode) {
-    if (!_vgmstream) {
         return;
     }
-    disconnect(_vgmstream, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AdpcmPlayer::vgmstreamCallback);
-    if (exitcode == 0 && statuscode == QProcess::NormalExit) {
-        QByteArray audioData(_vgmstream->readAllStandardOutput());
-        _vgmstream->close();
-        if (_mediaStream != nullptr) {
-            delete _mediaStream;
-        }
-        _mediaStream = new QBuffer();
-        _mediaStream->setData(audioData);
-        _mediaStream->open(QIODevice::ReadOnly);
-
-        //Iterate through PCM header and grab information
-        //vgmstream returns output back as a PCM wav file
-        _mediaStream->read(4);
-        qFromLittleEndian<quint32>(_mediaStream->read(sizeof(uint32_t)));
-        _mediaStream->read(4);
-        //if we can't read these in the header, it's not a valid file
-        _wavnumchannels = 0;
-        _wavbitspersample = 0;
-        while(!_mediaStream->atEnd()) {
-            QByteArray chunkName = _mediaStream->read(4);
-            int chunkLen = qFromLittleEndian<quint32>(_mediaStream->read(sizeof(uint32_t)));
-            //qDebug() << "read chunk" << chunkName << chunkLen;
-            if(chunkName == "fmt ") {
-                readHeader(chunkLen);
-            }
-            else if(chunkName == "data") {
-                //qDebug() << "length" << double(chunkLen) / _wavsamplerate / _wavnumchannels / (_wavbitspersample / 8);
-                break; // start playing now
-            } else {
-                // skip chunk
-                _mediaStream->read(chunkLen);
-            }
-        }
-        _wavstart = _mediaStream->pos();
-
-        _wavscale = _numsamples * (_samplerate / 1000.0) / _mediaStream->size();
-
-        //qDebug () << "file info" << _loopstart << _loopend << _samplerate << _wavnumchannels << _wavbitspersample << _wavstart << _wavscale;
-
-        _position = 0;
-        emit positionChanged(_position);
-
-        emit fileLoaded();
-    } else {
-        _vgmstream->close();
+    _samplerate = audio.rate;
+    _numsamples = audio.samples();
+    _loopstart = audio.loop ? audio.loopStart : 0;
+    _loopend = audio.loop ? audio.loopEnd : -1;
+    // The sound card gets at most two channels.
+    if (audio.channels.size() > 2) {
+        audio = Audio::convert(audio, 0, 2);
     }
-    _vgmstream->deleteLater();
-    _vgmstream = nullptr;
+    _wavnumchannels = audio.channels.size();
+    _wavsamplerate = audio.rate;
+    _wavbitspersample = 16;
+    _sampleFormat = paInt16;
+    _wavstart = 0;
+
+    QByteArray pcm = Audio::toWav(audio).mid(44);
+    _mediaStream = new QBuffer();
+    _mediaStream->setData(pcm);
+    _mediaStream->open(QIODevice::ReadOnly);
+
+    QLocale locale = this->locale();
+    _description = tr("sample rate: %1 Hz").arg(audio.rate) + "\n"
+        + tr("channels: %1").arg(_wavnumchannels) + "\n"
+        + tr("length: %1 samples (%2 s)").arg(_numsamples).arg(static_cast<double>(_numsamples) / audio.rate, 0, 'f', 2) + "\n"
+        + (audio.loop ? tr("loop: %1 to %2 samples").arg(_loopstart).arg(_loopend) + "\n" : QString())
+        + tr("file size: %1").arg(locale.formattedDataSize(QFileInfo(_filepath).size(), 2, QLocale::DataSizeTraditionalFormat)) + "\n";
+
+    _position = 0;
+    emit positionChanged(_position);
+    emit durationChanged(pcm.size());
+    emit fileLoaded();
 }
 
 void AdpcmPlayer::openStream() {
@@ -273,34 +200,6 @@ void AdpcmPlayer::openStream() {
     Pa_StartStream(_stream);
 }
 
-void AdpcmPlayer::readHeader(int size) {
-    int fmttag = qFromLittleEndian<quint16>(_mediaStream->read(sizeof(uint16_t)));
-    _wavnumchannels = qFromLittleEndian<quint16>(_mediaStream->read(sizeof(uint16_t)));
-    _wavsamplerate = qFromLittleEndian<quint32>(_mediaStream->read(sizeof(uint32_t)));
-    qFromLittleEndian<quint32>(_mediaStream->read(sizeof(uint32_t)));
-    qFromLittleEndian<quint16>(_mediaStream->read(sizeof(uint16_t)));
-
-    _wavbitspersample = qFromLittleEndian<quint16>(_mediaStream->read(sizeof(uint16_t)));
-    if (fmttag == 1) {
-        switch(_wavbitspersample) {
-            case 8:
-                _sampleFormat = paInt8;
-                break;
-            case 16:
-                _sampleFormat = paInt16;
-                break;
-            case 32:
-                _sampleFormat = paInt32;
-        }
-    } else {
-        _sampleFormat = paFloat32;
-    }
-    if(size > 16) {
-        uint16_t extendedSize = qFromLittleEndian<quint16>(_mediaStream->read(sizeof(uint16_t)));
-        _mediaStream->read(extendedSize);
-    }
-}
-
 int AdpcmPlayer::paStreamCallback_map(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags, void *userData) {
     if(auto self = reinterpret_cast<AdpcmPlayer*>(userData)) {
         return self->paStreamCallback(inputBuffer, outputBuffer, framesPerBuffer, timeInfo, statusFlags);
@@ -326,8 +225,7 @@ int AdpcmPlayer::paStreamCallback(const void *inputBuffer, void *outputBuffer, u
         //memset(outputBuffer, 0, framesPerBuffer * _wavnumchannels * bytespersample);
         emit positionChanged(_position);
         if (_loopstart < _loopend && _loopenabled) {
-            _position = _loopstart * _samplerate / 1000 / _wavscale;
-            _position = _position + ((bytespersample - (_position % bytespersample)) % bytespersample);
+            _position = _loopstart * _wavnumchannels * bytespersample;
             //qDebug() << "loop" << _wavstart << _position;
             _mediaStream->seek(_wavstart + _position);
             emit positionChanged(_position);
@@ -349,7 +247,7 @@ int AdpcmPlayer::paStreamCallback(const void *inputBuffer, void *outputBuffer, u
 }
 
 qint64 AdpcmPlayer::total() {
-    return _mediaStream->size();
+    return _mediaStream == nullptr ? 0 : _mediaStream->size();
 }
 
 QString AdpcmPlayer::description() {

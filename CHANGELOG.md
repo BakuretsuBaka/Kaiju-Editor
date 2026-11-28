@@ -6,6 +6,10 @@
 * Single-window interface
 * Undo/redo, drag and drop, image fitting, Auto Colors, color tools, resource library
 * Open from the Web, Export Theme ZIP, Send to 3DS (CHMM2)
+* Built-in audio decoding, encoding and playback; vgmstream and rstmcpp are no longer needed
+* Themezer search, upload and QR install
+* Resource pack download and .umamipack files
+* Update check and self-update on macOS
 * Fixed a crash on exit when the OpenGL context was destroyed, and when quitting during image conversion
 * Builds with macOS SDKs that no longer ship AGL
 * New icon: a red version of the Kame Editor shell

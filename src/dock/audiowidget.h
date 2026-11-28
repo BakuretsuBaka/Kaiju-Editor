@@ -18,6 +18,7 @@
 #define AUDIOWIDGET_H
 
 #include <QComboBox>
+#include <QCheckBox>
 #include <QSpinBox>
 #include <QProgressDialog>
 
@@ -64,7 +65,6 @@ class AudioWidget : public AccordionWidget {
         void addConverter();
         void addBGM();
         void addSFX();
-        void checkProcesses();
 
     protected slots:
         void bgmChanged(bool value);
@@ -95,13 +95,7 @@ class AudioWidget : public AccordionWidget {
         void selectOutput();
         void inputChanged(bool value);
         void convertClicked();
-        void updateProgress();
-        void convertFinished(int exitCode, QProcess::ExitStatus exitStatus);
-
-        void vgmstreamSuccess(int exitCode, QProcess::ExitStatus exitStatus);
-        void rstmcppSuccess(int exitCode, QProcess::ExitStatus exitStatus);
-        void vgmstreamError(QProcess::ProcessError error);
-        void rstmcppError(QProcess::ProcessError error);
+        void convertFinished(const QString &error);
 
     private:
         AudioPicker *_bgm;
@@ -125,12 +119,10 @@ class AudioWidget : public AccordionWidget {
         QString _destpath;
 
         Format _format;
-        QProcess *_converter;
         QProgressDialog *_progress;
-        bool _rstmcppFound;
-
-        QProcess *_vgmstreamCheck;
-        QProcess *_rstmcppCheck;
+        QComboBox *_codec;
+        QComboBox *_rate;
+        QCheckBox *_mono;
 };
 
 #endif // AUDIOWIDGET_H

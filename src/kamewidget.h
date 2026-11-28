@@ -23,6 +23,7 @@
 #include "dock/settingswidget.h"
 
 class LibraryPage;
+class Updater;
 
 // The single application window: page sidebar, editor page and console preview.
 class KameWidget : public QMainWindow {
@@ -42,6 +43,7 @@ class KameWidget : public QMainWindow {
         void applyEdit(const std::function<void()> &edit);
         // Opens a theme source or archive, or applies an image to a screen.
         void openAny(const QString &path);
+        void checkForUpdates(bool quiet);
 
         bool isValid;
 
@@ -89,6 +91,7 @@ class KameWidget : public QMainWindow {
         TextureWidget *_textureWidget;
         AudioWidget *_audioWidget;
         LibraryPage *_libraryPage;
+        Updater *_updater;
 
         QAction *_undoAction;
         QAction *_redoAction;

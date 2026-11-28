@@ -81,8 +81,6 @@ commands:
                 command: |
                     cd ~/project
                     cp /tmp/kame-tools/output/mac-arm64/kame-tools build/kaiju-editor.app/Contents/MacOS/
-                    cp /tmp/vgmstream-cli build/kaiju-editor.app/Contents/MacOS/
-                    cp /tmp/rstmcpp/rstmcpp build/kaiju-editor.app/Contents/MacOS/
                     macdeployqt build/kaiju-editor.app/
                     mkdir Kaiju\ Editor
                     cp -a build/kaiju-editor.app/ Kaiju\ Editor/kaiju-editor.app/
@@ -114,7 +112,6 @@ jobs:
                     cd /tmp
                     curl -O -L https://github.com/vgmstream/vgmstream-releases/releases/download/nightly/vgmstream-mac-cli.tar.gz
                     tar -xvf vgmstream-mac-cli.tar.gz
-            - rstmcpp
             - checkout
             - run:
                 name: build Kaiju Editor
@@ -145,8 +142,6 @@ jobs:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
             - kame-tools
-            - vgmstream
-            - rstmcpp
             - checkout
             - run:
                 name: build Kaiju Editor
@@ -170,9 +165,6 @@ jobs:
                     cp build/kaiju-editor kaiju-editor_version_amd64/usr/bin/
                     cp /tmp/kame-tools/output/linux-x86_64/kame-tools kaiju-editor_version_amd64/usr/bin/
                     objcopy --strip-unneeded --strip-debug kaiju-editor_version_amd64/usr/bin/kame-tools
-                    cp /tmp/rstmcpp/rstmcpp kaiju-editor_version_amd64/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kaiju-editor_version_amd64/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/build/cli/vgmstream-cli kaiju-editor_version_amd64/usr/bin/
                     cp kaiju-editor.desktop kaiju-editor_version_amd64/usr/share/applications/
                     cp .circleci/deb/copyright kaiju-editor_version_amd64/usr/share/doc/kaiju-editor/
                     cp -a icons/. kaiju-editor_version_amd64/usr/share/icons/hicolor
@@ -203,8 +195,6 @@ jobs:
                 name: "install portaudio"
                 command: sudo apt-get install portaudio19-dev
             - kame-tools
-            - vgmstream
-            - rstmcpp
             - checkout
             - run:
                 name: build Kaiju Editor
@@ -228,9 +218,6 @@ jobs:
                     cp build/kaiju-editor kaiju-editor_version_aarch64/usr/bin/
                     cp /tmp/kame-tools/output/linux-aarch64/kame-tools kaiju-editor_version_aarch64/usr/bin/
                     objcopy --strip-unneeded --strip-debug kaiju-editor_version_aarch64/usr/bin/kame-tools
-                    cp /tmp/rstmcpp/rstmcpp kaiju-editor_version_aarch64/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kaiju-editor_version_aarch64/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/build/cli/vgmstream-cli kaiju-editor_version_aarch64/usr/bin/
                     cp kaiju-editor.desktop kaiju-editor_version_aarch64/usr/share/applications/
                     cp .circleci/aarch64/copyright kaiju-editor_version_aarch64/usr/share/doc/kaiju-editor/
                     cp -a icons/. kaiju-editor_version_aarch64/usr/share/icons/hicolor

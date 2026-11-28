@@ -22,6 +22,7 @@
 #include <QMessageBox>
 
 #include "audiopicker.h"
+#include "../kaiju/audio.h"
 #include "icons/cross.h"
 #include "icons/folder.h"
 #include "icons/speaker.h"
@@ -270,7 +271,7 @@ void AudioPicker::setPlayable(bool value) {
     } else {
         drawWarning();
         disableControls();
-        _player->setVgmstreamAvailable(false);
+        _player->setAvailable(false);
     }
 }
 
@@ -523,20 +524,10 @@ void AudioPicker::loadFile(QString path) {
         _player->loadFile(path);
         buildWarningTooltip();
     } else {
-        WavError result = readHeader(path);
-        if (result == WavError::NOWAVERROR) {
-            disableControls();
-            _loading = true;
-            _select->setEnabled(false);
-            _player->loadFile(path);
-        } else {
-            QString title = result == WavError::INVALID ? tr("Failed to load file", "Title for WAV loading error message") : tr("Wrong Bits per Sample", "Title for WAV loading error message");
-            QString message = result == WavError::INVALID ? tr("Not a valid WAV file. The file you have chosen is either corrupted or does not contain a WAV header.", "This message appears when users select an audio file that isn't really a WAV.") : tr("Incompatible bits per sample. The file you have chosen needs to have a bits per sample of 8 or 16.", "This message appears when users select a WAV file that doesn't have 8 or 16 bits per sample.");
-            QMessageBox msgBox(QMessageBox::Warning, title, message, QFlag(0), this);
-            msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
-            msgBox.exec();
-            path = _path->text();
-        }
+        disableControls();
+        _loading = true;
+        _select->setEnabled(false);
+        _player->loadFile(path);
     }
     _path->setText(path);
     _path->setToolTip(path);
@@ -560,8 +551,8 @@ void AudioPicker::acceptBCWAV(bool value) {
         _filters = ResourcesDialog::FILETYPES["sfx"].filters;
         _dialogtitle = tr("SFX File Selection", "Dialog title for selecting SFX files.");
     } else if (_mode == Mode::WAV) {
-        _filters << tr("WAV Audio Files (*.wav)");
-        _dialogtitle = tr("WAV Input File Selection", "Dialog title for selecting WAV files for conversion.");
+        _filters = QStringList() << Audio::importFilter();
+        _dialogtitle = tr("Audio Input File Selection");
     } else {
         _filters = ResourcesDialog::FILETYPES["bgm"].filters;
         _dialogtitle = tr("BGM File Selection", "Dialog title for selecting BGM files.");
@@ -595,49 +586,6 @@ void AudioPicker::play() {
     if (_mute->isChecked() && !filepath().isEmpty() && _playable) {
         _play->setChecked(true);
     }
-}
-
-AudioPicker::WavError AudioPicker::readHeader(QString path) {
-    QFile m_WAVFile;
-    m_WAVFile.setFileName(path);
-    m_WAVFile.open(QIODevice::ReadOnly);
-
-    QByteArray strm;
-    QVector<double> m_DATA;
-
-    strm = m_WAVFile.read(4);//RIFF
-    if (strm != "RIFF") {
-        m_WAVFile.close();
-        return WavError::INVALID;
-    }
-    m_WAVFile.read(4);
-    strm = m_WAVFile.read(4);//WAVE
-    if (strm != "WAVE") {
-        m_WAVFile.close();
-        return WavError::INVALID;
-    }
-    while(!m_WAVFile.atEnd()) {
-        strm = m_WAVFile.read(4);
-        if (strm == "fmt ") {
-            m_WAVFile.read(4);
-            m_WAVFile.read(2);
-            m_WAVFile.read(2);
-            m_WAVFile.read(8);
-            m_WAVFile.read(2);
-            strm = m_WAVFile.read(2);
-            int bps = qFromLittleEndian<quint32>(strm);
-            if (bps != 16 && bps != 8) {
-                m_WAVFile.close();
-                return WavError::WRONGBPS;
-            }
-            m_WAVFile.close();
-            return WavError::NOWAVERROR;
-        } else if (strm == "data") {
-            m_WAVFile.close();
-            return WavError::INVALID;
-        }
-    }
-    return WavError::INVALID;
 }
 
 void AudioPicker::updateDescription(QString text) {

@@ -22,6 +22,8 @@
 #include "kaiju/librarypage.h"
 #include "kaiju/sendtoconsole.h"
 #include "kaiju/webthemes.h"
+#include "kaiju/themezerdialog.h"
+#include "kaiju/updater.h"
 
 static const int HISTORY_LIMIT = 200;
 static const int BGM_LIMIT = 3371008;
@@ -32,6 +34,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent) {
     QFontDatabase::addApplicationFont(":/resources/fonts/NimbusSans-Regular.otf");
 
     _consoleWidget = nullptr;
+    _updater = nullptr;
     isValid = true;
     // Check if OpenGL support is adequate before we get too far ahead
     QOffscreenSurface surf;
@@ -316,6 +319,11 @@ void KameWidget::createActions() {
     QAction *quit = action(file, tr("Quit"), QKeySequence::Quit, [this]() { close(); });
     quit->setMenuRole(QAction::QuitRole);
 
+    QMenu *themezer = menuBar()->addMenu(tr("&Themezer"));
+    action(themezer, tr("Search Themezer..."), QKeySequence("Ctrl+Shift+F"), [this]() { ThemezerDialog(this).exec(); });
+    action(themezer, tr("Upload to Themezer..."), QKeySequence("Ctrl+U"), [this]() { ThemezerDialog(this, ThemezerDialog::UPLOAD).exec(); });
+    action(themezer, tr("Install on 3DS with QR Code..."), QKeySequence(), [this]() { ThemezerDialog(this, ThemezerDialog::INSTALL).exec(); });
+
     QMenu *edit = menuBar()->addMenu(tr("&Edit"));
     _undoAction = action(edit, tr("Undo"), QKeySequence::Undo, [this]() { undo(); });
     _redoAction = action(edit, tr("Redo"), QKeySequence::Redo, [this]() { redo(); });
@@ -329,6 +337,13 @@ void KameWidget::createActions() {
 
     view->addSeparator();
     action(view, tr("Open Lid (play sound)"), QKeySequence("Ctrl+L"), [this]() { _audioWidget->picker("resume")->play(); });
+
+    QMenu *help = menuBar()->addMenu(tr("&Help"));
+    action(help, tr("Check for Updates..."), QKeySequence(), [this]() { checkForUpdates(false); });
+    QAction *startup = help->addAction(tr("Check for Updates at Start"));
+    startup->setCheckable(true);
+    startup->setChecked(QSettings().value("update/check", true).toBool());
+    connect(startup, &QAction::toggled, this, [](bool enabled) { QSettings().setValue("update/check", enabled); });
 
     toolbar->addAction(newAction);
     toolbar->addAction(openAction);
@@ -730,6 +745,13 @@ void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {
     connect(_consoleWidget->bottomwidget()->foldergrid(), &GridWidget::playFrame2, audioWidget->picker("frame2"), &AudioPicker::play);
     connect(this, &KameWidget::windowActive, audioWidget, &AudioWidget::playResume);
     connect(this, &KameWidget::windowInactive, audioWidget, &AudioWidget::pauseAll);
+}
+
+void KameWidget::checkForUpdates(bool quiet) {
+    if (_updater == nullptr) {
+        _updater = new Updater(this);
+    }
+    _updater->check(quiet);
 }
 
 ConsoleWidget *KameWidget::consolewidget() {

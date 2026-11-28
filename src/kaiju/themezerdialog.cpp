@@ -1,0 +1,485 @@
+// This file is part of Kaiju Editor, a fork of Kame Editor.
+// Kaiju Editor is free software under the GNU GPL v3 or later.
+
+#include <QtWidgets>
+#include <QDesktopServices>
+
+#include "themezerdialog.h"
+#include "librarypage.h"
+#include "sendtoconsole.h"
+#include "../kamewidget.h"
+#include "../kametools.h"
+#include "../sourcefile.h"
+#include "../miniz.h"
+#include "../preview/adpcmplayer.h"
+#include "qrcode.h"
+
+static QByteArray readFile(const QString &path) {
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+static bool writeFile(const QString &path, const QByteArray &data) {
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(data) == data.size();
+}
+
+// A file from a theme archive, found by name in any folder and any letter case.
+static QByteArray fromArchive(const QString &archive, const QString &name) {
+    QByteArray input = readFile(archive);
+    mz_zip_archive zip = {};
+    if (!mz_zip_reader_init_mem(&zip, input.constData(), input.size(), 0)) {
+        return QByteArray();
+    }
+    QByteArray result;
+    for (mz_uint i = 0; i < mz_zip_reader_get_num_files(&zip); i++) {
+        mz_zip_archive_file_stat stat;
+        if (mz_zip_reader_file_stat(&zip, i, &stat) && stat.m_uncomp_size < 16 * 1024 * 1024
+                && QFileInfo(QString::fromUtf8(stat.m_filename)).fileName().compare(name, Qt::CaseInsensitive) == 0) {
+            result = QByteArray(static_cast<qsizetype>(stat.m_uncomp_size), 0);
+            if (!mz_zip_reader_extract_to_mem(&zip, i, result.data(), result.size(), 0)) {
+                result.clear();
+            }
+            break;
+        }
+    }
+    mz_zip_reader_end(&zip);
+    return result;
+}
+
+static QString themeName() {
+    return SourceFile::shorttitle[2].isEmpty() ? SourceFile::shorttitle[0] : SourceFile::shorttitle[2];
+}
+
+ThemezerDialog::ThemezerDialog(KameWidget *window, Tab tab, Themezer::Search kind)
+        : QDialog(window), _window(window), _themezer(Themezer::shared()), _waiting(false) {
+    setWindowTitle(tr("Themezer"));
+    resize(560, 620);
+    _player = new AdpcmPlayer(this);
+    _player->hide();
+    _tools = new KameTools(this);
+
+    _account = new QLabel();
+    _signIn = new QPushButton();
+    connect(_signIn, &QPushButton::clicked, this, &ThemezerDialog::signInOrOut);
+    QHBoxLayout *account = new QHBoxLayout();
+    account->addWidget(_account, 1);
+    account->addWidget(_signIn);
+
+    _tabs = new QTabWidget();
+    _tabs->addTab(createSearch(kind), tr("Search"));
+    _tabs->addTab(createUpload(), tr("Upload"));
+    _tabs->addTab(createInstall(), tr("Install on 3DS"));
+    _tabs->setCurrentIndex(tab);
+
+    _status = new QLabel();
+    _status->setWordWrap(true);
+    _status->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    _status->setOpenExternalLinks(true);
+
+    QDialogButtonBox *close = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(close, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    connect(this, &QDialog::finished, this, [this]() {
+        if (_waiting) {
+            _themezer->cancelSignIn();
+        }
+        _player->unload();
+    });
+
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->addLayout(account);
+    layout->addWidget(_tabs, 1);
+    layout->addWidget(_status);
+    layout->addWidget(close);
+
+    connect(window->consolewidget()->consoleMenu(), &ConsoleMenu::archiveBuilt, this, &ThemezerDialog::built);
+
+    updateAccount();
+    QPointer<ThemezerDialog> self(this);
+    _themezer->restore([self](const QString &error) {
+        if (self) {
+            self->updateAccount(error);
+        }
+    });
+}
+
+QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
+    _query = new QLineEdit();
+    _query->setPlaceholderText(tr("Search Themezer..."));
+    _kind = new QComboBox();
+    _kind->addItems(QStringList() << tr("Themes") << tr("Music") << tr("Folder textures") << tr("File icons") << tr("Sound effects"));
+    _kind->setCurrentIndex(kind);
+    QPushButton *find = new QPushButton(tr("Search"));
+    find->setDefault(true);
+    connect(find, &QPushButton::clicked, this, &ThemezerDialog::search);
+    connect(_query, &QLineEdit::returnPressed, this, &ThemezerDialog::search);
+    _results = new QListWidget();
+    connect(_results, &QListWidget::currentRowChanged, this, &ThemezerDialog::updateButtons);
+    _open = new QPushButton(tr("Open Theme"));
+    _add = new QPushButton(tr("Add to Library"));
+    _listen = new QPushButton(tr("Listen"));
+    _page = new QPushButton(tr("View Page"));
+    connect(_open, &QPushButton::clicked, this, [this]() { downloadSelected(false); });
+    connect(_add, &QPushButton::clicked, this, [this]() { downloadSelected(true); });
+    connect(_listen, &QPushButton::clicked, this, &ThemezerDialog::listen);
+    connect(_page, &QPushButton::clicked, this, [this]() {
+        QUrl url(_themes.value(_results->currentRow()).pageUrl);
+        if (url.scheme() == "https") {
+            QDesktopServices::openUrl(url);
+        }
+    });
+
+    QWidget *page = new QWidget();
+    QVBoxLayout *layout = new QVBoxLayout(page);
+    QHBoxLayout *top = new QHBoxLayout();
+    top->addWidget(_query, 1);
+    top->addWidget(_kind);
+    top->addWidget(find);
+    QHBoxLayout *bottom = new QHBoxLayout();
+    bottom->addWidget(_listen);
+    bottom->addWidget(_page);
+    bottom->addStretch();
+    bottom->addWidget(_add);
+    bottom->addWidget(_open);
+    layout->addLayout(top);
+    layout->addWidget(_results, 1);
+    layout->addLayout(bottom);
+    updateButtons();
+    return page;
+}
+
+QWidget *ThemezerDialog::createUpload() {
+    QWidget *page = new QWidget();
+    QFormLayout *form = new QFormLayout(page);
+    _name = new QLineEdit(themeName().left(32));
+    _name->setMaxLength(32);
+    _description = new QPlainTextEdit();
+    _description->setMaximumHeight(110);
+    _tags = new QLineEdit();
+    _tags->setPlaceholderText(tr("separated by commas"));
+    _bgmInfo = new QLineEdit();
+    _bgmInfo->setPlaceholderText(tr("Artist - title of the music"));
+    _private = new QCheckBox(tr("Private (only you can see it)"));
+    _private->setChecked(true);
+    _nsfw = new QCheckBox(tr("Not safe for work"));
+    _ai = new QCheckBox(tr("Contains AI generated images"));
+    _upload = new QPushButton(tr("Upload"));
+    connect(_upload, &QPushButton::clicked, this, &ThemezerDialog::upload);
+    form->addRow(tr("Name"), _name);
+    form->addRow(tr("Description"), _description);
+    form->addRow(tr("Tags"), _tags);
+    form->addRow(tr("Music info"), _bgmInfo);
+    form->addRow(_private);
+    form->addRow(_nsfw);
+    form->addRow(_ai);
+    form->addRow(_upload);
+    return page;
+}
+
+QWidget *ThemezerDialog::createInstall() {
+    QWidget *page = new QWidget();
+    QVBoxLayout *layout = new QVBoxLayout(page);
+    QLabel *hint = new QLabel(tr("Puts the open theme on Themezer for a short while, without publishing it, and shows a QR code "
+                                 "to scan with Anemone3DS."));
+    hint->setWordWrap(true);
+    _code = new QLabel();
+    _code->setAlignment(Qt::AlignCenter);
+    _code->setMinimumHeight(300);
+    _link = new QLineEdit();
+    _link->setReadOnly(true);
+    _link->hide();
+    _install = new QPushButton(tr("Upload and Show QR Code"));
+    connect(_install, &QPushButton::clicked, this, &ThemezerDialog::install);
+    layout->addWidget(hint);
+    layout->addWidget(_code, 1);
+    layout->addWidget(_link);
+    layout->addWidget(_install);
+    return page;
+}
+
+void ThemezerDialog::updateAccount(const QString &error) {
+    _account->setText(_themezer->signedIn() ? tr("Signed in as %1").arg(_themezer->username()) : tr("Not signed in"));
+    _signIn->setText(_waiting ? tr("Cancel Sign In") : _themezer->signedIn() ? tr("Log Out") : tr("Sign In..."));
+    _upload->setEnabled(_themezer->signedIn());
+    _upload->setToolTip(_themezer->signedIn() ? QString() : tr("Sign in first."));
+    if (!error.isEmpty()) {
+        _status->setText(error.toHtmlEscaped());
+    }
+}
+
+void ThemezerDialog::signInOrOut() {
+    if (_waiting) {
+        _waiting = false;
+        _themezer->cancelSignIn();
+        _status->clear();
+    } else if (_themezer->signedIn()) {
+        _themezer->signOut();
+    } else {
+        QPointer<ThemezerDialog> self(this);
+        _waiting = true;
+        QUrl url = _themezer->startSignIn([self](const QString &error) {
+            if (self) {
+                self->_waiting = false;
+                self->_status->clear();
+                self->updateAccount(error);
+            }
+        });
+        if (url.isValid()) {
+            // Themezer's own page handles the password; this app never sees it.
+            QDesktopServices::openUrl(url);
+            _status->setText(tr("Sign in and allow access in your browser. The permission page names Umami 3DS Theme Editor, "
+                                "whose app registration Kaiju uses."));
+        }
+    }
+    updateAccount();
+}
+
+void ThemezerDialog::search() {
+    _status->setText(tr("Searching..."));
+    QPointer<ThemezerDialog> self(this);
+    _themezer->search(_query->text(), static_cast<Themezer::Search>(_kind->currentIndex()), [self](const QList<Themezer::Theme> &themes, const QString &error) {
+        if (!self) {
+            return;
+        }
+        self->_themes = themes;
+        self->_results->clear();
+        for (const Themezer::Theme &theme : themes) {
+            QString text = theme.creator.isEmpty() ? theme.name : tr("%1 by %2").arg(theme.name, theme.creator);
+            if (self->_kind->currentIndex() == Themezer::MUSIC && !theme.bgmInfo.isEmpty()) {
+                text = theme.bgmInfo + "  (" + text + ")";
+            }
+            self->_results->addItem(text);
+        }
+        self->_status->setText(!error.isEmpty() ? error.toHtmlEscaped() : themes.isEmpty() ? tr("Nothing found.") : QString());
+        self->updateButtons();
+    });
+}
+
+void ThemezerDialog::updateButtons() {
+    int row = _results->currentRow();
+    bool chosen = row >= 0 && row < _themes.size();
+    _open->setEnabled(chosen);
+    _add->setEnabled(chosen);
+    _page->setEnabled(chosen);
+    _listen->setEnabled(chosen && !_themes[row].bgmPreviewUrl.isEmpty());
+}
+
+void ThemezerDialog::downloadSelected(bool toLibrary) {
+    Themezer::Theme theme = _themes.value(_results->currentRow());
+    if (theme.hexId.isEmpty()) {
+        return;
+    }
+    busy(true);
+    _status->setText(tr("Downloading..."));
+    QPointer<ThemezerDialog> self(this);
+    _themezer->download(_themezer->themeDownloadUrl(theme.hexId), [self, theme, toLibrary](const QByteArray &data, const QString &error) {
+        if (!self) {
+            return;
+        }
+        self->busy(false);
+        QString folder = QSettings().value("import/tmp").toString() + "/themezer";
+        QDir().mkpath(folder);
+        QString id = theme.hexId;
+        id.remove(QRegularExpression("[^A-Za-z0-9]"));
+        QString archive = folder + "/themezer-T" + id + ".zip";
+        if (!data.startsWith("PK") || !writeFile(archive, data)) {
+            self->_status->setText(tr("The theme could not be downloaded. %1").arg(error.toHtmlEscaped()));
+            return;
+        }
+        if (!toLibrary) {
+            KameWidget *window = self->_window;
+            self->accept();
+            QTimer::singleShot(0, window, [window, archive]() { window->openAny(archive); });
+            return;
+        }
+        QString output = folder + "/library-T" + id;
+        QDir(output).removeRecursively();
+        QDir().mkpath(output);
+        self->busy(true);
+        self->_status->setText(tr("Unpacking..."));
+        connect(self->_tools, &KameTools::themeExtracted, self, [self, output](bool success, const QString &) {
+            self->_tools->disconnect(self);
+            self->busy(false);
+            int added = 0;
+            QDirIterator it(output, QDir::Files, QDirIterator::Subdirectories);
+            while (success && it.hasNext()) {
+                added += LibraryPage::store(it.next()) ? 1 : 0;
+            }
+            self->_status->setText(success ? tr("Added %n item(s) to the library.", "", added)
+                                           : tr("The theme could not be unpacked. Check that kame-tools is installed."));
+        });
+        self->_tools->extractTheme(archive, output + "/theme.rc", output);
+    });
+}
+
+void ThemezerDialog::listen() {
+    Themezer::Theme theme = _themes.value(_results->currentRow());
+    QUrl url(theme.bgmPreviewUrl);
+    if (url.scheme() != "https") {
+        return;
+    }
+    _status->setText(tr("Loading preview..."));
+    _player->unload();
+    QPointer<ThemezerDialog> self(this);
+    _themezer->download(url, [self, url](const QByteArray &data, const QString &error) {
+        if (!self) {
+            return;
+        }
+        QString suffix = QFileInfo(url.path()).suffix().toLower();
+        if (data.startsWith("OggS")) {
+            suffix = "ogg";
+        } else if (data.startsWith("RIFF")) {
+            suffix = "wav";
+        } else if (suffix.isEmpty() || suffix.size() > 5) {
+            suffix = "mp3";
+        }
+        QString path = self->_temp.filePath("preview." + suffix);
+        if (data.isEmpty() || !writeFile(path, data)) {
+            self->_status->setText(tr("The preview could not be loaded. %1").arg(error.toHtmlEscaped()));
+            return;
+        }
+        self->_player->loadFile(path);
+        self->_player->setLooping(false);
+        self->_player->play();
+        self->_status->setText(self->_player->errors().toHtmlEscaped());
+    });
+}
+
+// Builds the open theme as a ZIP with kame-tools, then hands it to done().
+void ThemezerDialog::buildTheme(std::function<void(const QString &)> done) {
+    busy(true);
+    _status->setText(tr("Building theme..."));
+    _built = done;
+    QFile::remove(_temp.filePath("theme.zip"));
+    if (!_window->consolewidget()->consoleMenu()->buildArchive(_temp.filePath("theme.zip"))) {
+        built(false);
+    }
+}
+
+void ThemezerDialog::built(bool success) {
+    if (!_built) {
+        return;
+    }
+    auto done = _built;
+    _built = nullptr;
+    if (!success) {
+        busy(false);
+        _status->setText(tr("The theme could not be built. Check that kame-tools is installed."));
+        return;
+    }
+    done(_temp.filePath("theme.zip"));
+}
+
+void ThemezerDialog::upload() {
+    if (_name->text().trimmed().isEmpty()) {
+        _status->setText(tr("Give the theme a name."));
+        return;
+    }
+    buildTheme([this](const QString &archive) {
+        Themezer::Upload theme;
+        theme.name = _name->text().trimmed();
+        theme.description = _description->toPlainText();
+        static const QRegularExpression separators("[,;\\n]");
+        for (QString tag : _tags->text().split(separators, Qt::SkipEmptyParts)) {
+            tag = tag.trimmed();
+            if (!tag.isEmpty() && !theme.tags.contains(tag, Qt::CaseInsensitive)) {
+                theme.tags << tag;
+            }
+        }
+        theme.isPrivate = _private->isChecked();
+        theme.isNsfw = _nsfw->isChecked();
+        theme.hasAiImages = _ai->isChecked();
+        theme.body = fromArchive(archive, "body_LZ.bin");
+        theme.preview = fromArchive(archive, "preview.png");
+        theme.bgm = fromArchive(archive, "bgm.bcstm");
+        theme.bgmInfo = _bgmInfo->text().trimmed();
+        QImage icon(SourceFile::smdhIconPath);
+        if (icon.isNull()) {
+            icon = QImage(":/defaults/smdh.rgb565.png");
+        }
+        QBuffer buffer(&theme.icon);
+        buffer.open(QIODevice::WriteOnly);
+        icon.save(&buffer, "PNG");
+        if (theme.body.isEmpty() || theme.preview.isEmpty()) {
+            busy(false);
+            _status->setText(tr("The theme could not be built."));
+            return;
+        }
+        _pending = theme;
+        _status->setText(tr("Checking your themes..."));
+        QPointer<ThemezerDialog> self(this);
+        _themezer->findOwn(theme.name, [self](const QStringList &ids, const QString &) {
+            if (!self) {
+                return;
+            }
+            QString replace;
+            if (!ids.isEmpty()) {
+                QMessageBox box(QMessageBox::Question, tr("Theme Already Uploaded"),
+                    tr("You already have a theme with this name. Replace it, or upload a second one?"), QMessageBox::Cancel, self);
+                QPushButton *update = box.addButton(tr("Replace"), QMessageBox::AcceptRole);
+                QPushButton *fresh = box.addButton(tr("Upload New"), QMessageBox::AcceptRole);
+                box.exec();
+                if (box.clickedButton() == update) {
+                    replace = ids.first();
+                } else if (box.clickedButton() != fresh) {
+                    self->busy(false);
+                    self->_status->clear();
+                    return;
+                }
+            }
+            self->send(replace);
+        });
+    });
+}
+
+void ThemezerDialog::send(const QString &replaceId) {
+    _status->setText(tr("Uploading..."));
+    QPointer<ThemezerDialog> self(this);
+    _themezer->upload(_pending, replaceId, [self](const QString &page, const QString &error) {
+        if (!self) {
+            return;
+        }
+        self->busy(false);
+        if (page.isEmpty()) {
+            self->_status->setText(tr("Upload failed: %1").arg(error.toHtmlEscaped()));
+        } else {
+            self->_status->setText(tr("Uploaded: %1").arg("<a href=\"" + page.toHtmlEscaped() + "\">" + page.toHtmlEscaped() + "</a>"));
+        }
+    });
+}
+
+void ThemezerDialog::install() {
+    _code->clear();
+    _link->hide();
+    buildTheme([this](const QString &archive) {
+        QByteArray zip = SendToConsole::repackage(archive, "KaijuTheme");
+        if (zip.isEmpty()) {
+            busy(false);
+            _status->setText(tr("The theme could not be built."));
+            return;
+        }
+        _status->setText(tr("Uploading..."));
+        QPointer<ThemezerDialog> self(this);
+        _themezer->remoteInstall(themeName(), zip, [self](const QString &url, const QString &code, const QString &error) {
+            if (!self) {
+                return;
+            }
+            self->busy(false);
+            if (url.isEmpty()) {
+                self->_status->setText(tr("Upload failed: %1").arg(error.toHtmlEscaped()));
+                return;
+            }
+            self->_code->setPixmap(QPixmap::fromImage(QrCode::image(url.toUtf8(), 5)).scaled(300, 300, Qt::KeepAspectRatio));
+            self->_link->setText(url);
+            self->_link->show();
+            self->_status->setText(code.isEmpty() ? tr("Scan the code with Anemone3DS.")
+                                                  : tr("Scan the code with Anemone3DS. Install code: %1").arg(code.toHtmlEscaped()));
+        });
+    });
+}
+
+// One network or build job at a time.
+void ThemezerDialog::busy(bool value) {
+    _tabs->setEnabled(!value);
+    _signIn->setEnabled(!value);
+}

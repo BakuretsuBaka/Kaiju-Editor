@@ -19,6 +19,11 @@
 #include <QSettings>
 
 #include "audiowidget.h"
+#include "../kaiju/audio.h"
+#include <QThread>
+#include <QSaveFile>
+#include <QCheckBox>
+#include <memory>
 #include "icons/folder.h"
 #include "icons/warning.h"
 #include "../sourcefile.h"
@@ -30,7 +35,6 @@ const char *AudioWidget::noFile = QT_TRANSLATE_NOOP("AudioWidget", "(No file sel
 AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
     _bgmstate = false;
     _inputstate = false;
-    _rstmcppFound = true;
     _state["cursor"] = false;
     _state["launch"] = false;
     _state["folder"] = false;
@@ -42,21 +46,17 @@ AudioWidget::AudioWidget(QWidget * parent) : AccordionWidget(parent) {
 
     _progress = nullptr;
     _format = Format::BCSTM;
-    _converter = new QProcess();
 
     if (Pa_Initialize() == paNoError) {
         addConverter();
         addBGM();
         addSFX();
 
-        checkProcesses();
     }
 }
 
 AudioWidget::~AudioWidget() {
     Pa_Terminate();
-    delete _rstmcppCheck;
-    delete _vgmstreamCheck;
     delete _input;
     delete _formatbox;
     delete _selectoutput;
@@ -64,7 +64,6 @@ AudioWidget::~AudioWidget() {
     delete _bgmassignment;
     delete _sfxassignment;
     delete _convert;
-    delete _converter;
 
     delete _placeholder;
     delete _totalsfx;
@@ -73,59 +72,6 @@ AudioWidget::~AudioWidget() {
     delete _bgm;
 
     qDeleteAll(_sfxes);
-}
-
-void AudioWidget::checkProcesses() {
-    _vgmstreamCheck = new QProcess();
-    _rstmcppCheck = new QProcess();
-
-    connect(_vgmstreamCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::vgmstreamSuccess);
-    connect(_vgmstreamCheck, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
-    connect(_rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::rstmcppSuccess);
-    connect(_rstmcppCheck, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
-
-    _vgmstreamCheck->start("vgmstream-cli", QStringList());
-    _rstmcppCheck->start("rstmcpp", QStringList());
-}
-
-void AudioWidget::vgmstreamSuccess(int, QProcess::ExitStatus) {
-    _vgmstreamCheck->close();
-    disconnect(_vgmstreamCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::vgmstreamSuccess);
-    disconnect(_vgmstreamCheck, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
-}
-
-void AudioWidget::rstmcppSuccess(int, QProcess::ExitStatus) {
-    _rstmcppCheck->close();
-    disconnect(_rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::rstmcppSuccess);
-    disconnect(_rstmcppCheck, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
-}
-
-void AudioWidget::vgmstreamError(QProcess::ProcessError) {
-    _vgmstreamCheck->close();
-    _input->setPlayable(false);
-    _bgm->setPlayable(false);
-    for (auto key : _sfxes.keys()) {
-        _sfxes[key]->setPlayable(false);
-    }
-    disconnect(_vgmstreamCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::vgmstreamSuccess);
-    disconnect(_vgmstreamCheck, &QProcess::errorOccurred, this, &AudioWidget::vgmstreamError);
-}
-
-void AudioWidget::rstmcppError(QProcess::ProcessError) {
-    _rstmcppCheck->close();
-    _rstmcppFound = false;
-    QColor color = Color::MAIN;
-    color.setAlpha(0x80);
-    Warning *warning = new Warning(color);
-    QIcon icon(warning->icon());
-    icon.addPixmap(warning->icon(), QIcon::Disabled);
-    _convert->setEnabled(false);
-    _convert->setIcon(icon);
-    _convert->setToolTip(tr("rstmcpp could not be found. Audio file conversion is not possible without it.", "This message is in a tooltip in an icon in the convert button if the program can't find rstmcpp."));
-
-    delete warning;
-    disconnect(_rstmcppCheck, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::rstmcppSuccess);
-    disconnect(_rstmcppCheck, &QProcess::errorOccurred, this, &AudioWidget::rstmcppError);
 }
 
 AudioPicker *AudioWidget::picker(QString name) {
@@ -446,7 +392,7 @@ void AudioWidget::changeFormat(int index) {
 }
 
 void AudioWidget::inputChanged(bool value) {
-    if (value && _rstmcppFound) {
+    if (value) {
         _convert->setEnabled(!_input->filepath().isEmpty() && !_destpath.isEmpty());
     }
 }
@@ -464,51 +410,65 @@ void AudioWidget::selectOutput() {
         _output->setText(_destpath);
     }
 
-    if (_rstmcppFound) {
-        _convert->setEnabled(!_destpath.isEmpty() && !_input->filepath().isEmpty());
-    }
+    _convert->setEnabled(!_destpath.isEmpty() && !_input->filepath().isEmpty());
 }
 
+// Converts on a worker thread so the window stays responsive.
 void AudioWidget::convertClicked() {
-    QStringList args = QStringList() << _input->filepath() << _destpath;
-    if (_input->loopstart() < _input->loopend() && _input->loopEditEnabled()) {
-        QString loops = "-l" + QString::number(_input->loopstart()) + "-" + QString::number(_input->loopend());
-        args = QStringList() << loops << args;
-    }
+    const QString input = _input->filepath();
+    const QString output = _destpath;
+    const Format target = _format;
+    const bool setLoop = _input->loopEditEnabled() && _input->loopstart() < _input->loopend();
+    const int loopStart = _input->loopstart();
+    const int loopEnd = _input->loopend();
+    const int rate = _rate->currentData().toInt();
+    const int channels = _mono->isChecked() ? 1 : target == Format::BCSTM ? 2 : 0;
+    const Audio::Codec codec = _codec->currentIndex() == 0 ? Audio::Codec::ADPCM : Audio::Codec::PCM16;
+    auto error = std::make_shared<QString>();
 
-    connect(_converter, &QProcess::readyReadStandardOutput, this, &AudioWidget::updateProgress);
-    connect(_converter, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::convertFinished);
-    _converter->start("rstmcpp", args);
-    QProgressBar *bar = new QProgressBar();
-    QPalette pal = bar->palette();
-    pal.setColor(QPalette::Highlight, Color::MAIN);
-    bar->setPalette(pal);
+    QThread *worker = QThread::create([=]() {
+        Audio::Data audio = Audio::load(input, error.get());
+        if (!audio.isValid()) {
+            return;
+        }
+        // The loop boxes hold positions in the source file.
+        if (setLoop) {
+            audio.loop = true;
+            audio.loopStart = loopStart;
+            audio.loopEnd = loopEnd;
+        } else {
+            audio.loop = false;
+        }
+        audio = Audio::convert(audio, rate, channels);
+        QByteArray bytes = target == Format::BCSTM ? Audio::toBcstm(audio, codec) : Audio::toBcwav(audio, codec);
+        QSaveFile file(output);
+        if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
+            *error = file.errorString();
+        }
+    });
+    connect(worker, &QThread::finished, this, [this, error]() { convertFinished(*error); });
+    connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+
     if (_progress != nullptr) {
         delete _progress;
     }
-    _progress = new QProgressDialog();
+    _progress = new QProgressDialog(_accordion->window());
     _progress->setLabelText(tr("Converting...", "Indicates in a message box that the audio is being converted."));
-    _progress->setBar(bar);
     _progress->setWindowModality(Qt::WindowModal);
-    _progress->setRange(0, 78);
+    _progress->setRange(0, 0);
     _progress->setMinimumDuration(0);
     _progress->setCancelButton(0);
     _progress->setValue(0);
+    worker->start();
 }
 
-void AudioWidget::updateProgress() {
-    QString output = _converter->readAllStandardOutput();
-    _progress->setValue(output.count("#"));
-}
-
-void AudioWidget::convertFinished(int exitCode, QProcess::ExitStatus exitStatus) {
-    disconnect(_converter, &QProcess::readyReadStandardOutput, this, &AudioWidget::updateProgress);
-    disconnect(_converter, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &AudioWidget::convertFinished);
-    _progress->setValue(78);
+void AudioWidget::convertFinished(const QString &error) {
+    _progress->reset();
+    _progress->hide();
     QString format = _format == Format::BCSTM ? "BCSTM" : "BCWAV";
     QMessageBox msgBox(QMessageBox::NoIcon, tr("Audio Conversion Results", "Title for the messagebox displaying the results."), tr("%1 file successfully converted.", "Message to display when audio conversion succeeds.").arg(format), QFlag(0), _accordion);
-    if (exitCode != 0 || exitStatus != QProcess::NormalExit) {
-        msgBox.setText(tr("Audio conversion failed.", "Messagebox gets displayed when audio conversion fails."));
+    if (!error.isEmpty()) {
+        msgBox.setText(tr("Audio conversion failed.", "Messagebox gets displayed when audio conversion fails.") + "\n" + error);
     } else {
         if (_format == Format::BCSTM) {
             if (_bgmassignment->currentIndex() > 0) {
@@ -559,7 +519,6 @@ void AudioWidget::convertFinished(int exitCode, QProcess::ExitStatus exitStatus)
     _destpath = "";
     _output->setText(tr(noFile));
     _convert->setEnabled(false);
-    _converter->close();
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
 }
@@ -567,7 +526,7 @@ void AudioWidget::convertFinished(int exitCode, QProcess::ExitStatus exitStatus)
 void AudioWidget::addConverter() {
     _input = new AudioPicker(0, static_cast<int>(AudioPicker::Mode::WAV));
     _input->setTitle(tr("Source File", "Title for the audio converter input file."));
-    _input->setTooltip(tr("Source WAV file to convert. Loop values are in samples. Please note that WAV files must be in 8 or 16-bit encoding. For best results, use stereo channel WAVs. You can make the necessary conversions in programs like Audacity or ffmpeg.", "Tooltip that appears when hovering over the title icon for the coverter."));
+    _input->setTooltip(tr("Audio file to convert: WAV, MP3, OGG, BCSTM, BFSTM, BRSTM, BCWAV, BFWAV, DSP, IDSP, ADX or HPS. Loop values are in samples of the source file."));
     _input->setAccordionWidget(this);
 
     QLabel *destlabel = new QLabel(tr("Destination:", "Text indicating where the output selection for the audio converter apppears."));
@@ -607,18 +566,29 @@ void AudioWidget::addConverter() {
     _convert->setText(tr("Convert", "Button for starting audio conversion."));
     _convert->setEnabled(false);
 
-    int index = createGroup(_accordion, tr("Converter", "Title for audio converter accordion."), tr("Converts .wav files to .bcstm or .bcwav.", "Tooltip for audio converter accordion"), false);
+    int index = createGroup(_accordion, tr("Converter", "Title for audio converter accordion."), tr("Converts audio files to .bcstm or .bcwav."), false);
     QFrame *converterframe = getContent(_accordion, index);
     converterframe->layout()->addWidget(_input);
     converterframe->layout()->addWidget(formatlabel);
     converterframe->layout()->addWidget(_formatbox);
+    _codec = new QComboBox();
+    _codec->addItems(QStringList() << tr("DSP-ADPCM (smaller)") << tr("PCM16 (best quality)"));
+    _rate = new QComboBox();
+    _rate->addItem(tr("Keep sample rate"), 0);
+    for (int value : {48000, 44100, 32000, 22050, 16000}) {
+        _rate->addItem(QString::number(value) + " Hz", value);
+    }
+    _mono = new QCheckBox(tr("Mix down to mono"));
+    converterframe->layout()->addWidget(_codec);
+    converterframe->layout()->addWidget(_rate);
+    converterframe->layout()->addWidget(_mono);
     converterframe->layout()->addWidget(destlabel);
     dynamic_cast<QVBoxLayout*>(converterframe->layout())->addLayout(selectlayout);
     converterframe->layout()->addWidget(assignlabel);
     converterframe->layout()->addWidget(_bgmassignment);
     converterframe->layout()->addWidget(_sfxassignment);
     converterframe->layout()->addWidget(_convert);
-    _accordion->getContentPane(index)->setMaximumHeight(_input->height() + formatlabel->height() + _formatbox->height() + destlabel->height() + _selectoutput->height() + assignlabel->height() + _bgmassignment->height() + _convert->height());
+    _accordion->getContentPane(index)->setMaximumHeight(_input->height() + formatlabel->height() + _formatbox->height() + destlabel->height() + _selectoutput->height() + assignlabel->height() + _bgmassignment->height() + _convert->height() + 110);
 
     connect(_formatbox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &AudioWidget::changeFormat);
     connect(_selectoutput, &QAbstractButton::clicked, this, &AudioWidget::selectOutput);

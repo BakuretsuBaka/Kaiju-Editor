@@ -213,6 +213,9 @@ int main(int argc, char *argv[]) {
             QCoreApplication::exit(0);
         });
     }
+    if (shot < 0 && settings.value("update/check", true).toBool()) {
+        QTimer::singleShot(4000, &k, [&k]() { k.checkForUpdates(true); });
+    }
     for (const QString &argument : arguments) {
         if (!argument.startsWith("-") && QFile::exists(argument)) {
             QString path = QFileInfo(argument).absoluteFilePath();

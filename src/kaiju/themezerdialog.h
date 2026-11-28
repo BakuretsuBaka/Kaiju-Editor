@@ -1,0 +1,85 @@
+// This file is part of Kaiju Editor, a fork of Kame Editor.
+// Kaiju Editor is free software under the GNU GPL v3 or later.
+
+#ifndef THEMEZERDIALOG_H
+#define THEMEZERDIALOG_H
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDialog>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTabWidget>
+#include <QTemporaryDir>
+
+#include "themezer.h"
+
+class KameWidget;
+class AdpcmPlayer;
+class KameTools;
+
+// Search, download, upload and QR install through Themezer.
+class ThemezerDialog : public QDialog {
+    Q_OBJECT
+    public:
+        enum Tab { SEARCH, UPLOAD, INSTALL };
+        ThemezerDialog(KameWidget *window, Tab tab = SEARCH, Themezer::Search kind = Themezer::ALL);
+
+    private:
+        QWidget *createSearch(Themezer::Search kind);
+        QWidget *createUpload();
+        QWidget *createInstall();
+        void updateAccount(const QString &error = QString());
+        void signInOrOut();
+        void search();
+        void updateButtons();
+        void downloadSelected(bool toLibrary);
+        void listen();
+        void upload();
+        void send(const QString &replaceId);
+        void install();
+        void buildTheme(std::function<void(const QString &archive)> done);
+        void built(bool success);
+        void busy(bool value);
+
+        KameWidget *_window;
+        Themezer *_themezer;
+        QTabWidget *_tabs;
+        QLabel *_account;
+        QPushButton *_signIn;
+        QLabel *_status;
+        bool _waiting;
+
+        QLineEdit *_query;
+        QComboBox *_kind;
+        QListWidget *_results;
+        QPushButton *_open;
+        QPushButton *_add;
+        QPushButton *_listen;
+        QPushButton *_page;
+        QList<Themezer::Theme> _themes;
+        AdpcmPlayer *_player;
+        KameTools *_tools;
+
+        QLineEdit *_name;
+        QPlainTextEdit *_description;
+        QLineEdit *_tags;
+        QLineEdit *_bgmInfo;
+        QCheckBox *_private;
+        QCheckBox *_nsfw;
+        QCheckBox *_ai;
+        QPushButton *_upload;
+        Themezer::Upload _pending;
+
+        QLabel *_code;
+        QLineEdit *_link;
+        QPushButton *_install;
+
+        QTemporaryDir _temp;
+        std::function<void(const QString &)> _built;
+};
+
+#endif // THEMEZERDIALOG_H

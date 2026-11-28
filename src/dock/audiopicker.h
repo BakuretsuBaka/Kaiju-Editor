@@ -42,12 +42,6 @@ class AudioPicker : public QWidget {
             WAV
         };
 
-        enum class WavError {
-            INVALID,
-            WRONGBPS,
-            NOWAVERROR
-        };
-
         void setTitle(QString value);
         void setTooltip(QString value);
         void setInfoDialog(QString content, QString title="", int minWidth = 256, int maxWidth=QWIDGETSIZE_MAX);
@@ -102,7 +96,6 @@ class AudioPicker : public QWidget {
         void onFileLoaded();
         void onFileError();
         void onStreamError();
-        WavError readHeader(QString path);
         void enableControls();
         void disableControls();
         void updateTrackbar(qint64 position);

@@ -9,7 +9,7 @@ GIT_VERSION = $$system(git -C $$shell_quote($$PWD) describe --always --tags)
 VERSION = 2.0.0
 QMAKE_TARGET_BUNDLE_PREFIX = io.github.bakuretsubaka
 QMAKE_SUBSTITUTES += src/config.h.in
-CONFIG += c++14
+CONFIG += c++17
 RC_ICONS = resources/icons/kaiju-editor.ico
 ICON = resources/icons/kaiju-editor.icns
 TRANSLATIONS += translations/kameeditor_de_DE.ts \
@@ -25,6 +25,13 @@ macx {
 QT += widgets openglwidgets network
 
 HEADERS += src/dock/editorpage.h \
+           src/kaiju/audio.h \
+           src/kaiju/packs.h \
+           src/kaiju/qrcode.h \
+           src/kaiju/credentials.h \
+           src/kaiju/themezer.h \
+           src/kaiju/updater.h \
+           src/kaiju/themezerdialog.h \
            src/kaiju/imagefit.h \
            src/kaiju/autocolors.h \
            src/kaiju/colortools.h \
@@ -32,12 +39,22 @@ HEADERS += src/dock/editorpage.h \
            src/kaiju/sendtoconsole.h \
            src/kaiju/librarypage.h
 SOURCES += src/dock/editorpage.cpp \
+           src/kaiju/audio.cpp \
+           src/kaiju/packs.cpp \
+           src/kaiju/qrcode.cpp \
+           src/kaiju/credentials.cpp \
+           src/kaiju/themezer.cpp \
+           src/kaiju/updater.cpp \
+           src/kaiju/themezerdialog.cpp \
            src/kaiju/imagefit.cpp \
            src/kaiju/autocolors.cpp \
            src/kaiju/colortools.cpp \
            src/kaiju/webthemes.cpp \
            src/kaiju/sendtoconsole.cpp \
            src/kaiju/librarypage.cpp
+
+macx: LIBS += -framework Security -framework CoreFoundation
+win32: LIBS += -ladvapi32
 
 # Apple removed the AGL framework from newer SDKs.
 macx: QMAKE_LIBS_OPENGL = -framework OpenGL
@@ -228,7 +245,9 @@ test {
                 test/kameslidertest.h \
                 test/sourcefiletest.h \
                 test/kametoolstest.h \
-                test/kaijutest.h
+                test/kaijutest.h \
+                test/audiotest.h \
+                test/themezertest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
 

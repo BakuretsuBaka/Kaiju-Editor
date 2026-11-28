@@ -21,7 +21,7 @@ class LibraryPage : public QWidget {
     public:
         explicit LibraryPage(KameWidget *window);
 
-        enum Category { WALLPAPER_TOP_OR_BOTTOM, FOLDER, FILE_LARGE, FILE_SMALL, MUSIC, SOUND, CATEGORIES };
+        enum Category { WALLPAPER_TOP_OR_BOTTOM, FOLDER, FILE_LARGE, FILE_SMALL, MUSIC, SOUND, SOUND_SET, CATEGORIES };
         static QString root();
         // Which category a file belongs to, or -1 if the library cannot use it.
         static int categoryOf(const QString &path);
@@ -37,6 +37,9 @@ class LibraryPage : public QWidget {
         void addTheme();
         void exportItem();
         void removeItem();
+        void importPack();
+        void managePack();
+        QStringList filesOf(const QListWidgetItem *item) const;
         void apply();
         void updatePreview();
         QString selected() const;

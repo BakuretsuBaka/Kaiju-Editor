@@ -6,7 +6,7 @@ A 3DS HOME Menu theme editor made in Qt. It is a fork of [Kame Editor](https://g
 
 Theme files are built by the command line tool [kame-tools](https://gitlab.com/beelzy/kame-tools). Download the macOS app from the [latest release](https://github.com/BakuretsuBaka/Kaiju-Editor/releases/latest); for other systems see [Building](#building).
 
-The macOS build is for Intel Macs (Apple Silicon needs Rosetta), macOS 12 or later, and includes kame-tools. It is not notarized, so on first launch macOS may block it: right-click the app and choose *Open*, or allow it under *System Settings → Privacy & Security*. Audio preview and conversion also need `vgmstream-cli` and `rstmcpp`, which are not included.
+The macOS build is for Intel Macs (Apple Silicon needs Rosetta), macOS 12 or later, and includes kame-tools. It is not notarized, so on first launch macOS may block it: right-click the app and choose *Open*, or allow it under *System Settings → Privacy & Security*.
 
 ## What is different from Kame Editor
 
@@ -15,14 +15,17 @@ The macOS build is for Intel Macs (Apple Silicon needs Rosetta), macOS 12 or lat
 * Drag and drop: images onto either preview screen, themes anywhere in the window
 * Images of any size can be cropped or stretched to fit a texture
 * Auto Colors in four styles, a color group filter, copy and paste of color groups, an image palette
-* Resource library for textures and sounds, with hue, saturation and brightness changes
+* Built-in audio: imports WAV, MP3, OGG, BCSTM, BFSTM, BRSTM, BCWAV, BFWAV, DSP, IDSP, ADX and HPS, writes BCSTM and BCWAV, and plays them without external tools
+* Resource library with recoloring, the downloadable resource pack of Umami, and `.umamipack` import and export
+* Themezer: search, open, add to the library, preview music, upload, and install on a 3DS with a QR code
 * Open from the Web (Themezer, Theme Plaza copies on the Wayback Machine, direct ZIP links)
 * Export Theme ZIP / folder, save the preview image, send to CHMM2 over the network
+* Update check at start; the macOS app can update itself
 * Status bar with music and sound effect sizes, keyboard controls for the preview
 
-## Not yet ported from Umami
+Themezer sign-in uses the app registration of Umami 3DS Theme Editor, so Themezer's permission page shows that name.
 
-Themezer upload, sign-in, search and QR remote install; the downloadable resource pack and `.umamipack` files; built-in BCSTM / BCWAV encoding (`rstmcpp` is still needed, WAV input only); MP3 / OGG and other audio imports; self-updates; extra interface languages.
+Compared with Umami, the extra interface languages are still missing: Kaiju has English, and German and French for the text inherited from Kame Editor.
 
 ## Features inherited from Kame Editor
 
@@ -42,10 +45,8 @@ The following libraries should be installed to a location your compiler can find
 * [Qt6](https://www.qt.io/download-qt-installer)
 * [portaudio](http://www.portaudio.com/download.html)
 
-Please make sure you put these tools somewhere on your PATH or in the same directory as the final kame-editor executable.
+Please make sure you put these tools somewhere on your PATH or in the same directory as the final kaiju-editor executable.
 * [kame-tools](https://gitlab.com/beelzy/kame-tools) - for actually bundling and making the final theme files
-* [vgmstream](https://github.com/losnoco/vgmstream) - for previewing audio
-* [rstmcpp](https://gitlab.com/beelzy/rstmcpp) - for converting audio files
 
 To build Kaiju Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kaiju-editor` binary (in `build/`). Please note that you can still run Kaiju Editor without having the tools in your PATH listed above, but the features provided by them will be missing.
 
@@ -91,6 +92,12 @@ Text added by Kaiju Editor is currently English only; the German and French file
 Qt6 provides some of the translations for standard buttons, so we don't have to provide those. To include those, install qt6 translations and use `lconvert -o translations/qtbase_[locale].qm [path/to/qtbase_locale.qm]`. `[locale]` is the two letter locale code for the language you want to include. Also don't forget to include the qm file in `kameeditor.qrc`.
 
 ## Attribution
+
+### Audio decoders
+
+* [dr_mp3](https://github.com/mackron/dr_libs) by David Reid, public domain or MIT-0
+* [stb_vorbis](https://github.com/nothings/stb) by Sean Barrett, public domain or MIT
+* Format handling informed by [Umami 3DS Theme Editor](https://github.com/BakuretsuBaka/Umami-3DS-Theme-Editor), MIT
 
 ### Qt6
 

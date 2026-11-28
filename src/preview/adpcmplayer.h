@@ -18,7 +18,6 @@
 #define ADPCMPLAYER_H
 
 #include <QWidget>
-#include <QProcess>
 #include <QBuffer>
 #include <portaudio.h>
 
@@ -36,7 +35,7 @@ class AdpcmPlayer : public QWidget {
         bool isPlaying();
         int samples();
         void setLooping(bool value);
-        void setVgmstreamAvailable(bool value);
+        void setAvailable(bool value);
         long long toMSecs(long long duration);
         QString errors();
 
@@ -63,15 +62,10 @@ class AdpcmPlayer : public QWidget {
         void unload();
 
     protected:
-        void getLoop();
         static int paStreamCallback_map(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags, void *userData);
         int paStreamCallback(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags);
-        void readHeader(int size);
+        void decode();
         void openStream();
-
-    protected slots:
-        void vgmstreamCallback(int exitcode, QProcess::ExitStatus statuscode);
-        void metadataCallback(int exitcode, QProcess::ExitStatus statuscode);
 
     private:
         QString _filepath;
@@ -86,7 +80,7 @@ class AdpcmPlayer : public QWidget {
         int _position;
         PaSampleFormat _sampleFormat;
         bool _loopenabled;
-        bool _vgmstreamFound;
+        bool _available;
         bool _streamOpened;
         QBuffer *_mediaStream;
         PaStream *_stream;
@@ -94,8 +88,6 @@ class AdpcmPlayer : public QWidget {
         double _wavscale;
         bool _playing;
         QString _errors;
-
-        QProcess *_vgmstream;
 };
 
 #endif // ADPCMPLAYER_H
