@@ -20,7 +20,7 @@ jobs:
       matrix:
         include:
           - { name: macos-x86_64, os: macos-15-intel, host: mac, arch: clang_64, dir: macos }
-          - { name: macos-arm64, os: macos-14, host: mac, arch: clang_64, dir: macos }
+          - { name: macos-arm64, os: macos-15, host: mac, arch: clang_64, dir: macos }
           - { name: linux-x86_64, os: ubuntu-22.04, host: linux, arch: linux_gcc_64, dir: gcc_64 }
           - { name: linux-arm64, os: ubuntu-24.04-arm, host: linux_arm64, arch: linux_gcc_arm64, dir: gcc_arm64 }
     name: ${{ matrix.name }}
