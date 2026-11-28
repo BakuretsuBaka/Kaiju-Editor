@@ -6,6 +6,8 @@
 
 #include "themezerdialog.h"
 #include "librarypage.h"
+#include "credits.h"
+#include "audio.h"
 #include "sendtoconsole.h"
 #include "../kamewidget.h"
 #include "../kametools.h"
@@ -158,6 +160,10 @@ QWidget *ThemezerDialog::createUpload() {
     _tags = new QLineEdit();
     _tags->setPlaceholderText(tr("separated by commas"));
     _bgmInfo = new QLineEdit();
+    if (QFileInfo(SourceFile::bgm).isFile()) {
+        QString known = Credits::title(SourceFile::bgm);
+        _bgmInfo->setText(known.isEmpty() ? Audio::title(SourceFile::bgm) : known);
+    }
     _bgmInfo->setPlaceholderText(tr("Artist - title of the music"));
     _private = new QCheckBox(tr("Private (only you can see it)"));
     _private->setChecked(true);
@@ -287,6 +293,7 @@ void ThemezerDialog::downloadSelected(bool toLibrary) {
             return;
         }
         if (!toLibrary) {
+            Credits::remember("themezer-T" + id, theme.name, theme.creator, theme.pageUrl);
             KameWidget *window = self->_window;
             self->accept();
             QTimer::singleShot(0, window, [window, archive]() { window->openAny(archive); });
@@ -295,15 +302,20 @@ void ThemezerDialog::downloadSelected(bool toLibrary) {
         QString output = folder + "/library-T" + id;
         QDir(output).removeRecursively();
         QDir().mkpath(output);
+        const QString creditName = theme.name, creator = theme.creator, page = theme.pageUrl;
         self->busy(true);
         self->_status->setText(tr("Unpacking..."));
-        connect(self->_tools, &KameTools::themeExtracted, self, [self, output](bool success, const QString &) {
+        connect(self->_tools, &KameTools::themeExtracted, self, [self, output, creditName, creator, page](bool success, const QString &) {
             self->_tools->disconnect(self);
             self->busy(false);
             int added = 0;
             QDirIterator it(output, QDir::Files, QDirIterator::Subdirectories);
             while (success && it.hasNext()) {
-                added += LibraryPage::store(it.next()) ? 1 : 0;
+                QString stored;
+                if (LibraryPage::store(it.next(), &stored)) {
+                    Credits::remember(stored, creditName, creator, page);
+                    added++;
+                }
             }
             self->_status->setText(success ? tr("Added %n item(s) to the library.", "", added)
                                            : tr("The theme could not be unpacked. Check that kame-tools is installed."));
@@ -375,10 +387,21 @@ void ThemezerDialog::upload() {
         _status->setText(tr("Give the theme a name."));
         return;
     }
+    if (_tags->text().remove(',').remove(';').trimmed().isEmpty()) {
+        _status->setText(tr("Add at least one tag."));
+        return;
+    }
     buildTheme([this](const QString &archive) {
         Themezer::Upload theme;
         theme.name = _name->text().trimmed();
         theme.description = _description->toPlainText();
+        QStringList used;
+        used << SourceFile::toptexture << SourceFile::bottomtexture << SourceFile::foldericons << SourceFile::fileicons
+             << SourceFile::bgm << SourceFile::sfxes.values();
+        QString credits = Credits::markdown(used, _themezer->username());
+        if (!credits.isEmpty() && !theme.description.contains("**Credits**")) {
+            theme.description = (theme.description.trimmed() + "\n\n" + credits).trimmed();
+        }
         static const QRegularExpression separators("[,;\\n]");
         for (QString tag : _tags->text().split(separators, Qt::SkipEmptyParts)) {
             tag = tag.trimmed();

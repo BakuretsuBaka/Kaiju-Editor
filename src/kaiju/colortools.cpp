@@ -104,6 +104,11 @@ ColorTools::ColorTools(KameWidget *window, ColorWidget *colors) : _window(window
         if (key.isEmpty()) {
             continue;
         }
+        connect(accordion->getContentPane(i), &ContentPane::visibilityToggled, this, [this, key](bool enabled) {
+            if (enabled) {
+                QTimer::singleShot(0, this, [this, key]() { fillUnset(key); });
+            }
+        });
         header->setContextMenuPolicy(Qt::CustomContextMenu);
         connect(header, &QWidget::customContextMenuRequested, this, [this, key, header](const QPoint &point) {
             groupMenu(key, header->mapToGlobal(point));
@@ -206,6 +211,48 @@ void ColorTools::copyGroup(const QString &key) {
     QJsonObject document;
     document["kaiju-colors"] = colors;
     QGuiApplication::clipboard()->setText(QString::fromUtf8(QJsonDocument(document).toJson()));
+}
+
+void ColorTools::fillUnset(const QString &key) {
+    for (const auto &entry : colorMaps(key)) {
+        for (const QColor &color : std::as_const(*entry.second)) {
+            if (color.isValid()) {
+                return;
+            }
+        }
+    }
+    for (const auto &entry : variantMaps(key)) {
+        for (auto it = entry.second->cbegin(); it != entry.second->cend(); ++it) {
+            if (it.key() != "textshadowpos" && it.value().value<QColor>().isValid()) {
+                return;
+            }
+        }
+    }
+    _window->applyEdit([&key]() {
+        // Take just this group from a full set of automatic colors.
+        QByteArray before = SourceFile::snapshot();
+        AutoColors::generate(AutoColors::LIGHT);
+        QList<QMap<QString, QColor>> plain;
+        QList<QMap<QString, QVariant>> mixed;
+        for (const auto &entry : colorMaps(key)) {
+            plain << *entry.second;
+        }
+        for (const auto &entry : variantMaps(key)) {
+            mixed << *entry.second;
+        }
+        SourceFile::restore(before);
+        int i = 0;
+        for (const auto &entry : colorMaps(key)) {
+            *entry.second = plain[i++];
+        }
+        i = 0;
+        for (const auto &entry : variantMaps(key)) {
+            *entry.second = mixed[i++];
+        }
+        if (enabledFlag(key) != nullptr) {
+            *enabledFlag(key) = true;
+        }
+    });
 }
 
 void ColorTools::pasteGroup(const QString &key) {

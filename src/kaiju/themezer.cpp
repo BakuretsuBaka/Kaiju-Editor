@@ -196,7 +196,18 @@ void Themezer::graphql(const QString &query, const QJsonObject &variables, Answe
     QJsonObject body;
     body["query"] = query;
     body["variables"] = variables;
-    readAnswer(_network.post(r, QJsonDocument(body).toJson(QJsonDocument::Compact)), done);
+    const bool signedRequest = !_token.isEmpty();
+    readAnswer(_network.post(r, QJsonDocument(body).toJson(QJsonDocument::Compact)),
+        [this, done, signedRequest](const QJsonObject &data, const QString &error, const QString &code) {
+            // A revoked token signs out here too.
+            if (signedRequest && code == "NOT_AUTHENTICATED" && !_username.isEmpty()) {
+                _token.clear();
+                _username.clear();
+                _userId.clear();
+                Credentials::remove();
+            }
+            done(data, error, code);
+        });
 }
 
 void Themezer::search(const QString &text, Search kind, std::function<void(const QList<Theme> &, const QString &)> done) {
@@ -205,7 +216,15 @@ void Themezer::search(const QString &text, Search kind, std::function<void(const
         "{ nodes { hexId name pageUrl bgmInfo bgmPreviewUrl folderClosedUrl iconBorderLargeUrl creator { username } } } } } }").arg(filters[kind]);
     QJsonObject variables;
     variables["q"] = text;
-    graphql(query, variables, [done, kind](const QJsonObject &data, const QString &error, const QString &) {
+    graphql(query, variables, [this, done, kind, text](const QJsonObject &data, const QString &error, const QString &code) {
+        // A sign-in that may not read still lets everyone search as a visitor.
+        if (!_token.isEmpty() && (code == "FORBIDDEN" || error.contains("scope", Qt::CaseInsensitive))) {
+            QString token = _token;
+            _token.clear();
+            search(text, kind, done);
+            _token = token;
+            return;
+        }
         QList<Theme> themes;
         const QJsonArray nodes = data["threeDs"]["theme"]["themes"]["nodes"].toArray();
         for (const QJsonValue &value : nodes) {

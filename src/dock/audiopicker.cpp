@@ -20,6 +20,7 @@
 #include <QTime>
 #include <QtEndian>
 #include <QMessageBox>
+#include <QSettings>
 
 #include "audiopicker.h"
 #include "../kaiju/audio.h"
@@ -592,7 +593,7 @@ void AudioPicker::clearAudio() {
 
 void AudioPicker::play() {
 
-    if (_mute->isChecked() && !filepath().isEmpty() && _playable) {
+    if (_mute->isChecked() && !filepath().isEmpty() && _playable && !QSettings().value("preview/mute").toBool()) {
         _play->setChecked(true);
     }
 }

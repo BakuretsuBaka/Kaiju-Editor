@@ -10,6 +10,7 @@
 #include "../src/kaiju/webthemes.h"
 #include "../src/kaiju/sendtoconsole.h"
 #include "../src/kaiju/extras.h"
+#include "../src/kaiju/credits.h"
 
 class KaijuTest : public QObject {
     Q_OBJECT
@@ -168,6 +169,35 @@ class KaijuTest : public QObject {
             QImage result = LibraryPage::recolor(image, 120, 100, 100, 0);
             QCOMPARE(result.pixelColor(0, 0), QColor(Qt::green));
             QCOMPARE(result.pixelColor(1, 0), QColor(Qt::blue));
+        }
+
+        void archiveSearchAndCredits() {
+            const QList<WebThemes::Entry> found = WebThemes::search("mario");
+            QVERIFY(found.size() > 5);
+            QVERIFY(!WebThemes::archiveSources(found.first().source, found.first().id).isEmpty());
+            QVERIFY(WebThemes::search("m").isEmpty());
+            QStandardPaths::setTestModeEnabled(true);
+            Credits::remember("/lib/song.bcstm", "Sea", "ona", "https://themezer.net/x");
+            Credits::remember("themezer-TAB", "Base", "kim", QString());
+            QString text = Credits::markdown({"/lib/song.bcstm", "/tmp/themezer-TAB/a.png", "/mine.png"}, "me");
+            QVERIFY(text.contains("[Sea](https://themezer.net/x) by ona"));
+            QVERIFY(text.contains("Based on \"Base\" by kim"));
+            QVERIFY(Credits::markdown({"/lib/song.bcstm"}, "ona").isEmpty());
+            QStandardPaths::setTestModeEnabled(false);
+        }
+
+        void keyboardMovesTheCursor() {
+            KameWidget window(nullptr);
+            window.show();
+            QTest::qWait(1500);
+            GridWidget *grid = window.consolewidget()->bottomwidget()->gridwidget();
+            QSignalSpy moved(grid, &GridWidget::iconChanged);
+            grid->moveSelection(1, 0);
+            QCOMPARE(grid->screenIndex(), 1);
+            grid->moveSelection(-1, 0);
+            QCOMPARE(grid->screenIndex(), 0);
+            grid->moveSelection(-1, 0);
+            QCOMPARE(moved.count(), 2);
         }
 
         void libraryApply() {

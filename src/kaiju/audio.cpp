@@ -1104,6 +1104,97 @@ bool isSupported(const QString &path) {
     return suffixes().contains(QFileInfo(path).suffix().toLower());
 }
 
+// Text of an ID3v2 frame, whose first byte names its encoding.
+static QString id3Text(const QByteArray &frame) {
+    if (frame.size() < 2) {
+        return QString();
+    }
+    const int encoding = frame[0];
+    QByteArray body = frame.mid(1);
+    QString text;
+    if (encoding == 1 || encoding == 2) {
+        bool big = encoding == 2;
+        if (body.startsWith("\xfe\xff") || body.startsWith("\xff\xfe")) {
+            big = body.startsWith("\xfe\xff");
+            body.remove(0, 2);
+        }
+        for (int i = 0; i + 1 < body.size(); i += 2) {
+            const ushort unit = big ? qFromBigEndian<quint16>(body.constData() + i) : qFromLittleEndian<quint16>(body.constData() + i);
+            if (unit != 0) {
+                text += QChar(unit);
+            }
+        }
+    } else {
+        text = encoding == 3 ? QString::fromUtf8(body) : QString::fromLatin1(body);
+        text.remove(QChar(0));
+    }
+    return text.trimmed();
+}
+
+QString title(const QString &path) {
+    QString artist, name;
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly) && file.size() < 256 * 1024 * 1024) {
+        const QByteArray bytes = file.readAll();
+        if (bytes.startsWith("ID3") && bytes.size() > 10) {
+            const int version = bytes[3];
+            auto syncsafe = [&bytes](int at) {
+                return (quint8(bytes[at]) & 0x7f) << 21 | (quint8(bytes[at + 1]) & 0x7f) << 14 | (quint8(bytes[at + 2]) & 0x7f) << 7 | (quint8(bytes[at + 3]) & 0x7f);
+            };
+            const qint64 end = std::min<qint64>(10 + syncsafe(6), bytes.size());
+            for (qint64 at = 10; version >= 3 && at + 10 <= end;) {
+                const qint64 size = version >= 4 ? syncsafe(at + 4) : qFromBigEndian<quint32>(bytes.constData() + at + 4);
+                if (size <= 0 || at + 10 + size > end) {
+                    break;
+                }
+                const QByteArray id = bytes.mid(at, 4);
+                if (id == "TIT2") {
+                    name = id3Text(bytes.mid(at + 10, size));
+                } else if (id == "TPE1") {
+                    artist = id3Text(bytes.mid(at + 10, size));
+                }
+                at += 10 + size;
+            }
+        }
+        if (name.isEmpty() && bytes.size() > 128 && bytes.mid(bytes.size() - 128, 3) == "TAG") {
+            auto field = [&bytes](int from) { QByteArray b = bytes.mid(bytes.size() - 128 + from, 30); return QString::fromLatin1(b.left(b.indexOf('\0') < 0 ? 30 : b.indexOf('\0'))).trimmed(); };
+            name = field(3);
+            artist = field(33);
+        }
+        if (bytes.startsWith("OggS")) {
+            int error = 0;
+            stb_vorbis *vorbis = stb_vorbis_open_memory(reinterpret_cast<const unsigned char*>(bytes.constData()), bytes.size(), &error, nullptr);
+            if (vorbis != nullptr) {
+                stb_vorbis_comment comments = stb_vorbis_get_comment(vorbis);
+                for (int i = 0; i < comments.comment_list_length; i++) {
+                    const QString entry = QString::fromUtf8(comments.comment_list[i]);
+                    if (entry.startsWith("TITLE=", Qt::CaseInsensitive)) {
+                        name = entry.mid(6).trimmed();
+                    } else if (entry.startsWith("ARTIST=", Qt::CaseInsensitive)) {
+                        artist = entry.mid(7).trimmed();
+                    }
+                }
+                stb_vorbis_close(vorbis);
+            }
+        }
+        if (bytes.startsWith("RIFF")) {
+            for (const char *tag : {"INAM", "IART"}) {
+                const qint64 at = bytes.indexOf(tag, 12);
+                if (at > 0 && at + 8 < bytes.size()) {
+                    const quint32 size = std::min<quint32>(qFromLittleEndian<quint32>(bytes.constData() + at + 4), 512);
+                    QByteArray value = bytes.mid(at + 8, size);
+                    const QString text = QString::fromUtf8(value.constData()).trimmed();
+                    (qstrcmp(tag, "INAM") == 0 ? name : artist) = text;
+                }
+            }
+        }
+    }
+    if (name.isEmpty()) {
+        return QFileInfo(path).completeBaseName();
+    }
+    return artist.isEmpty() ? name : artist + " - " + name;
+}
+
 Data decode(const QByteArray &bytes, const QString &suffix, QString *error) {
     try {
         const QString type = suffix.toLower();

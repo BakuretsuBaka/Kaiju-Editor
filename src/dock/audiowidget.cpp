@@ -20,6 +20,7 @@
 
 #include "audiowidget.h"
 #include "../kaiju/audio.h"
+#include "../kaiju/credits.h"
 #include <QThread>
 #include <QSaveFile>
 #include <QCheckBox>
@@ -440,6 +441,7 @@ void AudioWidget::convertClicked() {
             audio.loop = false;
         }
         audio = Audio::convert(audio, rate, channels);
+        Credits::rememberTitle(output, Audio::title(input));
         QByteArray bytes = target == Format::BCSTM ? Audio::toBcstm(audio, codec) : Audio::toBcwav(audio, codec);
         QSaveFile file(output);
         if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {

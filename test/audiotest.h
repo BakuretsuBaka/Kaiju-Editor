@@ -135,6 +135,25 @@ class AudioTest : public QObject {
             QVERIFY(!QFile::exists(dir.filePath("escape.bcstm")));
         }
 
+        void musicTitles() {
+            QTemporaryDir dir;
+            auto save = [&dir](const QString &name, const QByteArray &data) {
+                QFile file(dir.filePath(name));
+                file.open(QIODevice::WriteOnly);
+                file.write(data);
+                return file.fileName();
+            };
+            auto frame = [](const char *id, const QByteArray &text) {
+                QByteArray size(4, 0);
+                size[3] = char(text.size() + 1);
+                return QByteArray(id) + size + QByteArray(2, 0) + QByteArray(1, 3) + text;
+            };
+            QByteArray frames = frame("TIT2", "Tide") + frame("TPE1", "Ona");
+            QByteArray tag = QByteArray("ID3\x04", 4) + QByteArray(5, 0) + char(frames.size()) + frames;
+            QCOMPARE(Audio::title(save("a.mp3", tag)), QString("Ona - Tide"));
+            QCOMPARE(Audio::title(save("plain.mp3", "x")), QString("plain"));
+        }
+
         void resampleAndMix() {
             Audio::Data mono = Audio::convert(tone(2, 32000), 16000, 1);
             QCOMPARE(mono.channels.size(), 1);

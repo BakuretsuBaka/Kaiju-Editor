@@ -421,6 +421,33 @@ void GridWidget::setScreenIndex(int value) {
     updateIconSelection();
 }
 
+void GridWidget::moveSelection(int columns, int rowSteps) {
+    if (_animation->state() == QAbstractAnimation::Running) {
+        return;
+    }
+    const int gridunit = ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel];
+    const int rows = std::max(1, _isFolder ? _zoomlevel : _zoomlevel + 1);
+    int offset = -_scrollpos / gridunit;
+    const int current = offset * rows + _screenIndex;
+    const int row = qBound(0, current % rows + rowSteps, rows - 1);
+    const int column = std::max(0, current / rows + columns);
+    const int target = column * rows + row;
+    if (target >= layout()->count() || target == current) {
+        return;
+    }
+    if (column < offset) {
+        scroll(1);
+    } else if (column >= offset + VISIBLE_ITEMS[_zoomlevel]) {
+        scroll(-1);
+    }
+    offset = -_scrollpos / gridunit;
+    _screenIndex = target - offset * rows;
+    QWidget *icon = layout()->itemAt(target)->widget();
+    emit playCursor();
+    emit iconClicked(icon->pos(), _scrollpos);
+    emit iconChanged(icon);
+}
+
 void GridWidget::updateIconSelection() {
     int gridunit = ICON_SIZE[_zoomlevel].x() + SPACING[_zoomlevel];
     int offset = -_scrollpos / gridunit;

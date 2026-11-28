@@ -27,6 +27,8 @@ namespace Audio {
     // File name filters for everything that can be imported.
     QString importFilter();
     bool isSupported(const QString &path);
+    // "Artist - Title" from the file's tags, or the file name when it has none.
+    QString title(const QString &path);
 
     // Reads WAV, MP3, OGG, BCSTM, BFSTM, BRSTM, BCWAV, BFWAV, DSP, IDSP, ADX and HPS.
     // Returns invalid data and sets error when the file cannot be read.

@@ -26,6 +26,7 @@ class ColorTools : public QWidget {
         void groupMenu(const QString &key, const QPoint &position);
         void copyGroup(const QString &key);
         void pasteGroup(const QString &key);
+        void fillUnset(const QString &key);
 
         KameWidget *_window;
         ColorWidget *_colors;

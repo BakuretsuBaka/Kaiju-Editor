@@ -10,6 +10,7 @@
 #include <QPushButton>
 #include <QNetworkAccessManager>
 #include <QUrl>
+#include <QListWidget>
 
 class KameWidget;
 
@@ -20,6 +21,14 @@ class WebThemes : public QDialog {
         explicit WebThemes(KameWidget *window);
         // Download addresses for what the user typed, most likely first. Empty if not understood.
         static QList<QUrl> sources(const QString &input);
+        // A theme known to the archives: "3dst" (3DSThem.es), "tp" (Theme Plaza) or "off" (official).
+        struct Entry {
+            QString source;
+            QString id;
+            QString title;
+        };
+        static QList<Entry> search(const QString &query, int perSource = 40);
+        static QList<QUrl> archiveSources(const QString &source, const QString &id);
 
     private:
         void start();
@@ -29,6 +38,7 @@ class WebThemes : public QDialog {
         QLineEdit *_input;
         QLabel *_status;
         QPushButton *_open;
+        QListWidget *_matches;
         QNetworkAccessManager _network;
 };
 

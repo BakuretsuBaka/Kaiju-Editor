@@ -14,6 +14,8 @@
 #include <QImage>
 
 class KameWidget;
+class AdpcmPlayer;
+class KameTools;
 
 // A personal collection of textures and sounds that can be applied to the open theme in one click.
 class LibraryPage : public QWidget {
@@ -28,7 +30,7 @@ class LibraryPage : public QWidget {
         // Hue shift in degrees, saturation and brightness in percent.
         static QImage recolor(const QImage &image, int hue, int saturation, int brightness, int onlyHue = -1);
         // Copies one file in, skipping duplicates. Returns true if something new was stored.
-        static bool store(const QString &path);
+        static bool store(const QString &path, QString *stored = nullptr);
 
     private:
         void refresh();
@@ -40,6 +42,11 @@ class LibraryPage : public QWidget {
         void importPack();
         void managePack();
         void freeUpSpace();
+        void listen();
+        void importThemes(QStringList themes, int added);
+        QPushButton *_listen;
+        AdpcmPlayer *_player;
+        KameTools *_tools;
         void applyVariation(const QColor &color);
         bool eventFilter(QObject *object, QEvent *event) override;
         QComboBox *_show;

@@ -7,11 +7,13 @@
 
 #include "librarypage.h"
 #include "packs.h"
+#include "../kametools.h"
+#include "../preview/adpcmplayer.h"
 #include "themezerdialog.h"
 #include "../kamewidget.h"
 #include "../sourcefile.h"
 
-static const char *FOLDERS[] = {"wallpapers", "folders", "files-large", "files-small", "music", "sounds"};
+static const char *FOLDERS[] = {"wallpapers", "folders", "files-large", "files-small", "music", "sounds", "sound-sets"};
 static const char *PACK_RELEASE = "https://api.github.com/repos/BakuretsuBaka/Umami-3DS-Theme-Editor/releases/tags/library-pack";
 static const char *PACK_ASSET = "library-pack.zip";
 
@@ -35,6 +37,18 @@ int LibraryPage::categoryOf(const QString &path) {
     if (suffix == "bcwav") {
         return SOUND;
     }
+    if (suffix == "bin") {
+        // Sound effect sets share the extension with theme bodies; look inside.
+        QFile file(path);
+        if (file.size() < 1024 * 1024 && file.open(QIODevice::ReadOnly) && !QFileInfo(path).fileName().startsWith("body", Qt::CaseInsensitive)) {
+            for (const QByteArray &sound : Packs::splitSounds(file.readAll())) {
+                if (!sound.isEmpty()) {
+                    return SOUND_SET;
+                }
+            }
+        }
+        return -1;
+    }
     if (suffix != "png" && suffix != "jpg" && suffix != "jpeg") {
         return -1;
     }
@@ -54,10 +68,10 @@ int LibraryPage::categoryOf(const QString &path) {
     return -1;
 }
 
-bool LibraryPage::store(const QString &path) {
+bool LibraryPage::store(const QString &path, QString *stored) {
     int category = categoryOf(path);
     QFile file(path);
-    if (category < 0 || !file.open(QIODevice::ReadOnly)) {
+    if (category < 0 || category >= SOUND_SET + 1 || !file.open(QIODevice::ReadOnly)) {
         return false;
     }
     QByteArray data = file.readAll();
@@ -73,6 +87,9 @@ bool LibraryPage::store(const QString &path) {
     // Names like "body" are meaningless on their own, so keep the theme's folder name too.
     QString name = info.dir().dirName() + " - " + base;
     QFile target(dir.filePath(name.left(80) + "_" + hash + "." + info.suffix().toLower()));
+    if (stored != nullptr) {
+        *stored = target.fileName();
+    }
     return target.open(QIODevice::WriteOnly) && target.write(data) == data.size();
 }
 
@@ -135,6 +152,10 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _target = new QComboBox();
     _apply = new QPushButton(tr("Use in Theme"));
     _export = new QPushButton(tr("Export..."));
+    _player = new AdpcmPlayer(this);
+    _player->hide();
+    _tools = nullptr;
+    _listen = new QPushButton(tr("Listen"));
     _remove = new QPushButton(tr("Remove"));
     QPushButton *add = new QPushButton(tr("Add Files..."));
     QPushButton *folder = new QPushButton(tr("Add Folder..."));
@@ -149,7 +170,9 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     item->addWidget(_target, 1);
     item->addWidget(_apply);
     QHBoxLayout *manage = new QHBoxLayout();
+    manage->addWidget(_listen);
     manage->addStretch();
+    connect(_listen, &QPushButton::clicked, this, &LibraryPage::listen);
     manage->addWidget(_export);
     manage->addWidget(_remove);
 
@@ -253,8 +276,8 @@ void LibraryPage::refresh() {
             item->setIcon(QIcon(files.first()));
         }
     };
-    QDir dir(root() + "/" + FOLDERS[std::min<int>(category, SOUND)]);
-    if (category < SOUND_SET) {
+    QDir dir(root() + "/" + FOLDERS[category]);
+    {
         const QFileInfoList files = dir.entryInfoList(QDir::Files, QDir::Name);
         for (const QFileInfo &info : files) {
             QString name = info.completeBaseName();
@@ -291,10 +314,12 @@ void LibraryPage::updatePreview() {
     QString path = selected();
     _apply->setEnabled(!path.isEmpty());
     _export->setEnabled(!path.isEmpty());
+    _listen->setVisible(_category->currentIndex() >= MUSIC);
+    _listen->setEnabled(!path.isEmpty());
     _remove->setEnabled(!path.isEmpty());
     _recolor->setVisible(!path.isEmpty() && _category->currentIndex() < MUSIC);
     QListWidgetItem *entry = _list->currentItem();
-    _remove->setEnabled(entry != nullptr && entry->data(Qt::UserRole + 1).toBool() && filesOf(entry).first().contains(root() + "/" + FOLDERS[std::min<int>(_category->currentIndex(), SOUND)]));
+    _remove->setEnabled(entry != nullptr && entry->data(Qt::UserRole + 1).toBool() && filesOf(entry).first().contains(root() + "/" + FOLDERS[_category->currentIndex()]));
     if (path.isEmpty() || _category->currentIndex() >= MUSIC) {
         _preview->setPixmap(QPixmap());
         _preview->setText(_list->count() == 0 ? tr("Nothing here yet. Add files, a folder, or the open theme.") : QString());
@@ -306,7 +331,7 @@ void LibraryPage::updatePreview() {
 
 void LibraryPage::addFiles() {
     const QStringList files = QFileDialog::getOpenFileNames(_window, tr("Add to Library"), QString(),
-        tr("Textures and sounds (*.png *.jpg *.jpeg *.bcstm *.bcwav)"));
+        tr("Textures and sounds (*.png *.jpg *.jpeg *.bcstm *.bcwav *.bin)"));
     int added = 0;
     for (const QString &file : files) {
         added += store(file) ? 1 : 0;
@@ -324,13 +349,79 @@ void LibraryPage::addFolder() {
     }
     QApplication::setOverrideCursor(Qt::WaitCursor);
     int added = 0;
+    QStringList themes;
     QDirIterator it(folder, QDir::Files, QDirIterator::Subdirectories);
     while (it.hasNext()) {
-        added += store(it.next()) ? 1 : 0;
+        QString path = it.next();
+        if (path.endsWith(".zip", Qt::CaseInsensitive)) {
+            themes << path;
+        } else if (QFileInfo(path).fileName().compare("body_lz.bin", Qt::CaseInsensitive) == 0) {
+            themes << QFileInfo(path).path();
+        } else {
+            added += store(path) ? 1 : 0;
+        }
     }
     QApplication::restoreOverrideCursor();
-    _window->statusBar()->showMessage(tr("Added %n item(s) to the library.", "", added), 6000);
-    refresh();
+    importThemes(themes, added);
+}
+
+// Unpacks theme ZIPs and theme folders one after another with kame-tools.
+void LibraryPage::importThemes(QStringList themes, int added) {
+    if (themes.isEmpty()) {
+        setEnabled(true);
+        _window->statusBar()->showMessage(tr("Added %n item(s) to the library.", "", added), 6000);
+        refresh();
+        return;
+    }
+    setEnabled(false);
+    _window->statusBar()->showMessage(tr("Unpacking themes: %1 left").arg(themes.size()));
+    QString theme = themes.takeFirst();
+    QString output = QSettings().value("import/tmp").toString() + "/library/" + QFileInfo(theme).completeBaseName();
+    QDir(output).removeRecursively();
+    QDir().mkpath(output);
+    delete _tools;
+    _tools = new KameTools(this);
+    auto next = [this, themes, added, output](bool success) {
+        int count = added;
+        QDirIterator it(output, QDir::Files, QDirIterator::Subdirectories);
+        while (success && it.hasNext()) {
+            count += store(it.next()) ? 1 : 0;
+        }
+        QDir(output).removeRecursively();
+        QTimer::singleShot(0, this, [this, themes, count]() { importThemes(themes, count); });
+    };
+    connect(_tools, &KameTools::themeExtracted, this, [next](bool success, const QString &) { next(success); });
+    _tools->extractTheme(theme, output + "/theme.rc", output);
+    // Without kame-tools no signal ever arrives.
+    if (QStandardPaths::findExecutable("kame-tools").isEmpty()) {
+        _tools->disconnect(this);
+        next(false);
+    }
+}
+
+void LibraryPage::listen() {
+    QString path = selected();
+    int category = _category->currentIndex();
+    if (category == SOUND_SET) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            return;
+        }
+        const QList<QByteArray> sounds = Packs::splitSounds(file.readAll());
+        int slot = _target->currentIndex() > 0 ? _target->currentIndex() - 1 : 0;
+        while (slot < sounds.size() - 1 && sounds[slot].isEmpty()) {
+            slot++;
+        }
+        path = root() + "/preview.bcwav";
+        QFile out(path);
+        if (sounds.value(slot).isEmpty() || !out.open(QIODevice::WriteOnly) || out.write(sounds[slot]) < 0) {
+            return;
+        }
+    }
+    _player->unload();
+    _player->loadFile(path);
+    _player->setLooping(false);
+    _player->play();
 }
 
 void LibraryPage::addTheme() {

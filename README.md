@@ -20,10 +20,11 @@ Theme files are built by the command line tool [kame-tools](https://gitlab.com/b
 * Built-in audio: imports WAV, MP3, OGG, BCSTM, BFSTM, BRSTM, BCWAV, BFWAV, DSP, IDSP, ADX and HPS, writes BCSTM and BCWAV, and plays them without external tools
 * Resource library with recoloring, the downloadable resource pack of Umami, and `.umamipack` import and export
 * Themezer: search, open, add to the library, preview music, upload, and install on a 3DS with a QR code
-* Open from the Web (Themezer, Theme Plaza copies on the Wayback Machine, direct ZIP links)
+* Open from the Web: Themezer, Theme Plaza, 3DSThem.es and official themes from their archives, direct ZIP links, and search by name
+* Uploads credit the creators of borrowed parts and fill in the music info from the audio tags
 * Export Theme ZIP / folder, save the preview image, send to CHMM2 over the network
 * Update check at start; the macOS app can update itself
-* Status bar with music and sound effect sizes, keyboard controls for the preview
+* Status bar with music and sound effect sizes, arrow key cursor control and a sound mute for the preview
 
 Themezer sign-in uses the app registration of Umami 3DS Theme Editor, so Themezer's permission page shows that name.
 
@@ -94,6 +95,8 @@ Text added by Kaiju Editor is currently English only; the German and French file
 Qt6 provides some of the translations for standard buttons, so we don't have to provide those. To include those, install qt6 translations and use `lconvert -o translations/qtbase_[locale].qm [path/to/qtbase_locale.qm]`. `[locale]` is the two letter locale code for the language you want to include. Also don't forget to include the qm file in `kameeditor.qrc`.
 
 ## Attribution
+
+The list of archived themes (`resources/web-themes.txt.gz`) comes from Umami 3DS Theme Editor.
 
 ### Audio decoders
 

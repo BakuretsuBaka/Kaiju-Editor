@@ -162,6 +162,7 @@
 
     <file>resources/icons/icon-64x64.png</file>
     <file>resources/icons/icon-256x256.png</file>
+    <file>resources/web-themes.txt.gz</file>
     <file>translations/qtbase_de.qm</file>
     <file>translations/qtbase_fr.qm</file>
     <file>defaults/smdh.rgb565.png</file>

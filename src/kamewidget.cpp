@@ -259,7 +259,7 @@ QWidget *KameWidget::createHelpPage() {
     QLabel *text = new QLabel(tr("<h2>Working with Kaiju Editor</h2>"
         "<p>Pick a page in the sidebar, or use the four buttons on the console preview. Hover over anything for a tooltip.</p>"
         "<h3>Preview</h3><p>Click icons and buttons as you would on the console.<br>"
-        "<b>Left / Right</b> flip pages, <b>+ / -</b> zoom, <b>Enter</b> opens, <b>Esc</b> goes back.</p>"
+        "<b>Arrow keys</b> move the cursor, <b>Page Up / Down</b> flip pages, <b>+ / -</b> zoom, <b>Enter</b> opens, <b>Esc</b> goes back.</p>"
         "<h3>Drag and drop</h3><p>Drop an image on the top or bottom screen to use it as that wallpaper. "
         "Drop a theme source (.rc) or theme ZIP anywhere to open it.</p>"
         "<h3>Editing</h3><p>Every change can be undone from the Edit menu. Right-click a color group header to copy or paste its colors.</p>"));
@@ -361,6 +361,10 @@ void KameWidget::createActions() {
     }
 
     view->addSeparator();
+    QAction *mute = view->addAction(tr("Mute Preview Sounds"));
+    mute->setCheckable(true);
+    mute->setChecked(QSettings().value("preview/mute").toBool());
+    connect(mute, &QAction::toggled, this, [](bool muted) { QSettings().setValue("preview/mute", muted); });
     action(view, tr("Open Lid (play sound)"), QKeySequence("Ctrl+L"), [this]() { _audioWidget->picker("resume")->play(); });
 
     QMenu *help = menuBar()->addMenu(tr("&Help"));
@@ -637,8 +641,12 @@ void KameWidget::keyPressEvent(QKeyEvent *event) {
     bool inFolder = bottom->folderbackbutton()->isVisible();
     GridWidget *grid = inFolder ? bottom->foldergrid() : bottom->gridwidget();
     switch (event->key()) {
-        case Qt::Key_Left: grid->scrollLeft(); break;
-        case Qt::Key_Right: grid->scrollRight(); break;
+        case Qt::Key_Left: grid->moveSelection(-1, 0); break;
+        case Qt::Key_Right: grid->moveSelection(1, 0); break;
+        case Qt::Key_Up: grid->moveSelection(0, -1); break;
+        case Qt::Key_Down: grid->moveSelection(0, 1); break;
+        case Qt::Key_PageUp: grid->scrollLeft(); break;
+        case Qt::Key_PageDown: grid->scrollRight(); break;
         case Qt::Key_Plus:
         case Qt::Key_Equal: grid->zoomIn(); break;
         case Qt::Key_Minus: grid->zoomOut(); break;

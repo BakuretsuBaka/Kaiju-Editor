@@ -84,6 +84,8 @@ class GridWidget : public QFrame {
         void scrollRight();
         void zoomIn();
         void zoomOut();
+        // Moves the cursor by columns and rows, turning the page when it leaves the screen.
+        void moveSelection(int columns, int rows);
         void setMainColor(QColor color);
         void setShadowColor(QColor color);
         void setIconLightColor(QColor color);

@@ -202,7 +202,6 @@ QPixmap ConsoleWidget::capturePreview() {
     p.begin(&preview);
     p.setRenderHints(QPainter::Antialiasing);
     p.drawPixmap(0, 0, top);
-    p.fillRect(0, Preview::TOP_SCREEN_HEIGHT, Preview::TOP_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT, QColor(Qt::black));
     p.drawPixmap((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2, Preview::TOP_SCREEN_HEIGHT, bottom);
     if (settings.contains("branding") && settings.value("branding").toBool()) {
         QPen pen;
