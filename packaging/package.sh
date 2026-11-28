@@ -35,6 +35,8 @@ Darwin)
     MAP="-ffile-prefix-map=$ROOT=. -ffile-prefix-map=$DEPS=deps"
     "$QMAKE" "$ROOT/kaiju-editor.pro" CONFIG+=release CONFIG+=sdk_no_version_check LIBS+=-L"$DEPS/lib" INCLUDEPATH+="$DEPS/include" \
         QMAKE_CXXFLAGS+="$MAP" QMAKE_CFLAGS+="$MAP" ${QMAKE_ARGS:-}
+    # Newer Apple SDKs dropped the AGL framework that Qt still lists.
+    [ -d "$(xcrun --sdk macosx --show-sdk-path)/System/Library/Frameworks/AGL.framework" ] || sed -i '' 's/-framework AGL//g' Makefile
     make -j"$JOBS"
     APP="$BUILD/Kaiju Editor.app"
     mv build/kaiju-editor.app "$APP"
