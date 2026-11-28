@@ -1,0 +1,19 @@
+Kaiju Editor is distributed under the GNU GPL v3 or later.
+Source code: https://github.com/BakuretsuBaka/Kaiju-Editor
+
+It includes or ships with:
+
+Qt 6 - LGPL v3, https://www.qt.io - source: https://download.qt.io/official_releases/qt/
+  Qt is linked dynamically; its libraries can be replaced.
+PortAudio - MIT, http://www.portaudio.com
+kame-tools - MIT, https://gitlab.com/beelzy/kame-tools
+miniz - MIT, https://github.com/richgel999/miniz
+tinyobjloader - MIT, https://github.com/syoyo/tinyobjloader
+dr_mp3 - public domain or MIT-0, https://github.com/mackron/dr_libs
+stb_vorbis - public domain or MIT, https://github.com/nothings/stb
+Qt Color Widgets - LGPL v3+, https://gitlab.com/mattbas/Qt-Color-Widgets
+qAccordion - GPL v3, https://github.com/crapp/qaccordion
+Nimbus Sans - GPL, URW++
+
+Windows builds also carry the runtime libraries of the MSYS2 toolchain and Qt's dependencies
+(https://www.msys2.org), under their own licenses.

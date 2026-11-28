@@ -35,7 +35,11 @@ Updater::Release Updater::parse(const QByteArray &json, const QString &current) 
     }
     release.version = version;
     release.page = QUrl(object.value("html_url").toString());
+#ifdef Q_OS_WIN
+    const QString suffix = "-windows-" + QSysInfo::buildCpuArchitecture() + "-setup.exe";
+#else
     const QString suffix = "-macOS-" + QSysInfo::buildCpuArchitecture() + ".dmg";
+#endif
     const QJsonArray assets = object.value("assets").toArray();
     for (const QJsonValue &value : assets) {
         QJsonObject asset = value.toObject();
@@ -80,10 +84,17 @@ void Updater::check(bool quiet) {
 }
 
 void Updater::offer(const Release &release) {
+    // Self-install needs a verifiable download and an installation it can replace.
+    bool canInstall = release.download.scheme() == "https" && release.digest.startsWith("sha256:");
+#if defined(Q_OS_WIN)
+    // Only the installed version has an uninstaller; portable copies get the download page.
+    canInstall = canInstall && QFile::exists(QCoreApplication::applicationDirPath() + "/unins000.exe");
+#elif defined(Q_OS_MACOS)
     QString bundle = bundlePath();
-    // Self-install needs a verifiable download and a place we may write to.
-    bool canInstall = !bundle.isEmpty() && release.download.scheme() == "https" && release.digest.startsWith("sha256:")
-        && QFileInfo(QFileInfo(bundle).path()).isWritable();
+    canInstall = canInstall && !bundle.isEmpty() && QFileInfo(QFileInfo(bundle).path()).isWritable();
+#else
+    canInstall = false;
+#endif
     QMessageBox box(QMessageBox::Information, tr("Update Available"), tr("Kaiju Editor %1 is available.").arg(release.version), QMessageBox::NoButton, _window);
     QPushButton *now = box.addButton(canInstall ? tr("Update and Restart") : tr("Open Download Page"), QMessageBox::AcceptRole);
     box.addButton(tr("Later"), QMessageBox::RejectRole);
@@ -126,7 +137,11 @@ void Updater::download(const Release &release) {
             QMessageBox::warning(_window, tr("Updates"), tr("The download failed or did not match its checksum. Nothing was changed."));
             return;
         }
+#ifdef Q_OS_WIN
+        QString image = QDir::temp().filePath("Kaiju-Editor-update-setup.exe");
+#else
         QString image = QDir::temp().filePath("Kaiju-Editor-update.dmg");
+#endif
         QFile file(image);
         if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size()) {
             QMessageBox::warning(_window, tr("Updates"), tr("The download could not be saved."));
@@ -174,6 +189,16 @@ void Updater::install(const QString &image) {
     if (window == nullptr || !window->consolewidget()->checkQuit()) {
         return;
     }
+#ifdef Q_OS_WIN
+    // The installer replaces the files and starts the new version.
+    if (!QProcess::startDetached(image, {"/SILENT", "/CLOSEAPPLICATIONS"})) {
+        QMessageBox::warning(_window, tr("Updates"), tr("The update could not be opened."));
+        return;
+    }
+    window->saveWindowState();
+    QCoreApplication::quit();
+    return;
+#endif
     QTemporaryDir mount;
     QProcess attach;
     attach.start("/usr/bin/hdiutil", {"attach", image, "-nobrowse", "-readonly", "-mountpoint", mount.path()});

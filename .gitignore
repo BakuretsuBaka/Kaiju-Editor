@@ -26,3 +26,8 @@ moc_*
 qrc_*
 *.o
 *.moc
+
+# release packaging
+build-deps/
+build-release/
+dist/

@@ -1,0 +1,119 @@
+#!/bin/bash
+# Builds Kaiju Editor for the current system and writes the download files to dist/.
+#   packaging/package.sh <version>
+# QMAKE      path of qmake (default: qmake6 or qmake on PATH)
+# DEPS       folder holding kame-tools (and on macOS PortAudio); built there if missing
+# QMAKE_ARGS extra qmake arguments
+set -euo pipefail
+VERSION=$1
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+QMAKE=${QMAKE:-$(command -v qmake6 || command -v qmake)}
+DEPS=${DEPS:-$ROOT/build-deps}
+BUILD=${BUILD:-$ROOT/build-release}
+DIST=$ROOT/dist
+mkdir -p "$DEPS" "$DIST"
+rm -rf "$BUILD" && mkdir -p "$BUILD"
+JOBS=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+ARCH=$(uname -m)
+case "$ARCH" in aarch64|arm64) ARCH=arm64 ;; esac
+
+[ -x "$DEPS/kame-tools" ] || [ -x "$DEPS/kame-tools.exe" ] || bash "$ROOT/packaging/build-kame-tools.sh" "$DEPS"
+
+licenses() {
+    mkdir -p "$1"
+    cp "$ROOT/LICENSE.txt" "$1/Kaiju-Editor-LICENSE.txt"
+    cp "$DEPS/kame-tools-LICENSE.txt" "$1/"
+    cp "$ROOT/packaging/THIRD-PARTY.txt" "$1/"
+}
+
+case "$(uname -s)" in
+Darwin)
+    export MACOSX_DEPLOYMENT_TARGET=12.0
+    [ -f "$DEPS/lib/libportaudio.a" ] || bash "$ROOT/packaging/build-portaudio.sh" "$DEPS"
+    cd "$BUILD"
+    # Keep local folder names out of the program.
+    MAP="-ffile-prefix-map=$ROOT=. -ffile-prefix-map=$DEPS=deps"
+    "$QMAKE" "$ROOT/kaiju-editor.pro" CONFIG+=release CONFIG+=sdk_no_version_check LIBS+=-L"$DEPS/lib" INCLUDEPATH+="$DEPS/include" \
+        QMAKE_CXXFLAGS+="$MAP" QMAKE_CFLAGS+="$MAP" ${QMAKE_ARGS:-}
+    make -j"$JOBS"
+    APP="$BUILD/Kaiju Editor.app"
+    mv build/kaiju-editor.app "$APP"
+    cp "$DEPS/kame-tools" "$APP/Contents/MacOS/"
+    licenses "$APP/Contents/Resources/licenses"
+    "$(dirname "$QMAKE")/macdeployqt" "$APP" -executable="$APP/Contents/MacOS/kame-tools"
+    # Drop search paths that point at the build machine, and debug symbol names.
+    find "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/PlugIns" -type f | while read -r file; do
+        file "$file" | grep -q Mach-O || continue
+        otool -l "$file" | awk '/LC_RPATH/ {r=1} r && $1=="path" {print $2; r=0}' | sort -u | while read -r path; do
+            case "$path" in /*) install_name_tool -delete_rpath "$path" "$file" 2>/dev/null || true ;; esac
+        done
+    done
+    strip -S -x "$APP/Contents/MacOS/kaiju-editor" "$APP/Contents/MacOS/kame-tools" "$APP/Contents/Frameworks/"libportaudio*.dylib 2>/dev/null || true
+    codesign --force --deep --sign - "$APP"
+    codesign --verify --deep --strict "$APP"
+    STAGE=$BUILD/dmg
+    mkdir -p "$STAGE"
+    cp -R "$APP" "$STAGE/"
+    ln -s /Applications "$STAGE/Applications"
+    rm -f "$DIST/Kaiju-Editor-$VERSION-macOS-$ARCH.dmg"
+    hdiutil create -quiet -volname "Kaiju Editor" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DIST/Kaiju-Editor-$VERSION-macOS-$ARCH.dmg"
+    ;;
+Linux)
+    cd "$BUILD"
+    "$QMAKE" "$ROOT/kaiju-editor.pro" CONFIG+=release ${QMAKE_ARGS:-}
+    make -j"$JOBS"
+    QTDIR=$("$QMAKE" -query QT_INSTALL_PREFIX)
+    NAME=Kaiju-Editor-$VERSION-linux-$ARCH
+    OUT=$BUILD/$NAME
+    mkdir -p "$OUT/bin" "$OUT/lib" "$OUT/plugins"
+    cp build/kaiju-editor "$DEPS/kame-tools" "$OUT/bin/"
+    for plugin in platforms imageformats tls xcbglintegrations platforminputcontexts platformthemes wayland-shell-integration wayland-graphics-integration-client wayland-decoration-client; do
+        [ -d "$QTDIR/plugins/$plugin" ] && cp -R "$QTDIR/plugins/$plugin" "$OUT/plugins/"
+    done
+    # Qt and PortAudio travel with the app; the C library, graphics and sound drivers come from the system.
+    { echo "$OUT/bin/kaiju-editor"; find "$OUT/plugins" -name '*.so'; } | while read -r file; do
+        LD_LIBRARY_PATH="$QTDIR/lib" ldd "$file" | awk '$3 ~ /^\// {print $3}'
+    done | sort -u | while read -r lib; do
+        case "$lib" in
+            "$QTDIR"/*|*/libportaudio*|*/libjack*|*/libxcb-*|*/libxkbcommon*) cp -L "$lib" "$OUT/lib/" ;;
+        esac
+    done
+    printf '[Paths]\nPrefix = ..\n' > "$OUT/bin/qt.conf"
+    cat > "$OUT/kaiju-editor" <<'LAUNCH'
+#!/bin/sh
+here=$(dirname "$(readlink -f "$0")")
+LD_LIBRARY_PATH="$here/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "$here/bin/kaiju-editor" "$@"
+LAUNCH
+    chmod +x "$OUT/kaiju-editor"
+    cp "$ROOT/kaiju-editor.desktop" "$ROOT/resources/icons/icon-256x256.png" "$OUT/"
+    licenses "$OUT/licenses"
+    strip "$OUT/bin/kaiju-editor" "$OUT/bin/kame-tools"
+    tar -C "$BUILD" -czf "$DIST/$NAME.tar.gz" "$NAME"
+    ;;
+MINGW*|MSYS*)
+    case "${MSYSTEM:-}" in CLANGARM64) ARCH=arm64 ;; *) ARCH=x86_64 ;; esac
+    cd "$BUILD"
+    "$QMAKE" "$(cygpath -m "$ROOT")/kaiju-editor.pro" CONFIG+=release CONFIG-=debug_and_release ${QMAKE_ARGS:-}
+    mingw32-make -j"$JOBS"
+    NAME=Kaiju-Editor-$VERSION-windows-$ARCH
+    OUT=$BUILD/$NAME
+    mkdir -p "$OUT"
+    cp build/kaiju-editor.exe "$DEPS/kame-tools.exe" "$OUT/"
+    "$(command -v windeployqt6 || command -v windeployqt)" --release --no-translations "$OUT/kaiju-editor.exe"
+    # windeployqt copies Qt itself; add the other libraries from the toolchain until nothing is missing.
+    while :; do
+        added=0
+        for dll in $(find "$OUT" -name '*.exe' -o -name '*.dll' | xargs -d '\n' ldd 2>/dev/null | awk '{print $3}' | grep -i "^$MINGW_PREFIX/" | sort -u); do
+            [ -f "$OUT/$(basename "$dll")" ] || { cp "$dll" "$OUT/"; added=1; }
+        done
+        [ "$added" = 1 ] || break
+    done
+    licenses "$OUT/licenses"
+    (cd "$BUILD" && zip -qr "$DIST/$NAME-portable.zip" "$NAME")
+    ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+    MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Q "/DVersion=$VERSION" "/DArch=$ARCH" "/DSource=$(cygpath -w "$OUT")" "/DOutput=$(cygpath -w "$DIST")" "$(cygpath -w "$ROOT/packaging/windows.iss")"
+    ;;
+*)
+    echo "Unsupported system"; exit 1 ;;
+esac
+ls -l "$DIST"
