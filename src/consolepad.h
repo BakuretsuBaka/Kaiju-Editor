@@ -37,16 +37,9 @@ class ConsolePad : public QWidget {
         QPushButton *left();
         QPushButton *right();
 
-    public slots:
-        void updateCheckedUp(bool isVisible);
-        void updateCheckedDown(bool isVisible);
-        void updateCheckedLeft(bool isVisible);
-        void updateCheckedRight(bool isVisible);
-
     protected:
         void mouseMoveEvent(QMouseEvent *event);
         void paintEvent(QPaintEvent *event);
-        bool updateChecked(bool isVisible, QDockWidget *dockwidget, QMainWindow *main);
         QIcon makeStripe(QRect rect, bool isVertical);
 
     private:

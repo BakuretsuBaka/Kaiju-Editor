@@ -17,6 +17,9 @@
 #include <QApplication>
 #include <QTranslator>
 #include <QLibraryInfo>
+#include <QTimer>
+#include <QFile>
+#include <QFileInfo>
 
 #include "kamewidget.h"
 #include "color.h"
@@ -44,11 +47,14 @@ int main(int argc, char *argv[]) {
 
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication a(argc, argv);
-    QCoreApplication::setApplicationName("kame-editor");
-    QCoreApplication::setOrganizationName("beelzy");
+    QCoreApplication::setApplicationName("kaiju-editor");
+    QCoreApplication::setOrganizationName("kaiju-editor");
 
     QString locale = QLocale::system().name();
     QSettings settings;
+    if (!settings.contains("skin")) {
+        settings.setValue("skin", "new3dsxl");
+    }
     if (settings.contains("locale")) {
         locale = settings.value("locale").toString();
     }
@@ -65,6 +71,7 @@ int main(int argc, char *argv[]) {
 
     QIcon appIcon;
     appIcon.addFile(":/resources/icons/icon-64x64.png");
+    appIcon.addFile(":/resources/icons/icon-256x256.png");
     a.setWindowIcon(appIcon);
 
     QPalette pal = QPalette();
@@ -83,7 +90,8 @@ int main(int argc, char *argv[]) {
 
     a.setPalette(pal);
 
-    QFont font = QFont("Nimbus Sans", 10);
+    QFont font = QFont("Nimbus Sans");
+    font.setPixelSize(13);
     a.setFont(font);
 
     QString styles = "QScrollArea {background-color: transparent;}"
@@ -114,19 +122,11 @@ int main(int argc, char *argv[]) {
             "KameAccordion {outline: none; border: none;}"
             "ClickableFrame {background: " + Color::MAIN.name() + "; outline: none; border: none;}"
             "ClickableFrame QLabel {color: " + Color::LIGHT.name() + ";}"
-            "KameDockWidget ClickableFrame QPushButton {border: none; outline: none; margin: 0; padding: 0;}"
+            "EditorPage ClickableFrame QPushButton {border: none; outline: none; margin: 0; padding: 0;}"
             "AudioPicker ClickableFrame {background: none;}"
             "AudioPicker ClickableFrame QLabel {color: " + Color::MAIN.name() + ";}"
             "AudioPicker ContentPane .QFrame {background-color: " + Color::BLACK.name() + ";}"
             "QFrame, ContentPane {outline: none; border: none;}"
-            "KameDockWidget {"
-            "titlebar-normal-icon: url(:/resources/dock/floatbutton.png);"
-            "titlebar-close-icon: url(:/resources/dock/closebutton.png);"
-            "color: " + Color::MAIN.name() + ";}"
-            "KameDockWidget::title {background: " + Color::BLACK.name() + "; padding-top: 3px;}"
-            "KameDockWidget::close-button {background: transparent; border: none;}"
-            "KameDockWidget::close-button:hover, KameDockWidget::float-button:hover {"
-            "background: transparent; border: 1px solid " + Color::MAIN.name() + "; border-radius: 3px;}"
             "ClickableFrame:hover {background-color: " + Color::BLACK.name() + ";}"
             "QTabBar::tab {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-bottom: " + Color::DARK.name() + "; outline: none; padding: 5px 10px; border-top-left-radius: 6px; border-top-right-radius: 6px;}"
             "QTabBar::tab:hover {border: 1px solid " + Color::LIGHT.name() + "; border-bottom: " + Color::DARK.name() + "; color: " + Color::LIGHT.name() + ";}"
@@ -144,33 +144,51 @@ int main(int argc, char *argv[]) {
             "QDoubleSpinBox::up-button, QSpinBox::up-button, QDoubleSpinBox::down-button, QSpinBox::down-button {background: " + Color::DARK.name() + "; outline: none;  border: none; border-image: none;}"
             "QDoubleSpinBox::up-button, QSpinBox::up-button {margin-top: -1px;}"
             "QDoubleSpinBox::down-button, QSpinBox::down-button {margin-bottom: -1px;}"
-            "QDoubleSpinBox::up-button:disabled, QSpinBox::up-button:disabled, QDoubleSpinBox::up-button:off, QSpinBox::up-button:off, QDoubleSpinBox::down-button:disabled, QSpinBox::down-button:disabled, QDoubleSpinBox::down-button:off, QSpinBox::down-button:off {background: #20252A;}"
-            "QDoubleSpinBox::up-button:pressed, QSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed, QSpinBox::down-button:pressed {background: #22272A;}"
+            "QDoubleSpinBox::up-button:disabled, QSpinBox::up-button:disabled, QDoubleSpinBox::up-button:off, QSpinBox::up-button:off, QDoubleSpinBox::down-button:disabled, QSpinBox::down-button:disabled, QDoubleSpinBox::down-button:off, QSpinBox::down-button:off {background: #2b2f3a;}"
+            "QDoubleSpinBox::up-button:pressed, QSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed, QSpinBox::down-button:pressed {background: #2b2f3a;}"
             "QDoubleSpinBox::up-arrow, QSpinBox::up-arrow {image: url(:/resources/dock/arrowup.png);}"
             "QDoubleSpinBox::down-arrow, QSpinBox::down-arrow {image: url(:/resources/dock/arrowdown.png);}"
-            "QSpinBox:disabled {background: " + Color::DARK.name() + "; color:#33513F;}"
+            "QSpinBox:disabled {background: " + Color::DARK.name() + "; color:#3d5546;}"
             "QCheckBox {color: " + Color::MAIN.name() + ";}"
             "QListView::item {color: " + Color::MAIN.name() + "; padding: 3px 0 3px 0;}"
             "QListView::item:active {color: " + Color::MAIN.name() + "; background: " + Color::BLACK.name() + ";}"
             "QListView::item:selected, QListView::item:selected:active, QListView::item:selected:alternate {background: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
-            "QListView::item:alternate {background: #1D2225;}"
-            "QListView::item:disabled, QListView::item:disabled:alternate {background: " + Color::DARK.name() + "; color: #33513F;}"
+            "QListView::item:alternate {background: #1e2027;}"
+            "QListView::item:disabled, QListView::item:disabled:alternate {background: " + Color::DARK.name() + "; color: #3d5546;}"
             "QTableView::item {color: " + Color::MAIN.name() + "; padding: 3px 0 3px 0;}"
             "QTableView::item:active {color: " + Color::MAIN.name() + "; background: " + Color::BLACK.name() + ";}"
             "QTableView::item:selected, QTableView::item:selected:active, QTableView::item:selected:alternate {background: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
-            "QTableView::item:alternate {background: #1D2225;}"
-            "QTableView::item:disabled, QtableView::item:disabled:alternate {background: " + Color::DARK.name() + "; color: #33513F;}"
+            "QTableView::item:alternate {background: #1e2027;}"
+            "QTableView::item:disabled, QtableView::item:disabled:alternate {background: " + Color::DARK.name() + "; color: #3d5546;}"
             "QTableView#readonly::item:disabled {color: " + Color::MAIN.name() + "; background: " + Color::BLACK.name() + ";}"
-            "QTableView#readonly::item:disabled:alternate {background: #1D2225;}"
+            "QTableView#readonly::item:disabled:alternate {background: #1e2027;}"
             "QTableView::focus {border: none;}"
             "QTableView QHeaderView::section {background: " + Color::DARK.name() + "; padding-top: 3px; bottom: 3px; border: 1px solid " + Color::MAIN.name() + ";}"
             "QDialog QWidget {selection-background-color: " + Color::MAIN.name() + ";}"
-            "KameDockWidget QPushButton, QDialog QPushButton {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius:3px; padding: 5px;}"
-            "KameDockWidget QPushButton:hover, QDialog QPushButton:hover {background-color:#20252A;}"
-            "KameDockWidget QPushButton:pressed, QDialog QPushButton:pressed {background-color: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
-            "KameDockWidget QPushButton:disabled, QDialog QPushButton:disabled {border-color:#33513F; color:#33513F;}"
+            "EditorPage QPushButton, ColorTools QPushButton, QDialog QPushButton {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius: 4px; padding: 5px 10px;}"
+            "EditorPage QPushButton:hover, QDialog QPushButton:hover {background-color: #343945;}"
+            "EditorPage QPushButton:pressed, QDialog QPushButton:pressed {background-color: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
+            "EditorPage QPushButton:disabled, QDialog QPushButton:disabled {border-color: #3d5546; color: #55715f;}"
+            "QMainWindow, QStackedWidget, QStackedWidget > EditorPage {background: " + Color::DARK.name() + ";}"
+            "QToolBar {background: " + Color::BLACK.name() + "; border: none; spacing: 4px; padding: 6px;}"
+            "QToolBar QToolButton {color: " + Color::LIGHT.name() + "; border: 1px solid transparent; border-radius: 4px; padding: 4px 10px;}"
+            "QToolBar QToolButton:hover {border-color: " + Color::MAIN.name() + ";}"
+            "QToolBar QToolButton:disabled {color: #5c6270;}"
+            "QToolBar::separator {width: 1px; background: #343945; margin: 3px 6px;}"
+            "QListWidget#nav {background: " + Color::BLACK.name() + "; border: none; outline: none; padding-top: 6px;}"
+            "QListWidget#nav::item {padding-left: 10px; border-left: 3px solid transparent; color: #b8c2cc;}"
+            "QListWidget#nav::item:hover {background: #23262f;}"
+            "QListWidget#nav::item:selected {background: " + Color::DARK.name() + "; border-left: 3px solid " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
+            "QScrollArea#preview {background: #101116;}"
+            "QScrollArea#preview > QWidget {background: #101116;}"
+            "QSplitter::handle {background: " + Color::BLACK.name() + "; width: 4px;}"
+            "QStatusBar {background: " + Color::BLACK.name() + ";}"
+            "QStatusBar::item {border: none;}"
+            "QMenu {background: " + Color::DARK.name() + "; border: 1px solid #3a4050;}"
+            "QMenu::item {padding: 4px 24px;}"
+            "QMenu::item:selected {background: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
+            "QMenu::item:disabled {color: #5c6270;}"
             "ConsolePad QPushButton {background: none; border: none; outline: none;}"
-            "QDockWidget QScrollArea {background: " + Color::DARK.name() + ";}"
             "QWidget {color: " + Color::MAIN.name() + ";}"
             "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}";
 
@@ -179,7 +197,29 @@ int main(int argc, char *argv[]) {
     KameWidget k(NULL);
     k.show();
 
-    a.setStyleSheet(styles);
+    // Files passed on the command line (and --screenshot <png> for automated checks).
+    QStringList arguments = a.arguments().mid(1);
+    int shot = arguments.indexOf("--screenshot");
+    if (shot >= 0 && shot + 1 < arguments.size()) {
+        QString target = arguments.takeAt(shot + 1);
+        arguments.removeAt(shot);
+        int page = arguments.indexOf("--page");
+        if (page >= 0 && page + 1 < arguments.size()) {
+            k.showPage(arguments.takeAt(page + 1).toInt());
+            arguments.removeAt(page);
+        }
+        QTimer::singleShot(3500, &k, [&k, target]() {
+            k.grab().save(target);
+            QCoreApplication::exit(0);
+        });
+    }
+    for (const QString &argument : arguments) {
+        if (!argument.startsWith("-") && QFile::exists(argument)) {
+            QString path = QFileInfo(argument).absoluteFilePath();
+            QTimer::singleShot(500, &k, [&k, path]() { k.openAny(path); });
+            break;
+        }
+    }
 
     QObject::connect(&a, &QGuiApplication::applicationStateChanged, &k, &KameWidget::handleFocus);
 

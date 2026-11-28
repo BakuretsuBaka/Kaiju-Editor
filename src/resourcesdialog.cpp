@@ -35,7 +35,7 @@ ResourcesDialog::ResourcesDialog(QWidget *parent) : QDialog(parent) {
     setWindowTitle(tr("Missing Theme Resources", "title for missing theme resources dialog"));
     setMinimumWidth(800);
     QLabel * explanation = new QLabel();
-    explanation->setText(tr("Kame Editor cannot find some resources used in this theme. Please correct the paths to the missing resources before continuing.", ""));
+    explanation->setText(tr("Kaiju Editor cannot find some resources used in this theme. Please correct the paths to the missing resources before continuing.", ""));
     explanation->setWordWrap(true);
     _list = new QTableWidget(0, 4, this);
     _list->setAlternatingRowColors(true);

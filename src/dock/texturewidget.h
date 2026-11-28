@@ -51,6 +51,7 @@ class TextureWidget : public AccordionWidget {
         void load();
         void onKameTools();
         void onActive();
+        void applyWallpaper(const QString &path, bool top);
 
     signals:
         void topDrawTypeChanged(QString path);

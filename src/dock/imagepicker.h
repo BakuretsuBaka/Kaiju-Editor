@@ -45,6 +45,11 @@ class ImagePicker : public QWidget {
         void reload();
         QString filepath();
         void reset();
+        void setVisibleSize(QSize size);
+        QSize textureSize();
+        QSize visibleSize();
+        // Selects an image of the right size as if the user had picked it.
+        bool useFile(QString path);
 
         public slots:
             void clearImage();
@@ -81,6 +86,7 @@ class ImagePicker : public QWidget {
         QString _rgb565warning;
         QDateTime _lastChanged;
         int _filesize;
+        QSize _visible;
 };
 
 #endif // IMAGEPICKER_H

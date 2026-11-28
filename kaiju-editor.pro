@@ -3,14 +3,14 @@
 ######################################################################
 
 TEMPLATE = app
-INCLUDEPATH += .
+INCLUDEPATH += . $$OUT_PWD/src
 LIBS += -lportaudio
-GIT_VERSION = $$system(git --git-dir $$PWD/.git --work-tree $$PWD describe --always --tags)
-VERSION = 1.4.2
+GIT_VERSION = $$system(git -C $$shell_quote($$PWD) describe --always --tags)
+VERSION = 2.0.0
 QMAKE_SUBSTITUTES += src/config.h.in
 CONFIG += c++14
-RC_ICONS = resources/icons/kame-editor.ico
-ICON = resources/icons/kame-editor.icns
+RC_ICONS = resources/icons/kaiju-editor.ico
+ICON = resources/icons/kaiju-editor.icns
 TRANSLATIONS += translations/kameeditor_de_DE.ts \
                 translations/kameeditor_fr_FR.ts
 
@@ -21,7 +21,25 @@ macx {
             -L"/usr/local/opt/qt/lib"
 }
 
-QT += widgets openglwidgets
+QT += widgets openglwidgets network
+
+HEADERS += src/dock/editorpage.h \
+           src/kaiju/imagefit.h \
+           src/kaiju/autocolors.h \
+           src/kaiju/colortools.h \
+           src/kaiju/webthemes.h \
+           src/kaiju/sendtoconsole.h \
+           src/kaiju/librarypage.h
+SOURCES += src/dock/editorpage.cpp \
+           src/kaiju/imagefit.cpp \
+           src/kaiju/autocolors.cpp \
+           src/kaiju/colortools.cpp \
+           src/kaiju/webthemes.cpp \
+           src/kaiju/sendtoconsole.cpp \
+           src/kaiju/librarypage.cpp
+
+# Apple removed the AGL framework from newer SDKs.
+macx: QMAKE_LIBS_OPENGL = -framework OpenGL
 
 # The following define makes your compiler warn you if you use any
 # feature of Qt which has been marked as deprecated (the exact warnings
@@ -50,8 +68,6 @@ HEADERS += src/kamewidget.h \
            src/miniz.h \
            src/tiny_obj_loader.h \
            src/semver.h \
-           src/dock/kamedockwidget.h \
-           src/dock/overlaywidget.h \
            src/dock/accordionwidget.h \
            src/dock/colorwidget.h \
            src/dock/colorswatch.h \
@@ -68,7 +84,6 @@ HEADERS += src/kamewidget.h \
            src/dock/audiowidget.h \
 	   src/dock/sfxbar.h \
 	   src/dock/barsegment.h \
-           src/dock/helpwidget.h \
            src/dock/staticlist.h \
            src/dock/infodialog.h \
            src/dock/paletteview.h \
@@ -130,8 +145,6 @@ SOURCES += src/main.cpp \
            src/sourcefile.cpp \
            src/color.cpp \
            src/miniz.c \
-           src/dock/kamedockwidget.cpp \
-           src/dock/overlaywidget.cpp \
            src/dock/accordionwidget.cpp \
            src/dock/colorwidget.cpp \
            src/dock/colorswatch.cpp \
@@ -148,7 +161,6 @@ SOURCES += src/main.cpp \
            src/dock/settingswidget.cpp \
 	   src/dock/sfxbar.cpp \
 	   src/dock/barsegment.cpp \
-           src/dock/helpwidget.cpp \
            src/dock/staticlist.cpp \
            src/dock/infodialog.cpp \
            src/dock/paletteview.cpp \
@@ -200,7 +212,7 @@ test {
     CONFIG += debug
     CONFIG -= app_bundle
     QT += testlib
-    TARGET = kame-tests
+    TARGET = kaiju-tests
 
     HEADERS += test/consolebuttontest.h \
                 test/consolepadtest.h \
@@ -214,13 +226,14 @@ test {
                 test/colorwidgettest.h \
                 test/kameslidertest.h \
                 test/sourcefiletest.h \
-                test/kametoolstest.h
+                test/kametoolstest.h \
+                test/kaijutest.h
     SOURCES -= src/main.cpp
     SOURCES += test/main.cpp
 
     DESTDIR = test/build
 } else {
-    TARGET = kame-editor
+    TARGET = kaiju-editor
     DESTDIR = build
 }
 

@@ -227,7 +227,9 @@ void AudioWidget::reset() {
 void AudioWidget::load() {
     QFileInfo fileInfo(SourceFile::bgm);
     if (!fileInfo.isDir() && fileInfo.exists()) {
-        _bgm->loadFile(SourceFile::bgm);
+        if (_bgm->filepath() != SourceFile::bgm) {
+            _bgm->loadFile(SourceFile::bgm);
+        }
     } else {
         _bgm->reset();
     }
@@ -235,7 +237,9 @@ void AudioWidget::load() {
     for (auto key : _sfxes.keys()) {
         fileInfo = QFileInfo(SourceFile::sfxes[key]);
         if (!fileInfo.isDir() && fileInfo.exists()) {
-            _sfxes[key]->loadFile(SourceFile::sfxes[key]);
+            if (_sfxes[key]->filepath() != SourceFile::sfxes[key]) {
+                _sfxes[key]->loadFile(SourceFile::sfxes[key]);
+            }
         } else {
             _sfxes[key]->reset();
         }
@@ -745,7 +749,7 @@ void AudioWidget::addSFX() {
 
     AudioPicker *resume = new AudioPicker();
     resume->setTitle(tr("Open Lid", "Open lid audio title"));
-    resume->setTooltip(tr("Sound that plays when opening the 3DS. In this preview, it will play when Kame Editor receives focus.", "Tooltip for open lid audio picker."));
+    resume->setTooltip(tr("Sound that plays when opening the 3DS. In this preview, it will play when Kaiju Editor receives focus.", "Tooltip for open lid audio picker."));
     resume->setAccordionWidget(this);
     resume->acceptBCWAV(true);
     resume->enableLooping(false);

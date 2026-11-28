@@ -52,7 +52,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _skinselect = new QComboBox();
     _skinselect->addItems(QStringList() << tr("3DS", "Console skin option") << tr("2DS", "Console skin option") << tr("3DS XL", "Console skin option") << tr("New 3DS XL", "Console skin option") << tr("New 2DS XL", "Console skin option"));
 
-    int skinIndex = 0;
+    int skinIndex = SKIN.indexOf("new3dsxl");
     if (settings.contains("skin")) {
         skinIndex = SKIN.indexOf(settings.value("skin").toString());
     }
@@ -101,6 +101,9 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
         _importlabel->setText(_importpath);
     }
 
+    // Long paths must not widen the page.
+    _importlabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+
     QHBoxLayout *importlayout = new QHBoxLayout();
     importlayout->addWidget(_importselect);
     importlayout->addWidget(_importlabel, 1);
@@ -117,6 +120,8 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 
     _deploylabel = new QLabel();
     toggleDeployType(false);
+
+    _deploylabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
 
     QHBoxLayout *deploylayout = new QHBoxLayout();
     deploylayout->addWidget(_deployselect);
@@ -178,7 +183,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _restartbutton->hide();
 
     _branding = new QCheckBox(tr("Branded Preview", "Option to add branding to preview screenshots"));
-    _branding->setToolTip(tr("Preview screenshot contains additional \"Made with Kame Editor\" text.", "Tooltip for branded preview option"));
+    _branding->setToolTip(tr("Preview screenshot contains additional \"Made with Kaiju Editor\" text.", "Tooltip for branded preview option"));
     _isbranding = settings.contains("branding") ? settings.value("branding").toBool() : false;
     _branding->setChecked(_isbranding);
 

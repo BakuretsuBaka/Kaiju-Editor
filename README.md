@@ -1,33 +1,35 @@
-# <img src="https://gitlab.com/beelzy/kame-editor/raw/master/resources/icons/icon-64x64.png"> Kame Editor
+# <img src="resources/icons/icon-64x64.png"> Kaiju Editor
 
-A 3DS theme editor made in Qt
+A 3DS HOME Menu theme editor made in Qt. It is a fork of [Kame Editor](https://gitlab.com/beelzy/kame-editor) by beelzy, with a single-window interface and features inspired by [Umami 3DS Theme Editor](https://github.com/BakuretsuBaka/Umami-3DS-Theme-Editor).
 
-![screenshot](https://gitlab.com/beelzy/kame-editor/raw/master/screenshot.png)
+![screenshot](screenshot.png)
 
-This is the frontend for the command line tool, [kame-tools](https://gitlab.com/beelzy/kame-tools). You can make themes with all the graphical functionality provided by kame-tools. Experimental audio support is now included.
-There are currently some release builds available for macOS 10.12+, Windows 64-bit&ast; and Debian/Ubuntu&ast;&ast; on [Bitbucket](https://bitbucket.org/beelzy/kame-editor/downloads/) and for Archlinux in the [AUR](https://aur.archlinux.org/packages/kame-editor-git/). Linux users of other distros are welcome to contribute their own builds. See the section below on building and packaging considerations for more details.
-Theoretically, it should be possible to build Kame Editor on Windows since Qt6 is supposed to be cross-platform, but I don't really have a good way of testing such builds.
+Theme files are built by the command line tool [kame-tools](https://gitlab.com/beelzy/kame-tools). There are no prebuilt downloads yet; see [Building](#building).
 
-&ast; Windows builds are provided by other contributors who were nice enough to put the time and effort in getting it to work. The builds are provided as-is in the hopes that they will be useful to whoever is using them, and so long as these contributors are around to help, any Windows specific bugs may be considered, but I myself would be unable to look at them personally. I don't have the expertise or experience in this area to do so.
+## What is different from Kame Editor
 
-&ast;&ast; The .deb builds are not in any way meant to function as official Debian/Ubuntu packages, so they may not conform to packaging guidelines or even work correctly. If you are interested in seeing an official .deb package for your distro, feel free to create one yourself or try to get a distro maintainer interested in it. See the section below on packaging considerations for more details.
+* One native window: sidebar pages and the console preview replace the floating dock widgets
+* Undo and redo, unsaved-changes marker, recent files, Show in File Manager
+* Drag and drop: images onto either preview screen, themes anywhere in the window
+* Images of any size can be cropped or stretched to fit a texture
+* Auto Colors in four styles, a color group filter, copy and paste of color groups, an image palette
+* Resource library for textures and sounds, with hue, saturation and brightness changes
+* Open from the Web (Themezer, Theme Plaza copies on the Wayback Machine, direct ZIP links)
+* Export Theme ZIP / folder, save the preview image, send to CHMM2 over the network
+* Status bar with music and sound effect sizes, keyboard controls for the preview
 
-## Features
+## Not yet ported from Umami
 
-* Interactive preview
-* Preview can display different icon zoom levels
-* Preview supports various top and bottom screen texture scrolling modes
-* Animations can be paused to reduce CPU usage
-* Editor is organized into flexible dock widgets with collapsible items
-* Preview is displayed in a 3DS skin
-* Helpful tooltips indicate what each property does, or if they are unused/unknown
-* Integrates with kame-tools in the backend to create theme files
-* Generates a preview image when themes are deployed
-* Supports previewing and managing audio
-* Provides a converter for converting wav files to the appropriate format required for themes
-* Displays a 3D folder in the preview when a folder is selected
-* Color set palette management
-* Import theme archives and extract their image and audio resources
+Themezer upload, sign-in, search and QR remote install; the downloadable resource pack and `.umamipack` files; built-in BCSTM / BCWAV encoding (`rstmcpp` is still needed, WAV input only); MP3 / OGG and other audio imports; self-updates; extra interface languages.
+
+## Features inherited from Kame Editor
+
+* Interactive preview in a 3DS skin, with zoom levels, scrolling modes, a 3D folder and pausable animations
+* Helpful tooltips that say what each property does
+* Previewing, converting and managing audio
+* Preview image generation on deploy
+* Color palette files
+* Importing theme archives
 
 ## Building
 
@@ -43,7 +45,7 @@ Please make sure you put these tools somewhere on your PATH or in the same direc
 * [vgmstream](https://github.com/losnoco/vgmstream) - for previewing audio
 * [rstmcpp](https://gitlab.com/beelzy/rstmcpp) - for converting audio files
 
-To build Kame Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kame-editor` binary. Please note that you can still run Kame Editor without having the tools in your PATH listed above, but the features provided by them will be missing.
+To build Kaiju Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kaiju-editor` binary (in `build/`). Please note that you can still run Kaiju Editor without having the tools in your PATH listed above, but the features provided by them will be missing.
 
 ### Windows (MinGW)
 
@@ -66,7 +68,7 @@ There is a circleci configuration for this. See the `build-debs` job in the `.ci
 
 On some graphics configurations, [OpenGL](https://stackoverflow.com/questions/53768408/qt3d-qt-glx-qglx-findconfig-failed-to-finding-matching-fbconfig-warning) [multisampling](https://forum.qt.io/topic/102442/linux-build-qt-glx-problem) [doesn't](https://github.com/YosysHQ/nextpnr/issues/240) work properly if you build with Qt5.12 and up, so an extra argument has been provided to disable it if this happens to you:
 
-`kame-editor --no-msaa`
+`kaiju-editor --no-msaa`
 
 ### Wayland
 
@@ -74,13 +76,13 @@ If you are using Wayland, make sure you run Kame Editor with `WAYLAND_DISPLAY` t
 
 ## Unit Tests
 
-Go into the `test` folder and run `qmake ../kame-editor.pro "CONFIG += test"`. Run `make` and then run `test/build/kame-tests` to build and run the tests.
+Go into the `test` folder and run `qmake ../kaiju-editor.pro "CONFIG += test"`. Run `make` and then run `test/build/kaiju-tests` to build and run the tests.
 
 ## Translations
 
 German and French are available, though the German translation has room for improvement (my German isn't that great). People are free to offer improvements or add translations for other languages. See the [Qt6 guide](https://doc.qt.io/qt-6/linguist-translators.html) for doing this. You will need Qt Linguist, which you can get [here](https://github.com/lelegard/qtlinguist-installers/releases) to avoid installing the entire Qt framework, which as a translator, you probably won't need if you don't plan to build the program yourself. You can find the translation files in [translations/](https://gitlab.com/beelzy/kame-editor/tree/master/translations).
 
-Please note we are not accepting ai translations. We expect translations to be created by someone with fluency and experience using the language.
+Text added by Kaiju Editor is currently English only; the German and French files cover the strings inherited from Kame Editor.
 
 ### Qt6 Core Translations
 

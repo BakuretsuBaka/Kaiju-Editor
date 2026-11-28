@@ -20,6 +20,9 @@
 #include <QFileInfo>
 
 #include "texturewidget.h"
+#include "../kaiju/imagefit.h"
+#include <QImageReader>
+#include <QApplication>
 #include "../sourcefile.h"
 #include "icons/unknown.h"
 #include "../preview/topview.h"
@@ -417,6 +420,9 @@ void TextureWidget::setTopTextureDimensions() {
             _toptexture->setDimensions(QSize(64, 64));
             break;
     }
+    if (index != static_cast<int>(ImageType::TILING)) {
+        _toptexture->setVisibleSize(index == static_cast<int>(ImageType::SCROLL) ? QSize(1008, 240) : QSize(412, 240));
+    }
     _toptexture->setImage(SourceFile::toptexture[index]);
 }
 
@@ -431,7 +437,32 @@ void TextureWidget::setBottomTextureDimensions() {
             _bottomtexture->setDimensions(QSize(1024, 256));
             break;
     }
+    _bottomtexture->setVisibleSize(index == static_cast<int>(ImageType::SCROLL) ? QSize(960, 240) : QSize(320, 240));
     _bottomtexture->setImage(SourceFile::bottomtexture[index]);
+}
+
+// Used by drag and drop: choose the single or scrolling layout from the image's shape.
+void TextureWidget::applyWallpaper(const QString &path, bool top) {
+    QSize size = QImageReader(path).size();
+    if (!size.isValid()) {
+        return;
+    }
+    bool wide = size.width() > size.height() * 2.5;
+    QSize texture(wide ? 1024 : 512, 256);
+    QSize visible = top ? QSize(wide ? 1008 : 412, 240) : QSize(wide ? 960 : 320, 240);
+    QString fitted = ImageFit::ensureSize(path, texture, visible, QApplication::activeWindow());
+    if (fitted.isEmpty()) {
+        return;
+    }
+    if (top) {
+        _topdrawtype->setCurrentIndex(static_cast<int>(TopView::DrawType::TEXTURE));
+        _topframetype->setCurrentIndex(wide ? 1 : 0);
+        _toptexture->useFile(fitted);
+    } else {
+        _bottomdrawtype->setCurrentIndex(static_cast<int>(BottomView::DrawType::TEXTURE));
+        _bottomframetype->setCurrentIndex(wide ? 1 : 0);
+        _bottomtexture->useFile(fitted);
+    }
 }
 
 void TextureWidget::onTopTextureChanged(bool) {

@@ -118,6 +118,8 @@ namespace SourceFile {
     extern QMap<QString, QColor> toQColorMap(QMap<QString, QVariant>);
     extern void toQVariantMap(QMap<QString, QColor>, QMap<QString, QVariant>*);
     extern void reset();
+    extern QByteArray snapshot();
+    extern void restore(const QByteArray &data);
 }
 
 #endif //SOURCEFILE_H

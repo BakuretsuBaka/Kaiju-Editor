@@ -1,11 +1,10 @@
 [Desktop Entry]
-
 Type=Application
-Version=1.2.8
-Name=Kame Editor
+Version=1.0
+Name=Kaiju Editor
 GenericName=3DS Theme Editor
 Comment=Editor for creating 3DS themes
-Exec=kame-editor
-Icon=kame-editor
+Exec=kaiju-editor %f
+Icon=kaiju-editor
 Terminal=false
-Categories=Graphics;Qt
+Categories=Graphics;Qt;

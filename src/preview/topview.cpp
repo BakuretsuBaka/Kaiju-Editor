@@ -58,6 +58,7 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     doneCurrent();
 
     _tileshader = nullptr;
+    _foldershader = nullptr;
     _textureshader = nullptr;
     _demoscrollpos = DEMO_OFFSET;
     _scrollpos = 0;
@@ -98,6 +99,10 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
 
 TopView::~TopView() {
     cleanup();
+    // The base class destroys the context later; it must not call back into a half-destroyed TopView.
+    if (context() != nullptr) {
+        disconnect(context(), nullptr, this, nullptr);
+    }
 
     delete _battery;
     delete _demotimer;

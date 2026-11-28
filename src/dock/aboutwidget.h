@@ -1,37 +1,16 @@
-// This file is part of Kame Editor.
+// This file is part of Kaiju Editor, a fork of Kame Editor.
 // Copyright (C) 2019 beelzy
-// 
-// Kame Editor is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-// 
-// Kame Editor is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-// 
-// You should have received a copy of the GNU General Public License
-// along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
+//
+// Kaiju Editor is free software under the GNU GPL v3 or later.
 
 #ifndef ABOUTWIDGET_H
 #define ABOUTWIDGET_H
 
 #include <QFrame>
-#include "icons/logo.h"
 
 class AboutWidget : public QFrame {
     public:
         AboutWidget(QWidget *parent = 0);
-        ~AboutWidget();
-
-    protected:
-        void resizeEvent(QResizeEvent *event);
-        void paintEvent(QPaintEvent *event);
-
-    private:
-        QLabel *_creditsContent;
-        Logo *_logo;
 };
 
 #endif // ABOUTWIDGET_H

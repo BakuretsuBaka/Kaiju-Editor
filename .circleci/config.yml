@@ -9,7 +9,7 @@ commands:
                     qmake ../kame-editor.pro "CONFIG += test"
                     make -j4
                     export PATH=$PATH:/tmp/rstmcpp/:/tmp/kame-tools/output/mac-x86_64/
-                    ./test/build/kame-tests > results
+                    ./test/build/kaiju-tests > results
             - store_artifacts:
                 path: ~/project/test/results
     kame-tools:
@@ -77,18 +77,18 @@ commands:
     macbundle:
         steps:
             - run:
-                name: bundle Kame Editor
+                name: bundle Kaiju Editor
                 command: |
                     cd ~/project
-                    cp /tmp/kame-tools/output/mac-arm64/kame-tools build/kame-editor.app/Contents/MacOS/
-                    cp /tmp/vgmstream-cli build/kame-editor.app/Contents/MacOS/
-                    cp /tmp/rstmcpp/rstmcpp build/kame-editor.app/Contents/MacOS/
-                    macdeployqt build/kame-editor.app/
-                    mkdir Kame\ Editor
-                    cp -a build/kame-editor.app/ Kame\ Editor/kame-editor.app/
-                    cp LICENSE.txt Kame\ Editor/
-                    ln -s /Applications Kame\ Editor/Applications
-                    hdiutil create -format UDZO -srcfolder Kame\ Editor/ -fs HFS+ kame-editor.dmg
+                    cp /tmp/kame-tools/output/mac-arm64/kame-tools build/kaiju-editor.app/Contents/MacOS/
+                    cp /tmp/vgmstream-cli build/kaiju-editor.app/Contents/MacOS/
+                    cp /tmp/rstmcpp/rstmcpp build/kaiju-editor.app/Contents/MacOS/
+                    macdeployqt build/kaiju-editor.app/
+                    mkdir Kaiju\ Editor
+                    cp -a build/kaiju-editor.app/ Kaiju\ Editor/kaiju-editor.app/
+                    cp LICENSE.txt Kaiju\ Editor/
+                    ln -s /Applications Kaiju\ Editor/Applications
+                    hdiutil create -format UDZO -srcfolder Kaiju\ Editor/ -fs HFS+ kaiju-editor.dmg
 
 jobs:
     build:
@@ -117,14 +117,14 @@ jobs:
             - rstmcpp
             - checkout
             - run:
-                name: build Kame Editor
+                name: build Kaiju Editor
                 command: |
                     cd ~/project
                     qmake
                     make -j4
             - macbundle
             - store_artifacts:
-                path: ~/project/kame-editor.dmg
+                path: ~/project/kaiju-editor.dmg
     build-debs:
         docker:
             - image: cimg/base:2024.02
@@ -149,36 +149,36 @@ jobs:
             - rstmcpp
             - checkout
             - run:
-                name: build Kame Editor
+                name: build Kaiju Editor
                 command: |
                     cd ~/project/
                     qmake6
                     make -j4
-                    objcopy --strip-unneeded --strip-debug build/kame-editor
+                    objcopy --strip-unneeded --strip-debug build/kaiju-editor
                     ./buildicons.sh
             - run:
-                name: package Kame Editor
+                name: package Kaiju Editor
                 command: |
                     sudo apt-get install fakeroot
                     cd ~/project/
-                    mkdir -p kame-editor_version_amd64/DEBIAN
-                    mkdir -p kame-editor_version_amd64/usr/bin
-                    mkdir -p kame-editor_version_amd64/usr/share/applications
-                    mkdir -p kame-editor_version_amd64/usr/share/icons/hicolor
-                    mkdir -p kame-editor_version_amd64/usr/share/doc/kame-editor
-                    cp .circleci/deb/control kame-editor_version_amd64/DEBIAN/
-                    cp build/kame-editor kame-editor_version_amd64/usr/bin/
-                    cp /tmp/kame-tools/output/linux-x86_64/kame-tools kame-editor_version_amd64/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/kame-tools
-                    cp /tmp/rstmcpp/rstmcpp kame-editor_version_amd64/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version_amd64/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/build/cli/vgmstream-cli kame-editor_version_amd64/usr/bin/
-                    cp kame-editor.desktop kame-editor_version_amd64/usr/share/applications/
-                    cp .circleci/deb/copyright kame-editor_version_amd64/usr/share/doc/kame-editor/
-                    cp -a icons/. kame-editor_version_amd64/usr/share/icons/hicolor
-                    fakeroot dpkg-deb --build kame-editor_version_amd64
+                    mkdir -p kaiju-editor_version_amd64/DEBIAN
+                    mkdir -p kaiju-editor_version_amd64/usr/bin
+                    mkdir -p kaiju-editor_version_amd64/usr/share/applications
+                    mkdir -p kaiju-editor_version_amd64/usr/share/icons/hicolor
+                    mkdir -p kaiju-editor_version_amd64/usr/share/doc/kaiju-editor
+                    cp .circleci/deb/control kaiju-editor_version_amd64/DEBIAN/
+                    cp build/kaiju-editor kaiju-editor_version_amd64/usr/bin/
+                    cp /tmp/kame-tools/output/linux-x86_64/kame-tools kaiju-editor_version_amd64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kaiju-editor_version_amd64/usr/bin/kame-tools
+                    cp /tmp/rstmcpp/rstmcpp kaiju-editor_version_amd64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kaiju-editor_version_amd64/usr/bin/rstmcpp
+                    cp /tmp/vgmstream/build/cli/vgmstream-cli kaiju-editor_version_amd64/usr/bin/
+                    cp kaiju-editor.desktop kaiju-editor_version_amd64/usr/share/applications/
+                    cp .circleci/deb/copyright kaiju-editor_version_amd64/usr/share/doc/kaiju-editor/
+                    cp -a icons/. kaiju-editor_version_amd64/usr/share/icons/hicolor
+                    fakeroot dpkg-deb --build kaiju-editor_version_amd64
             - store_artifacts:
-                path: ~/project/kame-editor_version_amd64.deb
+                path: ~/project/kaiju-editor_version_amd64.deb
     build-aarch64:
         machine:
             image: ubuntu-2204:current
@@ -207,36 +207,36 @@ jobs:
             - rstmcpp
             - checkout
             - run:
-                name: build Kame Editor
+                name: build Kaiju Editor
                 command: |
                     cd ~/project/
                     qmake6
                     make -j$(nproc)
-                    objcopy --strip-unneeded --strip-debug build/kame-editor
+                    objcopy --strip-unneeded --strip-debug build/kaiju-editor
                     ./buildicons.sh
             - run:
-                name: package Kame Editor
+                name: package Kaiju Editor
                 command: |
                     sudo apt-get install fakeroot
                     cd ~/project/
-                    mkdir -p kame-editor_version_aarch64/DEBIAN
-                    mkdir -p kame-editor_version_aarch64/usr/bin
-                    mkdir -p kame-editor_version_aarch64/usr/share/applications
-                    mkdir -p kame-editor_version_aarch64/usr/share/icons/hicolor
-                    mkdir -p kame-editor_version_aarch64/usr/share/doc/kame-editor
-                    cp .circleci/aarch64/control kame-editor_version_aarch64/DEBIAN/
-                    cp build/kame-editor kame-editor_version_aarch64/usr/bin/
-                    cp /tmp/kame-tools/output/linux-aarch64/kame-tools kame-editor_version_aarch64/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/kame-tools
-                    cp /tmp/rstmcpp/rstmcpp kame-editor_version_aarch64/usr/bin/
-                    objcopy --strip-unneeded --strip-debug kame-editor_version_aarch64/usr/bin/rstmcpp
-                    cp /tmp/vgmstream/build/cli/vgmstream-cli kame-editor_version_aarch64/usr/bin/
-                    cp kame-editor.desktop kame-editor_version_aarch64/usr/share/applications/
-                    cp .circleci/aarch64/copyright kame-editor_version_aarch64/usr/share/doc/kame-editor/
-                    cp -a icons/. kame-editor_version_aarch64/usr/share/icons/hicolor
-                    fakeroot dpkg-deb --build kame-editor_version_aarch64
+                    mkdir -p kaiju-editor_version_aarch64/DEBIAN
+                    mkdir -p kaiju-editor_version_aarch64/usr/bin
+                    mkdir -p kaiju-editor_version_aarch64/usr/share/applications
+                    mkdir -p kaiju-editor_version_aarch64/usr/share/icons/hicolor
+                    mkdir -p kaiju-editor_version_aarch64/usr/share/doc/kaiju-editor
+                    cp .circleci/aarch64/control kaiju-editor_version_aarch64/DEBIAN/
+                    cp build/kaiju-editor kaiju-editor_version_aarch64/usr/bin/
+                    cp /tmp/kame-tools/output/linux-aarch64/kame-tools kaiju-editor_version_aarch64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kaiju-editor_version_aarch64/usr/bin/kame-tools
+                    cp /tmp/rstmcpp/rstmcpp kaiju-editor_version_aarch64/usr/bin/
+                    objcopy --strip-unneeded --strip-debug kaiju-editor_version_aarch64/usr/bin/rstmcpp
+                    cp /tmp/vgmstream/build/cli/vgmstream-cli kaiju-editor_version_aarch64/usr/bin/
+                    cp kaiju-editor.desktop kaiju-editor_version_aarch64/usr/share/applications/
+                    cp .circleci/aarch64/copyright kaiju-editor_version_aarch64/usr/share/doc/kaiju-editor/
+                    cp -a icons/. kaiju-editor_version_aarch64/usr/share/icons/hicolor
+                    fakeroot dpkg-deb --build kaiju-editor_version_aarch64
             - store_artifacts:
-                path: ~/project/kame-editor_version_aarch64.deb
+                path: ~/project/kaiju-editor_version_aarch64.deb
 
 workflows:
     version: 2

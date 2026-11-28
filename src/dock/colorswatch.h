@@ -18,6 +18,7 @@
 #define COLORSWATCH_H
 
 #include <QAbstractButton>
+#include <QPointer>
 #include "QtColorWidgets/color_dialog.hpp"
 
 #include "accordionwidget.h"
@@ -52,7 +53,7 @@ class ColorSwatch : public QAbstractButton {
         QColor _color;
         bool _showAlpha;
         AccordionWidget *_accordionwidget;
-        ColorDialog *_dialog;
+        QPointer<ColorDialog> _dialog;
 };
 
 #endif // COLORSWATCH_H

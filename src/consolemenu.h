@@ -51,7 +51,20 @@ class ConsoleMenu : public QWidget {
         void updateSkin();
         void deleteAutosave();
 
+        QString themePath();
+        // Builds a theme ZIP without any dialogs; archiveBuilt() reports the result.
+        bool buildArchive(QString path);
+        QString deployPath();
+
     public slots:
+        void newTheme();
+        void openTheme();
+        void openPath(QString path);
+        bool saveTheme();
+        void saveThemeAs();
+        void importTheme(QString path = QString());
+        void deployTheme();
+        void exportTheme(bool folder);
         void checkSourceFile();
         void autosaveChanged(int interval);
         void restoreAutosave(QString path);
@@ -63,6 +76,8 @@ class ConsoleMenu : public QWidget {
         void deployPathSelected();
         void autosaveDeleted();
         void kameToolsCheckComplete();
+        void themeFileChanged();
+        void archiveBuilt(bool success);
 
     protected:
         void updateSaveButton();
@@ -78,6 +93,8 @@ class ConsoleMenu : public QWidget {
         static std::unique_ptr<QFileDialog> getDeployDialog();
         static std::unique_ptr<QFileDialog> getImportDialog();
         void showLoadDialog();
+        void loadPath(QString path);
+        bool confirmDiscard();
         void resetSourceFile();
         void generateSuffix();
         void checkKameTools();
@@ -125,6 +142,9 @@ class ConsoleMenu : public QWidget {
         bool _importEnabled;
         bool _noditherEnabled;
         bool _deploytype;
+        bool _exporting;
+        bool _exportType;
+        bool _quiet;
         int _kametoolsVersion[3];
         QString _skinid;
         QTimer *_autosavetimer;

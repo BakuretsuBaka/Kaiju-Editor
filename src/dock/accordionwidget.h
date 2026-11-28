@@ -20,7 +20,7 @@
 #include <QObject>
 
 #include "kameaccordion/kameaccordion.h"
-#include "kamedockwidget.h"
+#include "editorpage.h"
 
 class AccordionWidget : public QObject {
     public:
@@ -28,7 +28,7 @@ class AccordionWidget : public QObject {
         ~AccordionWidget();
 
         KameAccordion *contents();
-        void setDockWidget(KameDockWidget *widget);
+        void setPage(EditorPage *widget);
 
     public slots:
         void onAvailabilityChanged(bool isEnabled);
@@ -39,7 +39,7 @@ class AccordionWidget : public QObject {
         KameAccordion *_accordion;
 
     private:
-        KameDockWidget *_dockWidget;
+        EditorPage *_page;
 };
 
 #endif // ACCORDIONWIDGET_H

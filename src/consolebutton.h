@@ -32,7 +32,6 @@ class ConsoleButton : public QAbstractButton {
         void setSkinId(QString value);
 
     public slots:
-        void updateChecked(bool isVisible);
         void updateSkin();
 
     protected:

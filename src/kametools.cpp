@@ -28,6 +28,11 @@ KameTools::KameTools(QObject *parent) : QObject(parent) {
 }
 
 KameTools::~KameTools() {
+    // A conversion may still be running; it must not report back to a half-destroyed object.
+    _process->disconnect(this);
+    if (_process->state() != QProcess::NotRunning) {
+        _process->waitForFinished(3000);
+    }
     delete _process;
 }
 

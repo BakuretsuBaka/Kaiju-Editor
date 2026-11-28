@@ -20,6 +20,7 @@
 #include <QDebug>
 
 #include "imagepicker.h"
+#include "../kaiju/imagefit.h"
 #include "icons/folder.h"
 #include "icons/cross.h"
 #include "icons/warning.h"
@@ -27,7 +28,7 @@
 #include "../resourcesdialog.h"
 
 ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
-    _rgb565warning = tr("This image appears to already be in RGB565 color mode, so it has been loaded without being dithered. If you want to dither it, change the file extension to exclude \".rgb565\" and load it again.", "Warn users that they're using an image that may already have been dithered, so Kame Editor does not dither it.");
+    _rgb565warning = tr("This image appears to already be in RGB565 color mode, so it has been loaded without being dithered. If you want to dither it, change the file extension to exclude \".rgb565\" and load it again.", "Warn users that they're using an image that may already have been dithered, so Kaiju Editor does not dither it.");
     _title = new QLabel();
     _infodialog = new InfoDialog(this);
     _infoicon = new InfoIcon();
@@ -135,6 +136,10 @@ void ImagePicker::setInfoDialog(QString value, QString title, int minWidth) {
 }
 
 void ImagePicker::setDimensions(QSize size) {
+    // The HOME Menu shows only part of the power-of-two textures.
+    static const QMap<QPair<int, int>, QSize> visible = {
+        {qMakePair(64, 128), QSize(36, 72)}, {qMakePair(32, 64), QSize(25, 50)}};
+    _visible = visible.value(qMakePair(size.width(), size.height()), size);
     _caption->setText(QString::number(size.width()) + "x" + QString::number(size.height()));
     _thumbnail->setDimensions(size);
     if (_thumbnail->image().isNull()) {
@@ -153,8 +158,8 @@ void ImagePicker::onSelectClicked() {
     filedialog.setNameFilters(ResourcesDialog::FILETYPES["texture"].filters);
     filedialog.setWindowTitle(tr("Texture Image Selection", "Title for image selection dialog"));
     if (filedialog.exec()) {
-        QString fileName = filedialog.selectedFiles().first();
-        if (isImageValid(fileName)) {
+        QString fileName = ImageFit::ensureSize(filedialog.selectedFiles().first(), _thumbnail->dimensions(), _visible, window());
+        if (!fileName.isEmpty() && isImageValid(fileName)) {
             if (_dither) {
                 QFileInfo pathInfo(fileName);
                 if (pathInfo.completeSuffix().endsWith("rgb565.png")) {
@@ -266,6 +271,28 @@ void ImagePicker::setClearable(bool value) {
         _reset->hide();
         disconnect(_reset, &QAbstractButton::clicked, this, &ImagePicker::clearImage);
     }
+}
+
+void ImagePicker::setVisibleSize(QSize size) {
+    _visible = size;
+}
+
+QSize ImagePicker::textureSize() {
+    return _thumbnail->dimensions();
+}
+
+QSize ImagePicker::visibleSize() {
+    return _visible;
+}
+
+bool ImagePicker::useFile(QString path) {
+    if (!isImageValid(path)) {
+        return false;
+    }
+    _setImage(path);
+    emit stateChanged(true);
+    setImage(path, false);
+    return true;
 }
 
 void ImagePicker::reset() {

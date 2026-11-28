@@ -19,14 +19,11 @@
 AccordionWidget::AccordionWidget(QWidget * parent) : QObject(parent) {
     _accordion = new KameAccordion(parent);
     _accordion->setMultiActive(true);
-    _dockWidget = nullptr;
+    _page = nullptr;
 }
 
 AccordionWidget::~AccordionWidget() {
     _accordion->deleteLater();
-    if (_dockWidget != nullptr) {
-        _dockWidget->deleteLater();
-    }
 }
 
 KameAccordion *AccordionWidget::contents() {
@@ -59,10 +56,12 @@ QFrame *AccordionWidget::getContent(KameAccordion *accordion, int index) {
     return 0;
 }
 
-void AccordionWidget::setDockWidget(KameDockWidget *widget) {
-    _dockWidget = widget;
+void AccordionWidget::setPage(EditorPage *widget) {
+    _page = widget;
 }
 
 void AccordionWidget::onAvailabilityChanged(bool isEnabled) {
-    _dockWidget->setEnabled(isEnabled);
+    if (_page != nullptr) {
+        _page->setEnabled(isEnabled);
+    }
 }

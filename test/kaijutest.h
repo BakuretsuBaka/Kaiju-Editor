@@ -1,0 +1,219 @@
+#include "multitests.h"
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTemporaryDir>
+#include "../src/kamewidget.h"
+#include "../src/sourcefile.h"
+#include "../src/miniz.h"
+#include "../src/kaiju/autocolors.h"
+#include "../src/kaiju/librarypage.h"
+#include "../src/kaiju/webthemes.h"
+#include "../src/kaiju/sendtoconsole.h"
+
+class KaijuTest : public QObject {
+    Q_OBJECT
+
+    private:
+        static QString image(const QTemporaryDir &dir, const QString &name, QSize size, QColor color) {
+            QImage img(size, QImage::Format_ARGB32);
+            img.fill(color);
+            QString path = dir.filePath(name);
+            img.save(path, "PNG");
+            return path;
+        }
+
+    private slots:
+        // The theme model is global; leave it clean for the other tests.
+        void cleanup() {
+            SourceFile::reset();
+            SourceFile::recentlyModified = false;
+        }
+
+        // main.cpp is not part of the tests, so ask for the same OpenGL version the app does.
+        void initTestCase() {
+            QSurfaceFormat format;
+            format.setVersion(3, 3);
+            format.setProfile(QSurfaceFormat::CoreProfile);
+            format.setDepthBufferSize(24);
+            QSurfaceFormat::setDefaultFormat(format);
+        }
+
+        void snapshotRoundTrip() {
+            SourceFile::reset();
+            QByteArray empty = SourceFile::snapshot();
+            SourceFile::shorttitle[2] = "Kaiju";
+            SourceFile::cursorcolors["main"] = QColor("#123456");
+            QByteArray edited = SourceFile::snapshot();
+            QVERIFY(empty != edited);
+            SourceFile::restore(empty);
+            QVERIFY(SourceFile::shorttitle[2].isEmpty());
+            QVERIFY(!SourceFile::cursorcolors["main"].isValid());
+            SourceFile::restore(edited);
+            QCOMPARE(SourceFile::shorttitle[2], QString("Kaiju"));
+            QCOMPARE(SourceFile::cursorcolors["main"], QColor("#123456"));
+        }
+
+        void autoColorsFillsEverything() {
+            SourceFile::reset();
+            AutoColors::generate(AutoColors::DARK);
+            QVERIFY(SourceFile::demotextcolorEnabled);
+            for (const QColor &color : SourceFile::bottomcornercolors) {
+                QVERIFY(color.isValid());
+            }
+            QVERIFY(SourceFile::opencolors["textmain"].value<QColor>().isValid());
+        }
+
+        void libraryRecolorAndCategories() {
+            QTemporaryDir dir;
+            QCOMPARE(LibraryPage::categoryOf(image(dir, "a.png", QSize(128, 64), Qt::red)), int(LibraryPage::FOLDER));
+            QCOMPARE(LibraryPage::categoryOf(image(dir, "b.png", QSize(10, 10), Qt::red)), -1);
+            QImage red(2, 2, QImage::Format_ARGB32);
+            red.fill(QColor(255, 0, 0, 128));
+            QCOMPARE(LibraryPage::recolor(red, 120, 100, 100).pixelColor(0, 0), QColor(0, 255, 0, 128));
+        }
+
+        void webAddresses() {
+            QCOMPARE(WebThemes::sources("T1a20d").first().toString(), QString("https://api.themezer.net/3ds/themes/1A20D/download"));
+            QCOMPARE(WebThemes::sources("https://themezer.net/3ds/themes/some-name-1A20D").first().toString(), QString("https://api.themezer.net/3ds/themes/1A20D/download"));
+            QCOMPARE(WebThemes::sources("12345").size(), 2);
+            QVERIFY(WebThemes::sources("not a theme").isEmpty());
+            QVERIFY(WebThemes::sources("http://example.com/a.zip").isEmpty());
+        }
+
+        void undoRedoThroughWindow() {
+            KameWidget window(nullptr);
+            window.show();
+            QTest::qWait(1500);
+            window.applyEdit([]() { AutoColors::generate(AutoColors::VIVID); });
+            QColor chosen = SourceFile::cursorcolors["main"];
+            QVERIFY(chosen.isValid());
+            QVERIFY(SourceFile::cursorcolorEnabled);
+            QTest::qWait(1600);
+            QMetaObject::invokeMethod(&window, "undo");
+            QVERIFY(!SourceFile::cursorcolorEnabled);
+            QVERIFY(!SourceFile::recentlyModified);
+            QTest::qWait(1600);
+            QMetaObject::invokeMethod(&window, "redo");
+            QCOMPARE(SourceFile::cursorcolors["main"], chosen);
+            QVERIFY(SourceFile::recentlyModified);
+            SourceFile::recentlyModified = false;
+        }
+
+        void dropImageOnBottomScreen() {
+            QTemporaryDir dir;
+            QString path = image(dir, "drop.png", QSize(512, 256), Qt::darkGreen);
+            KameWidget window(nullptr);
+            window.show();
+            QTest::qWait(1500);
+            QWidget *screen = window.consolewidget()->bottomwidget();
+            QMimeData data;
+            data.setUrls(QList<QUrl>() << QUrl::fromLocalFile(path));
+            QDropEvent drop(screen->mapTo(&window, screen->rect().center()), Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
+            QDragEnterEvent enter(drop.position().toPoint(), Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
+            QCoreApplication::sendEvent(&window, &enter);
+            QVERIFY(enter.isAccepted());
+            QCoreApplication::sendEvent(&window, &drop);
+            QTRY_COMPARE(SourceFile::bottomdraw, 2);
+            QTRY_COMPARE(QFileInfo(SourceFile::bottomtexture[0]).fileName(), QString("drop.png"));
+            SourceFile::recentlyModified = false;
+        }
+
+        void libraryApply() {
+            QTemporaryDir dir;
+            QStandardPaths::setTestModeEnabled(true);
+            QDir(LibraryPage::root()).removeRecursively();
+            QString path = image(dir, "closed.png", QSize(128, 64), Qt::blue);
+            QVERIFY(LibraryPage::store(path));
+            QVERIFY(!LibraryPage::store(path));
+            KameWidget window(nullptr);
+            window.show();
+            QTest::qWait(1500);
+            LibraryPage *library = window.findChild<LibraryPage*>();
+            QVERIFY(library != nullptr);
+            library->findChildren<QComboBox*>().first()->setCurrentIndex(LibraryPage::FOLDER);
+            library->findChild<QListWidget*>()->setCurrentRow(0);
+            for (QPushButton *button : library->findChildren<QPushButton*>()) {
+                if (button->text() == "Use in Theme") {
+                    button->click();
+                }
+            }
+            QVERIFY(SourceFile::foldericons[0].startsWith(LibraryPage::root()));
+            QDir(LibraryPage::root()).removeRecursively();
+            QStandardPaths::setTestModeEnabled(false);
+            SourceFile::recentlyModified = false;
+        }
+
+        void wallpapersBuildAndSend() {
+            QTemporaryDir dir;
+            KameWidget window(nullptr);
+            window.show();
+            QTest::qWait(2000);
+            window.applyEdit([&dir]() {
+                SourceFile::topdraw = 3;
+                SourceFile::toptexture[0] = image(dir, "top.png", QSize(512, 256), Qt::darkCyan);
+                SourceFile::bottomdraw = 2;
+                SourceFile::bottomtexture[0] = image(dir, "bottom.png", QSize(512, 256), Qt::darkMagenta);
+            });
+            QTest::qWait(2000);
+            QCOMPARE(SourceFile::topdraw, 3);
+            QVERIFY(!SourceFile::bottomtexture[0].isEmpty());
+
+            QSignalSpy built(window.consolewidget()->consoleMenu(), &ConsoleMenu::archiveBuilt);
+            QString zip = dir.filePath("theme.zip");
+            QVERIFY2(window.consolewidget()->consoleMenu()->buildArchive(zip), "kame-tools must be on PATH");
+            QVERIFY(built.wait(30000));
+            QVERIFY(built.first().first().toBool());
+
+            QByteArray packed = SendToConsole::repackage(zip, "Name");
+            mz_zip_archive archive = {};
+            QVERIFY(mz_zip_reader_init_mem(&archive, packed.constData(), packed.size(), 0));
+            QStringList names;
+            for (mz_uint i = 0; i < mz_zip_reader_get_num_files(&archive); i++) {
+                char name[256];
+                mz_zip_reader_get_filename(&archive, i, name, sizeof(name));
+                names << name;
+            }
+            mz_zip_reader_end(&archive);
+            QVERIFY2(names.contains("Name/body_LZ.bin", Qt::CaseInsensitive), qPrintable(names.join(", ")));
+            QVERIFY(names.contains("Name/preview.png"));
+            QVERIFY(names.contains("Name/info.smdh"));
+
+            // A stand-in for CHMM2 on this computer.
+            QTcpServer server;
+            if (!server.listen(QHostAddress::LocalHost, 5000)) {
+                QSKIP("port 5000 is in use");
+            }
+            QByteArray received;
+            connect(&server, &QTcpServer::newConnection, &server, [&]() {
+                QTcpSocket *socket = server.nextPendingConnection();
+                socket->write("YATA SENDER");
+                connect(socket, &QTcpSocket::readyRead, socket, [&received, socket]() {
+                    received += socket->readAll();
+                    // The end-of-central-directory record closes a ZIP.
+                    if (received.size() > 22 && received.mid(received.size() - 22, 4) == QByteArray("PK\x05\x06", 4)) {
+                        socket->write("YATA TERM");
+                    }
+                });
+            });
+            SendToConsole send(&window);
+            send.findChild<QLineEdit*>()->setText("127.0.0.1");
+            for (QPushButton *button : send.findChildren<QPushButton*>()) {
+                if (button->text() == "Send") {
+                    button->click();
+                }
+            }
+            auto sent = [&send]() {
+                for (QLabel *label : send.findChildren<QLabel*>()) {
+                    if (label->text() == "Theme sent.") {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            QTRY_VERIFY_WITH_TIMEOUT(sent(), 30000);
+            QVERIFY(received.startsWith("PK"));
+            SourceFile::recentlyModified = false;
+        }
+};
+
+TEST_DECLARE(KaijuTest);

@@ -58,9 +58,9 @@ QStringList ConsoleMenu::DEFAULT_LONGTITLE = {
 };
 
 QStringList ConsoleMenu::DEFAULT_PUBLISHER = {
-    "Kame Editor",
-    "カメエディタ",
-    "Kame Editor"
+    "Kaiju Editor",
+    "カイジュウエディタ",
+    "Kaiju Editor"
 };
 
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
@@ -77,6 +77,9 @@ ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
 
     _kametools = new KameTools();
     _progress = nullptr;
+    _exporting = false;
+    _exportType = false;
+    _quiet = false;
 
     setFixedSize(371, 20);
 
@@ -204,7 +207,7 @@ void ConsoleMenu::init() {
         drawHomeButton("source");
     }
     _leftButton->setToolTip(tr("Create New Theme", "Display a tooltip when hovering over the New button."));
-    _middleButton->setToolTip(tr("Source Menu: Manage source files used by Kame Editor. - Click here to toggle more menus.", "Display a tooltip when hovering over the Source button."));
+    _middleButton->setToolTip(tr("Source Menu: Manage source files used by Kaiju Editor. - Click here to toggle more menus.", "Display a tooltip when hovering over the Source button."));
     _rightButton->setToolTip(tr("Load Theme Source", "Display a tooltip when hovering over the Load button."));
 
     _leftButton->setEnabled(true);
@@ -241,67 +244,216 @@ void ConsoleMenu::onLeftButtonClicked() {
     _leftButton->clearFocus();
     switch(_state) {
         case State::SOURCE:
-            if (SourceFile::recentlyModified) {
-                QMessageBox::StandardButton reply;
-                reply = QMessageBox::question(this, _unsavedChangesTitle,
-                        _unsavedChanges,
-                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
-                if(reply == QMessageBox::Save) {
-                    saveSourceFile();
-                }
-                if (reply == QMessageBox::Save || reply == QMessageBox::Discard) {
-                    resetSourceFile();
-                }
-            } else {
-                resetSourceFile();
-            }
+            newTheme();
             break;
         case State::SOURCEMORE:
-            saveSourceFile();
+            saveTheme();
             break;
         case State::DEPLOY:
-            if (_kametoolsFound && _importEnabled) {
-                QSettings settings;
-                bool isFolder = settings.contains("import/folder") && settings.value("import/folder").toBool();
-                if (isFolder) {
-                    _importpath = QFileDialog::getExistingDirectory(this, tr("Import Theme from Folder...", "Dialog when choosing theme folder for import."));
-                } else {
-                    auto _filedialog = getImportDialog();
-                    if (_filedialog->exec()) {
-                        _importpath = _filedialog->selectedFiles().first();
-                    }
-                }
-                if (!_importpath.isEmpty()) {
-                    connect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
-                    resetImportOutputPath(_importpath);
-                    QString output = importOutputPath(_importpath);
-                    _kametools->extractTheme(_importpath, output + "/" + ConsoleMenu::DEFAULT_IMPORT_RC, output);
-                    QProgressBar *bar = new QProgressBar();
-                    QPalette pal = bar->palette();
-                    pal.setColor(QPalette::Highlight, Color::MAIN);
-                    bar->setPalette(pal);
-                    if (_progress != nullptr) {
-                        delete _progress;
-                    }
-                    _progress = new QProgressDialog();
-                    _progress->setWindowTitle(tr("Kame Editor", "Titlebar for deploying progress dialog."));
-                    _progress->setLabelText(tr("Importing...", "Click on the load (import) button. Indicates the theme is being imported in a progress dialog."));
-                    _progress->setBar(bar);
-                    _progress->setWindowModality(Qt::WindowModal);
-                    _progress->setRange(0, 0);
-                    _progress->setMinimumDuration(0);
-                    _progress->setCancelButton(0);
-                    _progress->setValue(1);
-                }
-            } else {
-                QMessageBox msgBox(QMessageBox::Warning, _importEnabled ? tr("kame-tools Version", "Displays a warning message when trying to click on the load button and kame-tools is < v1.3.1.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateLoadMessage, QFlag(0), this);
-                msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
-                msgBox.exec();
-            }
-            break;
-        default:
+            importTheme();
             break;
     }
+}
+
+void ConsoleMenu::onRightButtonClicked() {
+    _rightButton->clearFocus();
+    switch(_state) {
+        case State::SOURCE:
+            openTheme();
+            break;
+        case State::SOURCEMORE:
+            saveThemeAs();
+            break;
+        case State::DEPLOY:
+            deployTheme();
+            break;
+    }
+}
+
+void ConsoleMenu::newTheme() {
+    if (confirmDiscard()) {
+        resetSourceFile();
+    }
+}
+
+bool ConsoleMenu::confirmDiscard() {
+    if (!SourceFile::recentlyModified) {
+        return true;
+    }
+    QMessageBox::StandardButton reply = QMessageBox::question(window(), _unsavedChangesTitle, _unsavedChanges,
+            QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+    if (reply == QMessageBox::Save) {
+        return saveTheme();
+    }
+    return reply == QMessageBox::Discard;
+}
+
+void ConsoleMenu::openTheme() {
+    if (confirmDiscard()) {
+        showLoadDialog();
+    }
+}
+
+bool ConsoleMenu::saveTheme() {
+    bool saved = saveSourceFile();
+    emit themeFileChanged();
+    return saved && !SourceFile::recentlyModified;
+}
+
+void ConsoleMenu::saveThemeAs() {
+    auto _filedialog = getSaveDialog();
+    if (_filedialog->exec()) {
+        _filepath = _filedialog->selectedFiles().first();
+        saveTheme();
+    }
+}
+
+void ConsoleMenu::importTheme(QString path) {
+    if (_kametoolsFound && _importEnabled) {
+        if (path.isEmpty()) {
+            QSettings settings;
+            bool isFolder = settings.contains("import/folder") && settings.value("import/folder").toBool();
+            if (isFolder) {
+                _importpath = QFileDialog::getExistingDirectory(this, tr("Import Theme from Folder...", "Dialog when choosing theme folder for import."));
+            } else {
+                auto _filedialog = getImportDialog();
+                if (_filedialog->exec()) {
+                    _importpath = _filedialog->selectedFiles().first();
+                }
+            }
+        } else {
+            _importpath = path;
+        }
+        if (!_importpath.isEmpty()) {
+            connect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
+            resetImportOutputPath(_importpath);
+            QString output = importOutputPath(_importpath);
+            _kametools->extractTheme(_importpath, output + "/" + ConsoleMenu::DEFAULT_IMPORT_RC, output);
+            QProgressBar *bar = new QProgressBar();
+            QPalette pal = bar->palette();
+            pal.setColor(QPalette::Highlight, Color::MAIN);
+            bar->setPalette(pal);
+            if (_progress != nullptr) {
+                delete _progress;
+            }
+            _progress = new QProgressDialog(window());
+            _progress->setWindowTitle(tr("Kaiju Editor", "Titlebar for deploying progress dialog."));
+            _progress->setLabelText(tr("Importing...", "Click on the load (import) button. Indicates the theme is being imported in a progress dialog."));
+            _progress->setBar(bar);
+            _progress->setWindowModality(Qt::WindowModal);
+            _progress->setRange(0, 0);
+            _progress->setMinimumDuration(0);
+            _progress->setCancelButton(0);
+            _progress->setValue(1);
+        }
+    } else {
+        QMessageBox msgBox(QMessageBox::Warning, _importEnabled ? tr("kame-tools Version", "Displays a warning message when trying to click on the load button and kame-tools is < v1.3.1.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateLoadMessage, QFlag(0), this);
+        msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+        msgBox.exec();
+    }
+}
+
+void ConsoleMenu::deployTheme() {
+    if (_kametoolsFound) {
+        _deploypath = SourceFile::deploypath;
+        if (_deploypath.isEmpty()) {
+            if (_deploytype) {
+                QString path = QFileDialog::getExistingDirectory(this, tr("Deploy Theme Folder...", "Dialogue title when choosing to deploy a theme to a folder."));
+                if (path.isEmpty()) {
+                    return;
+                } else {
+                    _deploypath = path;
+                    QDir dir = QDir(_deploypath);
+                    QStringList filelist = dir.entryList(QDir::Files | QDir::NoDotAndDotDot | QDir::NoDot | QDir::NoDotDot);
+                    if (filelist.contains("info.smdh", Qt::CaseInsensitive) || filelist.contains("body_lz.bin", Qt::CaseInsensitive) || filelist.contains("bgm.bcstm", Qt::CaseInsensitive) || filelist.contains("preview.png", Qt::CaseInsensitive)) {
+                        QMessageBox msgBox(QMessageBox::Warning, tr("Theme Files Already Exist", "Title for message box warning users deploy folder already contains theme files"), tr("The folder you have chosen for theme deploy already contains theme files. These files will be overwritten if you deploy your current theme. Continue with theme deploy anyways?"), QFlag(0), this);
+                        msgBox.addButton(tr("Deploy"), QMessageBox::AcceptRole);
+                        msgBox.addButton(tr("Cancel"), QMessageBox::RejectRole);
+                        if (msgBox.exec() == QMessageBox::RejectRole) {
+                            return;
+                        }
+                    }
+
+                    SourceFile::deploypath = _deploypath;
+                    emit deployPathSelected();
+                }
+            } else {
+                auto _filedialog = getDeployDialog();
+                if (_filedialog->exec()) {
+                    _deploypath = _filedialog->selectedFiles().first();
+                    SourceFile::deploypath = _deploypath;
+                    emit deployPathSelected();
+                } else {
+                    return;
+                }
+            }
+        }
+        if (saveSourceFile(false, true)) {
+            connect(_kametools, &KameTools::themeDeployed, this, &ConsoleMenu::handleDeploy);
+            _kametools->makeTheme(SourceFile::rgb565path(_filepath, "rc"), _deploypath, _deploytype);
+            QProgressBar *bar = new QProgressBar();
+            QPalette pal = bar->palette();
+            pal.setColor(QPalette::Highlight, Color::MAIN);
+            bar->setPalette(pal);
+            if (_progress != nullptr) {
+                delete _progress;
+            }
+            _progress = new QProgressDialog(window());
+            _progress->setWindowTitle(tr("Kaiju Editor", "Titlebar for deploying progress dialog."));
+            _progress->setLabelText(tr("Deploying...", "Click on the deploy button. Indicates the theme is being deployed in a progress dialog."));
+            _progress->setBar(bar);
+            _progress->setWindowModality(Qt::WindowModal);
+            _progress->setRange(0, 0);
+            _progress->setMinimumDuration(0);
+            _progress->setCancelButton(0);
+            _progress->setValue(1);
+        }
+    } else {
+        QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing", "Displays a warning message when trying to click on the deploy button and some required fields are missing.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateSaveMessage, QFlag(0), this);
+        msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
+        msgBox.exec();
+    }
+
+}
+
+// Deploy to a freshly chosen ZIP or folder without changing the deploy type in Settings.
+void ConsoleMenu::exportTheme(bool folder) {
+    QString path = folder ? QFileDialog::getExistingDirectory(window(), tr("Export Theme Folder..."))
+        : QFileDialog::getSaveFileName(window(), tr("Export Theme ZIP..."), "theme.zip", tr("Zip archive (*.zip)"));
+    if (path.isEmpty()) {
+        return;
+    }
+    _exportType = _deploytype;
+    _exporting = true;
+    _deploytype = folder;
+    SourceFile::deploypath = path;
+    emit deployPathSelected();
+    // Settings may have flipped the type while following the new path.
+    _deploytype = folder;
+    deployTheme();
+}
+
+bool ConsoleMenu::buildArchive(QString path) {
+    if (!_kametoolsFound || _exporting) {
+        return false;
+    }
+    QString previous = SourceFile::deploypath;
+    _exportType = _deploytype;
+    _exporting = true;
+    _quiet = true;
+    _deploytype = false;
+    SourceFile::deploypath = path;
+    deployTheme();
+    SourceFile::deploypath = previous;
+    return true;
+}
+
+QString ConsoleMenu::themePath() {
+    return _filepath == _currentAutosavePath ? QString() : _filepath;
+}
+
+QString ConsoleMenu::deployPath() {
+    return _deploypath;
 }
 
 void ConsoleMenu::onMiddleButtonClicked() {
@@ -344,124 +496,44 @@ void ConsoleMenu::onMiddleButtonClicked() {
     _state = static_cast<State>((static_cast<int>(_state) + 1) % (static_cast<int>(State::DEPLOY) + 1));
 }
 
-void ConsoleMenu::onRightButtonClicked() {
-    _rightButton->clearFocus();
-    switch(_state) {
-        case State::SOURCE:
-            if (SourceFile::recentlyModified) {
-                QMessageBox::StandardButton reply;
-                reply = QMessageBox::question(this, _unsavedChangesTitle,
-                        _unsavedChanges,
-                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
-                if(reply == QMessageBox::Save) {
-                        saveSourceFile();
-                }
-                if (reply == QMessageBox::Discard || reply == QMessageBox::Save) {
-                        showLoadDialog();
-                }
-            } else {
-                showLoadDialog();
-            }
-            break;
-        case State::SOURCEMORE: {
-                auto _filedialog = getSaveDialog();
-                if (_filedialog->exec()) {
-                    _filepath = _filedialog->selectedFiles().first();
-                    saveSourceFile();
-                }
-            }
-            break;
-        case State::DEPLOY:
-            if (_kametoolsFound) {
-                _deploypath = SourceFile::deploypath;
-                if (_deploypath.isEmpty()) {
-                    if (_deploytype) {
-                        QString path = QFileDialog::getExistingDirectory(this, tr("Deploy Theme Folder...", "Dialogue title when choosing to deploy a theme to a folder."));
-                        if (path.isEmpty()) {
-                            return;
-                        } else {
-                            _deploypath = path;
-                            QDir dir = QDir(_deploypath);
-                            QStringList filelist = dir.entryList(QDir::Files | QDir::NoDotAndDotDot | QDir::NoDot | QDir::NoDotDot);
-                            if (filelist.contains("info.smdh", Qt::CaseInsensitive) || filelist.contains("body_lz.bin", Qt::CaseInsensitive) || filelist.contains("bgm.bcstm", Qt::CaseInsensitive) || filelist.contains("preview.png", Qt::CaseInsensitive)) {
-                                QMessageBox msgBox(QMessageBox::Warning, tr("Theme Files Already Exist", "Title for message box warning users deploy folder already contains theme files"), tr("The folder you have chosen for theme deploy already contains theme files. These files will be overwritten if you deploy your current theme. Continue with theme deploy anyways?"), QFlag(0), this);
-                                msgBox.addButton(tr("Deploy"), QMessageBox::AcceptRole);
-                                msgBox.addButton(tr("Cancel"), QMessageBox::RejectRole);
-                                if (msgBox.exec() == QMessageBox::RejectRole) {
-                                    return;
-                                }
-                            }
-
-                            SourceFile::deploypath = _deploypath;
-                            emit deployPathSelected();
-                        }
-                    } else {
-                        auto _filedialog = getDeployDialog();
-                        if (_filedialog->exec()) {
-                            _deploypath = _filedialog->selectedFiles().first();
-                            SourceFile::deploypath = _deploypath;
-                            emit deployPathSelected();
-                        } else {
-                            return;
-                        }
-                    }
-                }
-                if (saveSourceFile(false, true)) {
-                    connect(_kametools, &KameTools::themeDeployed, this, &ConsoleMenu::handleDeploy);
-                    _kametools->makeTheme(SourceFile::rgb565path(_filepath, "rc"), _deploypath, _deploytype);
-                    QProgressBar *bar = new QProgressBar();
-                    QPalette pal = bar->palette();
-                    pal.setColor(QPalette::Highlight, Color::MAIN);
-                    bar->setPalette(pal);
-                    if (_progress != nullptr) {
-                        delete _progress;
-                    }
-                    _progress = new QProgressDialog();
-                    _progress->setWindowTitle(tr("Kame Editor", "Titlebar for deploying progress dialog."));
-                    _progress->setLabelText(tr("Deploying...", "Click on the deploy button. Indicates the theme is being deployed in a progress dialog."));
-                    _progress->setBar(bar);
-                    _progress->setWindowModality(Qt::WindowModal);
-                    _progress->setRange(0, 0);
-                    _progress->setMinimumDuration(0);
-                    _progress->setCancelButton(0);
-                    _progress->setValue(1);
-                }
-            } else {
-                QMessageBox msgBox(QMessageBox::Warning, _kametoolsFound ? tr("Theme Required Fields Missing", "Displays a warning message when trying to click on the deploy button and some required fields are missing.") : tr("kame-tools Missing", "In the same warning message as the previous item. Displayed if kame-tools is not found in the PATH variable."), _validateSaveMessage, QFlag(0), this);
-                msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
-                msgBox.exec();
-            }
-            break;
-    }
-}
-
 void ConsoleMenu::showLoadDialog() {
     auto _filedialog = getLoadDialog();
     if (_filedialog->exec()) {
         // Already handled by save/discard dialog
         deleteAutosave();
-        QString filepath = _filedialog->selectedFiles().first();
-        QString autosavePath = filepath + ".autosave";
-        if (QFile(autosavePath).exists()) {
-            QMessageBox::StandardButton reply;
-            reply = QMessageBox::question(this, tr("Theme has an autosave file", "Title for the autosave detected dialog"),
-                    tr("The current theme has an autosave file. Would you like to load it? If you load it, the original file will still be intact, but the autosave file will disappear if you close it without saving it. The autosave file will be deleted if you choose not to open it.", "Asks the user whether or not they want to load the autosaved theme."),
-                    QMessageBox::Open | QMessageBox::Discard | QMessageBox::Cancel);
-            if(reply == QMessageBox::Open) {
-                filepath = autosavePath;
-            } else if (reply == QMessageBox::Discard) {
-                _currentAutosavePath = autosavePath;
-                deleteAutosave();
-            } else if (reply == QMessageBox::Cancel) {
-                return;
-            }
-        }
-        if (checkMissingResources(filepath)) {
+        loadPath(_filedialog->selectedFiles().first());
+    }
+}
+
+void ConsoleMenu::openPath(QString path) {
+    if (confirmDiscard()) {
+        deleteAutosave();
+        loadPath(path);
+    }
+}
+
+void ConsoleMenu::loadPath(QString filepath) {
+    QString autosavePath = filepath + ".autosave";
+    if (QFile(autosavePath).exists()) {
+        QMessageBox::StandardButton reply;
+        reply = QMessageBox::question(window(), tr("Theme has an autosave file", "Title for the autosave detected dialog"),
+                tr("The current theme has an autosave file. Would you like to load it? If you load it, the original file will still be intact, but the autosave file will disappear if you close it without saving it. The autosave file will be deleted if you choose not to open it.", "Asks the user whether or not they want to load the autosaved theme."),
+                QMessageBox::Open | QMessageBox::Discard | QMessageBox::Cancel);
+        if(reply == QMessageBox::Open) {
+            filepath = autosavePath;
+        } else if (reply == QMessageBox::Discard) {
             _currentAutosavePath = autosavePath;
-            _filepath = filepath;
-            loadSourceFile();
-            emit sourceLoaded();
+            deleteAutosave();
+        } else if (reply == QMessageBox::Cancel) {
+            return;
         }
+    }
+    if (checkMissingResources(filepath)) {
+        _currentAutosavePath = autosavePath;
+        _filepath = filepath;
+        loadSourceFile();
+        emit sourceLoaded();
+        emit themeFileChanged();
     }
 }
 
@@ -494,6 +566,7 @@ void ConsoleMenu::handleImport(bool success, QString output) {
             generateSuffix();
         }
         emit sourceLoaded();
+        emit themeFileChanged();
     }
     _importpath = "";
     msgBox.setDetailedText(output);
@@ -533,6 +606,16 @@ void ConsoleMenu::handleDeploy(bool success, QString output) {
     if (!tmp.cleanPath(tmp.relativeFilePath(_filepath)).startsWith("..")) {
         _filepath = "";
         SourceFile::recentlyModified = true;
+    }
+
+    if (_exporting) {
+        _exporting = false;
+        _deploytype = _exportType;
+    }
+    if (_quiet) {
+        _quiet = false;
+        emit archiveBuilt(success);
+        return;
     }
 
     msgBox.setDetailedText(output);
@@ -700,6 +783,7 @@ void ConsoleMenu::resetSourceFile() {
     checkSourceFile();
     generateSuffix();
     _currentAutosavePath = "";
+    emit themeFileChanged();
 }
 
 void ConsoleMenu::loadSourceFile() {
@@ -1511,7 +1595,7 @@ bool ConsoleMenu::validateSourceFile() {
         _validateSaveMessage += invalidTopTexture ? "<li>" + tr("Top Screen Color Texture/Texture Type Image", "Indicates one of the top screen variables is not valid") + "</li>" : "";
         _validateSaveMessage += invalidBottomTexture ? "<li>" + tr("Bottom Screen Texture Type Image", "Indicates one of the bottom screen variables is not valid") + "</li>" : "";
         _validateSaveMessage += "</ul>";
-        _validateSaveMessage += tr("Kame Editor will fill in the required missing fields with sensible defaults, but it's recommended to fill in those fields yourself.", "Validation message note at the bottom");
+        _validateSaveMessage += tr("Kaiju Editor will fill in the required missing fields with sensible defaults, but it's recommended to fill in those fields yourself.", "Validation message note at the bottom");
         _validateSaveMessage += "</body></html>";
     }
 

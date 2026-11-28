@@ -15,8 +15,6 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QPainter>
-#include <QDockWidget>
-#include <QMainWindow>
 #include <QMouseEvent>
 #include <QSettings>
 #include <QPainterPath>
@@ -28,7 +26,7 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
 
     _up = new QPushButton(_container);
     _up->setCheckable(true);
-    _up->setToolTip(tr("About Kame Editor", "Tooltip for D-Pad up on the left side of the console."));
+    _up->setToolTip(tr("About Kaiju Editor", "Tooltip for D-Pad up on the left side of the console."));
     _up->setCursor(Qt::PointingHandCursor);
 
     _down = new QPushButton(_container);
@@ -38,7 +36,7 @@ ConsolePad::ConsolePad(QWidget * parent) : QWidget(parent) {
 
     _left = new QPushButton(_container);
     _left->setCheckable(true);
-    _left->setToolTip(tr("Toggle Widget Lock", "Tooltip for D-Pad left on the left side of the console"));
+    _left->setToolTip(tr("Show only the preview", "Tooltip for D-Pad left on the left side of the console"));
     _left->setCursor(Qt::PointingHandCursor);
 
     _right = new QPushButton(_container);
@@ -171,53 +169,6 @@ QIcon ConsolePad::makeStripe(QRect rect, bool isVertical) {
     icon.addPixmap(on, QIcon::Normal, QIcon::On);
 
     return icon;
-}
-
-void ConsolePad::updateCheckedUp(bool isVisible) {
-    QDockWidget *dockWidget = dynamic_cast<QDockWidget*>(QObject::sender());
-    QMainWindow *main = dynamic_cast<QMainWindow*>(dockWidget->parentWidget());
-    bool isAvailable = updateChecked(isVisible, dockWidget, main);
-    bool oldState = _up->blockSignals(true);
-    _up->setChecked(isAvailable);
-    _up->blockSignals(oldState);
-}
-
-void ConsolePad::updateCheckedDown(bool isVisible) {
-    QDockWidget *dockWidget = dynamic_cast<QDockWidget*>(QObject::sender());
-    QMainWindow *main = dynamic_cast<QMainWindow*>(dockWidget->parentWidget());
-    bool isAvailable = updateChecked(isVisible, dockWidget, main);
-    bool oldState = _down->blockSignals(true);
-    _down->setChecked(isAvailable);
-    _down->blockSignals(oldState);
-}
-
-void ConsolePad::updateCheckedLeft(bool isVisible) {
-    QDockWidget *dockWidget = dynamic_cast<QDockWidget*>(QObject::sender());
-    QMainWindow *main = dynamic_cast<QMainWindow*>(dockWidget->parentWidget());
-    bool isAvailable = updateChecked(isVisible, dockWidget, main);
-    bool oldState = _left->blockSignals(true);
-    _left->setChecked(isAvailable);
-    _left->blockSignals(oldState);
-}
-
-void ConsolePad::updateCheckedRight(bool isVisible) {
-    QWidget *widget = dynamic_cast<QWidget*>(QObject::sender());
-    bool isAvailable = widget->isVisible();
-    QDockWidget *dockWidget = dynamic_cast<QDockWidget*>(widget);
-    if (dockWidget != nullptr) {
-        QMainWindow *main = dynamic_cast<QMainWindow*>(dockWidget->parentWidget());
-        isAvailable = updateChecked(isVisible, dockWidget, main);
-    }
-    bool oldState = _right->blockSignals(true);
-    _right->setChecked(isAvailable);
-    _right->blockSignals(oldState);
-}
-
-bool ConsolePad::updateChecked(bool isVisible, QDockWidget *dockWidget, QMainWindow *main) {
-    if (main != nullptr && !main->tabifiedDockWidgets(dockWidget).isEmpty()) {
-        return true;
-    }
-    return isVisible;
 }
 
 void ConsolePad::mouseMoveEvent(QMouseEvent *event) {

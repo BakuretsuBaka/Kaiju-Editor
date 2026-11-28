@@ -1,45 +1,38 @@
-// This file is part of Kame Editor.
+// This file is part of Kaiju Editor, a fork of Kame Editor.
 // Copyright (C) 2019 beelzy
-// 
-// Kame Editor is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-// 
-// Kame Editor is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-// 
-// You should have received a copy of the GNU General Public License
-// along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
+//
+// Kaiju Editor is free software under the GNU GPL v3 or later.
 
-#include <QMouseEvent>
-#include <QPainter>
-#include <QVBoxLayout>
+#include <QtWidgets>
 #include <QFontDatabase>
-#include <QListWidget>
-#include <QApplication>
-#include <QScreen>
 #include <QOffscreenSurface>
 #include <QOpenGLFunctions>
 #include <QOpenGLContext>
-#include <QMessageBox>
+#include <QDesktopServices>
 
 #include "kamewidget.h"
 #include "sourcefile.h"
 #include "color.h"
+#include "preview/preview.h"
 #include "dock/kameaccordion/kameaccordion.h"
 #include "dock/kameslider.h"
-#include "dock/helpwidget.h"
+#include "dock/infodialog.h"
+#include "kaiju/autocolors.h"
+#include "kaiju/colortools.h"
+#include "kaiju/librarypage.h"
+#include "kaiju/sendtoconsole.h"
+#include "kaiju/webthemes.h"
 
-KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWindowHint|Qt::WindowSystemMenuHint) {
+static const int HISTORY_LIMIT = 200;
+static const int BGM_LIMIT = 3371008;
+static const int SFX_LIMIT = 0x2dc00;
+
+KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent) {
     Q_INIT_RESOURCE(kameeditor);
     QFontDatabase::addApplicationFont(":/resources/fonts/NimbusSans-Regular.otf");
 
-    _consoleWidget = NULL;
+    _consoleWidget = nullptr;
     isValid = true;
-
     // Check if OpenGL support is adequate before we get too far ahead
     QOffscreenSurface surf;
     surf.create();
@@ -54,7 +47,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
     ctx.doneCurrent();
     surf.destroy();
     if (version < 3) {
-        QMessageBox msgBox(QMessageBox::Critical, tr("OpenGL Version Not Supported", "Title for message box warning users about not having adequate OpenGL support"), tr("Your system is currently using OpenGL %1. Kame Editor requires OpenGL 3.0+ to work. Now closing.").arg(platform), QFlag(0), this);
+        QMessageBox msgBox(QMessageBox::Critical, tr("OpenGL Version Not Supported", "Title for message box warning users about not having adequate OpenGL support"), tr("Your system is currently using OpenGL %1. Kaiju Editor requires OpenGL 3.0+ to work. Now closing.").arg(platform), QFlag(0), this);
         msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
         msgBox.exec();
         QApplication::quit();
@@ -62,70 +55,68 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent, Qt::FramelessWind
         return;
     }
 
-    setAttribute(Qt::WA_TranslucentBackground);
-    setAttribute(Qt::WA_StyledBackground);
 
-    setWindowTitle(tr("Kame Editor", "Application title"));
-
-    _consoleWidget = new ConsoleWidget();
-    setCentralWidget(_consoleWidget);
-
-    setDockNestingEnabled(true);
-    setTabPosition(Qt::AllDockWidgetAreas, QTabWidget::North);
-
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
-    QRect screen = QGuiApplication::screenAt(QCursor::pos())->geometry();
-#else
-    QRect screen = QGuiApplication::primaryScreen()->geometry();
-#endif
-    setGeometry(x(), y(), std::min(1600, screen.width()), height());
+    setWindowTitle(tr("Kaiju Editor", "Application title") + "[*]");
+    setAcceptDrops(true);
+    setFocusPolicy(Qt::StrongFocus);
 
     SourceFile::reset();
+    _consoleWidget = new ConsoleWidget();
 
-    createDockWidgets();
+    createPages();
+    createActions();
 
-    HelpWidget *helpwidget = new HelpWidget(this);
+    QScrollArea *preview = new QScrollArea();
+    preview->setObjectName("preview");
+    preview->setFrameShape(QFrame::NoFrame);
+    preview->setAlignment(Qt::AlignCenter);
+    preview->setWidget(_consoleWidget);
 
-    connect(_consoleWidget->smdhButton(), &QAbstractButton::toggled, _smdhDockWidget, &QWidget::setVisible);
-    connect(_smdhDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->smdhButton(), &ConsoleButton::updateChecked);
-    connect(_consoleWidget->colorsButton(), &QAbstractButton::toggled, _colorDockWidget, &QWidget::setVisible);
-    connect(_colorDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->colorsButton(), &ConsoleButton::updateChecked);
-    connect(_consoleWidget->texturesButton(), &QAbstractButton::toggled, _textureDockWidget, &QWidget::setVisible);
-    connect(_textureDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->texturesButton(), &ConsoleButton::updateChecked);
-    connect(_consoleWidget->audioButton(), &QAbstractButton::toggled, _audioDockWidget, &QWidget::setVisible);
-    connect(_audioDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->audioButton(), &ConsoleButton::updateChecked);
+    QSplitter *splitter = new QSplitter(Qt::Horizontal);
+    splitter->setObjectName("main");
+    splitter->addWidget(_pages);
+    splitter->addWidget(preview);
+    splitter->setStretchFactor(0, 1);
+    splitter->setStretchFactor(1, 0);
+    splitter->setChildrenCollapsible(false);
 
-    connect(_consoleWidget->pad()->up(), &QAbstractButton::toggled, _aboutDockWidget, &QWidget::setVisible);
-    connect(_aboutDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedUp);
-    connect(_consoleWidget->pad()->down(), &QAbstractButton::toggled, _settingsDockWidget, &QWidget::setVisible);
-    connect(_settingsDockWidget, &QDockWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedDown);
-    connect(_consoleWidget->pad()->right(), &QAbstractButton::toggled, helpwidget, &QWidget::setVisible);
-    connect(helpwidget, &HelpWidget::visibilityChanged, _consoleWidget->pad(), &ConsolePad::updateCheckedRight);
-    connect(_consoleWidget->pad()->left(), &QAbstractButton::toggled, this, &KameWidget::toggleWidgets);
-    if (_settingsWidget->autosaveFilesPending) {
-        _settingsDockWidget->show();
-    }
+    QWidget *central = new QWidget();
+    QHBoxLayout *layout = new QHBoxLayout(central);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(_nav);
+    layout->addWidget(splitter, 1);
+    setCentralWidget(central);
+
+    QRect screen = QGuiApplication::primaryScreen()->availableGeometry();
+    QSize size = QSize(1340, 880).boundedTo(screen.size());
+    resize(size);
+    move(screen.center() - QPoint(size.width() / 2, size.height() / 2));
+    splitter->setSizes(QList<int>() << 460 << size.width() - 600);
+
+    QSettings settings;
+    restoreGeometry(settings.value("window/geometry").toByteArray());
+    splitter->restoreState(settings.value("window/splitter").toByteArray());
+    connect(splitter, &QSplitter::splitterMoved, this, [splitter]() {
+        QSettings().setValue("window/splitter", splitter->saveState());
+    });
+
+    resetHistory();
+    QTimer *timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, &KameWidget::trackHistory);
+    timer->start(300);
+
+    showPage(_settingsWidget->autosaveFilesPending ? SETTINGS : INFO);
+    updateStatus();
 }
 
 KameWidget::~KameWidget() {
-    if (_consoleWidget != NULL) {
-        delete _consoleWidget;
-        _aboutDockWidget->deleteLater();
-        _aboutWidget->deleteLater();
-        _settingsDockWidget->deleteLater();
-        _settingsWidget->deleteLater();
-        _colorDockWidget->deleteLater();
-        _colorWidget->deleteLater();
-        _smdhDockWidget->deleteLater();
-        _smdhWidget->deleteLater();
-        _audioDockWidget->deleteLater();
-        _audioWidget->deleteLater();
-        _textureDockWidget->deleteLater();
-        _textureWidget->deleteLater();
-    }
 }
 
 void KameWidget::handleFocus(Qt::ApplicationState state) {
+    if (_consoleWidget == nullptr) {
+        return;
+    }
     if (state == Qt::ApplicationInactive) {
         _consoleWidget->setAnimated(false);
         emit windowInactive();
@@ -136,99 +127,477 @@ void KameWidget::handleFocus(Qt::ApplicationState state) {
 }
 
 void KameWidget::saveWindowState() {
-    QSettings settings;
-    settings.setValue("kamewidget/geometry", saveGeometry());
-    settings.setValue("kamewidget/windowState", saveState());
+    QSettings().setValue("window/geometry", saveGeometry());
 }
 
-void KameWidget::createDockWidgets() {
-    _aboutWidget = new AboutWidget();
-    _aboutDockWidget = new KameDockWidget(_aboutWidget, tr("About", "About Dock Widget title"), this);
-    addDockWidget(Qt::LeftDockWidgetArea, _aboutDockWidget);
-    _aboutDockWidget->setObjectName("about");
+EditorPage *KameWidget::addPage(const QString &title, QWidget *contents) {
+    EditorPage *page = new EditorPage(contents);
+    _pages->addWidget(page);
+    QListWidgetItem *item = new QListWidgetItem(title, _nav);
+    item->setSizeHint(QSize(120, 40));
+    return page;
+}
 
-    _settingsWidget = new SettingsWidget();
-    _settingsDockWidget = new KameDockWidget(_settingsWidget, tr("Settings", "Kame Editor configuration"), this);
-    addDockWidget(Qt::LeftDockWidgetArea, _settingsDockWidget);
-    _settingsDockWidget->setObjectName("settings");
-    _settingsDockWidget->setFloating(true);
+void KameWidget::createPages() {
+    _nav = new QListWidget();
+    _nav->setObjectName("nav");
+    _nav->setFixedWidth(136);
+    _nav->setFocusPolicy(Qt::NoFocus);
+    _pages = new QStackedWidget();
+    _pages->setMinimumWidth(400);
 
     _smdhWidget = new SMDHWidget();
-    _smdhDockWidget = new KameDockWidget(_smdhWidget->contents(), tr("Theme Info", "Theme Info Dock Widget title"), this);
-
-    addDockWidget(Qt::LeftDockWidgetArea, _smdhDockWidget);
-    _smdhDockWidget->setObjectName("smdh");
-
-    _smdhWidget->setDockWidget(_smdhDockWidget);
-
-    _audioWidget = new AudioWidget();
-    _audioDockWidget = new KameDockWidget(_audioWidget->contents(), tr("Audio", "Audio Dock Widget title"), this);
-
-    addDockWidget(Qt::LeftDockWidgetArea, _audioDockWidget);
-    _audioDockWidget->setObjectName("audio");
-
-    _audioWidget->setDockWidget(_audioDockWidget);
-
     _textureWidget = new TextureWidget();
-    _textureDockWidget = new KameDockWidget(_textureWidget->contents(), tr("Textures and Screen Appearance", "Textures and Screen Appearance Dock Widget title"), this);
-    addDockWidget(Qt::RightDockWidgetArea, _textureDockWidget);
-    _textureDockWidget->setObjectName("texture");
-
-    _textureWidget->setDockWidget(_textureDockWidget);
-
     _colorWidget = new ColorWidget();
-    _colorDockWidget = new KameDockWidget(_colorWidget->contents(), tr("Colors", "Colors Dock Widget title"), this);
-    addDockWidget(Qt::RightDockWidgetArea, _colorDockWidget);
-    _colorDockWidget->setObjectName("color");
+    _audioWidget = new AudioWidget();
+    _settingsWidget = new SettingsWidget();
+    _aboutWidget = new AboutWidget();
+    _libraryPage = new LibraryPage(this);
 
-    _colorWidget->setDockWidget(_colorDockWidget);
+    _smdhWidget->setPage(addPage(tr("Theme Info"), _smdhWidget->contents()));
+    _textureWidget->setPage(addPage(tr("Textures"), _textureWidget->contents()));
+    _colorWidget->setPage(addPage(tr("Colors"), createColorsPage()));
+    _audioWidget->setPage(addPage(tr("Audio"), _audioWidget->contents()));
+    addPage(tr("Library"), _libraryPage);
+    addPage(tr("Settings"), _settingsWidget);
+    addPage(tr("Help"), createHelpPage());
+    addPage(tr("About"), _aboutWidget);
 
-    QSettings settings;
-    restoreGeometry(settings.value("kamewidget/geometry").toByteArray());
-    restoreState(settings.value("kamewidget/windowState").toByteArray());
+    // Start each page with its first group open.
+    const QList<AccordionWidget*> groups = {_smdhWidget, _textureWidget, _colorWidget, _audioWidget};
+    for (AccordionWidget *group : groups) {
+        group->contents()->getContentPane(0)->openContentPane();
+    }
 
-    _consoleWidget->pad()->up()->setChecked(_aboutDockWidget->isVisible());
-    _consoleWidget->pad()->down()->setChecked(_settingsDockWidget->isVisible());
-    _consoleWidget->smdhButton()->setChecked(_smdhDockWidget->isVisible());
-    _consoleWidget->audioButton()->setChecked(_audioDockWidget->isVisible());
-    _consoleWidget->texturesButton()->setChecked(_textureDockWidget->isVisible());
-    _consoleWidget->colorsButton()->setChecked(_colorDockWidget->isVisible());
+    connect(_nav, &QListWidget::currentRowChanged, this, &KameWidget::showPage);
 
-    connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::checkSourceFile);
+    // The buttons on the console switch pages.
+    QList<QPair<ConsoleButton*, int>> buttons;
+    buttons << qMakePair(_consoleWidget->smdhButton(), int(INFO)) << qMakePair(_consoleWidget->texturesButton(), int(TEXTURES))
+        << qMakePair(_consoleWidget->colorsButton(), int(COLORS)) << qMakePair(_consoleWidget->audioButton(), int(AUDIO));
+    for (const auto &entry : buttons) {
+        int page = entry.second;
+        connect(entry.first, &QAbstractButton::clicked, this, [this, page]() { showPage(page); });
+        connect(_pages, &QStackedWidget::currentChanged, entry.first, [entry](int current) { entry.first->setChecked(current == entry.second); });
+    }
+    ConsolePad *pad = _consoleWidget->pad();
+    connect(pad->up(), &QAbstractButton::clicked, this, [this]() { showPage(ABOUT); });
+    connect(pad->down(), &QAbstractButton::clicked, this, [this]() { showPage(SETTINGS); });
+    connect(pad->right(), &QAbstractButton::clicked, this, [this]() { showPage(HELP); });
+    connect(pad->left(), &QAbstractButton::toggled, this, [this](bool hidden) {
+        _pages->setVisible(!hidden);
+        _nav->setVisible(!hidden);
+    });
+    connect(_pages, &QStackedWidget::currentChanged, pad, [pad](int current) {
+        pad->up()->setChecked(current == ABOUT);
+        pad->down()->setChecked(current == SETTINGS);
+        pad->right()->setChecked(current == HELP);
+    });
+
+    ConsoleMenu *menu = _consoleWidget->consoleMenu();
+    connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, menu, &ConsoleMenu::checkSourceFile);
     connect(this, &KameWidget::windowActive, _smdhWidget, &SMDHWidget::onActive);
 
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _settingsWidget, &SettingsWidget::resetPath);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _smdhWidget, &SMDHWidget::resetFields);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _textureWidget, &TextureWidget::reset);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _colorWidget, &ColorWidget::reset);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::resetSource, _audioWidget, &AudioWidget::reset);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _settingsWidget, &SettingsWidget::updatePath);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::deployPathSelected, _settingsWidget, &SettingsWidget::updatePath);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _smdhWidget, &SMDHWidget::loadFields);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _textureWidget, &TextureWidget::load);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _colorWidget, &ColorWidget::load);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::sourceLoaded, _audioWidget, &AudioWidget::load);
+    connect(menu, &ConsoleMenu::resetSource, _settingsWidget, &SettingsWidget::resetPath);
+    connect(menu, &ConsoleMenu::resetSource, _smdhWidget, &SMDHWidget::resetFields);
+    connect(menu, &ConsoleMenu::resetSource, _textureWidget, &TextureWidget::reset);
+    connect(menu, &ConsoleMenu::resetSource, _colorWidget, &ColorWidget::reset);
+    connect(menu, &ConsoleMenu::resetSource, _audioWidget, &AudioWidget::reset);
+    connect(menu, &ConsoleMenu::sourceLoaded, _settingsWidget, &SettingsWidget::updatePath);
+    connect(menu, &ConsoleMenu::deployPathSelected, _settingsWidget, &SettingsWidget::updatePath);
+    connect(menu, &ConsoleMenu::sourceLoaded, _smdhWidget, &SMDHWidget::loadFields);
+    connect(menu, &ConsoleMenu::sourceLoaded, _textureWidget, &TextureWidget::load);
+    connect(menu, &ConsoleMenu::sourceLoaded, _colorWidget, &ColorWidget::load);
+    connect(menu, &ConsoleMenu::sourceLoaded, _audioWidget, &AudioWidget::load);
+    // These must come after the page connections above, so the pages are filled in first.
+    connect(menu, &ConsoleMenu::resetSource, this, &KameWidget::resetHistory);
+    connect(menu, &ConsoleMenu::sourceLoaded, this, &KameWidget::resetHistory);
+    connect(menu, &ConsoleMenu::themeFileChanged, this, &KameWidget::onThemeFileChanged);
+    QSettings settings;
     if (settings.contains("kame-tools/available") && settings.contains("kame-tools/nodither")) {
         _textureWidget->onKameTools();
         _smdhWidget->onKameTools();
     }
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::kameToolsCheckComplete, _textureWidget, &TextureWidget::onKameTools);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::kameToolsCheckComplete, _smdhWidget, &SMDHWidget::onKameTools);
+    connect(menu, &ConsoleMenu::kameToolsCheckComplete, _textureWidget, &TextureWidget::onKameTools);
+    connect(menu, &ConsoleMenu::kameToolsCheckComplete, _smdhWidget, &SMDHWidget::onKameTools);
 
     connect(_settingsWidget, &SettingsWidget::bgmAutoplayChanged, _audioWidget, &AudioWidget::enableBGMAutoplay);
     connect(_settingsWidget, &SettingsWidget::skinChanged, _consoleWidget, &ConsoleWidget::setSkinId);
-    connect(_settingsWidget, &SettingsWidget::autosaveChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::autosaveChanged);
+    connect(_settingsWidget, &SettingsWidget::autosaveChanged, menu, &ConsoleMenu::autosaveChanged);
     connect(_settingsWidget, &SettingsWidget::folderLetterChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderLetterChanged);
-    connect(_settingsWidget, &SettingsWidget::autosaveRestored, _consoleWidget->consoleMenu(), &ConsoleMenu::restoreAutosave);
-    connect(_settingsWidget, &SettingsWidget::deployTypeChanged, _consoleWidget->consoleMenu(), &ConsoleMenu::changeDeployType);
+    connect(_settingsWidget, &SettingsWidget::autosaveRestored, menu, &ConsoleMenu::restoreAutosave);
+    connect(_settingsWidget, &SettingsWidget::deployTypeChanged, menu, &ConsoleMenu::changeDeployType);
     connect(_settingsWidget, &SettingsWidget::restart, _consoleWidget, &ConsoleWidget::onRestart);
-    connect(_consoleWidget->consoleMenu(), &ConsoleMenu::autosaveDeleted, _settingsWidget, &SettingsWidget::autosaveDeleted);
+    connect(menu, &ConsoleMenu::autosaveDeleted, _settingsWidget, &SettingsWidget::autosaveDeleted);
 
     connectColorWidget(_colorWidget);
-
     connectTextureWidget(_textureWidget);
-
     connectAudioWidget(_audioWidget);
+}
+
+QWidget *KameWidget::createColorsPage() {
+    QWidget *page = new QWidget();
+    QVBoxLayout *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(new ColorTools(this, _colorWidget));
+    layout->addWidget(_colorWidget->contents(), 1);
+    return page;
+}
+
+QWidget *KameWidget::createHelpPage() {
+    QLabel *text = new QLabel(tr("<h2>Working with Kaiju Editor</h2>"
+        "<p>Pick a page in the sidebar, or use the four buttons on the console preview. Hover over anything for a tooltip.</p>"
+        "<h3>Preview</h3><p>Click icons and buttons as you would on the console.<br>"
+        "<b>Left / Right</b> flip pages, <b>+ / -</b> zoom, <b>Enter</b> opens, <b>Esc</b> goes back.</p>"
+        "<h3>Drag and drop</h3><p>Drop an image on the top or bottom screen to use it as that wallpaper. "
+        "Drop a theme source (.rc) or theme ZIP anywhere to open it.</p>"
+        "<h3>Editing</h3><p>Every change can be undone from the Edit menu. Right-click a color group header to copy or paste its colors.</p>"));
+    text->setWordWrap(true);
+    text->setAlignment(Qt::AlignTop);
+
+    QPushButton *docs = new QPushButton(tr("Texture and theme documentation"));
+    connect(docs, &QPushButton::clicked, this, []() { QDesktopServices::openUrl(QUrl("https://gitlab.com/beelzy/kame-editor/-/wikis/home")); });
+    QPushButton *templates = new QPushButton(tr("Download texture templates..."));
+    connect(templates, &QPushButton::clicked, this, [this]() {
+        QString path = QFileDialog::getSaveFileName(this, tr("Download Texture Templates..."), "kaiju-editor_templates.zip", tr("Zip archive (*.zip)"));
+        if (path.isEmpty()) {
+            return;
+        }
+        QFile::remove(path);
+        if (!QFile::copy(":/templates/kame-editor_templates.zip", path)) {
+            QMessageBox::critical(this, tr("File Write Error"), tr("Unable to write the texture templates file."));
+        }
+    });
+
+    QWidget *page = new QWidget();
+    QVBoxLayout *layout = new QVBoxLayout(page);
+    layout->addWidget(text);
+    layout->addWidget(docs);
+    layout->addWidget(templates);
+    layout->addStretch();
+    return page;
+}
+
+void KameWidget::createActions() {
+    ConsoleMenu *menu = _consoleWidget->consoleMenu();
+    QToolBar *toolbar = addToolBar(tr("Main"));
+    toolbar->setObjectName("toolbar");
+    toolbar->setMovable(false);
+    toolbar->setFloatable(false);
+    toolbar->setContextMenuPolicy(Qt::PreventContextMenu);
+    toolbar->setToolButtonStyle(Qt::ToolButtonTextOnly);
+
+    auto action = [this](QMenu *target, const QString &text, const QKeySequence &shortcut, std::function<void()> run) {
+        QAction *a = target->addAction(text);
+        a->setShortcut(shortcut);
+        a->setMenuRole(QAction::NoRole);
+        connect(a, &QAction::triggered, this, run);
+        return a;
+    };
+
+    QMenu *file = menuBar()->addMenu(tr("&File"));
+    QAction *newAction = action(file, tr("New Theme"), QKeySequence::New, [menu]() { menu->newTheme(); });
+    QAction *openAction = action(file, tr("Open..."), QKeySequence::Open, [menu]() { menu->openTheme(); });
+    _recentMenu = file->addMenu(tr("Open Recent"));
+    action(file, tr("Import Theme ZIP or Folder..."), QKeySequence("Ctrl+I"), [menu]() { menu->importTheme(); });
+    action(file, tr("Open from the Web..."), QKeySequence("Ctrl+Shift+O"), [this]() { WebThemes(this).exec(); });
+    file->addSeparator();
+    QAction *saveAction = action(file, tr("Save"), QKeySequence::Save, [menu]() { menu->saveTheme(); });
+    action(file, tr("Save As..."), QKeySequence::SaveAs, [menu]() { menu->saveThemeAs(); });
+    file->addSeparator();
+    QAction *deployAction = action(file, tr("Deploy"), QKeySequence("Ctrl+D"), [menu]() { menu->deployTheme(); });
+    QAction *exportAction = action(file, tr("Export Theme ZIP..."), QKeySequence("Ctrl+E"), [menu]() { menu->exportTheme(false); });
+    action(file, tr("Export Theme Folder..."), QKeySequence(), [menu]() { menu->exportTheme(true); });
+    action(file, tr("Save Preview Image..."), QKeySequence(), [this]() { savePreviewImage(); });
+    QAction *sendAction = action(file, tr("Send to 3DS..."), QKeySequence("Ctrl+Shift+S, Ctrl+Shift+S"), [this]() { SendToConsole(this).exec(); });
+    sendAction->setShortcut(QKeySequence("Ctrl+T"));
+    file->addSeparator();
+    action(file, tr("Show in File Manager"), QKeySequence(), [this]() { showInFileManager(); });
+    QAction *quit = action(file, tr("Quit"), QKeySequence::Quit, [this]() { close(); });
+    quit->setMenuRole(QAction::QuitRole);
+
+    QMenu *edit = menuBar()->addMenu(tr("&Edit"));
+    _undoAction = action(edit, tr("Undo"), QKeySequence::Undo, [this]() { undo(); });
+    _redoAction = action(edit, tr("Redo"), QKeySequence::Redo, [this]() { redo(); });
+    edit->addSeparator();
+    QAction *autoAction = action(edit, tr("Auto Colors..."), QKeySequence("Ctrl+Shift+A"), [this]() { AutoColors::run(this); });
+
+    QMenu *view = menuBar()->addMenu(tr("&View"));
+    for (int i = 0; i < _nav->count(); i++) {
+        action(view, _nav->item(i)->text(), QKeySequence(QString("Ctrl+%1").arg(i + 1)), [this, i]() { showPage(i); });
+    }
+
+    view->addSeparator();
+    action(view, tr("Open Lid (play sound)"), QKeySequence("Ctrl+L"), [this]() { _audioWidget->picker("resume")->play(); });
+
+    toolbar->addAction(newAction);
+    toolbar->addAction(openAction);
+    toolbar->addAction(saveAction);
+    toolbar->addSeparator();
+    toolbar->addAction(_undoAction);
+    toolbar->addAction(_redoAction);
+    toolbar->addSeparator();
+    toolbar->addAction(autoAction);
+    QWidget *spacer = new QWidget();
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    toolbar->addWidget(spacer);
+    toolbar->addAction(deployAction);
+    toolbar->addAction(exportAction);
+    toolbar->addAction(sendAction);
+
+    _pathStatus = new QLabel();
+    _pathStatus->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    _sizeStatus = new QLabel();
+    _sizeStatus->setTextFormat(Qt::RichText);
+    statusBar()->addWidget(_pathStatus, 1);
+    statusBar()->addPermanentWidget(_sizeStatus);
+
+    updateRecentMenu();
+}
+
+void KameWidget::showPage(int page) {
+    // Choosing a page brings the editor back if it was hidden.
+    _consoleWidget->pad()->left()->setChecked(false);
+    _pages->setCurrentIndex(page);
+    QSignalBlocker blocker(_nav);
+    _nav->setCurrentRow(page);
+}
+
+// Undo works by watching the theme model: any change, from any page, becomes one step.
+void KameWidget::trackHistory() {
+    updateStatus();
+    // Wait for drags and open dialogs to finish, so one gesture is one step.
+    if (QGuiApplication::mouseButtons() != Qt::NoButton || QApplication::activeModalWidget() != nullptr) {
+        return;
+    }
+    QByteArray now = SourceFile::snapshot();
+    if (now == _current) {
+        return;
+    }
+    // Right after loading, pages (audio especially) are still filling in the model.
+    if (_settle.isValid() && _settle.elapsed() < 1200) {
+        if (_saved == _current) {
+            _saved = now;
+            SourceFile::recentlyModified = false;
+        }
+        _current = now;
+        return;
+    }
+    _undoStack.append(_current);
+    if (_undoStack.size() > HISTORY_LIMIT) {
+        _undoStack.removeFirst();
+    }
+    _redoStack.clear();
+    _current = now;
+    SourceFile::recentlyModified = _current != _saved;
+    updateStatus();
+}
+
+void KameWidget::resetHistory() {
+    _undoStack.clear();
+    _redoStack.clear();
+    _current = SourceFile::snapshot();
+    _saved = _current;
+    _settle.start();
+}
+
+void KameWidget::onThemeFileChanged() {
+    QString path = _consoleWidget->consoleMenu()->themePath();
+    if (!SourceFile::recentlyModified) {
+        _current = SourceFile::snapshot();
+        _saved = _current;
+    }
+    if (!path.isEmpty() && !path.startsWith(QSettings().value("import/tmp").toString())) {
+        QSettings settings;
+        QStringList recent = settings.value("recent").toStringList();
+        recent.removeAll(path);
+        recent.prepend(path);
+        settings.setValue("recent", QStringList(recent.mid(0, 10)));
+        updateRecentMenu();
+    }
+    updateStatus();
+}
+
+void KameWidget::undo() {
+    trackHistory();
+    if (_undoStack.isEmpty()) {
+        return;
+    }
+    _redoStack.append(_current);
+    _current = _undoStack.takeLast();
+    reloadFromModel();
+}
+
+void KameWidget::redo() {
+    trackHistory();
+    if (_redoStack.isEmpty()) {
+        return;
+    }
+    _undoStack.append(_current);
+    _current = _redoStack.takeLast();
+    reloadFromModel();
+}
+
+void KameWidget::applyEdit(const std::function<void()> &edit) {
+    trackHistory();
+    QByteArray previous = SourceFile::snapshot();
+    edit();
+    QByteArray now = SourceFile::snapshot();
+    if (now == previous) {
+        return;
+    }
+    _undoStack.append(previous);
+    _redoStack.clear();
+    _current = now;
+    reloadFromModel();
+}
+
+void KameWidget::reloadFromModel() {
+    bool atSaved = _current == _saved;
+    SourceFile::restore(_current);
+    _smdhWidget->loadFields();
+    _textureWidget->load();
+    _colorWidget->load();
+    _audioWidget->load();
+    _settingsWidget->updatePath();
+    _consoleWidget->consoleMenu()->checkSourceFile();
+    // Loading the pages normalises a few values; treat the result as the current step.
+    _current = SourceFile::snapshot();
+    if (atSaved) {
+        _saved = _current;
+    }
+    SourceFile::recentlyModified = _current != _saved;
+    _settle.start();
+    updateStatus();
+}
+
+void KameWidget::updateStatus() {
+    QString path = _consoleWidget->consoleMenu()->themePath();
+    bool modified = SourceFile::recentlyModified;
+    setWindowModified(modified);
+    setWindowFilePath(path);
+    _pathStatus->setText((path.isEmpty() ? tr("Untitled theme (not saved)") : QDir::toNativeSeparators(path)) + (modified ? tr("  \u2022 unsaved changes") : QString()));
+    _undoAction->setEnabled(!_undoStack.isEmpty());
+    _redoAction->setEnabled(!_redoStack.isEmpty());
+
+    auto size = [](const QString &file) { QFileInfo info(file); return info.isFile() ? info.size() : 0; };
+    qint64 bgm = size(SourceFile::bgm);
+    qint64 sfx = 0;
+    for (const QString &file : SourceFile::sfxes) {
+        sfx += size(file);
+    }
+    auto part = [](const QString &name, qint64 value, int limit) {
+        QString text = QString("%1 %2 / %3 KB").arg(name).arg(value / 1024).arg(limit / 1024);
+        return value > limit ? "<span style='color:#ffa94d'>" + text + "</span>" : text;
+    };
+    _sizeStatus->setText(part(tr("Music"), bgm, BGM_LIMIT) + "&nbsp;&nbsp;&nbsp;" + part(tr("Sound effects"), sfx, SFX_LIMIT));
+}
+
+void KameWidget::updateRecentMenu() {
+    _recentMenu->clear();
+    const QStringList recent = QSettings().value("recent").toStringList();
+    for (const QString &path : recent) {
+        QAction *entry = _recentMenu->addAction(QDir::toNativeSeparators(path));
+        entry->setMenuRole(QAction::NoRole);
+        connect(entry, &QAction::triggered, this, [this, path]() {
+            if (QFile::exists(path)) {
+                openAny(path);
+                return;
+            }
+            QSettings settings;
+            QStringList list = settings.value("recent").toStringList();
+            list.removeAll(path);
+            settings.setValue("recent", list);
+            QMetaObject::invokeMethod(this, [this]() { updateRecentMenu(); }, Qt::QueuedConnection);
+        });
+    }
+    if (!recent.isEmpty()) {
+        _recentMenu->addSeparator();
+        connect(_recentMenu->addAction(tr("Clear List")), &QAction::triggered, this, [this]() {
+            QSettings().remove("recent");
+            QMetaObject::invokeMethod(this, [this]() { updateRecentMenu(); }, Qt::QueuedConnection);
+        });
+    }
+    _recentMenu->setEnabled(!recent.isEmpty());
+}
+
+void KameWidget::showInFileManager() {
+    QString path = _consoleWidget->consoleMenu()->themePath();
+    if (path.isEmpty()) {
+        statusBar()->showMessage(tr("Save the theme first."), 4000);
+        return;
+    }
+#ifdef Q_OS_MACOS
+    QProcess::startDetached("open", QStringList() << "-R" << path);
+#else
+    QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
+#endif
+}
+
+void KameWidget::savePreviewImage() {
+    QString path = QFileDialog::getSaveFileName(this, tr("Save Preview Image..."), "preview.png", tr("PNG image (*.png)"));
+    if (!path.isEmpty() && !_consoleWidget->capturePreview().save(path, "PNG")) {
+        QMessageBox::warning(this, tr("File Write Error"), tr("The preview image could not be written."));
+    }
+}
+
+void KameWidget::openAny(const QString &path) {
+    QString lower = path.toLower();
+    if (lower.endsWith(".rc") || lower.endsWith(".autosave")) {
+        _consoleWidget->consoleMenu()->openPath(path);
+    } else if (lower.endsWith(".zip") || QFileInfo(path).isDir()) {
+        _consoleWidget->consoleMenu()->importTheme(path);
+    } else {
+        statusBar()->showMessage(tr("Drop images onto one of the two preview screens."), 5000);
+    }
+}
+
+void KameWidget::dragEnterEvent(QDragEnterEvent *event) {
+    if (event->mimeData()->hasUrls() && event->mimeData()->urls().first().isLocalFile()) {
+        event->acceptProposedAction();
+    }
+}
+
+void KameWidget::dropEvent(QDropEvent *event) {
+    QString path = event->mimeData()->urls().first().toLocalFile();
+    event->acceptProposedAction();
+    QString suffix = QFileInfo(path).suffix().toLower();
+    if (suffix == "png" || suffix == "jpg" || suffix == "jpeg" || suffix == "bmp" || suffix == "gif" || suffix == "webp") {
+        QPoint position = event->position().toPoint();
+        auto contains = [this, position](QWidget *widget) {
+            return QRect(widget->mapTo(this, QPoint()), widget->size()).contains(position);
+        };
+        bool top = contains(_consoleWidget->topview());
+        if (top || contains(_consoleWidget->bottomwidget())) {
+            showPage(TEXTURES);
+            // Return from the drop handler first: applying may open a dialog.
+            QTimer::singleShot(0, this, [this, path, top]() { _textureWidget->applyWallpaper(path, top); });
+            return;
+        }
+    }
+    QTimer::singleShot(0, this, [this, path]() { openAny(path); });
+}
+
+void KameWidget::keyPressEvent(QKeyEvent *event) {
+    BottomWidget *bottom = _consoleWidget->bottomwidget();
+    bool inFolder = bottom->folderbackbutton()->isVisible();
+    GridWidget *grid = inFolder ? bottom->foldergrid() : bottom->gridwidget();
+    switch (event->key()) {
+        case Qt::Key_Left: grid->scrollLeft(); break;
+        case Qt::Key_Right: grid->scrollRight(); break;
+        case Qt::Key_Plus:
+        case Qt::Key_Equal: grid->zoomIn(); break;
+        case Qt::Key_Minus: grid->zoomOut(); break;
+        case Qt::Key_Return:
+        case Qt::Key_Enter: bottom->openclosewidget()->flexButtonClicked(); break;
+        case Qt::Key_Escape:
+            if (inFolder) {
+                bottom->folderbackbutton()->click();
+            }
+            break;
+        default:
+            QMainWindow::keyPressEvent(event);
+    }
 }
 
 void KameWidget::connectColorWidget(ColorWidget* colorWidget) {
@@ -363,71 +732,15 @@ void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {
     connect(this, &KameWidget::windowInactive, audioWidget, &AudioWidget::pauseAll);
 }
 
-void KameWidget::toggleWidgets(bool locked) {
-    QFlags<QDockWidget::DockWidgetFeature> flags = locked ? QDockWidget::NoDockWidgetFeatures : QDockWidget::DockWidgetClosable|QDockWidget::DockWidgetMovable|QDockWidget::DockWidgetFloatable;
-    _aboutDockWidget->setFeatures(flags);
-    _audioDockWidget->setFeatures(flags);
-    _settingsDockWidget->setFeatures(flags);
-    _smdhDockWidget->setFeatures(flags);
-    _colorDockWidget->setFeatures(flags);
-    _textureDockWidget->setFeatures(flags);
-}
-
 ConsoleWidget *KameWidget::consolewidget() {
     return _consoleWidget;
 }
 
-void KameWidget::resizeEvent(QResizeEvent *) {
-    setMinimumSize(0, 0);
-    setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
-}
-
 void KameWidget::closeEvent(QCloseEvent *event) {
-    if (_consoleWidget != NULL && _consoleWidget->checkQuit()) {
+    if (_consoleWidget != nullptr && _consoleWidget->checkQuit()) {
         saveWindowState();
         event->accept();
     } else {
         event->ignore();
     }
-}
-
-void KameWidget::mouseMoveEvent(QMouseEvent *event) {
-    if (event->buttons() & Qt::LeftButton) {
-        move(event->globalPos() - _dragPosition);
-        event->accept();
-    }
-}
-
-void KameWidget::mousePressEvent(QMouseEvent *event) {
-    if (event->button() == Qt::LeftButton) {
-        _dragPosition = event->globalPos() - frameGeometry().topLeft();
-        event->accept();
-    }
-}
-
-void KameWidget::paintEvent(QPaintEvent *) {
-    // Draw the dockable areas
-    QPainter p(this);
-    QPen pen;
-    pen.setColor(Color::MAIN);
-    QVector<qreal> dashes;
-    qreal space = 2;
-    dashes << 4 << space;
-    pen.setDashPattern(dashes);
-    p.setPen(pen);
-    p.setBrush(QColor(Qt::transparent));
-    QColor color = Color::BLACK;
-    color.setAlpha(0xC0);
-    p.fillRect(0, 0, width() - 1, height() - 1, color);
-    p.drawRect(0, 0, width() - 1, height() - 1);
-
-    dashes = QVector<qreal>();
-
-    dashes << 1 << 3;
-    pen.setDashPattern(dashes);
-    color = Color::MAIN;
-    color.setAlpha(0xF0);
-    pen.setColor(color);
-    p.setPen(pen);
-    p.drawRect(80, 80, width() - 1 - 160, height() - 1 - 160);
 }

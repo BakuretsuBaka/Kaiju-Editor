@@ -15,8 +15,6 @@
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <QPainter>
-#include <QDockWidget>
-#include <QMainWindow>
 #include <QMouseEvent>
 
 #include "consolebutton.h"
@@ -80,18 +78,6 @@ void ConsoleButton::updateIcon() {
         p.drawImage(0, 0, on);
         p.end();
     }
-}
-
-void ConsoleButton::updateChecked(bool isVisible) {
-    QDockWidget *dockWidget = dynamic_cast<QDockWidget*>(QObject::sender());
-    QMainWindow *main = dynamic_cast<QMainWindow*>(dockWidget->parentWidget());
-    bool isAvailable = isVisible;
-    if (main != nullptr && !main->tabifiedDockWidgets(dockWidget).isEmpty()) {
-        isAvailable = true;
-    }
-    bool oldState = blockSignals(true);
-    setChecked(isAvailable);
-    blockSignals(oldState);
 }
 
 void ConsoleButton::paintEvent(QPaintEvent *) {

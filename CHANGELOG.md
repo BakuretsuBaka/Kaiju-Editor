@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0 (Kaiju Editor)
+
+* Forked from Kame Editor 1.4.2 and renamed
+* Single-window interface
+* Undo/redo, drag and drop, image fitting, Auto Colors, color tools, resource library
+* Open from the Web, Export Theme ZIP, Send to 3DS (CHMM2)
+* Fixed a crash on exit when the OpenGL context was destroyed, and when quitting during image conversion
+* Builds with macOS SDKs that no longer ship AGL
+* New icon: a red version of the Kame Editor shell
+
 ## 1.4.2
 
 * Minor improvements and bug fixes to new sfx limit bar feature

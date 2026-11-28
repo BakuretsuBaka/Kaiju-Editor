@@ -18,7 +18,7 @@
 
 #include "color.h"
 
-const QColor Color::MAIN = QColor("#4A9A5A");
-const QColor Color::DARK = QColor("#292F33");
-const QColor Color::BLACK = QColor("#1C2023");
-const QColor Color::LIGHT = QColor("#DAF8E0");
+const QColor Color::MAIN = QColor("#45a463");
+const QColor Color::DARK = QColor("#262932");
+const QColor Color::BLACK = QColor("#1a1c23");
+const QColor Color::LIGHT = QColor("#e6ffea");

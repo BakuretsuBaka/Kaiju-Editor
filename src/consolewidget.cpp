@@ -36,7 +36,7 @@
 
 ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     QSettings settings;
-    _skinid = settings.value("skin", "3ds").toString();
+    _skinid = settings.value("skin", "new3dsxl").toString();
     _widget = new QWidget(this);
 
     _smdhbutton = new ConsoleButton(this);
@@ -76,8 +76,6 @@ ConsoleWidget::ConsoleWidget(QWidget *parent) : QFrame(parent) {
     _bottomwidget = new BottomWidget(this);
     _bottomwidget->setGeometry(0, 0, Preview::BOTTOM_SCREEN_WIDTH, Preview::BOTTOM_SCREEN_HEIGHT);
 
-    _sizegrip = new QSizeGrip(_widget);
-
     updateSkin();
 
     connect(_animationbutton, &QAbstractButton::toggled, _topview, &TopView::setAnimated);
@@ -101,7 +99,6 @@ ConsoleWidget::~ConsoleWidget() {
     delete _animationbutton;
     delete _topview;
     delete _bottomview;
-    delete _sizegrip;
     delete _widget;
     delete _powerbutton;
 }
@@ -127,8 +124,6 @@ void ConsoleWidget::updateSkin() {
 
     _widget->resize(_pixmap.size());
     _widget->setFixedSize(_pixmap.size());
-
-    _sizegrip->setGeometry(_pixmap.size().width() - 20, _pixmap.size().height() - 20, 20, 20);
 
     _smdhbutton->setGeometry(skin.value("buttons/smdhbutton.x", 0).toInt(), skin.value("buttons/smdhbutton.y", 0).toInt(), _smdhbutton->width(), _smdhbutton->height());
 
@@ -217,7 +212,7 @@ QPixmap ConsoleWidget::capturePreview() {
         pen.setBrush(QBrush(Qt::white));
         pen.setWidth(2);
         QPainterPath path;
-        path.addText(((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2) + 6, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT - 6, font, "Made with Kame Editor");
+        path.addText(((Preview::TOP_SCREEN_WIDTH - Preview::BOTTOM_SCREEN_WIDTH) / 2) + 6, Preview::TOP_SCREEN_HEIGHT + Preview::BOTTOM_SCREEN_HEIGHT - 6, font, "Made with Kaiju Editor");
         p.strokePath(path, pen);
         p.fillPath(path, QBrush(Qt::black));
     }
@@ -342,12 +337,12 @@ void ConsoleWidget::paintEvent(QPaintEvent *) {
 }
 
 void ConsoleWidget::onPowerButton() {
-    QApplication::quit();
+    window()->close();
 }
 
 void ConsoleWidget::onRestart() {
     if (checkQuit()) {
-        dynamic_cast<KameWidget*>(parent())->saveWindowState();
+        dynamic_cast<KameWidget*>(window())->saveWindowState();
         QApplication::quit();
         QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
     }
@@ -359,8 +354,8 @@ bool ConsoleWidget::checkQuit() {
         reply = QMessageBox::question(this, tr("Theme has unsaved changes", "Title for the dialog"),
                 tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before quitting."),
                 QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
-        if(reply == QMessageBox::Save) {
-            _consolemenu->saveSourceFile();
+        if (reply == QMessageBox::Save && !_consolemenu->saveTheme()) {
+            return false;
         }
         if (reply == QMessageBox::Save || reply == QMessageBox::Discard) {
             _consolemenu->deleteAutosave();

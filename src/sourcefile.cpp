@@ -19,6 +19,8 @@
 #include <QColor>
 #include <QFileInfo>
 #include <QDir>
+#include <QDataStream>
+#include <QIODevice>
 
 #include "sourcefile.h"
 
@@ -405,5 +407,48 @@ namespace SourceFile {
         sfxes["resume"] = "";
 
         deploypath = "";
+    }
+}
+
+namespace SourceFile {
+    // Every editable value of the open theme, in a form that can be compared and restored (undo/redo).
+    template<typename Stream> static void visit(Stream &&f) {
+        for (int i = 0; i < 13; i++) {
+            f(shorttitle[i]); f(longtitle[i]); f(publisher[i]);
+        }
+        for (int i = 0; i < 9; i++) {
+            f(ratings[i]);
+        }
+        f(smdhIconPath); f(smdhSmallIconPath); f(isRegionFree); f(regions);
+        f(matchmakerid); f(matchmakerbitid); f(flags); f(eulaversion); f(optimalbannerframe); f(streetpassid);
+        f(topdraw); f(topframe); f(bottomdraw); f(bottomframe);
+        f(toptexture); f(topexttexture); f(topcolors);
+        f(bottomtexture); f(bottomoutercolors); f(bottominnercolors);
+        f(foldericons); f(fileicons);
+        f(cursorcolorEnabled); f(cursorcolors);
+        f(foldercolorEnabled); f(foldercolors);
+        f(filecolorEnabled); f(filecolors);
+        f(openclosecolorEnabled); f(opencolors); f(closecolors);
+        f(folderbackbuttoncolorEnabled); f(folderbackbuttoncolors);
+        f(arrowbuttonbasecolorEnabled); f(arrowbuttonbasecolors);
+        f(arrowbuttonarrowcolorEnabled); f(arrowbuttonarrowcolors);
+        f(bottomcornercolorEnabled); f(bottomcornercolors);
+        f(topcornercolorEnabled); f(topcornercolors);
+        f(folderviewcolorEnabled); f(folderviewcolors);
+        f(gametextcolorEnabled); f(gametextcolorHidden); f(gametextcolors);
+        f(demotextcolorEnabled); f(demotextcolors);
+        f(bgm); f(sfxes); f(deploypath);
+    }
+
+    QByteArray snapshot() {
+        QByteArray data;
+        QDataStream out(&data, QIODevice::WriteOnly);
+        visit([&out](auto &value) { out << value; });
+        return data;
+    }
+
+    void restore(const QByteArray &data) {
+        QDataStream in(data);
+        visit([&in](auto &value) { in >> value; });
     }
 }

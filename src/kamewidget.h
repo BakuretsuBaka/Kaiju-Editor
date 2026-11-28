@@ -1,47 +1,47 @@
-// This file is part of Kame Editor.
+// This file is part of Kaiju Editor, a fork of Kame Editor.
 // Copyright (C) 2019 beelzy
-// 
-// Kame Editor is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-// 
-// Kame Editor is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-// 
-// You should have received a copy of the GNU General Public License
-// along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
+//
+// Kaiju Editor is free software under the GNU GPL v3 or later.
 
 #ifndef KAMEWIDGET_H
 #define KAMEWIDGET_H
 
 #include <QMainWindow>
-#include <QPixmap>
+#include <QElapsedTimer>
+#include <QLabel>
+#include <QListWidget>
+#include <QStackedWidget>
+#include <functional>
 
 #include "consolewidget.h"
 #include "dock/audiowidget.h"
 #include "dock/colorwidget.h"
 #include "dock/smdhwidget.h"
 #include "dock/texturewidget.h"
-#include "dock/kamedockwidget.h"
+#include "dock/editorpage.h"
 #include "dock/aboutwidget.h"
 #include "dock/settingswidget.h"
 
+class LibraryPage;
+
+// The single application window: page sidebar, editor page and console preview.
 class KameWidget : public QMainWindow {
     Q_OBJECT
     public:
+        enum Page { INFO, TEXTURES, COLORS, AUDIO, LIBRARY, SETTINGS, HELP, ABOUT };
+
         explicit KameWidget(QWidget * parent);
         ~KameWidget();
-        void createDockWidgets();
-
-        virtual void paintEvent(QPaintEvent * e);
 
         void handleFocus(Qt::ApplicationState state);
         ConsoleWidget* consolewidget();
 
         void saveWindowState();
+        void showPage(int page);
+        // Makes an undoable change to the theme model and refreshes every page.
+        void applyEdit(const std::function<void()> &edit);
+        // Opens a theme source or archive, or applies an image to a screen.
+        void openAny(const QString &path);
 
         bool isValid;
 
@@ -50,27 +50,37 @@ class KameWidget : public QMainWindow {
         void windowInactive();
 
     protected:
-        void mouseMoveEvent(QMouseEvent *event) override;
-        void mousePressEvent(QMouseEvent *event) override;
-        void resizeEvent(QResizeEvent *event) override;
         void closeEvent(QCloseEvent *event) override;
+        void keyPressEvent(QKeyEvent *event) override;
+        void dragEnterEvent(QDragEnterEvent *event) override;
+        void dropEvent(QDropEvent *event) override;
+
+    private slots:
+        void trackHistory();
+        void resetHistory();
+        void onThemeFileChanged();
+        void undo();
+        void redo();
+
+    private:
+        void createPages();
+        void createActions();
+        EditorPage *addPage(const QString &title, QWidget *contents);
+        QWidget *createHelpPage();
+        QWidget *createColorsPage();
+        void reloadFromModel();
+        void updateStatus();
+        void updateRecentMenu();
+        void showInFileManager();
+        void savePreviewImage();
+
         void connectColorWidget(ColorWidget* colorwidget);
         void connectTextureWidget(TextureWidget* texturewidget);
         void connectAudioWidget(AudioWidget* audiowidget);
 
-    protected slots:
-        void toggleWidgets(bool toggled);
-
-    private:
         ConsoleWidget *_consoleWidget;
-        QPixmap _pixmap;
-        QPoint _dragPosition;
-        KameDockWidget *_aboutDockWidget;
-        KameDockWidget *_settingsDockWidget;
-        KameDockWidget *_smdhDockWidget;
-        KameDockWidget *_colorDockWidget;
-        KameDockWidget *_textureDockWidget;
-        KameDockWidget *_audioDockWidget;
+        QListWidget *_nav;
+        QStackedWidget *_pages;
 
         AboutWidget *_aboutWidget;
         SettingsWidget *_settingsWidget;
@@ -78,6 +88,19 @@ class KameWidget : public QMainWindow {
         SMDHWidget *_smdhWidget;
         TextureWidget *_textureWidget;
         AudioWidget *_audioWidget;
+        LibraryPage *_libraryPage;
+
+        QAction *_undoAction;
+        QAction *_redoAction;
+        QMenu *_recentMenu;
+        QLabel *_pathStatus;
+        QLabel *_sizeStatus;
+
+        QList<QByteArray> _undoStack;
+        QList<QByteArray> _redoStack;
+        QByteArray _current;
+        QByteArray _saved;
+        QElapsedTimer _settle;
 };
 
 #endif // KAMEWIDGET_H

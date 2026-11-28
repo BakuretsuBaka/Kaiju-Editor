@@ -26,7 +26,6 @@
 #include "preview.h"
 #include "../sourcefile.h"
 #include "../color.h"
-#include "../dock/icons/logo.h"
 
 const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
 const QColor GridWidget::DEFAULT_SHADOW = QColor("#51000000");
@@ -64,34 +63,10 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
     GridIcon *gridicon3 = new GridIcon(this);
 
     if (!_isFolder) {
-        gridicon->setGameText("Kame Editor");
+        gridicon->setGameText("Kaiju Editor");
         gridicon->setDemoText(tr("Try interacting with this preview. Use the mouse to click and drag on various elements.", "Demo text that appears in the top screen when the first item in the bottom screen is selected."));
 
-        QPixmap logo = QPixmap(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0]);
-        logo.fill(QColor(Qt::transparent));
-
-        QPainter p;
-
-        p.begin(&logo);
-        p.setRenderHints(QPainter::Antialiasing);
-        QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, logo.height()));
-        gradient.setColorAt(0, Color::DARK);
-        gradient.setColorAt(1, Color::DARK.lighter(180));
-        p.fillRect(0, 0, logo.width(), logo.height(), QBrush(gradient));
-        p.setBrush(Color::MAIN);
-        QPen pen = QPen(Color::LIGHT);
-        pen.setWidth(3);
-        p.setPen(pen);
-        p.translate(19, -1);
-        p.rotate(30);
-        Logo *logopainter = new Logo();
-        p.drawPath(logopainter->base(32));
-        pen.setWidth(1);
-        p.setPen(pen);
-        p.setBrush(QColor(Qt::transparent));
-        p.drawPath(logopainter->lattice(32));
-        p.end();
-
+        QPixmap logo = QPixmap(":/resources/icons/icon-256x256.png").scaled(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0], Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         gridicon->setIcon(logo);
 
         gridicon2->setGameText(tr("Turtle Game", "Title of the second item in the bottom screen"));
@@ -104,14 +79,15 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
         QPixmap warning = QPixmap(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0]);
         warning.fill(QColor(Qt::transparent));
 
+        QPainter p;
         p.begin(&warning);
         p.setRenderHints(QPainter::Antialiasing);
-        gradient = QLinearGradient(QPointF(0, 0), QPointF(0, warning.height()));
+        QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, warning.height()));
         gradient.setColorAt(0, Color::MAIN);
         gradient.setColorAt(1, Color::MAIN.lighter(150));
         p.fillRect(0, 0, warning.width(), warning.height(), QBrush(gradient));
         p.setBrush(QColor("#FFB541"));
-        pen = QPen(Color::DARK);
+        QPen pen = QPen(Color::DARK);
         pen.setWidth(3);
         pen.setJoinStyle(Qt::RoundJoin);
         p.setPen(pen);
@@ -132,7 +108,6 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
 
         gridicon3->setIcon(warning);
 
-        delete logopainter;
     }
 
     _items.append(gridicon);
