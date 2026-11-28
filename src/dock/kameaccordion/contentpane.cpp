@@ -296,8 +296,10 @@ void ContentPane::initAnimations()
     this->closeAnimation->setTargetObject(this->container);
     this->closeAnimation->setPropertyName("maximumHeight");
 
-    this->openAnimation->setDuration(300);
-    this->closeAnimation->setDuration(300);
+    // Groups open and close at once. Animating the height lays out and repaints the whole
+    // page on every frame, which stutters.
+    this->openAnimation->setDuration(0);
+    this->closeAnimation->setDuration(0);
     this->openAnimation->setStartValue(0);
     this->closeAnimation->setStartValue(this->containerAnimationMaxHeight);
     this->openAnimation->setEndValue(this->containerAnimationMaxHeight);

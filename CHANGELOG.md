@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Groups on the editor pages open and close at once instead of with a stuttering animation
+
 ## 2.0.4 (Kaiju Editor)
 
 * Windows builds stop and retry packaging that hangs
