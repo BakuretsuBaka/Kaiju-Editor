@@ -86,7 +86,7 @@
     <message>
         <source>WARNING: Your selected .bcstm file is over 3.3MB in size. Please optimize your file before including it or else it will not be included during deploy.</source>
         <comment>This warning shows up in a tooltip in a ! icon near the title if users select a bgm file that&apos;s over 3.3MB.</comment>
-        <translation>ACHTUNG: Die gewählte .bcstm-Datei ist größer als 3,3 MB. Bitte verkleinern Sie sie, bevor Sie sie hinzufügen, sonst wird sie beim Deployen nicht übernommen.</translation>
+        <translation>ACHTUNG: Die gewählte .bcstm-Datei ist größer als 3,3 MB. Bitte verkleinern Sie die Datei vor dem Hinzufügen, sonst wird sie beim Deployen nicht übernommen.</translation>
     </message>
     <message>
         <source>SFX File Selection</source>
@@ -1035,7 +1035,7 @@
     <message>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before creating a new theme.</comment>
-        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie sie speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
+        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie die Änderungen speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
     </message>
     <message>
         <source>Create New Theme</source>
@@ -1156,7 +1156,7 @@
     <message>
         <source>The current theme has an autosave file. Would you like to load it? If you load it, the original file will still be intact, but the autosave file will disappear if you close it without saving it. The autosave file will be deleted if you choose not to open it.</source>
         <comment>Asks the user whether or not they want to load the autosaved theme.</comment>
-        <translation>Für das aktuelle Theme gibt es eine automatische Sicherung. Möchten Sie sie laden? Die Originaldatei bleibt dabei erhalten, aber die Sicherung verschwindet, wenn Sie sie ohne Speichern schließen. Wenn Sie sie nicht öffnen, wird sie gelöscht.</translation>
+        <translation>Für das aktuelle Theme gibt es eine automatische Sicherung. Soll sie geladen werden? Die Originaldatei bleibt dabei erhalten. Wird die Sicherung ohne Speichern geschlossen, ist sie verloren. Wird sie nicht geöffnet, wird sie gelöscht.</translation>
     </message>
     <message>
         <source>Theme Import Results</source>
@@ -1433,7 +1433,7 @@
     <message>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
-        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie sie speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
+        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie die Änderungen speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
     </message>
 </context>
 <context>
@@ -3114,7 +3114,7 @@ Stil:</translation>
     <message>
         <source>Custom location to save source files for imported themes. If it&apos;s disabled, the editor picks a temporary location for these, and will be removed when the app closes. Enable this if you want to keep the source files.</source>
         <comment>Tooltip to explain to users the point of having a custom import path.</comment>
-        <translation>Eigener Speicherort für die Quelldateien importierter Themes. Ist diese Option deaktiviert, wählt der Editor einen temporären Ort, der beim Beenden gelöscht wird. Aktivieren Sie sie, wenn Sie die Quelldateien behalten möchten.</translation>
+        <translation>Eigener Speicherort für die Quelldateien importierter Themes. Ist diese Option deaktiviert, wählt der Editor einen temporären Ort, der beim Beenden gelöscht wird. Aktivieren Sie die Option, wenn Sie die Quelldateien behalten möchten.</translation>
     </message>
     <message>
         <source>Import from Folder</source>
