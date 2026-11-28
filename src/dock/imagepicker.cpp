@@ -22,6 +22,7 @@
 #include <QMessageBox>
 
 #include "imagepicker.h"
+#include "pathlabel.h"
 #include "../kaiju/imagefit.h"
 #include "icons/folder.h"
 #include "icons/cross.h"
@@ -66,7 +67,7 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _dither = false;
     _kametools = new KameTools();
 
-    _fileinput = new QLabel(tr("(No file selected)", "Displayed near the file selection icon when no file is selected."));
+    _fileinput = new PathLabel(tr("(No file selected)", "Displayed near the file selection icon when no file is selected."));
     _thumbnail = new ThumbnailWidget();
     // Long paths must not widen the page.
     _fileinput->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);

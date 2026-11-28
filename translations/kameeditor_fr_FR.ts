@@ -59,6 +59,11 @@
 <context>
     <name>AudioPicker</name>
     <message>
+        <source>Looping</source>
+        <comment>Whether the converted music repeats.</comment>
+        <translation>En boucle</translation>
+    </message>
+    <message>
         <source>(No file selected)</source>
         <comment>Displayed when no file in the audio picker is selected.</comment>
         <translation>(Aucun fichier sélectionné)</translation>

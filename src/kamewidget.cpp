@@ -11,6 +11,7 @@
 #include <QDesktopServices>
 
 #include "kamewidget.h"
+#include "dock/pathlabel.h"
 #include "sourcefile.h"
 #include "color.h"
 #include "preview/preview.h"
@@ -389,7 +390,7 @@ void KameWidget::createActions() {
     toolbar->addAction(exportAction);
     toolbar->addAction(sendAction);
 
-    _pathStatus = new QLabel();
+    _pathStatus = new PathLabel();
     _pathStatus->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     _sizeStatus = new QLabel();
     _sizeStatus->setTextFormat(Qt::RichText);

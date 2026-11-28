@@ -20,6 +20,7 @@
 #include <QMessageBox>
 
 #include "colorwidget.h"
+#include "pathlabel.h"
 #include "../sourcefile.h"
 #include "icons/folder.h"
 
@@ -872,7 +873,8 @@ void ColorWidget::createDialog(QFileDialog *dialog) {
 }
 
 void ColorWidget::addPalette() {
-    _palettelabel = new QLabel(tr("(No file selected)", "Palette file path text."));
+    _palettelabel = new PathLabel(tr("(No file selected)", "Palette file path text."));
+    _palettelabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     QPushButton *select = new QPushButton();
     Folder *folder = new Folder();
     QPixmap pixmap = folder->icon();

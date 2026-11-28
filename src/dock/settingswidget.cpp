@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Kame Editor.  If not, see <https://www.gnu.org/licenses/>.
 
+#include "pathlabel.h"
 #include <QVBoxLayout>
 #include <QComboBox>
 #include <QSettings>
@@ -93,7 +94,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 
     _importselect->setEnabled(_importenabled->isChecked());
 
-    _importlabel = new QLabel();
+    _importlabel = new PathLabel();
     if (!settings.contains("import/path") || settings.value("import/path").toString().isEmpty()) {
         resetImportPath();
     } else {
@@ -118,7 +119,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _deployselect->setStyleSheet(folder->selectStyle());
     _deployselect->setCursor(Qt::PointingHandCursor);
 
-    _deploylabel = new QLabel();
+    _deploylabel = new PathLabel();
     toggleDeployType(false);
 
     _deploylabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);

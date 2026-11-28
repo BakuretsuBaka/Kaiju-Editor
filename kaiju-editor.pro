@@ -107,6 +107,7 @@ HEADERS += src/kamewidget.h \
 	   src/dock/sfxbar.h \
 	   src/dock/barsegment.h \
            src/dock/staticlist.h \
+           src/dock/pathlabel.h \
            src/dock/infodialog.h \
            src/dock/paletteview.h \
            src/dock/icons/folder.h \

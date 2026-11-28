@@ -24,6 +24,35 @@
 #include "kamewidget.h"
 #include "color.h"
 
+// Dropdown lists are only as wide as their box, which cuts off long entries next to the
+// check mark. Widen each list to fit as it opens.
+class PopupFitter : public QObject {
+    protected:
+        bool eventFilter(QObject *object, QEvent *event) override {
+            if (event->type() == QEvent::Show && object->inherits("QComboBoxPrivateContainer")) {
+                QWidget *popup = static_cast<QWidget*>(object);
+                if (QComboBox *box = qobject_cast<QComboBox*>(popup->parentWidget())) {
+                    int widest = 0;
+                    for (int i = 0; i < box->count(); i++) {
+                        int icon = box->itemIcon(i).isNull() ? 0 : box->iconSize().width() + 4;
+                        widest = qMax(widest, box->view()->fontMetrics().horizontalAdvance(box->itemText(i)) + icon);
+                    }
+                    // Room for the check mark, margins and a scroll bar.
+                    int width = widest + 64;
+                    if (width > popup->width()) {
+                        QRect area = popup->geometry();
+                        area.setWidth(width);
+                        if (QScreen *screen = box->screen()) {
+                            area.moveLeft(qMax(screen->availableGeometry().left(), qMin(area.left(), screen->availableGeometry().right() - width)));
+                        }
+                        popup->setGeometry(area);
+                    }
+                }
+            }
+            return QObject::eventFilter(object, event);
+        }
+};
+
 int main(int argc, char *argv[]) {
     // Unfortunately, it appears Mesa or Intel integrated graphics or some combination of the two haven't been playing nicely with OpenGL multisampling since Qt 5.12, so we make it possible to disable msaa by running it with an extra argument.
     bool msaa = true;
@@ -168,6 +197,9 @@ int main(int argc, char *argv[]) {
             "QTableView::focus {border: none;}"
             "QTableView QHeaderView::section {background: " + Color::DARK.name() + "; padding-top: 3px; bottom: 3px; border: 1px solid " + Color::MAIN.name() + ";}"
             "QDialog QWidget {selection-background-color: " + Color::MAIN.name() + ";}"
+            "QDialog QLineEdit, QDialog QPlainTextEdit {background: " + Color::BLACK.name() + "; border: 1px solid #3a4050; border-radius: 3px; padding: 3px 4px;}"
+            "QDialog QLineEdit:focus, QDialog QPlainTextEdit:focus {border-color: " + Color::MAIN.name() + ";}"
+            "QTabWidget::pane {border: 1px solid #3a4050; border-radius: 4px; top: -1px;}"
             "EditorPage QPushButton, ColorTools QPushButton, QDialog QPushButton {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius: 4px; padding: 5px 10px;}"
             "EditorPage QPushButton:hover, QDialog QPushButton:hover {background-color: #343945;}"
             "EditorPage QPushButton:pressed, QDialog QPushButton:pressed {background-color: " + Color::MAIN.name() + "; color: " + Color::LIGHT.name() + ";}"
@@ -196,6 +228,8 @@ int main(int argc, char *argv[]) {
             "QToolTip {padding-top: 3px; background: " + Color::MAIN.name() + ";}";
 
     a.setStyleSheet(styles);
+    PopupFitter popups;
+    a.installEventFilter(&popups);
 
     KameWidget k(NULL);
     k.show();

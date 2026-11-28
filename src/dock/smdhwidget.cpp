@@ -399,7 +399,7 @@ void SMDHWidget::addOptionalFields() {
     
     _agelimit = new KameSlider();
     _agelimit->setTitle(tr("Age Limit", "Title for age limit in SMDH rating."));
-    _agelimit->setUnits(tr("years", "Units for the age limit in SMDH rating."));
+    _agelimit->setUnits(" " + tr("years", "Units for the age limit in SMDH rating."));
     _agelimit->setRange(0, 15);
     _agelimit->setStep(1);
 
@@ -431,6 +431,9 @@ void SMDHWidget::addOptionalFields() {
     _region->setEditTriggers(QAbstractItemView::NoEditTriggers);
     _region->setSelectionMode(QAbstractItemView::ExtendedSelection);
     _region->setAlternatingRowColors(true);
+    // Tall enough for every region; scrolling a list this short is awkward.
+    _region->ensurePolished();
+    _region->setMinimumHeight(qMax(20, _region->sizeHintForRow(0)) * _regionModel->rowCount() + 2 * _region->frameWidth() + 2);
 
     QLabel *matchmakerLabel = new QLabel(tr("Match Maker ID"));
 

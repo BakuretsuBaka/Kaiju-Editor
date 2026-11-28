@@ -23,6 +23,7 @@
 #include <QSettings>
 
 #include "audiopicker.h"
+#include "pathlabel.h"
 #include "../kaiju/audio.h"
 #include "icons/cross.h"
 #include "icons/folder.h"
@@ -44,7 +45,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _playable = true;
     _filesize = 0;
     _title = new QLabel();
-    _path = new QLabel(tr("(No file selected)", "Displayed when no file in the audio picker is selected."));
+    _path = new PathLabel(tr("(No file selected)", "Displayed when no file in the audio picker is selected."));
     _player = new AdpcmPlayer(this);
     _path->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     _info = new InfoIcon();
@@ -113,7 +114,8 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     acceptBCWAV(false);
 
     _description->setWordWrap(true);
-    _description->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+    // Ignored: file paths in the description cannot wrap and must not widen the page.
+    _description->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Expanding);
 
     KameAccordion *accordion = new KameAccordion(this);
 
@@ -156,11 +158,14 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     if (_mode == Mode::WAV) {
         _mute->hide();
 
-        _loopenabled = new QCheckBox("Looping");
+        _loopenabled = new QCheckBox(tr("Looping", "Whether the converted music repeats."));
         _loopenabled->setChecked(true);
 
         _loopstart = new QSpinBox();
         _loopend = new QSpinBox();
+        // Loop points are sample positions, often seven digits long.
+        _loopstart->setMinimumWidth(110);
+        _loopend->setMinimumWidth(110);
 
         QLabel *startlabel = new QLabel(tr("Start", "Loop start text in the audio converter section."));
         QLabel *endlabel = new QLabel(tr("End", "Loop end text in the audio converter section."));

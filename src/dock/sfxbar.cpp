@@ -54,6 +54,9 @@ SfxBar::SfxBar(QWidget *parent) : QFrame(parent) {
     setLayout(_layout);
     _layout->setSpacing(0);
     _layout->setContentsMargins(QMargins(1, 0, 1, 0));
+    // The segments have fixed widths that follow the bar. Without this they would also
+    // stop the bar from ever getting narrower again.
+    setMinimumWidth(1);
     _translations["cursor"] = 0;
     _translations["launch"] = 1;
     _translations["folder"] = 2;

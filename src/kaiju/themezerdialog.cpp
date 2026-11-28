@@ -76,6 +76,7 @@ ThemezerDialog::ThemezerDialog(KameWidget *window, Tab tab, Themezer::Search kin
 
     _status = new QLabel();
     _status->setWordWrap(true);
+    _status->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     _status->setTextInteractionFlags(Qt::TextBrowserInteraction);
     _status->setOpenExternalLinks(true);
 
@@ -153,6 +154,8 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
 QWidget *ThemezerDialog::createUpload() {
     QWidget *page = new QWidget();
     QFormLayout *form = new QFormLayout(page);
+    // macOS would otherwise leave the fields too narrow for their hints.
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     _name = new QLineEdit(themeName().left(32));
     _name->setMaxLength(32);
     _description = new QPlainTextEdit();

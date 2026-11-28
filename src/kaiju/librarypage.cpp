@@ -138,6 +138,7 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _recolor = new QWidget();
     QFormLayout *sliders = new QFormLayout(_recolor);
     sliders->setContentsMargins(0, 0, 0, 0);
+    sliders->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     auto slider = [this, sliders](const QString &name, int low, int high, int value) {
         QSlider *s = new QSlider(Qt::Horizontal);
         s->setRange(low, high);
