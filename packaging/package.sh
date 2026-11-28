@@ -101,6 +101,7 @@ MINGW*|MSYS*)
     case "${MSYSTEM:-}" in CLANGARM64) ARCH=arm64 ;; *) ARCH=x86_64 ;; esac
     cd "$BUILD"
     "$QMAKE" "$(cygpath -m "$ROOT")/kaiju-editor.pro" CONFIG+=release CONFIG-=debug_and_release ${QMAKE_ARGS:-}
+    echo "== compiling"
     mingw32-make -j"$JOBS"
     NAME=Kaiju-Editor-$VERSION-windows-$ARCH
     OUT=$BUILD/$NAME
@@ -117,12 +118,15 @@ MINGW*|MSYS*)
         done
         return 1
     }
+    echo "== windeployqt"
     limited "$(command -v windeployqt6 || command -v windeployqt)" --release --no-translations "$OUT/kaiju-editor.exe"
     # windeployqt copies Qt itself; add the other libraries from the toolchain until nothing is missing.
     # ldd runs each file to find its libraries, so it is asked about one file at a time.
+    echo "== collecting libraries"
     while :; do
         added=0
         while IFS= read -r file; do
+            echo "ldd $(basename "$file")"
             found=
             for attempt in 1 2 3; do
                 if found=$(timeout -k 5 60 ldd "$file" 2>/dev/null); then break; fi
@@ -135,8 +139,10 @@ MINGW*|MSYS*)
         done < <(find "$OUT" -name '*.exe' -o -name '*.dll')
         [ "$added" = 1 ] || break
     done
+    echo "== portable zip"
     licenses "$OUT/licenses"
     (cd "$BUILD" && zip -qr "$DIST/$NAME-portable.zip" "$NAME")
+    echo "== installer"
     ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
     MSYS2_ARG_CONV_EXCL='*' limited "$ISCC" /Q "/DVersion=$VERSION" "/DArch=$ARCH" "/DSource=$(cygpath -w "$OUT")" "/DOutput=$(cygpath -w "$DIST")" "$(cygpath -w "$ROOT/packaging/windows.iss")"
     ;;

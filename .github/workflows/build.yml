@@ -92,11 +92,19 @@ jobs:
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
       - name: Build and package
         run: |
-          set -o pipefail
-          bash packaging/package.sh "$VERSION" 2>&1 | tee build.log || {
-            # Annotations are short: the end of the log first, and long compiler lines cut.
+          # Packaging sometimes hangs on the ARM runner. The log goes to a file rather than a
+          # pipe, so a process left behind cannot keep the step waiting, and a second try follows.
+          for attempt in 1 2; do
+            rm -rf dist
+            if timeout -k 30 660 bash packaging/package.sh "$VERSION" > build.log 2>&1; then
+              cat build.log; exit 0
+            fi
+            cat build.log
             summary=$(tail -8 build.log | cut -c1-300; grep -E "error:|Error [0-9]|fatal" build.log | cut -c1-300 | head -15)
-            echo "::error::${summary//$'\n'/%0A}"; exit 1; }
+            echo "::warning::attempt $attempt failed%0A${summary//$'\n'/%0A}"
+            taskkill //F //IM ISCC.exe //IM ldd.exe //IM windeployqt.exe //IM windeployqt6.exe //IM mingw32-make.exe > /dev/null 2>&1 || true
+          done
+          echo "::error::packaging failed twice"; exit 1
         env:
           VERSION: ${{ env.VERSION }}
       - uses: actions/upload-artifact@v4
