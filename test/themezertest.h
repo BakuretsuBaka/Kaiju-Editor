@@ -5,6 +5,12 @@
 #include "../src/kaiju/themezer.h"
 #include "../src/kaiju/qrcode.h"
 #include "../src/kaiju/updater.h"
+#include "../src/kaiju/audio.h"
+#include "../src/kaiju/themezerdialog.h"
+#include "../src/preview/adpcmplayer.h"
+#include "../src/kamewidget.h"
+#include "../src/sourcefile.h"
+#include "../src/miniz.h"
 
 class ThemezerTest : public QObject {
     Q_OBJECT
@@ -61,6 +67,64 @@ class ThemezerTest : public QObject {
             // A failed copy leaves the old application alone.
             QVERIFY(!Updater::replaceBundle(dir.filePath("Missing.app"), dir.filePath("Old.app"), &error));
             QVERIFY(QFile::exists(dir.filePath("Old.app/Contents/version")));
+        }
+
+        // Listen plays the music inside the theme, not the converted preview.
+        void listenPlaysThemeMusic() {
+            Audio::Data silence;
+            silence.rate = 32728;
+            silence.channels = {QVector<qint16>(3000, 0), QVector<qint16>(3000, 0)};
+            const QByteArray music = Audio::toBcstm(silence);
+            mz_zip_archive zip = {};
+            void *buffer = nullptr;
+            size_t size = 0;
+            QVERIFY(mz_zip_writer_init_heap(&zip, 0, 0));
+            QVERIFY(mz_zip_writer_add_mem(&zip, "Theme/bgm.bcstm", music.constData(), music.size(), MZ_DEFAULT_COMPRESSION));
+            QVERIFY(mz_zip_writer_finalize_heap_archive(&zip, &buffer, &size));
+            const QByteArray theme(static_cast<const char*>(buffer), static_cast<qsizetype>(size));
+            mz_zip_writer_end(&zip);
+            mz_free(buffer);
+
+            QTcpServer server;
+            QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+            connect(&server, &QTcpServer::newConnection, &server, [&]() {
+                QTcpSocket *socket = server.nextPendingConnection();
+                connect(socket, &QTcpSocket::readyRead, socket, [socket, theme]() {
+                    const QByteArray request = socket->readAll();
+                    const QByteArray body = request.startsWith("GET ") ? theme
+                        : QByteArray("{\"data\":{\"threeDs\":{\"theme\":{\"themes\":{\"nodes\":[{\"hexId\":\"1\",\"name\":\"Quiet\",\"bgmPreviewUrl\":\"https://127.0.0.1/unused.ogg\"}]}}}}}");
+                    socket->write("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                    socket->disconnectFromHost();
+                });
+            });
+            Themezer *shared = Themezer::shared();
+            const QString base = shared->apiBase;
+            shared->apiBase = "http://127.0.0.1:" + QString::number(server.serverPort());
+            {
+                KameWidget window(nullptr);
+                window.show();
+                QTest::qWait(1500);
+                ThemezerDialog dialog(&window, ThemezerDialog::SEARCH, Themezer::MUSIC);
+                dialog.show();
+                QListWidget *results = dialog.findChild<QListWidget*>();
+                for (QPushButton *button : dialog.findChildren<QPushButton*>()) {
+                    if (button->text() == "Search") {
+                        button->click();
+                    }
+                }
+                QTRY_COMPARE(results->count(), 1);
+                results->setCurrentRow(0);
+                for (QPushButton *button : dialog.findChildren<QPushButton*>()) {
+                    if (button->text() == "Listen") {
+                        button->click();
+                    }
+                }
+                QTRY_VERIFY(dialog.findChild<AdpcmPlayer*>()->filepath().endsWith("listen.bcstm"));
+                QCOMPARE(dialog.findChild<AdpcmPlayer*>()->samples(), 3000);
+                dialog.close();
+            }
+            shared->apiBase = base;
+            SourceFile::recentlyModified = false;
         }
 
         void signInSearchAndInstall() {

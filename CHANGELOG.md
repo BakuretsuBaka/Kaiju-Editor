@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Sounds are converted to the sound card's sample rate before playing, which avoids crackling at low rates
+* Listen in Themezer plays the music from the theme itself instead of the distorted preview
 * Themezer search shows pictures of themes, folder textures and file icons; Listen only appears for music searches
 * The Library uses the whole window, with categories and counts, large previews, colour variation thumbnails and Import / Export menus
 * Drop targets above the console preview, and animation, folder, sound and music controls below it

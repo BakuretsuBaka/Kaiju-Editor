@@ -152,7 +152,8 @@ void Themezer::restore(Done done) {
         done(QString());
         return;
     }
-    QString token = Credentials::load();
+    // The kept sign-in is only ever sent over an encrypted connection.
+    QString token = apiBase.startsWith("https://") ? Credentials::load() : QString();
     if (token.isEmpty()) {
         done(QString());
         return;

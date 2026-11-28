@@ -41,6 +41,8 @@ class ThemezerDialog : public QDialog {
         void showPictures();
         void downloadSelected(bool toLibrary);
         void listen();
+        void listenToPreview(const Themezer::Theme &theme);
+        void play(const QString &path);
         void upload();
         void send(const QString &replaceId);
         void install();

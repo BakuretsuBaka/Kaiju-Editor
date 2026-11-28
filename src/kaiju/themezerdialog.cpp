@@ -392,14 +392,46 @@ void ThemezerDialog::downloadSelected(bool toLibrary) {
     });
 }
 
+// Plays the music file of the theme itself, which sounds as it will on the console. Themezer's
+// converted preview can sound distorted, so it only stands in when the theme cannot be read.
 void ThemezerDialog::listen() {
-    Themezer::Theme theme = _themes.value(_results->currentRow());
-    QUrl url(theme.bgmPreviewUrl);
-    if (url.scheme() != "https") {
+    const Themezer::Theme theme = _themes.value(_results->currentRow());
+    if (theme.hexId.isEmpty()) {
         return;
     }
     _status->setText(tr("Loading preview..."));
     _player->unload();
+    QPointer<ThemezerDialog> self(this);
+    _themezer->download(_themezer->themeDownloadUrl(theme.hexId), [self, theme](const QByteArray &data, const QString &) {
+        // Another result may have been picked meanwhile.
+        if (!self || self->_themes.value(self->_results->currentRow()).hexId != theme.hexId) {
+            return;
+        }
+        const QString archive = self->_temp.filePath("listen.zip");
+        const QByteArray music = data.startsWith("PK") && writeFile(archive, data) ? fromArchive(archive, "bgm.bcstm") : QByteArray();
+        const QString path = self->_temp.filePath("listen.bcstm");
+        if (!music.isEmpty() && writeFile(path, music)) {
+            self->play(path);
+        } else {
+            self->listenToPreview(theme);
+        }
+    });
+}
+
+void ThemezerDialog::play(const QString &path) {
+    _player->unload();
+    _player->loadFile(path);
+    _player->setLooping(false);
+    _player->play();
+    _status->setText(_player->errors().toHtmlEscaped());
+}
+
+void ThemezerDialog::listenToPreview(const Themezer::Theme &theme) {
+    QUrl url(theme.bgmPreviewUrl);
+    if (url.scheme() != "https") {
+        _status->setText(tr("The preview could not be loaded. %1").arg(QString()));
+        return;
+    }
     QPointer<ThemezerDialog> self(this);
     _themezer->download(url, [self, url](const QByteArray &data, const QString &error) {
         if (!self) {
@@ -418,10 +450,7 @@ void ThemezerDialog::listen() {
             self->_status->setText(tr("The preview could not be loaded. %1").arg(error.toHtmlEscaped()));
             return;
         }
-        self->_player->loadFile(path);
-        self->_player->setLooping(false);
-        self->_player->play();
-        self->_status->setText(self->_player->errors().toHtmlEscaped());
+        self->play(path);
     });
 }
 

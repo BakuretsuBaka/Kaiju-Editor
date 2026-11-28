@@ -150,16 +150,31 @@ void AdpcmPlayer::decode() {
     _sampleFormat = paInt16;
     _wavstart = 0;
 
+    // What the user is told about the file, before it is adapted for playback.
+    const int rate = audio.rate;
+    const long long loopStart = _loopstart, loopEnd = _loopend;
+    // The sound is converted to the sound card's own rate here. Left to the sound library, low
+    // rates are fed in tiny pieces that can crackle.
+    const PaDeviceIndex device = Pa_GetDefaultOutputDevice();
+    const PaDeviceInfo *info = device == paNoDevice ? nullptr : Pa_GetDeviceInfo(device);
+    if (info != nullptr && info->defaultSampleRate >= 8000 && static_cast<int>(info->defaultSampleRate) != audio.rate) {
+        const bool loops = audio.loop;
+        audio = Audio::convert(audio, static_cast<int>(info->defaultSampleRate), 0);
+        _wavsamplerate = audio.rate;
+        _loopstart = loops ? audio.loopStart : 0;
+        _loopend = loops ? audio.loopEnd : -1;
+    }
+
     QByteArray pcm = Audio::toWav(audio).mid(44);
     _mediaStream = new QBuffer();
     _mediaStream->setData(pcm);
     _mediaStream->open(QIODevice::ReadOnly);
 
     QLocale locale = this->locale();
-    _description = tr("sample rate: %1 Hz").arg(audio.rate) + "\n"
+    _description = tr("sample rate: %1 Hz").arg(rate) + "\n"
         + tr("channels: %1").arg(_wavnumchannels) + "\n"
-        + tr("length: %1 samples (%2 s)").arg(_numsamples).arg(static_cast<double>(_numsamples) / audio.rate, 0, 'f', 2) + "\n"
-        + (audio.loop ? tr("loop: %1 to %2 samples").arg(_loopstart).arg(_loopend) + "\n" : QString())
+        + tr("length: %1 samples (%2 s)").arg(_numsamples).arg(static_cast<double>(_numsamples) / rate, 0, 'f', 2) + "\n"
+        + (audio.loop ? tr("loop: %1 to %2 samples").arg(loopStart).arg(loopEnd) + "\n" : QString())
         + tr("file size: %1").arg(locale.formattedDataSize(QFileInfo(_filepath).size(), 2, QLocale::DataSizeTraditionalFormat)) + "\n";
 
     _position = 0;
