@@ -14,6 +14,7 @@
 #include <QImage>
 #include <QTabBar>
 #include <QAction>
+#include <QPointer>
 
 class KameWidget;
 class AdpcmPlayer;
@@ -45,9 +46,14 @@ class LibraryPage : public QWidget {
         void importPack();
         void managePack();
         void freeUpSpace();
-        void listen();
+        void listen(int slot, QPushButton *button);
+        void stopListening();
+        // Leaving the page ends whatever was being listened to.
+        void hideEvent(QHideEvent *event) override;
+        class QTimer *_playback;
         void importThemes(QStringList themes, int added);
-        QPushButton *_listen;
+        // The button that stops what is playing.
+        QPointer<QPushButton> _playing;
         AdpcmPlayer *_player;
         KameTools *_tools;
         void applyVariation(const QColor &color);
@@ -55,7 +61,10 @@ class LibraryPage : public QWidget {
         QComboBox *_show;
         int _targetHue;
         QStringList filesOf(const QListWidgetItem *item) const;
-        void apply();
+        // target: the screen, folder state or sound slot, depending on the category.
+        void apply(int target);
+        // The buttons that use or play the chosen entry.
+        void showActions();
         void updatePreview();
         QString selected() const;
 
@@ -66,13 +75,12 @@ class LibraryPage : public QWidget {
         QList<QPushButton*> _variations;
         QLineEdit *_search;
         QListWidget *_list;
-        QComboBox *_target;
+        QWidget *_actions;
         QLabel *_preview;
         QWidget *_recolor;
         QSlider *_hue;
         QSlider *_saturation;
         QSlider *_brightness;
-        QPushButton *_apply;
         QAction *_export;
         QAction *_remove;
 };

@@ -73,7 +73,7 @@ class ThemezerTest : public QObject {
         void listenPlaysThemeMusic() {
             Audio::Data silence;
             silence.rate = 32728;
-            silence.channels = {QVector<qint16>(3000, 0), QVector<qint16>(3000, 0)};
+            silence.channels = {QVector<qint16>(49092, 0), QVector<qint16>(49092, 0)};
             const QByteArray music = Audio::toBcstm(silence);
             mz_zip_archive zip = {};
             void *buffer = nullptr;
@@ -120,7 +120,23 @@ class ThemezerTest : public QObject {
                     }
                 }
                 QTRY_VERIFY(dialog.findChild<AdpcmPlayer*>()->filepath().endsWith("listen.bcstm"));
-                QCOMPARE(dialog.findChild<AdpcmPlayer*>()->samples(), 3000);
+                QCOMPARE(dialog.findChild<AdpcmPlayer*>()->samples(), 49092);
+                // While it plays the button stops it; afterwards it offers to listen again.
+                QPushButton *listen = nullptr;
+                for (QPushButton *button : dialog.findChildren<QPushButton*>()) {
+                    if (button->text() == "Stop") {
+                        listen = button;
+                    }
+                }
+                QVERIFY(listen != nullptr);
+                listen->click();
+                QCOMPARE(listen->text(), QString("Listen"));
+                QVERIFY(dialog.findChild<AdpcmPlayer*>()->filepath().isEmpty());
+                listen->click();
+                QCOMPARE(listen->text(), QString("Stop"));
+                // The music is a second and a half long.
+                QTRY_VERIFY(!dialog.findChild<AdpcmPlayer*>()->filepath().isEmpty());
+                QTRY_COMPARE_WITH_TIMEOUT(listen->text(), QString("Listen"), 8000);
                 dialog.close();
             }
             shared->apiBase = base;

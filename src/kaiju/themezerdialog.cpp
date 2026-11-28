@@ -59,6 +59,13 @@ ThemezerDialog::ThemezerDialog(KameWidget *window, Tab tab, Themezer::Search kin
     resize(820, 620);
     _player = new AdpcmPlayer(this);
     _player->hide();
+    _playback = new QTimer(this);
+    _playback->setInterval(150);
+    connect(_playback, &QTimer::timeout, this, [this]() {
+        if (_started && !_player->isPlaying()) {
+            stopListening();
+        }
+    });
     _tools = new KameTools(this);
 
     _account = new QLabel();
@@ -86,7 +93,7 @@ ThemezerDialog::ThemezerDialog(KameWidget *window, Tab tab, Themezer::Search kin
         if (_waiting) {
             _themezer->cancelSignIn();
         }
-        _player->unload();
+        stopListening();
     });
 
     QVBoxLayout *layout = new QVBoxLayout(this);
@@ -136,7 +143,8 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     _page = new QPushButton(tr("View Page"));
     connect(_open, &QPushButton::clicked, this, [this]() { downloadSelected(false); });
     connect(_add, &QPushButton::clicked, this, [this]() { downloadSelected(true); });
-    connect(_listen, &QPushButton::clicked, this, &ThemezerDialog::listen);
+    connect(_listen, &QPushButton::clicked, this, [this]() { _listening ? stopListening() : listen(); });
+    connect(_results, &QListWidget::currentRowChanged, this, &ThemezerDialog::stopListening);
     connect(_page, &QPushButton::clicked, this, [this]() {
         QUrl url(_themes.value(_results->currentRow()).pageUrl);
         if (url.scheme() == "https") {
@@ -267,7 +275,7 @@ void ThemezerDialog::search() {
             return;
         }
         self->_shownKind = kind;
-        self->_player->unload();
+        self->stopListening();
         // Music and sound effects have no pictures.
         self->_pictureColumn->setVisible(kind != Themezer::MUSIC && kind != Themezer::SOUNDS);
         self->_themes = themes;
@@ -401,10 +409,13 @@ void ThemezerDialog::listen() {
     }
     _status->setText(tr("Loading preview..."));
     _player->unload();
+    _listening = true;
+    _listen->setText(tr("Stop"));
+    const int request = ++_request;
     QPointer<ThemezerDialog> self(this);
-    _themezer->download(_themezer->themeDownloadUrl(theme.hexId), [self, theme](const QByteArray &data, const QString &) {
-        // Another result may have been picked meanwhile.
-        if (!self || self->_themes.value(self->_results->currentRow()).hexId != theme.hexId) {
+    _themezer->download(_themezer->themeDownloadUrl(theme.hexId), [self, theme, request](const QByteArray &data, const QString &) {
+        // Stopped, or another result was picked meanwhile.
+        if (!self || self->_request != request) {
             return;
         }
         const QString archive = self->_temp.filePath("listen.zip");
@@ -423,18 +434,40 @@ void ThemezerDialog::play(const QString &path) {
     _player->loadFile(path);
     _player->setLooping(false);
     _player->play();
-    _status->setText(_player->errors().toHtmlEscaped());
+    const QString error = _player->errors();
+    if (_player->isPlaying()) {
+        _started = true;
+        _playback->start();
+    } else {
+        stopListening();
+    }
+    _status->setText(error.toHtmlEscaped());
+}
+
+void ThemezerDialog::stopListening() {
+    const bool loading = _listening && !_started;
+    _request++;
+    _listening = false;
+    _started = false;
+    _playback->stop();
+    _player->unload();
+    _listen->setText(tr("Listen"));
+    if (loading) {
+        _status->clear();
+    }
 }
 
 void ThemezerDialog::listenToPreview(const Themezer::Theme &theme) {
     QUrl url(theme.bgmPreviewUrl);
     if (url.scheme() != "https") {
+        stopListening();
         _status->setText(tr("The preview could not be loaded. %1").arg(QString()));
         return;
     }
+    const int request = _request;
     QPointer<ThemezerDialog> self(this);
-    _themezer->download(url, [self, url](const QByteArray &data, const QString &error) {
-        if (!self) {
+    _themezer->download(url, [self, url, request](const QByteArray &data, const QString &error) {
+        if (!self || self->_request != request) {
             return;
         }
         QString suffix = QFileInfo(url.path()).suffix().toLower();
@@ -447,6 +480,7 @@ void ThemezerDialog::listenToPreview(const Themezer::Theme &theme) {
         }
         QString path = self->_temp.filePath("preview." + suffix);
         if (data.isEmpty() || !writeFile(path, data)) {
+            self->stopListening();
             self->_status->setText(tr("The preview could not be loaded. %1").arg(error.toHtmlEscaped()));
             return;
         }

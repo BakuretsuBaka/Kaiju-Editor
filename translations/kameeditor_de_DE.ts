@@ -1913,6 +1913,70 @@
 <context>
     <name>LibraryPage</name>
     <message>
+        <source>Use All Sounds</source>
+        <translation>Alle Töne verwenden</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Verwenden</translation>
+    </message>
+    <message>
+        <source>Use this sound for:</source>
+        <translation>Diesen Ton verwenden für:</translation>
+    </message>
+    <message>
+        <source>Use as Open Folder</source>
+        <translation>Als geöffneten Ordner verwenden</translation>
+    </message>
+    <message>
+        <source>Use as Closed Folder</source>
+        <translation>Als geschlossenen Ordner verwenden</translation>
+    </message>
+    <message>
+        <source>Use on Bottom Screen</source>
+        <translation>Auf unterem Bildschirm verwenden</translation>
+    </message>
+    <message>
+        <source>Use on Top Screen</source>
+        <translation>Auf oberem Bildschirm verwenden</translation>
+    </message>
+    <message>
+        <source>Open Lid</source>
+        <translation>Aufklappen</translation>
+    </message>
+    <message>
+        <source>Frame 2</source>
+        <translation>Frame 2</translation>
+    </message>
+    <message>
+        <source>Frame 1</source>
+        <translation>Frame 1</translation>
+    </message>
+    <message>
+        <source>Frame 0</source>
+        <translation>Frame 0</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Launch</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>Cursor</source>
+        <translation>Cursor</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
         <source>Color variations</source>
         <translation>Farbvarianten</translation>
     </message>
@@ -3859,6 +3923,10 @@ Stil:</translation>
 </context>
 <context>
     <name>ThemezerDialog</name>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
     <message>
         <source>Themezer</source>
         <translation>Themezer</translation>

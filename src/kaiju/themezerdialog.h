@@ -16,6 +16,7 @@
 #include <QPushButton>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 
 #include "themezer.h"
 
@@ -41,6 +42,7 @@ class ThemezerDialog : public QDialog {
         void showPictures();
         void downloadSelected(bool toLibrary);
         void listen();
+        void stopListening();
         void listenToPreview(const Themezer::Theme &theme);
         void play(const QString &path);
         void upload();
@@ -71,6 +73,11 @@ class ThemezerDialog : public QDialog {
         QHash<QString, QPixmap> _cache;
         QList<Themezer::Theme> _themes;
         AdpcmPlayer *_player;
+        // Set from the click on Listen until the music ends or is stopped.
+        QTimer *_playback;
+        int _request = 0;
+        bool _listening = false;
+        bool _started = false;
         KameTools *_tools;
 
         QLineEdit *_name;

@@ -156,6 +156,14 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _tools = nullptr;
     _player = new AdpcmPlayer(this);
     _player->hide();
+    // Turns Stop back into Listen when a sound ends by itself.
+    _playback = new QTimer(this);
+    _playback->setInterval(150);
+    connect(_playback, &QTimer::timeout, this, [this]() {
+        if (!_player->isPlaying()) {
+            stopListening();
+        }
+    });
 
     // Categories across the top, with importing and exporting beside them.
     _category = new QTabBar();
@@ -265,16 +273,9 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _brightness = slider(tr("Brightness"), 0, 200, 100);
     recoloring->addLayout(sliders);
 
-    _target = new QComboBox();
-    _target->setMinimumWidth(180);
-    _apply = new QPushButton(tr("Use in Theme"));
-    _listen = new QPushButton(tr("Listen"));
-    connect(_listen, &QPushButton::clicked, this, &LibraryPage::listen);
-    QHBoxLayout *use = new QHBoxLayout();
-    use->addWidget(_target);
-    use->addWidget(_apply);
-    use->addWidget(_listen);
-    use->addStretch();
+    _actions = new QWidget();
+    new QVBoxLayout(_actions);
+    _actions->layout()->setContentsMargins(0, 0, 0, 0);
 
     QWidget *detail = new QWidget();
     QVBoxLayout *detailLayout = new QVBoxLayout(detail);
@@ -282,7 +283,7 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     detailLayout->setSpacing(10);
     detailLayout->addWidget(_title);
     detailLayout->addLayout(pictures);
-    detailLayout->addLayout(use);
+    detailLayout->addWidget(_actions);
     detailLayout->addWidget(_recolor);
     detailLayout->addStretch();
 
@@ -297,11 +298,11 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     _preview->setToolTip(tr("Click a color in the picture to change only that color."));
     _preview->installEventFilter(this);
 
-    connect(_apply, &QPushButton::clicked, this, &LibraryPage::apply);
     connect(_show, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &LibraryPage::refresh);
     connect(_category, &QTabBar::currentChanged, this, &LibraryPage::refresh);
     connect(_search, &QLineEdit::textChanged, this, &LibraryPage::refresh);
     connect(_list, &QListWidget::currentRowChanged, this, [this]() {
+        stopListening();
         for (QSlider *s : {_saturation, _brightness}) {
             QSignalBlocker blocker(s);
             s->setValue(100);
@@ -310,8 +311,10 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
         _hue->setValue(0);
         _targetHue = -1;
         updatePreview();
+        showActions();
     });
-    connect(_list, &QListWidget::itemDoubleClicked, this, &LibraryPage::apply);
+    // A double click uses the first of the offered places.
+    connect(_list, &QListWidget::itemDoubleClicked, this, [this]() { apply(0); });
     refresh();
 }
 
@@ -375,21 +378,13 @@ void LibraryPage::refresh() {
             add(item.name, files, folder == importedFolder());
         }
     }
-    _target->clear();
-    switch (category) {
-        case WALLPAPER_TOP_OR_BOTTOM: _target->addItems(QStringList() << tr("Top screen") << tr("Bottom screen")); break;
-        case FOLDER: _target->addItems(QStringList() << tr("Closed folder") << tr("Open folder")); break;
-        case SOUND: _target->addItems(Packs::slotNames()); break;
-        case SOUND_SET: _target->addItems(QStringList() << tr("All sounds") << Packs::slotNames()); break;
-        default: break;
-    }
-    _target->setVisible(_target->count() > 0);
     updateCounts();
     // Show something straight away instead of an empty right hand side.
     if (_list->count() > 0) {
         _list->setCurrentRow(0);
     }
     updatePreview();
+    showActions();
 }
 
 // A picture sized for the detail view; small textures are enlarged with sharp pixels.
@@ -407,10 +402,7 @@ void LibraryPage::updatePreview() {
     const int category = _category->currentIndex();
     const bool picture = !path.isEmpty() && category < MUSIC;
     QListWidgetItem *entry = _list->currentItem();
-    _apply->setEnabled(!path.isEmpty());
     _export->setEnabled(!path.isEmpty());
-    _listen->setVisible(category >= MUSIC);
-    _listen->setEnabled(!path.isEmpty());
     _remove->setEnabled(!path.isEmpty() && entry->data(Qt::UserRole + 1).toBool() && path.contains(root() + "/" + FOLDERS[category]));
     _recolor->setVisible(picture);
     _title->setText(path.isEmpty() ? QString() : entry->text());
@@ -512,7 +504,13 @@ void LibraryPage::importThemes(QStringList themes, int added) {
     }
 }
 
-void LibraryPage::listen() {
+void LibraryPage::listen(int slot, QPushButton *button) {
+    // The same button stops what it started.
+    const bool stop = _playing == button;
+    stopListening();
+    if (stop) {
+        return;
+    }
     QString path = selected();
     int category = _category->currentIndex();
     if (category == SOUND_SET) {
@@ -521,10 +519,6 @@ void LibraryPage::listen() {
             return;
         }
         const QList<QByteArray> sounds = Packs::splitSounds(file.readAll());
-        int slot = _target->currentIndex() > 0 ? _target->currentIndex() - 1 : 0;
-        while (slot < sounds.size() - 1 && sounds[slot].isEmpty()) {
-            slot++;
-        }
         path = root() + "/preview.bcwav";
         QFile out(path);
         if (sounds.value(slot).isEmpty() || !out.open(QIODevice::WriteOnly) || out.write(sounds[slot]) < 0) {
@@ -535,6 +529,111 @@ void LibraryPage::listen() {
     _player->loadFile(path);
     _player->setLooping(false);
     _player->play();
+    if (_player->isPlaying()) {
+        _playing = button;
+        button->setText(tr("Stop"));
+        _playback->start();
+    }
+}
+
+void LibraryPage::stopListening() {
+    _playback->stop();
+    _player->unload();
+    if (_playing != nullptr) {
+        _playing->setText(tr("Listen"));
+        _playing = nullptr;
+    }
+}
+
+// Every place the chosen entry can go to has its own button, so nothing has to be picked first.
+void LibraryPage::showActions() {
+    stopListening();
+    // The old buttons go at once, so only the current ones can be found and clicked.
+    QLayoutItem *old;
+    while ((old = _actions->layout()->takeAt(0)) != nullptr) {
+        if (old->widget() != nullptr) {
+            old->widget()->hide();
+            old->widget()->setParent(nullptr);
+            old->widget()->deleteLater();
+        }
+        delete old;
+    }
+    const QString path = selected();
+    if (path.isEmpty()) {
+        return;
+    }
+    const int category = _category->currentIndex();
+    QWidget *panel = new QWidget();
+    QGridLayout *grid = new QGridLayout(panel);
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setHorizontalSpacing(8);
+    auto use = [this](const QString &text, int target) {
+        QPushButton *button = new QPushButton(text);
+        button->setObjectName("use");
+        connect(button, &QPushButton::clicked, this, [this, target]() { apply(target); });
+        return button;
+    };
+    auto play = [this](int slot) {
+        QPushButton *button = new QPushButton(tr("Listen"));
+        button->setMinimumWidth(100);
+        connect(button, &QPushButton::clicked, this, [this, slot, button]() { listen(slot, button); });
+        return button;
+    };
+    const QStringList slotTitles = {tr("Cursor"), tr("Launch"), tr("Folder"), tr("Close"),
+        tr("Frame 0"), tr("Frame 1"), tr("Frame 2"), tr("Open Lid")};
+    switch (category) {
+        case WALLPAPER_TOP_OR_BOTTOM:
+            grid->addWidget(use(tr("Use on Top Screen"), 0), 0, 0);
+            grid->addWidget(use(tr("Use on Bottom Screen"), 1), 0, 1);
+            break;
+        case FOLDER:
+            if (filesOf(_list->currentItem()).size() == 2) {
+                grid->addWidget(use(tr("Use in Theme"), 0), 0, 0);
+            } else {
+                grid->addWidget(use(tr("Use as Closed Folder"), 0), 0, 0);
+                grid->addWidget(use(tr("Use as Open Folder"), 1), 0, 1);
+            }
+            break;
+        case MUSIC:
+            grid->addWidget(play(0), 0, 0);
+            grid->addWidget(use(tr("Use in Theme"), 0), 0, 1);
+            break;
+        case SOUND: {
+            grid->addWidget(play(0), 0, 0);
+            grid->addWidget(new QLabel(tr("Use this sound for:")), 1, 0, 1, 4);
+            for (int i = 0; i < slotTitles.size(); i++) {
+                grid->addWidget(use(slotTitles[i], i), 2 + i / 4, i % 4);
+            }
+            break;
+        }
+        case SOUND_SET: {
+            QFile file(path);
+            const QList<QByteArray> sounds = file.open(QIODevice::ReadOnly) ? Packs::splitSounds(file.readAll()) : QList<QByteArray>();
+            int row = 0;
+            for (int i = 0; i < sounds.size() && i < slotTitles.size(); i++) {
+                if (sounds[i].isEmpty()) {
+                    continue;
+                }
+                grid->addWidget(new QLabel(slotTitles[i]), row, 0);
+                grid->addWidget(play(i), row, 1);
+                grid->addWidget(use(tr("Use"), i + 1), row, 2);
+                row++;
+            }
+            grid->addWidget(use(tr("Use All Sounds"), 0), row, 0, 1, 3);
+            break;
+        }
+        default:
+            grid->addWidget(use(tr("Use in Theme"), 0), 0, 0);
+            break;
+    }
+    // Keep the buttons together on the left instead of stretching them across the window.
+    grid->setColumnStretch(4, 1);
+    _actions->layout()->addWidget(panel);
+}
+
+void LibraryPage::hideEvent(QHideEvent *event) {
+    stopListening();
+    QWidget::hideEvent(event);
 }
 
 void LibraryPage::addTheme() {
@@ -762,7 +861,7 @@ void LibraryPage::removeItem() {
     }
 }
 
-void LibraryPage::apply() {
+void LibraryPage::apply(int target) {
     QString path = selected();
     if (path.isEmpty()) {
         return;
@@ -779,8 +878,7 @@ void LibraryPage::apply() {
         }
         path = copy;
     }
-    int target = _target->currentIndex();
-    QString slot = _target->currentText();
+    const QString slot = Packs::slotNames().value(target);
     QStringList files = filesOf(_list->currentItem());
     files[0] = path;
     // A folder pair recolors both images and applies both.

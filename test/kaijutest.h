@@ -12,6 +12,8 @@
 #include "../src/kaiju/extras.h"
 #include "../src/kaiju/credits.h"
 #include "../src/kametools.h"
+#include "../src/kaiju/audio.h"
+#include "../src/preview/adpcmplayer.h"
 #include "../src/kaiju/previewpanel.h"
 #include <QMimeData>
 #include <QToolButton>
@@ -308,11 +310,36 @@ class KaijuTest : public QObject {
             const QIcon thumbnail = library->findChild<QListWidget*>()->item(0)->icon();
             QCOMPARE(thumbnail.pixmap(QSize(80, 40), QIcon::Selected).toImage(), thumbnail.pixmap(QSize(80, 40), QIcon::Normal).toImage());
             for (QPushButton *button : library->findChildren<QPushButton*>()) {
-                if (button->text() == "Use in Theme") {
+                if (button->text() == "Use as Closed Folder") {
                     button->click();
                 }
             }
             QVERIFY(SourceFile::foldericons[0].startsWith(LibraryPage::root()));
+
+            // A sound stops when the library is left.
+            Audio::Data quiet;
+            quiet.rate = 32000;
+            quiet.channels = {QVector<qint16>(64000, 0)};
+            QFile sound(dir.filePath("quiet.bcwav"));
+            QVERIFY(sound.open(QIODevice::WriteOnly));
+            sound.write(Audio::toBcwav(quiet));
+            sound.close();
+            QVERIFY(LibraryPage::store(sound.fileName()));
+            window.showPage(KameWidget::LIBRARY);
+            library->findChild<QTabBar*>("category")->setCurrentIndex(LibraryPage::SOUND);
+            library->findChild<QListWidget*>()->setCurrentRow(0);
+            QPushButton *listen = nullptr;
+            for (QPushButton *button : library->findChildren<QPushButton*>()) {
+                if (button->text() == "Listen") {
+                    listen = button;
+                }
+            }
+            QVERIFY(listen != nullptr);
+            listen->click();
+            QCOMPARE(listen->text(), QString("Stop"));
+            window.showPage(KameWidget::COLORS);
+            QCOMPARE(listen->text(), QString("Listen"));
+            QVERIFY(library->findChild<AdpcmPlayer*>()->filepath().isEmpty());
             QDir(LibraryPage::root()).removeRecursively();
             QStandardPaths::setTestModeEnabled(false);
             SourceFile::recentlyModified = false;

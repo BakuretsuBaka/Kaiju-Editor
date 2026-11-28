@@ -58,7 +58,12 @@ Darwin)
     cp -R "$APP" "$STAGE/"
     ln -s /Applications "$STAGE/Applications"
     rm -f "$DIST/Kaiju-Editor-$VERSION-macOS-$ARCH.dmg"
-    hdiutil create -quiet -volname "Kaiju Editor" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DIST/Kaiju-Editor-$VERSION-macOS-$ARCH.dmg"
+    # On build servers hdiutil now and then finds the volume busy, so it gets a few tries.
+    for attempt in 1 2 3 4 5; do
+        hdiutil create -quiet -volname "Kaiju Editor" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DIST/Kaiju-Editor-$VERSION-macOS-$ARCH.dmg" && break
+        [ "$attempt" -lt 5 ] || { echo "error: the disk image could not be created"; exit 1; }
+        sleep 15
+    done
     ;;
 Linux)
     cd "$BUILD"
