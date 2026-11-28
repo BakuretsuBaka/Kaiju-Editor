@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* Groups on the editor pages slide open and shut smoothly instead of stuttering
+* Groups on the editor pages slide open and shut smoothly instead of stuttering; the animated preview pauses for that moment
 
 ## 2.0.4 (Kaiju Editor)
 

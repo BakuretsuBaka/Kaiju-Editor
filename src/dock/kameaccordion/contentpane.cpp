@@ -223,7 +223,12 @@ void ContentPane::closeContentPane()
     this->slide(false);
 }
 
+std::function<void(bool)> ContentPane::slideListener;
+
 namespace {
+    // Slides running at the moment; one may start before another has finished.
+    int sliding = 0;
+
     // Shows a group sliding open or shut, drawn over the page from a picture of each end.
     // Each frame only copies parts of the two pictures, so it stays smooth.
     class SlideOverlay : public QWidget {
@@ -233,7 +238,8 @@ namespace {
                 setObjectName("slide");
                 setAttribute(Qt::WA_TransparentForMouseEvents);
                 setAttribute(Qt::WA_OpaquePaintEvent);
-                resize(viewport->size());
+                // Only what is below the group's header moves, so only that is repainted.
+                setGeometry(0, top, viewport->width(), viewport->height() - top);
                 _offset = opening ? 0 : distance;
                 QVariantAnimation *animation = new QVariantAnimation(this);
                 animation->setDuration(200);
@@ -245,9 +251,18 @@ namespace {
                     update();
                 });
                 QObject::connect(animation, &QVariantAnimation::finished, this, &QObject::deleteLater);
+                if (sliding++ == 0 && ContentPane::slideListener) {
+                    ContentPane::slideListener(true);
+                }
                 show();
                 raise();
                 animation->start();
+            }
+
+            ~SlideOverlay() override {
+                if (--sliding == 0 && ContentPane::slideListener) {
+                    ContentPane::slideListener(false);
+                }
             }
 
         protected:
@@ -261,10 +276,10 @@ namespace {
                                            QRectF(0, from * ratio, width() * ratio, height * ratio));
                     }
                 };
-                // Everything above, and as much of the group as has appeared.
-                copy(_opened, 0, 0, qMin<qreal>(height(), _top + offset));
+                // As much of the group as has appeared.
+                copy(_opened, _top, 0, qMin<qreal>(height(), offset));
                 // What follows the group, moved down by the same amount.
-                copy(_closed, _top, _top + offset, height() - _top - offset);
+                copy(_closed, _top, offset, height() - offset);
             }
 
         private:

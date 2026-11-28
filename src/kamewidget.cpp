@@ -12,6 +12,7 @@
 
 #include "kamewidget.h"
 #include "dock/pathlabel.h"
+#include "dock/kameaccordion/contentpane.h"
 #include "kaiju/previewpanel.h"
 #include "sourcefile.h"
 #include "color.h"
@@ -73,6 +74,14 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent) {
 
     createPages();
     createActions();
+    // The animated 3D preview shares the window's drawing time, so it holds still for the
+    // fraction of a second a group takes to slide.
+    QPointer<ConsoleWidget> console(_consoleWidget);
+    ContentPane::slideListener = [console](bool sliding) {
+        if (console != nullptr) {
+            console->setAnimated(!sliding);
+        }
+    };
 
     QScrollArea *preview = new QScrollArea();
     preview->setObjectName("preview");

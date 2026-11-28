@@ -17,6 +17,7 @@
 #ifndef CONTENTPANE_H
 #define CONTENTPANE_H
 
+#include <functional>
 #include <QPointer>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -65,6 +66,9 @@ class ContentPane : public QWidget
 {
     Q_OBJECT
 public:
+    // Told when a slide starts and ends, so that other animations can make room for it.
+    static std::function<void(bool sliding)> slideListener;
+
     /**
      * @brief ContentPane constructor
      * @param header The Header of the content pane
