@@ -56,6 +56,27 @@ class AudioTest : public QObject {
             QVERIFY(quality(source, Audio::decode(Audio::toWav(source), "wav")) > 90);
         }
 
+        // A loop that does not start on an ADPCM frame is moved, not cut, so it stays seamless.
+        void unalignedLoop() {
+            Audio::Data source = tone(2, 50001);
+            source.loop = true;
+            source.loopStart = 1409;
+            source.loopEnd = 50001;
+            QString error;
+            const Audio::Data back = Audio::decode(Audio::toBcstm(source), "bcstm", &error);
+            QVERIFY2(back.isValid(), qPrintable(error));
+            QCOMPARE(back.loopStart, 1414);
+            QCOMPARE(back.samples(), 50006);
+            // What follows the old end is what followed the old loop start.
+            Audio::Data expected = source;
+            for (auto &channel : expected.channels) {
+                for (int i = 0; i < 5; i++) {
+                    channel.append(channel[1409 + i]);
+                }
+            }
+            QVERIFY(quality(expected, back) > 30);
+        }
+
         void bcstmLayout() {
             QByteArray bytes = Audio::toBcstm(tone(2, 30000));
             QCOMPARE(bytes.left(4), QByteArray("CSTM"));

@@ -795,9 +795,22 @@ QByteArray toBcstm(const Data &source, Codec codec) {
     Data audio = prepared(source.channels.size() > 2 ? convert(source, 0, 2) : source);
     const bool adpcm = codec == Codec::ADPCM;
     const int channels = audio.channels.size();
+    // ADPCM loops start on frame boundaries. Moving only the start back would make the jump
+    // click, so both ends move forward instead and the loop's first samples are repeated after
+    // its end: the loop keeps its length and its seam.
+    if (adpcm && audio.loop && audio.loopStart % 14 != 0) {
+        const int shift = 14 - audio.loopStart % 14;
+        const int length = audio.samples() - audio.loopStart;
+        for (auto &channel : audio.channels) {
+            for (int i = 0; i < shift; i++) {
+                channel.append(channel[audio.loopStart + i % length]);
+            }
+        }
+        audio.loopStart += shift;
+        audio.loopEnd += shift;
+    }
+    const int loopStart = audio.loop ? audio.loopStart : 0;
     const int samples = audio.samples();
-    // ADPCM loop points sit on frame boundaries.
-    const int loopStart = !audio.loop ? 0 : adpcm ? audio.loopStart / 14 * 14 : audio.loopStart;
     const int blockSize = 0x2000;
     const int blockSamples = adpcm ? 0x3800 : 0x1000;
     const int blocks = (samples + blockSamples - 1) / blockSamples;

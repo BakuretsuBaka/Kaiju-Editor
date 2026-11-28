@@ -396,6 +396,10 @@
 <context>
     <name>ColorWidget</name>
     <message>
+        <source>Palette Files (%1)</source>
+        <translation>Palettendateien (%1)</translation>
+    </message>
+    <message>
         <source>Cursor</source>
         <comment>Title for cursor color accordion.</comment>
         <translation>Cursor</translation>

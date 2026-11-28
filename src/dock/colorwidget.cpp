@@ -21,6 +21,7 @@
 
 #include "colorwidget.h"
 #include "pathlabel.h"
+#include <QRegularExpression>
 #include "../sourcefile.h"
 #include "icons/folder.h"
 
@@ -448,8 +449,8 @@ void ColorWidget::reset() {
 
 void ColorWidget::loadPalette() {
     QFileDialog palettedialog;
-    createDialog(&palettedialog);
     palettedialog.setAcceptMode(QFileDialog::AcceptOpen);
+    createDialog(&palettedialog);
     palettedialog.setWindowTitle(tr("Load Palette File...", "Dialog title when choosing to load a color palette."));
 
     if (palettedialog.exec()) {
@@ -463,24 +464,17 @@ void ColorWidget::loadPalette() {
         _assignOptions->clear();
         _applyPalette->setEnabled(false);
         QFile file(path);
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            msgBox.exec();
-            return;
-        }
+        const QList<QColor> colors = file.open(QIODevice::ReadOnly) && file.size() < 1024 * 1024
+            ? readPalette(file.readAll()) : QList<QColor>();
 
         _palette->clear();
-
-        while (!file.atEnd()) {
-            QByteArray line = file.readLine();
-            QColor color = QColor(QString(line).trimmed());
-            if (color.isValid()) {
-                _palette->addSwatch(color);
-            } else {
-                msgBox.exec();
-                _palette->clear();
-                _palettelabel->setText((tr("(No file selected)", "Palette file path text.")));
-                return;
-            }
+        if (colors.isEmpty()) {
+            msgBox.exec();
+            _palettelabel->setText((tr("(No file selected)", "Palette file path text.")));
+            return;
+        }
+        for (const QColor &color : colors) {
+            _palette->addSwatch(color);
         }
 
         _palettelabel->setText(path);
@@ -501,6 +495,49 @@ void ColorWidget::loadPalette() {
             _assignOptions->addItem(tr("(Not applicable for this palette)", "Combo box warning that the selected palette does not apply to any color sets."));
         }
     }
+}
+
+// Kame's own list of colors, and the common palette formats of other programs: JASC and
+// Microsoft .pal, GIMP .gpl and lists of hex values. Empty if the data is none of these.
+QList<QColor> ColorWidget::readPalette(const QByteArray &data) {
+    QList<QColor> colors;
+    if (data.startsWith("RIFF") && data.mid(8, 8) == "PAL data" && data.size() >= 24) {
+        const int count = static_cast<quint8>(data[22]) | static_cast<quint8>(data[23]) << 8;
+        for (int i = 0; i < count && i < 256 && 24 + i * 4 + 3 < data.size(); i++) {
+            const quint8 *entry = reinterpret_cast<const quint8*>(data.constData()) + 24 + i * 4;
+            colors << QColor(entry[0], entry[1], entry[2]);
+        }
+        return colors;
+    }
+    QStringList lines = QString::fromUtf8(data).split('\n');
+    for (QString &line : lines) {
+        line = line.trimmed();
+    }
+    const bool jasc = lines.value(0) == "JASC-PAL";
+    const bool gimp = lines.value(0) == "GIMP Palette";
+    static const QRegularExpression triple("^(\\d{1,3})\\s+(\\d{1,3})\\s+(\\d{1,3})(\\s.*)?$");
+    static const QRegularExpression bare("^([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$");
+    // JASC starts with its name, a version and the number of colors.
+    for (int i = jasc ? 3 : gimp ? 1 : 0; i < lines.size() && colors.size() < 256; i++) {
+        const QString &line = lines[i];
+        if (line.isEmpty() || line.startsWith(';') || (gimp && (line.startsWith('#') || line.contains(':')))) {
+            continue;
+        }
+        QColor color;
+        if (jasc || gimp) {
+            const QRegularExpressionMatch match = triple.match(line);
+            if (match.hasMatch()) {
+                color = QColor(qMin(255, match.captured(1).toInt()), qMin(255, match.captured(2).toInt()), qMin(255, match.captured(3).toInt()));
+            }
+        } else {
+            color = QColor(bare.match(line).hasMatch() ? "#" + line : line);
+        }
+        if (!color.isValid()) {
+            return QList<QColor>();
+        }
+        colors << color;
+    }
+    return colors;
 }
 
 void ColorWidget::applyPalette() {
@@ -910,7 +947,11 @@ void ColorWidget::demoTextVisibilityChanged(bool visible) {
 
 void ColorWidget::createDialog(QFileDialog *dialog) {
     dialog->setDefaultSuffix("pal");
-    dialog->setNameFilters(QStringList() << tr("Palette Files (*.pal)"));
+    QStringList filters = {tr("Palette Files (*.pal)")};
+    if (dialog->acceptMode() == QFileDialog::AcceptOpen) {
+        filters.prepend(tr("Palette Files (%1)").arg("*.pal *.gpl *.hex *.txt"));
+    }
+    dialog->setNameFilters(filters);
 }
 
 void ColorWidget::addPalette() {

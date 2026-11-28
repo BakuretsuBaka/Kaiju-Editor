@@ -26,5 +26,23 @@ for file in $(find source -name '*.c' -o -name '*.cpp'); do
         *) $CXX $FLAGS -w -c "$file" -o "$object" ;;
     esac
 done
+# On Windows the tool would otherwise fail to open files whose path has characters outside
+# the system's code page ("can't fopen"). This manifest makes it use UTF-8.
+case "$(uname -s)" in
+    MINGW*|MSYS*)
+        cat > utf8.manifest <<'MANIFEST'
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+</assembly>
+MANIFEST
+        echo '1 24 "utf8.manifest"' > utf8.rc
+        windres utf8.rc -O coff -o obj/utf8.res.o
+        ;;
+esac
 $CXX obj/*.o $LINK -o "$OUT/kame-tools"
 cp LICENSE.txt "$OUT/kame-tools-LICENSE.txt"

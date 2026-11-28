@@ -44,13 +44,15 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent) {
     surf.create();
 
     QOpenGLContext ctx;
-    ctx.create();
-    ctx.makeCurrent(&surf);
-    QOpenGLFunctions *f = ctx.functions();
     GLint version = 0;
-    f->glGetIntegerv(GL_MAJOR_VERSION, &version);
-    QString platform = (const char*)f->glGetString(GL_VERSION);
-    ctx.doneCurrent();
+    QString platform = "?";
+    // Without a working context any OpenGL call crashes.
+    if (ctx.create() && ctx.makeCurrent(&surf)) {
+        QOpenGLFunctions *f = ctx.functions();
+        f->glGetIntegerv(GL_MAJOR_VERSION, &version);
+        platform = (const char*)f->glGetString(GL_VERSION);
+        ctx.doneCurrent();
+    }
     surf.destroy();
     if (version < 3) {
         QMessageBox msgBox(QMessageBox::Critical, tr("OpenGL Version Not Supported", "Title for message box warning users about not having adequate OpenGL support"), tr("Your system is currently using OpenGL %1. Kaiju Editor requires OpenGL 3.0+ to work. Now closing.").arg(platform), QFlag(0), this);

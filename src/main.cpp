@@ -54,6 +54,13 @@ class PopupFitter : public QObject {
 };
 
 int main(int argc, char *argv[]) {
+#ifdef Q_OS_LINUX
+    // OpenGL fails to start under Wayland on some systems, so X11 is tried first where it exists.
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM") && qEnvironmentVariableIsSet("WAYLAND_DISPLAY")
+            && qEnvironmentVariableIsSet("DISPLAY")) {
+        qputenv("QT_QPA_PLATFORM", "xcb;wayland");
+    }
+#endif
     // Unfortunately, it appears Mesa or Intel integrated graphics or some combination of the two haven't been playing nicely with OpenGL multisampling since Qt 5.12, so we make it possible to disable msaa by running it with an extra argument.
     bool msaa = true;
     for (int i = 0; i < argc; i++) {

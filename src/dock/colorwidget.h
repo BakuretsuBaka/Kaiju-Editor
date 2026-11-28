@@ -32,6 +32,7 @@ class ColorWidget : public AccordionWidget {
     Q_OBJECT
 
     public:
+        static QList<QColor> readPalette(const QByteArray &data);
         explicit ColorWidget(QWidget *parent = 0);
         ~ColorWidget();
 

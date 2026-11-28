@@ -286,6 +286,18 @@ class KaijuTest : public QObject {
             SourceFile::recentlyModified = false;
         }
 
+        void paletteFormats() {
+            const QList<QColor> expected = {QColor(255, 0, 0), QColor(0, 128, 255)};
+            QCOMPARE(ColorWidget::readPalette("#ff0000\n#0080ff\n"), expected);
+            QCOMPARE(ColorWidget::readPalette("ff0000\r\n0080ff\r\n"), expected);
+            QCOMPARE(ColorWidget::readPalette("JASC-PAL\r\n0100\r\n2\r\n255 0 0\r\n0 128 255\r\n"), expected);
+            QCOMPARE(ColorWidget::readPalette("GIMP Palette\nName: Test\nColumns: 2\n# note\n255   0   0\tRed\n  0 128 255 Blue\n"), expected);
+            QByteArray riff("RIFF\x14\0\0\0PAL data\x0c\0\0\0\0\x03\x02\0\xff\0\0\0\0\x80\xff\0", 32);
+            QCOMPARE(ColorWidget::readPalette(riff), expected);
+            QVERIFY(ColorWidget::readPalette("not a palette").isEmpty());
+            QVERIFY(ColorWidget::readPalette(QByteArray()).isEmpty());
+        }
+
         void previewControls() {
             QTemporaryDir dir;
             KameWidget window(nullptr);

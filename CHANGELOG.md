@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* Fixed reports filed against Kame Editor that also affected Kaiju:
+  * A looping song could click where it repeats
+  * Palettes from other programs could not be loaded (JASC and Microsoft .pal, GIMP .gpl, hex lists)
+  * Possible crash at start on Linux under Wayland
+  * Windows: building a theme could fail with "can't fopen" for paths with unusual characters
 * Sounds are converted to the sound card's sample rate before playing, which avoids crackling at low rates
 * Listen in Themezer plays the music from the theme itself instead of the distorted preview
 * Themezer search shows pictures of themes, folder textures and file icons; Listen only appears for music searches
