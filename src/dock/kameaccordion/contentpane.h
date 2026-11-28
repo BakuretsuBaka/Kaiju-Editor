@@ -366,6 +366,8 @@ private:
 
     QPixmap headerIconActive;
     QPixmap headerIconInActive;
+    bool _dark = false;
+    void recolorArrows();
 
     int headerFrameStyle;
     int contentPaneFrameStyle;

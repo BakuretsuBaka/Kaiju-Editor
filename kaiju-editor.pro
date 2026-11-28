@@ -88,6 +88,7 @@ HEADERS += src/kamewidget.h \
            src/resourcesdialog.h \
            src/sourcefile.h \
            src/color.h \
+           src/appearance.h \
            src/miniz.h \
            src/tiny_obj_loader.h \
            src/semver.h \
@@ -169,6 +170,7 @@ SOURCES += src/main.cpp \
            src/resourcesdialog.cpp \
            src/sourcefile.cpp \
            src/color.cpp \
+           src/appearance.cpp \
            src/miniz.c \
            src/dock/accordionwidget.cpp \
            src/dock/colorwidget.cpp \

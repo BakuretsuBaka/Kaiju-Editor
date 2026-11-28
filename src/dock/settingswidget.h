@@ -71,6 +71,7 @@ class SettingsWidget : public QFrame {
         void selectAccent(const QColor &color);
         void showAccent(const QString &accent);
         void updateRestartButton();
+        void applyAppearance();
         void toggleBGMAutoplay(bool enabled);
         void toggleFolderLetter(bool enabled);
         void toggleAutosave(bool enabled);

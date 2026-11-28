@@ -17,6 +17,7 @@
 #include "clickableframe.h"
 #include "../icons/arrow.h"
 #include "../../color.h"
+#include "../../appearance.h"
 
 ClickableFrame::ClickableFrame(QString header, QWidget *parent,
                                Qt::WindowFlags f)
@@ -34,9 +35,26 @@ ClickableFrame::ClickableFrame(QString header, QWidget *parent,
     this->normalStylesheet = "";
     this->hoverStylesheet = "background-color: " + lighter.name() + ";";
     this->initFrame();
+    Appearance::follow(this, [this]() { recolor(); });
+}
+
+// Redoes everything that copied a color, keeping the state the header is in.
+void ClickableFrame::recolor() {
+    Folder folder;
+    Disk disk;
+    _loadIcon->setIcon(QIcon(folder.icon()));
+    _saveIcon->setIcon(QIcon(disk.icon()));
+    if (_shown >= 0) {
+        toggleVisibility(_shown == 1);
+        return;
+    }
+    const QColor lighter = Color::MAIN.lighter(110);
+    hoverStylesheet = (darkMode ? "background: none; color: " : "background-color: ") + lighter.name() + ";";
+    setStyleSheet(normalStylesheet);
 }
 
 void ClickableFrame::toggleVisibility(bool visible) {
+    _shown = visible ? 1 : 0;
     QColor background = Color::MAIN;
     QColor lighter = background.lighter(110);
     QString property = darkMode ? "background: none; color" : "background-color";

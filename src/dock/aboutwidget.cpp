@@ -8,6 +8,7 @@
 
 #include "aboutwidget.h"
 #include "config.h"
+#include "../appearance.h"
 
 AboutWidget::AboutWidget(QWidget *parent) : QFrame(parent) {
     QLabel *logo = new QLabel();
@@ -22,6 +23,11 @@ AboutWidget::AboutWidget(QWidget *parent) : QFrame(parent) {
              "Other frameworks and libraries: qAccordion, Qt Color Widgets Color Dialog, miniz, tinyobjloader.<br>"
              "Special thanks: Steveice10, usagirei, exelix11, libertyernie, jackoalan, ihaveamac, luigoalma, A Bon, Theme Plaza, Nintendo Homebrew Discord.")
         + "</p>");
+    // Links take their color when the text is set, so it is set again when the colors change.
+    Appearance::follow(text, [text, content = text->text()]() {
+        text->clear();
+        text->setText(content);
+    });
     text->setWordWrap(true);
     text->setOpenExternalLinks(true);
     text->setAlignment(Qt::AlignHCenter | Qt::AlignTop);

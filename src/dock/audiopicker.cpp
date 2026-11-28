@@ -33,6 +33,7 @@
 #include "../color.h"
 #include "infodialog.h"
 #include "../resourcesdialog.h"
+#include "../appearance.h"
 
 /*
     TRANSLATOR AudioPicker
@@ -49,9 +50,7 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _player = new AdpcmPlayer(this);
     _path->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     _info = new InfoIcon();
-    Folder *folder = new Folder();
     Cross *cross = new Cross();
-    QIcon icon(folder->icon());
     _select = new QPushButton();
     _play  = new QPushButton();
     _stop = new QPushButton();
@@ -61,23 +60,14 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _description = new QLabel();
     _warning = new QLabel();
 
-    _select->setIcon(icon);
-    _select->setIconSize(folder->icon().rect().size());
-
     _select->setObjectName("select");
-    _select->setStyleSheet(folder->selectStyle());
     _select->setCursor(Qt::PointingHandCursor);
 
-    drawPlay();
-    drawStop();
-    drawSpeaker();
     _play->setObjectName("play");
-    _play->setStyleSheet(folder->playStyle());
     _play->setCursor(Qt::PointingHandCursor);
     _play->setCheckable(true);
 
     _stop->setObjectName("stop");
-    _stop->setStyleSheet(folder->stopStyle());
     _stop->setCursor(Qt::PointingHandCursor);
 
     _mute->setCheckable(true);
@@ -93,11 +83,8 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     _reset->setStyleSheet("QPushButton#reset {border: none; background-color: none; outline: none; padding: 0;}");
     _reset->setCursor(Qt::PointingHandCursor);
 
-    Warning *warning = new Warning();
-    _warning->setPixmap(warning->icon());
     _warning->hide();
 
-    delete warning;
     delete cross;
 
     _play->setEnabled(false);
@@ -107,9 +94,8 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
 
     _trackbar->setTextVisible(false);
     _trackbar->setFixedHeight(4);
-    QPalette pal = _trackbar->palette();
-    pal.setColor(QPalette::Highlight, Color::MAIN);
-    _trackbar->setPalette(pal);
+
+    Appearance::follow(this, [this]() { recolor(); });
 
     acceptBCWAV(false);
 
@@ -203,7 +189,6 @@ AudioPicker::AudioPicker(QWidget * parent, int mode) : QWidget(parent), _mode(st
     connect(_player, &AdpcmPlayer::durationChanged, this, &AudioPicker::updateDuration);
     connect(_player, &AdpcmPlayer::mediaEnd, this, &AudioPicker::stop);
 
-    delete folder;
 }
 
 AudioPicker::~AudioPicker() {
@@ -315,6 +300,31 @@ bool AudioPicker::isMuted() {
 
 bool AudioPicker::isPlaying() {
     return _player->isPlaying();
+}
+
+// Draws the buttons again in the current colors, as they are at the moment.
+void AudioPicker::recolor() {
+    Folder folder;
+    Folder::dress(_select);
+    _play->setStyleSheet(folder.playStyle());
+    _stop->setStyleSheet(folder.stopStyle());
+    if (!_playable) {
+        drawWarning();
+    } else if (_play->isChecked()) {
+        drawPause();
+    } else {
+        drawPlay();
+    }
+    drawStop();
+    if (_mute->isChecked()) {
+        drawSpeaker();
+    } else {
+        drawMute();
+    }
+    _warning->setPixmap(Warning().icon());
+    QPalette pal = _trackbar->palette();
+    pal.setColor(QPalette::Highlight, Color::MAIN);
+    _trackbar->setPalette(pal);
 }
 
 void AudioPicker::drawWarning() {

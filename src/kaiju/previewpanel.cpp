@@ -7,6 +7,7 @@
 #include "../color.h"
 #include "../consolewidget.h"
 #include "../dock/audiopicker.h"
+#include "../appearance.h"
 
 static bool isImage(const QString &path) {
     static const QStringList suffixes = {"png", "jpg", "jpeg", "bmp", "gif", "webp"};
@@ -76,8 +77,11 @@ DropTile::DropTile(Symbol symbol, const QString &label, std::function<QString()>
             _use(path);
         }
     });
-    _shown = "-";
-    refresh();
+    // The drawings use the interface colors, so they are made again when those change.
+    Appearance::follow(this, [this]() {
+        _shown = "-";
+        refresh();
+    });
 }
 
 void DropTile::refresh() {

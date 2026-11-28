@@ -88,6 +88,7 @@ class AudioPicker : public QWidget {
         void drawSpeaker();
         void drawMute();
         void drawWarning();
+        void recolor();
         void updateDescription(QString text);
         void buildWarningTooltip();
 

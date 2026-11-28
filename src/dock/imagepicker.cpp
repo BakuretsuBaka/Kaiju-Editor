@@ -29,6 +29,7 @@
 #include "icons/warning.h"
 #include "../sourcefile.h"
 #include "../resourcesdialog.h"
+#include "../appearance.h"
 
 ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _rgb565warning = tr("This image appears to already be in RGB565 color mode, so it has been loaded without being dithered. If you want to dither it, change the file extension to exclude \".rgb565\" and load it again.", "Warn users that they're using an image that may already have been dithered, so Kaiju Editor does not dither it.");
@@ -37,24 +38,17 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
     _infoicon = new InfoIcon();
     _select = new QPushButton();
     _reset = new QPushButton();
-    Warning *warning = new Warning();
-    Folder *folder = new Folder();
     Cross *cross = new Cross();
     _warning = new QLabel();
-    _warning->setPixmap(warning->icon());
+    Appearance::follow(_warning, [this]() { _warning->setPixmap(Warning().icon()); });
     _warning->hide();
-
-    QPixmap pixmap = folder->icon();
-    QIcon icon(pixmap);
-    _select->setIcon(icon);
-    _select->setIconSize(pixmap.rect().size());
 
     QIcon crossicon(cross->icon());
     _reset->setIcon(crossicon);
     _reset->setIconSize(cross->icon().rect().size());
 
     _select->setObjectName("select");
-    _select->setStyleSheet(folder->selectStyle());
+    Appearance::follow(_select, [this]() { Folder::dress(_select); });
     _select->setCursor(Qt::PointingHandCursor);
 
     _reset->setObjectName("reset");
@@ -118,8 +112,6 @@ ImagePicker::ImagePicker(QWidget * parent) : QWidget(parent) {
         }
     });
 
-    delete warning;
-    delete folder;
     delete cross;
 }
 

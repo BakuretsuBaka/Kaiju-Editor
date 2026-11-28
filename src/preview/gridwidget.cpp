@@ -26,6 +26,7 @@
 #include "preview.h"
 #include "../sourcefile.h"
 #include "../color.h"
+#include "../appearance.h"
 
 const QColor GridWidget::DEFAULT_MAIN = QColor("#DFDBD7");
 const QColor GridWidget::DEFAULT_SHADOW = QColor("#51000000");
@@ -76,37 +77,40 @@ GridWidget::GridWidget(QWidget *parent, bool isFolder) : QFrame(parent) {
         gridicon3->setGameText(tr("Warning", "Title of the third item in the bottom screen."));
         gridicon3->setDemoText(tr("This preview may not be 100% accurate. Sorry for any disappointment this may cause.", "Demo text that belongs to the Warning item."));
 
-        QPixmap warning = QPixmap(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0]);
-        warning.fill(QColor(Qt::transparent));
+        Appearance::follow(gridicon3, [gridicon3]() {
+            QPixmap warning = QPixmap(GridWidget::INNER_ICON_SIZE[0], GridWidget::INNER_ICON_SIZE[0]);
+            warning.fill(QColor(Qt::transparent));
 
-        QPainter p;
-        p.begin(&warning);
-        p.setRenderHints(QPainter::Antialiasing);
-        QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, warning.height()));
-        gradient.setColorAt(0, Color::MAIN);
-        gradient.setColorAt(1, Color::MAIN.lighter(150));
-        p.fillRect(0, 0, warning.width(), warning.height(), QBrush(gradient));
-        p.setBrush(QColor("#FFB541"));
-        QPen pen = QPen(Color::DARK);
-        pen.setWidth(3);
-        pen.setJoinStyle(Qt::RoundJoin);
-        p.setPen(pen);
-        QPainterPath triangle;
-        triangle.moveTo(24, (48 - 16 * sqrt(3)) / 2.0);
-        triangle.lineTo(48 - 8, 48 - (48 - 16 * sqrt(3)) / 2.0);
-        triangle.lineTo(8, 48 - (48 - 16 * sqrt(3)) / 2.0);
-        triangle.lineTo(24, (48 - 16 * sqrt(3)) / 2.0);
-        p.drawPath(triangle);
+            QPainter p;
+            p.begin(&warning);
+            p.setRenderHints(QPainter::Antialiasing);
+            QLinearGradient gradient = QLinearGradient(QPointF(0, 0), QPointF(0, warning.height()));
+            gradient.setColorAt(0, Color::MAIN);
+            gradient.setColorAt(1, Color::MAIN.lighter(150));
+            p.fillRect(0, 0, warning.width(), warning.height(), QBrush(gradient));
+            p.setBrush(QColor("#FFB541"));
+            QPen pen = QPen(Color::DARK);
+            pen.setWidth(3);
+            pen.setJoinStyle(Qt::RoundJoin);
+            p.setPen(pen);
+            QPainterPath triangle;
+            triangle.moveTo(24, (48 - 16 * sqrt(3)) / 2.0);
+            triangle.lineTo(48 - 8, 48 - (48 - 16 * sqrt(3)) / 2.0);
+            triangle.lineTo(8, 48 - (48 - 16 * sqrt(3)) / 2.0);
+            triangle.lineTo(24, (48 - 16 * sqrt(3)) / 2.0);
+            p.drawPath(triangle);
 
-        p.setBrush(Color::DARK);
-        QFont font("Nimbus Sans");
-        font.setPixelSize(19);
-        font.setWeight(QFont::Bold);
-        p.setFont(font);
-        p.drawText(20.5, 34, "!");
-        p.end();
+            p.setBrush(Color::DARK);
+            QFont font("Nimbus Sans");
+            font.setPixelSize(19);
+            font.setWeight(QFont::Bold);
+            p.setFont(font);
+            p.drawText(20.5, 34, "!");
+            p.end();
 
-        gridicon3->setIcon(warning);
+            gridicon3->setIcon(warning);
+            gridicon3->update();
+        });
 
     }
 

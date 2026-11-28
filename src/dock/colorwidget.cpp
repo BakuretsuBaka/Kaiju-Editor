@@ -24,6 +24,7 @@
 #include <QRegularExpression>
 #include "../sourcefile.h"
 #include "icons/folder.h"
+#include "../appearance.h"
 
 ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     _colorNames = QMap<QString, QString>();
@@ -95,6 +96,22 @@ ColorWidget::ColorWidget(QWidget * parent) : AccordionWidget(parent) {
     arrangeInGrids();
 
     reset();
+    // The marks beside some swatches are drawn in the interface colors.
+    connect(Appearance::instance(), &Appearance::changed, this, [this]() {
+        delete _warning;
+        delete _unknown;
+        _warning = new Warning();
+        _unknown = new UnknownIcon();
+        for (const QMap<QString, SwatchWidget*> &group : std::as_const(_swatches)) {
+            for (SwatchWidget *swatch : group) {
+                const int kind = swatch->indicatorMessage() == SwatchWidget::message(0) ? 0
+                    : swatch->indicatorMessage() == SwatchWidget::message(1) ? 1 : -1;
+                if (kind >= 0) {
+                    swatch->setIndicator(kind == 0 ? _warning->icon() : _unknown->icon(), SwatchWidget::message(kind));
+                }
+            }
+        }
+    });
 }
 
 // Lays the colors of each group out three to a row. Headings and sliders keep a whole row.
@@ -958,12 +975,8 @@ void ColorWidget::addPalette() {
     _palettelabel = new PathLabel(tr("(No file selected)", "Palette file path text."));
     _palettelabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     QPushButton *select = new QPushButton();
-    Folder *folder = new Folder();
-    QPixmap pixmap = folder->icon();
-    select->setIcon(pixmap);
-    select->setIconSize(pixmap.rect().size());
     select->setObjectName("select");
-    select->setStyleSheet(folder->selectStyle());
+    Appearance::follow(select, [select]() { Folder::dress(select); });
     select->setCursor(Qt::PointingHandCursor);
     QHBoxLayout *pathlayout = new QHBoxLayout();
     pathlayout->addWidget(_palettelabel, 1);
@@ -988,7 +1001,6 @@ void ColorWidget::addPalette() {
     dynamic_cast<QVBoxLayout*>(palette->layout())->addLayout(assignLayout);
     palette->layout()->addWidget(_applyPalette);
     _accordion->getContentPane(index)->setMaximumHeight(palette->sizeHint().height());
-    delete folder;
     connect(select, &QPushButton::clicked, this, &ColorWidget::loadPalette);
     connect(_applyPalette, &QPushButton::clicked, this, &ColorWidget::applyPalette);
 }

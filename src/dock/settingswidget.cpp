@@ -28,6 +28,7 @@
 #include "icons/folder.h"
 #include "../sourcefile.h"
 #include "../color.h"
+#include "../appearance.h"
 
 const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE" << "fr_FR";
 const QStringList SettingsWidget::SKIN = QStringList() << "3ds" << "2ds" << "3dsxl" << "new3dsxl" << "new2dsxl";
@@ -51,14 +52,12 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _languageselect->setCurrentIndex(localeIndex);
 
     QLabel *appearance = new QLabel(tr("Appearance: ", "Title for choosing light or dark interface"));
-    QHBoxLayout *appearancelayout = restartLayout(appearance);
     _appearanceselect = new QComboBox();
     _appearanceselect->addItems(QStringList() << tr("Dark", "Appearance option") << tr("Light", "Appearance option") << tr("Automatic", "Appearance option"));
-    _appearanceselect->setToolTip(tr("Automatic follows the light or dark setting of your device when the app starts.", "Tooltip for the appearance option"));
+    _appearanceselect->setToolTip(tr("Automatic follows the light or dark setting of your device.", "Tooltip for the appearance option"));
     _appearanceselect->setCurrentIndex(std::max(static_cast<int>(APPEARANCE.indexOf(settings.value("appearance", "dark").toString())), 0));
 
     QLabel *accent = new QLabel(tr("Accent Color: ", "Title for choosing the highlight color of the interface"));
-    QHBoxLayout *accentlayout = restartLayout(accent);
     _accentswatch = new ColorSwatch();
     _accentswatch->setCursor(Qt::PointingHandCursor);
     _accentswatch->setFixedSize(48, 28);
@@ -102,14 +101,9 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _importtype->setToolTip(tr("Import themes from a folder instead of from a zip file.", "Tooltip for import from folder option"));
     _isfolderimport = settings.contains("import/folder") ? settings.value("import/folder").toBool() : false;
     _importtype->setChecked(_isfolderimport);
-    Folder *folder = new Folder();
-    QIcon icon(folder->icon());
     _importselect = new QPushButton();
-    _importselect->setIcon(icon);
-    _importselect->setIconSize(folder->icon().rect().size());
-
     _importselect->setObjectName("select");
-    _importselect->setStyleSheet(folder->selectStyle());
+    Appearance::follow(_importselect, [this]() { Folder::dress(_importselect); });
     _importselect->setCursor(Qt::PointingHandCursor);
 
     _importselect->setEnabled(_importenabled->isChecked());
@@ -132,11 +126,8 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     QLabel *deploy = new QLabel(tr("Deploy Path: ", "Title for deploy path"));
     _deploytype = new QCheckBox(tr("Deploy Target to Folder", "Title for deploy target"));
     _deployselect = new QPushButton();
-    _deployselect->setIcon(icon);
-    _deployselect->setIconSize(folder->icon().rect().size());
-
     _deployselect->setObjectName("select");
-    _deployselect->setStyleSheet(folder->selectStyle());
+    Appearance::follow(_deployselect, [this]() { Folder::dress(_deployselect); });
     _deployselect->setCursor(Qt::PointingHandCursor);
 
     _deploylabel = new PathLabel();
@@ -210,9 +201,9 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 
     layout->addLayout(languagelayout);
     layout->addWidget(_languageselect);
-    layout->addLayout(appearancelayout);
+    layout->addWidget(appearance);
     layout->addWidget(_appearanceselect);
-    layout->addLayout(accentlayout);
+    layout->addWidget(accent);
     layout->addLayout(accentcontrols);
     layout->addWidget(skin);
     layout->addWidget(_skinselect);
@@ -240,7 +231,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_resetbutton, &QAbstractButton::clicked, this, &SettingsWidget::resetSettings);
     connect(_restartbutton, &QAbstractButton::clicked, this, &SettingsWidget::onRestart);
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
-    connect(_appearanceselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
+    connect(_appearanceselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::applyAppearance);
     connect(_accentswatch->dialog(), &ColorDialog::colorSelected, this, &SettingsWidget::selectAccent);
     connect(_accentdefault, &QAbstractButton::clicked, this, [this]() { selectAccent(Color::DEFAULT_ACCENT); });
     connect(_skinselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::selectSkin);
@@ -258,7 +249,6 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_autosavedelete, &QAbstractButton::clicked, this, &SettingsWidget::deleteAutosave);
     connect(_branding, &QCheckBox::toggled, this, &SettingsWidget::toggleBranding);
 
-    delete folder;
 }
 
 SettingsWidget::~SettingsWidget() {
@@ -299,7 +289,7 @@ QPixmap SettingsWidget::restartIcon() {
 QHBoxLayout *SettingsWidget::restartLayout(QLabel *label) {
     QHBoxLayout *layout = new QHBoxLayout();
     QLabel *icon = new QLabel();
-    icon->setPixmap(restartIcon());
+    Appearance::follow(icon, [this, icon]() { icon->setPixmap(restartIcon()); });
     icon->setToolTip(tr("Requires restart to take effect."));
     layout->addWidget(icon);
     layout->addWidget(label, 1);
@@ -319,8 +309,6 @@ void SettingsWidget::onRestart() {
 void SettingsWidget::saveSettings() {
     QSettings settings;
     settings.setValue("locale", LOCALE[_languageselect->currentIndex()]);
-    settings.setValue("appearance", APPEARANCE[_appearanceselect->currentIndex()]);
-    settings.setValue("accent", _accent);
     updateRestartButton();
     SourceFile::recentlyModified = SourceFile::deploypath != _deploypath;
     SourceFile::deploypath = _deploypath;
@@ -367,8 +355,6 @@ void SettingsWidget::resetSettings() {
     _importtype->setChecked(_isfolderimport);
     int index = LOCALE.indexOf(settings.value("locale").toString());
     _languageselect->setCurrentIndex(index);
-    _appearanceselect->setCurrentIndex(std::max(static_cast<int>(APPEARANCE.indexOf(settings.value("appearance", "dark").toString())), 0));
-    showAccent(settings.value("accent").toString());
     updateRestartButton();
     index = SKIN.indexOf(settings.value("skin").toString());
     _skinselect->setCurrentIndex(index);
@@ -387,7 +373,15 @@ void SettingsWidget::resetSettings() {
 
 void SettingsWidget::selectAccent(const QColor &color) {
     showAccent(color.rgb() == Color::DEFAULT_ACCENT.rgb() ? QString() : color.name());
-    enableSave(0);
+    applyAppearance();
+}
+
+// Colors are seen at once, so they are saved right away and need neither Save nor a restart.
+void SettingsWidget::applyAppearance() {
+    QSettings settings;
+    settings.setValue("appearance", APPEARANCE[_appearanceselect->currentIndex()]);
+    settings.setValue("accent", _accent);
+    Appearance::apply();
 }
 
 void SettingsWidget::showAccent(const QString &accent) {
@@ -397,13 +391,11 @@ void SettingsWidget::showAccent(const QString &accent) {
     _accentdefault->setEnabled(!_accent.isEmpty());
 }
 
-// Language and colors are only read when the app starts.
+// The language is only read when the app starts.
 void SettingsWidget::updateRestartButton() {
     QSettings settings;
     // Without a saved choice there is nothing that could differ from what is running.
-    const bool changed = (settings.contains("locale") && settings.value("locale") != settings.value("currentLocale"))
-        || settings.value("appearance", "dark").toString() != settings.value("currentAppearance", "dark").toString()
-        || settings.value("accent").toString() != settings.value("currentAccent").toString();
+    const bool changed = settings.contains("locale") && settings.value("locale") != settings.value("currentLocale");
     _restartbutton->setVisible(changed);
 }
 

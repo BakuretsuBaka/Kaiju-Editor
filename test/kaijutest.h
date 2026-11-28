@@ -4,6 +4,9 @@
 #include <QTemporaryDir>
 #include "../src/kamewidget.h"
 #include "../src/color.h"
+#include "../src/appearance.h"
+#include "../src/dock/settingswidget.h"
+#include <QComboBox>
 #include "../src/sourcefile.h"
 #include "../src/miniz.h"
 #include "../src/kaiju/autocolors.h"
@@ -49,22 +52,12 @@ class KaijuTest : public QObject {
 
         // The default look is untouched; light and picked colors stay readable.
         void appearanceColors() {
-            QColor *all[] = {&Color::MAIN, &Color::DARK, &Color::BLACK, &Color::LIGHT, &Color::STRONG, &Color::HIDDEN,
-                &Color::HOVER_HEADER, &Color::FADED_BORDER, &Color::FADED_TEXT, &Color::BORDER, &Color::HOVER, &Color::SOFT,
-                &Color::PRESSED, &Color::ALTERNATE, &Color::PREVIEW, &Color::NAV_TEXT, &Color::BUTTON_TEXT, &Color::MUTED, &Color::FAINT};
-            QList<QColor> before;
-            for (QColor *color : all) {
-                before << *color;
-            }
             Color::load(false, QColor());
             Color::load(false, Color::DEFAULT_ACCENT);
             QCOMPARE(Color::MAIN, QColor("#45a463"));
             QCOMPARE(Color::DARK, QColor("#262932"));
             for (bool light : {false, true}) {
                 for (const char *accent : {"#45a463", "#000000", "#ffffff", "#ffd400", "#10104a", "#e91e63"}) {
-                    for (int i = 0; i < before.size(); i++) {
-                        *all[i] = before[i];
-                    }
                     Color::load(light, QColor(accent));
                     QCOMPARE(Color::DARK.lightness() > 128, light);
                     QVERIFY2(Color::contrast(Color::MAIN, Color::DARK) >= 3.0, accent);
@@ -72,9 +65,41 @@ class KaijuTest : public QObject {
                     QVERIFY2(Color::contrast(Color::STRONG, Color::DARK) >= 7.0, accent);
                 }
             }
-            for (int i = 0; i < before.size(); i++) {
-                *all[i] = before[i];
+            Color::load(false, QColor());
+        }
+
+        // Choosing an appearance in the settings restyles the open window at once.
+        void appearanceAppliesWhileRunning() {
+            QSettings settings;
+            settings.remove("appearance");
+            settings.remove("accent");
+            Appearance::apply();
+            const QString dark = qApp->styleSheet();
+            {
+                KameWidget window(nullptr);
+                window.show();
+                QTest::qWait(1000);
+                QComboBox *appearance = nullptr;
+                for (QComboBox *box : window.findChild<SettingsWidget*>()->findChildren<QComboBox*>()) {
+                    if (box->count() == 3 && box->itemText(2) == "Automatic") {
+                        appearance = box;
+                    }
+                }
+                QVERIFY(appearance != nullptr);
+                int repainted = 0;
+                Appearance::follow(&window, [&repainted]() { repainted++; });
+                appearance->setCurrentIndex(1);
+                QCOMPARE(settings.value("appearance").toString(), QString("light"));
+                QVERIFY(Color::DARK.lightness() > 128);
+                QVERIFY(qApp->styleSheet() != dark);
+                QCOMPARE(qApp->palette().color(QPalette::Window), Color::DARK);
+                QCOMPARE(repainted, 2);
+                appearance->setCurrentIndex(0);
+                QCOMPARE(qApp->styleSheet(), dark);
+                QCOMPARE(Color::MAIN, Color::DEFAULT_ACCENT);
             }
+            settings.remove("appearance");
+            qApp->setStyleSheet(QString());
         }
 
         void snapshotRoundTrip() {

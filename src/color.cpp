@@ -10,26 +10,25 @@
 
 const QColor Color::DEFAULT_ACCENT = QColor("#45a463");
 
-// The values below are the default look: dark with a green accent.
-QColor Color::MAIN = QColor("#45a463");
-QColor Color::DARK = QColor("#262932");
-QColor Color::BLACK = QColor("#1a1c23");
-QColor Color::LIGHT = QColor("#e6ffea");
-QColor Color::STRONG = QColor("#e6ffea");
-QColor Color::HIDDEN = QColor("#3a7c54");
-QColor Color::HOVER_HEADER = QColor("#1a1c23");
-QColor Color::FADED_BORDER = QColor("#3d5546");
-QColor Color::FADED_TEXT = QColor("#55715f");
-QColor Color::BORDER = QColor("#3a4050");
-QColor Color::HOVER = QColor("#343945");
-QColor Color::SOFT = QColor("#23262f");
-QColor Color::PRESSED = QColor("#2b2f3a");
-QColor Color::ALTERNATE = QColor("#1e2027");
-QColor Color::PREVIEW = QColor("#101116");
-QColor Color::NAV_TEXT = QColor("#b8c2cc");
-QColor Color::BUTTON_TEXT = QColor("#d6dde3");
-QColor Color::MUTED = QColor("#8b93a1");
-QColor Color::FAINT = QColor("#5c6270");
+QColor Color::MAIN;
+QColor Color::DARK;
+QColor Color::BLACK;
+QColor Color::LIGHT;
+QColor Color::STRONG;
+QColor Color::HIDDEN;
+QColor Color::HOVER_HEADER;
+QColor Color::FADED_BORDER;
+QColor Color::FADED_TEXT;
+QColor Color::BORDER;
+QColor Color::HOVER;
+QColor Color::SOFT;
+QColor Color::PRESSED;
+QColor Color::ALTERNATE;
+QColor Color::PREVIEW;
+QColor Color::NAV_TEXT;
+QColor Color::BUTTON_TEXT;
+QColor Color::MUTED;
+QColor Color::FAINT;
 
 double Color::contrast(const QColor &first, const QColor &second) {
     auto luminance = [](const QColor &c) {
@@ -46,25 +45,44 @@ static QColor mix(const QColor &a, const QColor &b, double share) {
 }
 
 void Color::load(bool light, const QColor &accent) {
-    const bool standard = !accent.isValid() || accent.rgb() == DEFAULT_ACCENT.rgb();
-    // The default look stays exactly as it is.
+    // The default look: dark with a green accent.
+    MAIN = QColor("#45a463");
+    DARK = QColor("#262932");
+    BLACK = QColor("#1a1c23");
+    LIGHT = QColor("#e6ffea");
+    STRONG = QColor("#e6ffea");
+    HIDDEN = QColor("#3a7c54");
+    HOVER_HEADER = QColor("#1a1c23");
+    FADED_BORDER = QColor("#3d5546");
+    FADED_TEXT = QColor("#55715f");
+    BORDER = QColor("#3a4050");
+    HOVER = QColor("#343945");
+    SOFT = QColor("#23262f");
+    PRESSED = QColor("#2b2f3a");
+    ALTERNATE = QColor("#1e2027");
+    PREVIEW = QColor("#101116");
+    NAV_TEXT = QColor("#b8c2cc");
+    BUTTON_TEXT = QColor("#d6dde3");
+    MUTED = QColor("#8b93a1");
+    FAINT = QColor("#5c6270");
+    const bool standard = !accent.isValid() || accent.rgb() == QColor("#45a463").rgb();
     if (!light && standard) {
         return;
     }
     if (light) {
-        DARK = QColor("#f4f5f7");
-        BLACK = QColor("#ffffff");
+        DARK = QColor("#e8eaed");
+        BLACK = QColor("#f2f3f5");
         STRONG = QColor("#1b1e24");
-        BORDER = QColor("#c9ced6");
-        HOVER = QColor("#e4e7ec");
-        SOFT = QColor("#eef0f3");
-        PRESSED = QColor("#d9dde3");
-        ALTERNATE = QColor("#eef0f3");
-        PREVIEW = QColor("#dfe2e7");
-        NAV_TEXT = QColor("#3f4752");
-        BUTTON_TEXT = QColor("#2b313a");
-        MUTED = QColor("#606875");
-        FAINT = QColor("#9aa1ac");
+        BORDER = QColor("#bfc4cc");
+        HOVER = QColor("#dadde2");
+        SOFT = QColor("#e6e8ec");
+        PRESSED = QColor("#cdd1d8");
+        ALTERNATE = QColor("#e9ebee");
+        PREVIEW = QColor("#d3d6dc");
+        NAV_TEXT = QColor("#3a424d");
+        BUTTON_TEXT = QColor("#272d36");
+        MUTED = QColor("#555d69");
+        FAINT = QColor("#8f96a1");
     }
     // A picked color that would be hard to read on the panels is made lighter or darker until
     // it can be read, keeping its hue.
@@ -88,3 +106,6 @@ void Color::load(bool light, const QColor &accent) {
     FADED_BORDER = mix(MAIN, DARK, 0.6);
     FADED_TEXT = mix(MAIN, DARK, 0.4);
 }
+
+// Fills the colors with the default look before anything is drawn.
+static const bool loaded = (Color::load(false, QColor()), true);

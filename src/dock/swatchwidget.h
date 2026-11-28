@@ -39,6 +39,7 @@ class SwatchWidget : public QWidget {
         void setShowAlpha(bool value);
         void setAccordionWidget(AccordionWidget *value);
         void setIndicator(QPixmap pixmap, QString tooltip);
+        QString indicatorMessage();
         ColorSwatch *swatch();
 
     private:

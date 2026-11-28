@@ -23,6 +23,7 @@
 #include "../icons/arrow.h"
 #include "../../color.h"
 #include "../infodialog.h"
+#include "../../appearance.h"
 
 ContentPane::ContentPane(QString header, QWidget *parent) : QWidget(parent)
 {
@@ -153,17 +154,15 @@ void ContentPane::setVisibleIconVisibility(bool value) {
 }
 
 void ContentPane::setDarkMode(bool value) {
-    Arrow *arrow;
-    if (value) {
-        arrow = new Arrow(Color::MAIN);
-    } else {
-        arrow = new Arrow();
-    }
-    this->setHeaderIconActive(arrow->down());
-    this->setHeaderIconInActive(arrow->right());
+    _dark = value;
     this->header->setDarkMode(value);
+    recolorArrows();
+}
 
-    delete arrow;
+void ContentPane::recolorArrows() {
+    Arrow arrow(_dark ? Color::MAIN : Color::LIGHT);
+    this->setHeaderIconActive(arrow.down());
+    this->setHeaderIconInActive(arrow.right());
 }
 
 void ContentPane::setHeaderStylesheet(QString stylesheet)
@@ -360,6 +359,7 @@ void ContentPane::initHeaderFrame(QString header)
     this->setHeaderIconInActive(arrow->right());
     this->layout()->addWidget(this->header);
 
+    Appearance::follow(this, [this]() { recolorArrows(); });
     QObject::connect(this->header, &ClickableFrame::triggered, this,
                      &ContentPane::headerTriggered);
     QObject::connect(this->header->visibleIcon(), &QAbstractButton::toggled, this, &ContentPane::visibilityToggled);

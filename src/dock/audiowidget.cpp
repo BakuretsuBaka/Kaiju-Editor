@@ -30,6 +30,7 @@
 #include "../sourcefile.h"
 #include "../color.h"
 #include "infodialog.h"
+#include "../appearance.h"
 
 const char *AudioWidget::noFile = QT_TRANSLATE_NOOP("AudioWidget", "(No file selected)");
 
@@ -533,13 +534,8 @@ void AudioWidget::addConverter() {
     QLabel *destlabel = new QLabel(tr("Destination:", "Text indicating where the output selection for the audio converter apppears."));
 
     _selectoutput = new QPushButton();
-    Folder *folder = new Folder();
-    QIcon icon(folder->icon());
-    _selectoutput->setIcon(icon);
-    _selectoutput->setIconSize(folder->icon().rect().size());
-
     _selectoutput->setObjectName("select");
-    _selectoutput->setStyleSheet(folder->selectStyle());
+    Appearance::follow(_selectoutput, [this]() { Folder::dress(_selectoutput); });
     _selectoutput->setCursor(Qt::PointingHandCursor);
 
     _output = new QLabel(tr(noFile));
@@ -616,7 +612,6 @@ void AudioWidget::addConverter() {
     connect(_input, &AudioPicker::stateChanged, this, &AudioWidget::inputChanged);
     connect(_convert, &QAbstractButton::clicked, this, &AudioWidget::convertClicked);
 
-    delete folder;
 }
 
 void AudioWidget::addBGM() {
@@ -656,10 +651,7 @@ void AudioWidget::addSFX() {
     _totalsfx = new QLabel("0/183KB");
     _totalsfxwarning = new QLabel();
 
-    Warning *warning = new Warning();
-    _totalsfxwarning->setPixmap(warning->icon());
-
-    delete warning;
+    Appearance::follow(_totalsfxwarning, [this]() { _totalsfxwarning->setPixmap(Warning().icon()); });
 
     _totalsfxwarning->setToolTip(tr("The total size of all the SFXes in this theme is over the 183KB limit. Your theme may not have sound effects on deploy.", "Tooltip warning when users have a total SFX size > 183KB."));
     _totalsfxwarning->hide();

@@ -130,6 +130,7 @@ public slots:
      */
     void setIcon(const QPixmap &icon);
 
+    void recolor();
     void toggleVisibility(bool visible);
     void changeVisibilityState(int state);
 
@@ -156,6 +157,10 @@ private:
     TRIGGER headerTrigger;
 
     bool darkMode;
+
+    // Whether the eye is open; -1 for headers without one.
+
+    int _shown = -1;
 
     void initFrame();
 

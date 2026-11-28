@@ -21,6 +21,7 @@
 
 #include "swatchwidget.h"
 #include "../color.h"
+#include "../appearance.h"
 
 /*
     TRANSLATOR SwatchWidget
@@ -65,7 +66,7 @@ SwatchWidget::SwatchWidget(QWidget *parent, ColorDialog *dialog) : QWidget(paren
 
     QToolButton *dropper = new QToolButton();
     dropper->setObjectName("eyedropper");
-    dropper->setIcon(eyedropperIcon());
+    Appearance::follow(dropper, [dropper]() { dropper->setIcon(eyedropperIcon()); });
     dropper->setIconSize(QSize(16, 16));
     dropper->setCursor(Qt::PointingHandCursor);
     dropper->setToolTip(tr("Pick this color from anywhere on the screen"));
@@ -97,6 +98,10 @@ QString SwatchWidget::message(int index) {
 
 void SwatchWidget::setTitle(QString value) {
     _title->setText(value);
+}
+
+QString SwatchWidget::indicatorMessage() {
+    return _indicator->toolTip();
 }
 
 void SwatchWidget::setIndicator(QPixmap pixmap, QString tooltip) {

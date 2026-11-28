@@ -17,6 +17,7 @@
 #ifndef FOLDER_H
 #define FOLDER_H
 
+#include <QPushButton>
 #include <QObject>
 #include <QPixmap>
 #include <QPainter>
@@ -70,6 +71,14 @@ class Folder : public QObject {
         // The accent, half see-through, for buttons that are unavailable.
         static QString faded() {
             return QString("rgba(%1, %2, %3, 128)").arg(Color::MAIN.red()).arg(Color::MAIN.green()).arg(Color::MAIN.blue());
+        }
+
+        // Gives a button the folder picture in the current colors.
+        static void dress(QPushButton *button) {
+            Folder folder;
+            button->setIcon(QIcon(folder.icon()));
+            button->setIconSize(folder.icon().rect().size());
+            button->setStyleSheet(folder.selectStyle());
         }
 
         QString selectStyle() {
