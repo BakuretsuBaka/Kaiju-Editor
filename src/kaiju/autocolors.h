@@ -4,12 +4,17 @@
 #ifndef AUTOCOLORS_H
 #define AUTOCOLORS_H
 
+#include <QColor>
+#include <QList>
+
 class KameWidget;
 
 namespace AutoColors {
     enum Style { LIGHT, DARK, VIVID, SOFT };
     // Fills every theme color from the screen images (the change can be undone).
     void generate(Style style);
+    // The surface, accent, base and text color a style would use.
+    QList<QColor> swatches(Style style);
     void run(KameWidget *window);
 }
 

@@ -69,6 +69,35 @@ class KaijuTest : public QObject {
             QVERIFY(SourceFile::opencolors["textmain"].value<QColor>().isValid());
         }
 
+        void autoColorsFollowThePictures() {
+            QTemporaryDir dir;
+            SourceFile::reset();
+            SourceFile::topdraw = 3;
+            SourceFile::topframe = 0;
+            // A warm gray picture gives nearly neutral surfaces, not a saturated brown.
+            SourceFile::toptexture[0] = image(dir, "gray.png", QSize(512, 256), QColor(118, 112, 104));
+            // A strong picture that is stored but not shown must not count.
+            SourceFile::toptexture[1] = image(dir, "unused.png", QSize(1024, 256), QColor(0, 255, 0));
+            AutoColors::generate(AutoColors::DARK);
+            const QColor surface = SourceFile::filecolors["main"];
+            QVERIFY2(surface.hsvSaturation() < 60, qPrintable(surface.name()));
+            QVERIFY(surface.lightness() < 90);
+            const QColor shown = AutoColors::swatches(AutoColors::DARK)[2];
+            QVERIFY2(std::abs(shown.red() - 118) < 6 && std::abs(shown.green() - 112) < 6, qPrintable(shown.name()));
+
+            // A colorful picture gives an accent of its own hue, and text that can be read.
+            SourceFile::toptexture[0] = image(dir, "blue.png", QSize(512, 256), QColor(30, 80, 220));
+            for (AutoColors::Style style : {AutoColors::LIGHT, AutoColors::DARK, AutoColors::SOFT}) {
+                AutoColors::generate(style);
+                const QColor folder = SourceFile::foldercolors["main"];
+                QVERIFY2(std::abs(folder.hsvHue() - 222) < 25, qPrintable(folder.name()));
+                const QColor face = SourceFile::opencolors["main"].value<QColor>();
+                const QColor text = SourceFile::opencolors["textmain"].value<QColor>();
+                QVERIFY(std::abs(face.lightness() - text.lightness()) > 90);
+            }
+            SourceFile::reset();
+        }
+
         void libraryRecolorAndCategories() {
             QTemporaryDir dir;
             QCOMPARE(LibraryPage::categoryOf(image(dir, "a.png", QSize(128, 64), Qt::red)), int(LibraryPage::FOLDER));

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Auto Colors was rebuilt after Umami's method: it uses only the pictures that are shown, stays close to neutral for gray pictures, keeps text readable and previews each style's colors
+
 ## 2.0.2 (Kaiju Editor)
 
 * Fixed reports filed against Kame Editor that also affected Kaiju:
