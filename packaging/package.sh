@@ -106,19 +106,39 @@ MINGW*|MSYS*)
     OUT=$BUILD/$NAME
     mkdir -p "$OUT"
     cp build/kaiju-editor.exe "$DEPS/kame-tools.exe" "$OUT/"
-    "$(command -v windeployqt6 || command -v windeployqt)" --release --no-translations "$OUT/kaiju-editor.exe"
+    # These tools have been seen to hang on build servers, so each has a time limit and a few
+    # tries, and says what failed.
+    limited() {
+        local attempt
+        for attempt in 1 2 3; do
+            timeout -k 10 180 "$@" && return 0
+            [ $? = 124 ] || return 1
+            echo "error: timed out (attempt $attempt): $1" >&2
+        done
+        return 1
+    }
+    limited "$(command -v windeployqt6 || command -v windeployqt)" --release --no-translations "$OUT/kaiju-editor.exe"
     # windeployqt copies Qt itself; add the other libraries from the toolchain until nothing is missing.
+    # ldd runs each file to find its libraries, so it is asked about one file at a time.
     while :; do
         added=0
-        for dll in $(find "$OUT" -name '*.exe' -o -name '*.dll' | xargs -d '\n' ldd 2>/dev/null | awk '{print $3}' | grep -i "^$MINGW_PREFIX/" | sort -u); do
-            [ -f "$OUT/$(basename "$dll")" ] || { cp "$dll" "$OUT/"; added=1; }
-        done
+        while IFS= read -r file; do
+            found=
+            for attempt in 1 2 3; do
+                if found=$(timeout -k 5 60 ldd "$file" 2>/dev/null); then break; fi
+                # Giving up quietly would leave a library out of the package.
+                [ "$attempt" -lt 3 ] || { echo "error: ldd failed for $(basename "$file")"; exit 1; }
+            done
+            for dll in $(echo "$found" | awk '{print $3}' | grep -i "^$MINGW_PREFIX/" || true); do
+                [ -f "$OUT/$(basename "$dll")" ] || { cp "$dll" "$OUT/"; added=1; }
+            done
+        done < <(find "$OUT" -name '*.exe' -o -name '*.dll')
         [ "$added" = 1 ] || break
     done
     licenses "$OUT/licenses"
     (cd "$BUILD" && zip -qr "$DIST/$NAME-portable.zip" "$NAME")
     ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
-    MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Q "/DVersion=$VERSION" "/DArch=$ARCH" "/DSource=$(cygpath -w "$OUT")" "/DOutput=$(cygpath -w "$DIST")" "$(cygpath -w "$ROOT/packaging/windows.iss")"
+    MSYS2_ARG_CONV_EXCL='*' limited "$ISCC" /Q "/DVersion=$VERSION" "/DArch=$ARCH" "/DSource=$(cygpath -w "$OUT")" "/DOutput=$(cygpath -w "$DIST")" "$(cygpath -w "$ROOT/packaging/windows.iss")"
     ;;
 *)
     echo "Unsupported system"; exit 1 ;;

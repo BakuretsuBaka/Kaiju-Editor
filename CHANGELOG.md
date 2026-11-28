@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Windows builds no longer wait forever on a packaging tool that hangs
 * macOS: after an update the new version opens only when the old one has quit, to avoid a second Dock icon
 * The Library has a button for every place an item can be used, and sound effect sets list each sound with Listen and Use
 * Listen turns into Stop while music or a sound is playing, and leaving the Library stops it
