@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* Settings: light, dark or automatic appearance (following the device when the app starts), and an accent color picked with the color wheel; the dark green look stays the default
+* Themezer: choosing something else in the search dropdown searches again right away, so the list always matches it
+
 ## 2.0.5 (Kaiju Editor)
 
 * Groups on the editor pages slide open and shut smoothly instead of stuttering; the animated preview pauses for that moment

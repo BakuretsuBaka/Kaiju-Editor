@@ -30,14 +30,18 @@ void InfoIcon::paintEvent(QPaintEvent *) {
 
     p.setRenderHints(QPainter::Antialiasing);
 
-    QPen pen = QPen(Color::LIGHT);
+    // White on a group header, which is the accent color; otherwise it sits on a panel.
+    const bool onAccent = parentWidget() != nullptr && parentWidget()->inherits("ClickableFrame")
+        && !parentWidget()->property("dark").toBool();
+    const QColor ink = onAccent ? Color::LIGHT : Color::STRONG;
+    QPen pen = QPen(ink);
     pen.setWidth(1.5);
     pen.setCosmetic(true);
     p.setPen(pen);
     p.drawEllipse(1, 1, 14, 14);
 
     p.setPen(QColor(Qt::transparent));
-    p.setBrush(Color::LIGHT);
+    p.setBrush(ink);
     p.drawEllipse(7, 3, 2, 2);
     p.drawRect(7, 7, 2, 6);
 }

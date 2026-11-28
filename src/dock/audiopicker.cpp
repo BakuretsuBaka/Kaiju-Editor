@@ -318,7 +318,7 @@ bool AudioPicker::isPlaying() {
 }
 
 void AudioPicker::drawWarning() {
-    Warning *warning = new Warning();
+    Warning *warning = new Warning(Color::LIGHT);
     QColor color = Color::LIGHT;
     color.setAlpha(0x80);
     Warning *disabled = new Warning(color);

@@ -31,6 +31,7 @@
 
 const QStringList SettingsWidget::LOCALE = QStringList() << "en_US" << "de_DE" << "fr_FR";
 const QStringList SettingsWidget::SKIN = QStringList() << "3ds" << "2ds" << "3dsxl" << "new3dsxl" << "new2dsxl";
+const QStringList SettingsWidget::APPEARANCE = QStringList() << "dark" << "light" << "auto";
 
 SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     QVBoxLayout *layout = new QVBoxLayout();
@@ -48,6 +49,25 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     }
     settings.setValue("currentLocale", LOCALE[localeIndex]);
     _languageselect->setCurrentIndex(localeIndex);
+
+    QLabel *appearance = new QLabel(tr("Appearance: ", "Title for choosing light or dark interface"));
+    QHBoxLayout *appearancelayout = restartLayout(appearance);
+    _appearanceselect = new QComboBox();
+    _appearanceselect->addItems(QStringList() << tr("Dark", "Appearance option") << tr("Light", "Appearance option") << tr("Automatic", "Appearance option"));
+    _appearanceselect->setToolTip(tr("Automatic follows the light or dark setting of your device when the app starts.", "Tooltip for the appearance option"));
+    _appearanceselect->setCurrentIndex(std::max(static_cast<int>(APPEARANCE.indexOf(settings.value("appearance", "dark").toString())), 0));
+
+    QLabel *accent = new QLabel(tr("Accent Color: ", "Title for choosing the highlight color of the interface"));
+    QHBoxLayout *accentlayout = restartLayout(accent);
+    _accentswatch = new ColorSwatch();
+    _accentswatch->setCursor(Qt::PointingHandCursor);
+    _accentswatch->setFixedSize(48, 28);
+    _accentdefault = new QPushButton(tr("Default", "Button that restores the default accent color"));
+    showAccent(settings.value("accent").toString());
+    QHBoxLayout *accentcontrols = new QHBoxLayout();
+    accentcontrols->addWidget(_accentswatch);
+    accentcontrols->addWidget(_accentdefault);
+    accentcontrols->addStretch(1);
 
     QLabel *skin = new QLabel(tr("Console Skin: ", "Title for selecting console appearance."));
     _skinselect = new QComboBox();
@@ -190,6 +210,10 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 
     layout->addLayout(languagelayout);
     layout->addWidget(_languageselect);
+    layout->addLayout(appearancelayout);
+    layout->addWidget(_appearanceselect);
+    layout->addLayout(accentlayout);
+    layout->addLayout(accentcontrols);
     layout->addWidget(skin);
     layout->addWidget(_skinselect);
     layout->addWidget(_bgmautoplay);
@@ -216,6 +240,9 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     connect(_resetbutton, &QAbstractButton::clicked, this, &SettingsWidget::resetSettings);
     connect(_restartbutton, &QAbstractButton::clicked, this, &SettingsWidget::onRestart);
     connect(_languageselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
+    connect(_appearanceselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::enableSave);
+    connect(_accentswatch->dialog(), &ColorDialog::colorSelected, this, &SettingsWidget::selectAccent);
+    connect(_accentdefault, &QAbstractButton::clicked, this, [this]() { selectAccent(Color::DEFAULT_ACCENT); });
     connect(_skinselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingsWidget::selectSkin);
     connect(_importselect, &QAbstractButton::clicked, this, &SettingsWidget::selectImportPath);
     connect(_importenabled, &QCheckBox::toggled, this, &SettingsWidget::toggleImportEnabled);
@@ -237,6 +264,9 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 SettingsWidget::~SettingsWidget() {
     delete _languageselect;
     delete _skinselect;
+    delete _appearanceselect;
+    delete _accentswatch;
+    delete _accentdefault;
     delete _tempimportdir;
     delete _importtype;
     delete _importenabled;
@@ -288,12 +318,10 @@ void SettingsWidget::onRestart() {
 
 void SettingsWidget::saveSettings() {
     QSettings settings;
-    if (LOCALE[_languageselect->currentIndex()] != settings.value("currentLocale").toString()) {
-        _restartbutton->show();
-    } else {
-        _restartbutton->hide();
-    }
     settings.setValue("locale", LOCALE[_languageselect->currentIndex()]);
+    settings.setValue("appearance", APPEARANCE[_appearanceselect->currentIndex()]);
+    settings.setValue("accent", _accent);
+    updateRestartButton();
     SourceFile::recentlyModified = SourceFile::deploypath != _deploypath;
     SourceFile::deploypath = _deploypath;
     settings.setValue("import/path", _importpath == _defaultimportpath ? "" : _importpath);
@@ -339,11 +367,9 @@ void SettingsWidget::resetSettings() {
     _importtype->setChecked(_isfolderimport);
     int index = LOCALE.indexOf(settings.value("locale").toString());
     _languageselect->setCurrentIndex(index);
-    if (settings.value("currentLocale").toString() == settings.value("locale").toString()) {
-        _restartbutton->hide();
-    } else {
-        _restartbutton->show();
-    }
+    _appearanceselect->setCurrentIndex(std::max(static_cast<int>(APPEARANCE.indexOf(settings.value("appearance", "dark").toString())), 0));
+    showAccent(settings.value("accent").toString());
+    updateRestartButton();
     index = SKIN.indexOf(settings.value("skin").toString());
     _skinselect->setCurrentIndex(index);
     _isbgmautoplay = settings.contains("bgmautoplay") ? settings.value("bgmautoplay").toBool() : false;
@@ -357,6 +383,28 @@ void SettingsWidget::resetSettings() {
     _savebutton->setEnabled(false);
     _resetbutton->setEnabled(false);
     emit skinChanged(settings.value("skin").toString());
+}
+
+void SettingsWidget::selectAccent(const QColor &color) {
+    showAccent(color.rgb() == Color::DEFAULT_ACCENT.rgb() ? QString() : color.name());
+    enableSave(0);
+}
+
+void SettingsWidget::showAccent(const QString &accent) {
+    const QColor color(accent);
+    _accent = color.isValid() ? accent : QString();
+    _accentswatch->setColor(color.isValid() ? color : Color::DEFAULT_ACCENT);
+    _accentdefault->setEnabled(!_accent.isEmpty());
+}
+
+// Language and colors are only read when the app starts.
+void SettingsWidget::updateRestartButton() {
+    QSettings settings;
+    // Without a saved choice there is nothing that could differ from what is running.
+    const bool changed = (settings.contains("locale") && settings.value("locale") != settings.value("currentLocale"))
+        || settings.value("appearance", "dark").toString() != settings.value("currentAppearance", "dark").toString()
+        || settings.value("accent").toString() != settings.value("currentAccent").toString();
+    _restartbutton->setVisible(changed);
 }
 
 void SettingsWidget::toggleDeployType(bool enabled) {

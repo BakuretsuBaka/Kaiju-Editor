@@ -3179,6 +3179,41 @@ Style :</translation>
 <context>
     <name>SettingsWidget</name>
     <message>
+        <source>Default</source>
+        <comment>Button that restores the default accent color</comment>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <source>Accent Color: </source>
+        <comment>Title for choosing the highlight color of the interface</comment>
+        <translation>Couleur d’accentuation : </translation>
+    </message>
+    <message>
+        <source>Automatic follows the light or dark setting of your device when the app starts.</source>
+        <comment>Tooltip for the appearance option</comment>
+        <translation>Automatique suit le réglage clair ou sombre de votre appareil au démarrage de l’application.</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <comment>Appearance option</comment>
+        <translation>Automatique</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <comment>Appearance option</comment>
+        <translation>Clair</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <comment>Appearance option</comment>
+        <translation>Sombre</translation>
+    </message>
+    <message>
+        <source>Appearance: </source>
+        <comment>Title for choosing light or dark interface</comment>
+        <translation>Apparence : </translation>
+    </message>
+    <message>
         <source>Language: </source>
         <comment>Language selection title</comment>
         <translation>Langue : </translation>

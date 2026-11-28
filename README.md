@@ -26,6 +26,7 @@ Theme files are built by the command line tool [kame-tools](https://gitlab.com/b
 * Export Theme ZIP / folder, save the preview image, send to CHMM2 over the network
 * Update check at start; the macOS app can update itself
 * Status bar with music and sound effect sizes, arrow key cursor control and a sound mute for the preview
+* Light, dark or automatic appearance and a freely picked accent color, with the dark green look as the default
 
 Themezer sign-in uses the app registration of Umami 3DS Theme Editor, so Themezer's permission page shows that name.
 

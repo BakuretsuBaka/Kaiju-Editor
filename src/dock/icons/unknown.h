@@ -33,7 +33,7 @@ class UnknownIcon : public QObject {
 
             p->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
 
-            QPen pen = QPen(Color::LIGHT);
+            QPen pen = QPen(Color::STRONG);
             pen.setWidth(1.5);
             pen.setCosmetic(true);
             p->setPen(pen);

@@ -3,6 +3,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include "../src/kamewidget.h"
+#include "../src/color.h"
 #include "../src/sourcefile.h"
 #include "../src/miniz.h"
 #include "../src/kaiju/autocolors.h"
@@ -44,6 +45,36 @@ class KaijuTest : public QObject {
             format.setProfile(QSurfaceFormat::CoreProfile);
             format.setDepthBufferSize(24);
             QSurfaceFormat::setDefaultFormat(format);
+        }
+
+        // The default look is untouched; light and picked colors stay readable.
+        void appearanceColors() {
+            QColor *all[] = {&Color::MAIN, &Color::DARK, &Color::BLACK, &Color::LIGHT, &Color::STRONG, &Color::HIDDEN,
+                &Color::HOVER_HEADER, &Color::FADED_BORDER, &Color::FADED_TEXT, &Color::BORDER, &Color::HOVER, &Color::SOFT,
+                &Color::PRESSED, &Color::ALTERNATE, &Color::PREVIEW, &Color::NAV_TEXT, &Color::BUTTON_TEXT, &Color::MUTED, &Color::FAINT};
+            QList<QColor> before;
+            for (QColor *color : all) {
+                before << *color;
+            }
+            Color::load(false, QColor());
+            Color::load(false, Color::DEFAULT_ACCENT);
+            QCOMPARE(Color::MAIN, QColor("#45a463"));
+            QCOMPARE(Color::DARK, QColor("#262932"));
+            for (bool light : {false, true}) {
+                for (const char *accent : {"#45a463", "#000000", "#ffffff", "#ffd400", "#10104a", "#e91e63"}) {
+                    for (int i = 0; i < before.size(); i++) {
+                        *all[i] = before[i];
+                    }
+                    Color::load(light, QColor(accent));
+                    QCOMPARE(Color::DARK.lightness() > 128, light);
+                    QVERIFY2(Color::contrast(Color::MAIN, Color::DARK) >= 3.0, accent);
+                    QVERIFY2(Color::contrast(Color::LIGHT, Color::MAIN) >= 2.8, accent);
+                    QVERIFY2(Color::contrast(Color::STRONG, Color::DARK) >= 7.0, accent);
+                }
+            }
+            for (int i = 0; i < before.size(); i++) {
+                *all[i] = before[i];
+            }
         }
 
         void snapshotRoundTrip() {

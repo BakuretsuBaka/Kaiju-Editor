@@ -143,6 +143,50 @@ class ThemezerTest : public QObject {
             SourceFile::recentlyModified = false;
         }
 
+        // Picking another kind searches again, and a slow earlier answer is ignored.
+        void kindChangeSearchesAgain() {
+            QTcpServer server;
+            QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+            int answered = 0;
+            connect(&server, &QTcpServer::newConnection, &server, [&]() {
+                QTcpSocket *socket = server.nextPendingConnection();
+                connect(socket, &QTcpSocket::readyRead, socket, [socket, &answered]() {
+                    const bool music = socket->readAll().contains("hasBgm");
+                    const QByteArray body = QByteArray("{\"data\":{\"threeDs\":{\"theme\":{\"themes\":{\"nodes\":[{\"hexId\":\"1\",\"name\":\"")
+                        + (music ? "Song" : "Theme") + "\"}]}}}}}";
+                    // The first kind answers last.
+                    QTimer::singleShot(music ? 0 : 400, socket, [socket, body, &answered]() {
+                        socket->write("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                        socket->disconnectFromHost();
+                        answered++;
+                    });
+                });
+            });
+            Themezer *shared = Themezer::shared();
+            const QString base = shared->apiBase;
+            shared->apiBase = "http://127.0.0.1:" + QString::number(server.serverPort());
+            {
+                KameWidget window(nullptr);
+                ThemezerDialog dialog(&window);
+                QListWidget *results = dialog.findChild<QListWidget*>();
+                QComboBox *kind = dialog.findChild<QComboBox*>();
+                for (QLineEdit *line : dialog.findChildren<QLineEdit*>()) {
+                    if (line->placeholderText() == "Search Themezer...") {
+                        line->setText("sea");
+                    }
+                }
+                kind->setCurrentIndex(Themezer::FOLDERS);
+                kind->setCurrentIndex(Themezer::ALL);
+                kind->setCurrentIndex(Themezer::MUSIC);
+                QTRY_COMPARE(answered, 3);
+                QTest::qWait(200);
+                QCOMPARE(results->count(), 1);
+                QCOMPARE(results->item(0)->text(), QString("Song"));
+            }
+            shared->apiBase = base;
+            SourceFile::recentlyModified = false;
+        }
+
         void signInSearchAndInstall() {
             QTcpServer server;
             QVERIFY(server.listen(QHostAddress::LocalHost, 0));

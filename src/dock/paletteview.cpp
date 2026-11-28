@@ -40,7 +40,7 @@ void PaletteView::addSwatch(QColor color) {
     p.fillRect(0, 0, swatch.width() / 2, swatch.height() / 2, QColor("#404040"));
     p.fillRect(swatch.width() / 2, swatch.height() / 2, swatch.width() / 2, swatch.height() / 2, QColor("#404040"));
 
-    p.setPen(Color::LIGHT);
+    p.setPen(Color::STRONG);
     p.setBrush(color);
     p.drawRect(0, 0, swatch.width()-1, swatch.height()-1);
     p.end();

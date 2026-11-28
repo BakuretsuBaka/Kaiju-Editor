@@ -67,25 +67,30 @@ class Folder : public QObject {
             delete _icon;
         }
 
+        // The accent, half see-through, for buttons that are unavailable.
+        static QString faded() {
+            return QString("rgba(%1, %2, %3, 128)").arg(Color::MAIN.red()).arg(Color::MAIN.green()).arg(Color::MAIN.blue());
+        }
+
         QString selectStyle() {
             QColor lighter = Color::MAIN.lighter(110);
             return "QPushButton#select {background-color: " + Color::MAIN.name() + "; border: none; border-radius: 3px; padding: 5px; outline: none;}"
             "QPushButton#select:hover {background-color: " + lighter.name() + ";}"
-            "QPushButton#select:disabled {background-color: rgba(74, 154, 90, 128);}";
+            "QPushButton#select:disabled {background-color: " + faded() + ";}";
         }
 
         QString playStyle() {
             QColor lighter = Color::MAIN.lighter(110);
             return "QPushButton#play {background-color: " + Color::MAIN.name() + "; border: none; border-radius: 3px; padding: 5px; outline: none;}"
             "QPushButton#play:hover {background-color: " + lighter.name() + ";}"
-            "QPushButton#play:disabled {background-color: rgba(74, 154, 90, 128);}";
+            "QPushButton#play:disabled {background-color: " + faded() + ";}";
         }
 
         QString stopStyle() {
             QColor lighter = Color::DARK.lighter(110);
             return "QPushButton#stop {background-color: " + Color::DARK.name() + "; border: 1px solid " + Color::MAIN.name() + "; border-radius: 3px; padding: 5px; outline: none;}"
                 "QPushButton#stop:hover {background-color: " + lighter.name() + ";}"
-                "QPushButton#stop:disabled {border-color: rgba(74, 154, 90, 128); color: " + Color::MAIN.name() + ";}";
+                "QPushButton#stop:disabled {border-color: " + faded() + "; color: " + Color::MAIN.name() + ";}";
         }
 
         QPixmap icon() {

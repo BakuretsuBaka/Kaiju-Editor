@@ -76,6 +76,8 @@ class ThemezerDialog : public QDialog {
         // Set from the click on Listen until the music ends or is stopped.
         QTimer *_playback;
         int _request = 0;
+        // Counts searches, so that only the latest one fills the list.
+        int _search = 0;
         bool _listening = false;
         bool _started = false;
         KameTools *_tools;

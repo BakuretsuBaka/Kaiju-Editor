@@ -44,7 +44,7 @@ void ClickableFrame::toggleVisibility(bool visible) {
     if (visible) {
         this->normalStylesheet = property + ": " + background.name() + ";";
     } else {
-        background = QColor("#3A7C54");
+        background = Color::HIDDEN;
         lighter = background.lighter(110);
         this->normalStylesheet = property + ": " + background.name() + ";";
     }
@@ -119,6 +119,7 @@ QPushButton* ClickableFrame::saveIcon() {
 
 void ClickableFrame::setDarkMode(bool value) {
     darkMode = value;
+    setProperty("dark", value);
     QColor green = Color::MAIN;
     QColor lighter = green.lighter(110);
     if (darkMode) {

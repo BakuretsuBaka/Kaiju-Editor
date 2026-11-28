@@ -28,7 +28,7 @@
 class Warning : public QObject {
     Q_OBJECT
     public:
-        Warning(QColor color = Color::LIGHT) : QObject() {
+        Warning(QColor color = Color::STRONG) : QObject() {
             _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);

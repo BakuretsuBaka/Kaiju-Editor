@@ -119,6 +119,12 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     _kind = new QComboBox();
     _kind->addItems(QStringList() << tr("Themes") << tr("Music") << tr("Folder textures") << tr("File icons") << tr("Sound effects"));
     _kind->setCurrentIndex(kind);
+    // The list always shows what the dropdown says.
+    connect(_kind, &QComboBox::currentIndexChanged, this, [this]() {
+        if (_search > 0 || !_query->text().isEmpty()) {
+            search();
+        }
+    });
     QPushButton *find = new QPushButton(tr("Search"));
     find->setDefault(true);
     connect(find, &QPushButton::clicked, this, &ThemezerDialog::search);
@@ -270,14 +276,19 @@ void ThemezerDialog::search() {
     _status->setText(tr("Searching..."));
     QPointer<ThemezerDialog> self(this);
     const Themezer::Search kind = static_cast<Themezer::Search>(_kind->currentIndex());
-    _themezer->search(_query->text(), kind, [self, kind](const QList<Themezer::Theme> &themes, const QString &error) {
-        if (!self) {
+    const int number = ++_search;
+    // The old results are for another search, so they go right away.
+    _shownKind = kind;
+    stopListening();
+    _themes.clear();
+    _results->clear();
+    // Music and sound effects have no pictures.
+    _pictureColumn->setVisible(kind != Themezer::MUSIC && kind != Themezer::SOUNDS);
+    updateButtons();
+    _themezer->search(_query->text(), kind, [self, kind, number](const QList<Themezer::Theme> &themes, const QString &error) {
+        if (!self || self->_search != number) {
             return;
         }
-        self->_shownKind = kind;
-        self->stopListening();
-        // Music and sound effects have no pictures.
-        self->_pictureColumn->setVisible(kind != Themezer::MUSIC && kind != Themezer::SOUNDS);
         self->_themes = themes;
         self->_results->clear();
         for (const Themezer::Theme &theme : themes) {

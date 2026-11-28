@@ -44,7 +44,7 @@ class Speaker : public QObject {
             path.lineTo(3, 5);
 
             p->setPen(QColor(Qt::transparent));
-            p->setBrush(Color::LIGHT);
+            p->setBrush(Color::STRONG);
 
             p->drawPath(path);
 

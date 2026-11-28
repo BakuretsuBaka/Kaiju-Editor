@@ -19,7 +19,7 @@ static QPixmap symbolPicture(DropTile::Symbol symbol) {
     picture.fill(Qt::transparent);
     QPainter p(&picture);
     p.setRenderHint(QPainter::Antialiasing);
-    const QPen outline(QColor("#8b93a1"), 3);
+    const QPen outline(Color::MUTED, 3);
     const QColor marked(Color::MAIN);
     auto box = [&](const QRect &rect, bool filled) {
         p.setPen(outline);

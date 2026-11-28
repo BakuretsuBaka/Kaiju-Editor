@@ -27,7 +27,7 @@
 class Restart : public QObject {
     Q_OBJECT
     public:
-        Restart(QColor color=QColor(Color::LIGHT)) : QObject() {
+        Restart(QColor color=QColor(Color::STRONG)) : QObject() {
             _icon = new QPixmap(16, 16);
             _icon->fill(QColor(Qt::transparent));
             QPainter *p = new QPainter(_icon);

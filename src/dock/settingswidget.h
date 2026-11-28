@@ -29,6 +29,8 @@
 #include <QStringListModel>
 #include <QTemporaryDir>
 
+#include "colorswatch.h"
+
 class SettingsWidget : public QFrame {
     Q_OBJECT
     public:
@@ -37,6 +39,7 @@ class SettingsWidget : public QFrame {
 
         static const QStringList LOCALE;
         static const QStringList SKIN;
+        static const QStringList APPEARANCE;
         bool autosaveFilesPending;
 
     signals:
@@ -65,6 +68,9 @@ class SettingsWidget : public QFrame {
         void selectPath();
         void selectImportPath();
         void selectSkin(int index);
+        void selectAccent(const QColor &color);
+        void showAccent(const QString &accent);
+        void updateRestartButton();
         void toggleBGMAutoplay(bool enabled);
         void toggleFolderLetter(bool enabled);
         void toggleAutosave(bool enabled);
@@ -80,6 +86,11 @@ class SettingsWidget : public QFrame {
     private:
         QComboBox *_languageselect;
         QComboBox *_skinselect;
+        QComboBox *_appearanceselect;
+        ColorSwatch *_accentswatch;
+        QPushButton *_accentdefault;
+        // Empty for the default accent.
+        QString _accent;
         QCheckBox *_importtype;
         QCheckBox *_importenabled;
         QPushButton *_importselect;
