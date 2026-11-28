@@ -1035,7 +1035,7 @@
     <message>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before creating a new theme.</comment>
-        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie die Änderungen speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
+        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie sie speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
     </message>
     <message>
         <source>Create New Theme</source>
@@ -1433,7 +1433,7 @@
     <message>
         <source>The current theme has unsaved changes. Would you like to save them before loading or starting a new one?</source>
         <comment>Asks the user whether or not they want to save the current theme before quitting.</comment>
-        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie die Änderungen speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
+        <translation>Das aktuelle Theme hat ungespeicherte Änderungen. Möchten Sie sie speichern, bevor Sie ein anderes Theme laden oder ein neues beginnen?</translation>
     </message>
 </context>
 <context>
