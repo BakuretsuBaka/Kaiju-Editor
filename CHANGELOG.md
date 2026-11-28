@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.6 (Kaiju Editor)
 
 * Themezer search: Apply to Theme puts found music, folder textures, file icons or sound effects straight into the open theme
 * Settings: light, dark or automatic appearance (following the device), and an accent color picked with the color wheel, both applied right away; the dark green look stays the default
