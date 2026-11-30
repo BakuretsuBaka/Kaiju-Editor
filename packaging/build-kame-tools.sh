@@ -1,13 +1,16 @@
 #!/bin/bash
 # Builds the theme exporter kame-tools (MIT) from a pinned commit into the folder given as $1.
 set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=$(mkdir -p "$1" && cd "$1" && pwd)
 COMMIT=a1fe47cc247973828b494bad940008527b6a0c96
 WORK=$OUT/kame-tools-src
 rm -rf "$WORK"
-git clone -q https://gitlab.com/beelzy/kame-tools.git "$WORK"
+git -c core.autocrlf=false clone -q https://gitlab.com/beelzy/kame-tools.git "$WORK"
 cd "$WORK"
 git checkout -q "$COMMIT"
+# Unpacking themes from the web must not trust the file: see the patch for details.
+git apply "$HERE/kame-tools-hardening.patch"
 IFS=. read -r MAJOR MINOR MICRO <<<"$(git describe --tags --abbrev=0 | tr -d v)"
 
 # The sources are compiled directly: upstream's Makefile does not know every platform built here.

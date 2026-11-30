@@ -35,6 +35,19 @@ class KameToolsTest : public QObject {
             QVERIFY(arguments.at(0).toBool() == true);
         };
 
+        // A damaged theme is refused cleanly instead of being read out of bounds. The unpatched
+        // kame-tools reports success for this file.
+        void extractDamagedTheme() {
+            KameTools kametools;
+            QSignalSpy spy(&kametools, SIGNAL(themeExtracted(bool, QString)));
+            QFileInfo input("mock/damaged-theme.zip");
+            QTemporaryDir output;
+            kametools.extractTheme(input.canonicalFilePath(), output.path() + "/theme.rc", output.path());
+            QVERIFY(spy.count() > 0 || spy.wait(10000));
+            QCOMPARE(spy.first().at(0).toBool(), false);
+            QVERIFY(spy.first().at(1).toString().contains("damaged"));
+        }
+
         void extractTheme() {
             KameTools kametools;
             QSignalSpy spy(&kametools, SIGNAL(themeExtracted(bool, QString)));

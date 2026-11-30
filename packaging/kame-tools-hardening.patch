@@ -1,0 +1,234 @@
+# Bounds checks for theme files read by kame-tools, applied by build-kame-tools.sh.
+# Unpacking a damaged or crafted theme fails with an error instead of reading or writing
+# outside its buffers: the LZ11 decompressor checks every read and write, and every part
+# body_LZ.bin points to is checked against its size before it is read.
+
+diff --git a/source/3ds/lz11.cpp b/source/3ds/lz11.cpp
+index 05bf462..7606895 100644
+--- a/source/3ds/lz11.cpp
++++ b/source/3ds/lz11.cpp
+@@ -134,31 +134,35 @@ u32 lz11_decompressed_size(const u8 *src) {
+     return (src[0x3] << 16) | (src[0x2] << 8) | (src[0x1]);
+ }
+ 
+-void lz11_decompress(const u8 *src, u8 *dst, int size) {
++bool lz11_decompress(const u8 *src, u32 srcSize, u8 *dst, int size) {
++    const u8 *srcEnd = src + srcSize;
++    u8 *const dstStart = dst;
+     int i;
+     unsigned char flags;
+-    int original_size = size;
+-    u32 offset = 0x0;
+ 
+     while(size > 0) {
+         // read in the flags data
+         // from bit 7 to bit 0, following blocks:
+         //     0: raw byte
+         //     1: compressed block
++        if(src >= srcEnd) return false;
+         flags = *src++;
+         for(i = 0; i < 8 && size > 0; i++, flags <<= 1) {
+             if(flags&0x80) { // compressed block
+                 int len;  // length
+                 int disp; // displacement
++                if(src >= srcEnd) return false;
+                 switch((*src)>>4) {
+                     case 0:
+                         // extended block
++                        if(srcEnd - src < 3) return false;
+                         len   = (*src++)<<4;
+                         len  |= ((*src)>>4);
+                         len  += 0x11;
+                         break;
+                     case 1:
+                         // extra extended block
++                        if(srcEnd - src < 4) return false;
+                         len   = ((*src++)&0x0F)<<12;
+                         len  |= (*src++)<<4;
+                         len  |= ((*src)>>4);
+@@ -166,6 +170,7 @@ void lz11_decompress(const u8 *src, u8 *dst, int size) {
+                         break;
+                     default:
+                         // normal block
++                        if(srcEnd - src < 2) return false;
+                         len   = ((*src)>>4)+1;
+                         break;
+                 }
+@@ -175,6 +180,7 @@ void lz11_decompress(const u8 *src, u8 *dst, int size) {
+ 
+                 // for len, copy data from the displacement
+                 // to the current buffer position
++                if(len > size || disp + 1 > dst - dstStart) return false;
+                 size -= len;
+                 for (int i = 0; i < len; i++) {
+                     dst[i] = dst[-disp - 1 + i];
+@@ -183,9 +189,11 @@ void lz11_decompress(const u8 *src, u8 *dst, int size) {
+             } else {
+                 // uncompressed block
+                 // copy a raw byte from the input to the output
++                if(src >= srcEnd) return false;
+                 *dst++ = *src++;
+                 size--;
+             }
+         }
+     }
++    return true;
+ }
+diff --git a/source/3ds/lz11.h b/source/3ds/lz11.h
+index 5d7dd3c..cb35d5e 100644
+--- a/source/3ds/lz11.h
++++ b/source/3ds/lz11.h
+@@ -4,7 +4,9 @@
+ #include "../types.h"
+ 
+ void* lz11_compress(u32* size, void* input, u32 inputSize);
+-void lz11_decompress(const u8 *src, u8 *dst, int size);
++// Returns false when the data is damaged: it would read past the end of src (srcSize bytes),
++// refer back before the start of dst, or write more than size bytes.
++bool lz11_decompress(const u8 *src, u32 srcSize, u8 *dst, int size);
+ u32 lz11_decompressed_size(const u8 *src);
+ 
+ #endif
+diff --git a/source/cmd.cpp b/source/cmd.cpp
+index 26f4ec7..7015727 100644
+--- a/source/cmd.cpp
++++ b/source/cmd.cpp
+@@ -899,12 +899,23 @@ static int cmd_decompresslz11(const std::string& input, const std::string& outpu
+         return 1;
+     }
+ 
++    if(size < 4) {
++        free(data);
++        printf("ERROR: The file is too short to be LZ11 data.\n");
++        return 1;
++    }
+     u32 decompressedSize = lz11_decompressed_size(data);
+     u8* decompressed = (u8*)malloc(decompressedSize);
+     if(!decompressed) {
++        free(data);
++        return 1;
++    }
++    if(!lz11_decompress(data+4, size-4, decompressed, decompressedSize)) {
++        free(data);
++        free(decompressed);
++        printf("ERROR: The LZ11 data is damaged.\n");
+         return 1;
+     }
+-    lz11_decompress(data+4, decompressed, decompressedSize);
+ 
+     free(data);
+ 
+@@ -1689,6 +1700,57 @@ static int cmd_extract_smdh(std::string resourcepath, std::string output, std::s
+     return 0;
+ }
+ 
++// Checks, before anything is read, that every part body_LZ.bin points to lies inside its data,
++// using the same conditions as the code below. A damaged or crafted file is refused instead of
++// being read out of bounds.
++static bool bodylz_valid(const u8* data, u32 size) {
++    auto need = [size](u64 offset, u64 length) { return offset + length <= size; };
++    auto at = [data](u32 index) { return u32_from_u8_data((u8*)data, index); };
++    if (!need(0, 0xC4)) return false;
++
++    const u8 topdrawtype = data[0xC], topframetype = data[0x10];
++    const u8 bottomdrawtype = data[0x20], bottomframetype = data[0x24];
++    if (topdrawtype > 3 || topframetype > 3 || bottomdrawtype > 3 || bottomframetype > 4) return false;
++
++    if (!need(at(0x14), 7)) return false;
++    if (topdrawtype == 2) {
++        const u64 bytes = BODYLZ_SOLID_COLOR_SIZE * BODYLZ_SOLID_COLOR_SIZE;
++        if (!need(at(0x18), bytes)) return false;
++        if (at(0x1C) > 0 && !need(at(0x1C), bytes)) return false;
++    } else if (topdrawtype == 3) {
++        const u64 width = topframetype != 1 ? BODYLZ_WIDTH_WIDE : BODYLZ_WIDTH;
++        if (!need(at(0x18), width * BODYLZ_HEIGHT * 2)) return false;
++    }
++
++    if (bottomdrawtype == 1) {
++        if (data[0x80] == 1 && !need(at(0x84), 13)) return false;
++        if (data[0x88] == 1 && !need(at(0x8C), 9)) return false;
++    } else if (bottomdrawtype == 3) {
++        const u64 width = bottomframetype != 1 ? BODYLZ_WIDTH_WIDE : BODYLZ_WIDTH;
++        if (!need(at(0x28), width * BODYLZ_HEIGHT * 2)) return false;
++    }
++
++    if (data[0x3C] == 1) {
++        const u64 bytes = BODYLZ_FOLDER_WIDTH * BODYLZ_FOLDER_HEIGHT * 3;
++        if (!need(at(0x40), bytes) || !need(at(0x44), bytes)) return false;
++    }
++    if (data[0x50] == 1) {
++        if (!need(at(0x54), BODYLZ_LARGE_FILE_WIDTH * BODYLZ_LARGE_FILE_HEIGHT * 3)) return false;
++        if (!need(at(0x58), BODYLZ_SMALL_FILE_WIDTH * BODYLZ_SMALL_FILE_HEIGHT * 3)) return false;
++    }
++
++    // Color blocks: flag, offset field, bytes read from that offset.
++    static const u32 blocks[][3] = {
++        {0x2C, 0x30, 12}, {0x34, 0x38, 12}, {0x48, 0x4C, 13}, {0x5C, 0x60, 13}, {0x64, 0x68, 9},
++        {0x6C, 0x70, 29}, {0x6C, 0x74, 29}, {0x78, 0x7C, 13}, {0x90, 0x94, 13}, {0x98, 0x9C, 29},
++        {0xA0, 0xA4, 21}, {0xA8, 0xAC, 12}, {0xB0, 0xB4, 6},
++    };
++    for (const auto &block : blocks) {
++        if (data[block[0]] == 1 && !need(at(block[1]), block[2])) return false;
++    }
++    return true;
++}
++
+ static int cmd_extract_bodylz(std::string input, std::string output, std::string resourcepath, std::string bgmpath, CSimpleIniA *config) {
+     u32 size;
+     u8* compressed = (u8*)read_file(&size, input);
+@@ -1696,14 +1758,24 @@ static int cmd_extract_bodylz(std::string input, std::string output, std::string
+         return 1;
+     }
+ 
++    if (size < 4) {
++        free(compressed);
++        printf("ERROR: body_LZ.bin is too short.\n");
++        return 1;
++    }
+     u32 decompressed_size = lz11_decompressed_size(compressed);
+     u8* data = (u8*)malloc(decompressed_size);
+     if (!data) {
+         free(compressed);
+         return 1;
+     }
+-    lz11_decompress(compressed+4, data, decompressed_size);
++    bool decompressed = lz11_decompress(compressed+4, size-4, data, decompressed_size);
+     free(compressed);
++    if (!decompressed || !bodylz_valid(data, decompressed_size)) {
++        free(data);
++        printf("ERROR: body_LZ.bin is damaged or not a theme.\n");
++        return 1;
++    }
+ 
+     std::string rcPath = getRcPath(resourcepath, output);
+ 
+@@ -1884,13 +1956,29 @@ static int cmd_extract_bodylz(std::string input, std::string output, std::string
+         static const char *SFX[8] = {"cursor", "launch", "folder", "close", "frame0", "frame1", "frame2", "openlid"};
+ 
+         for (int i = 0; i < 8; i++) {
++            // Every sound must lie inside the data; a damaged theme stops here.
++            if ((u64)audio_offset + current_audio_offset + 0x8 > decompressed_size) {
++                free(data);
++                printf("ERROR: The sound effects in body_LZ.bin are damaged.\n");
++                return 1;
++            }
+             u32 cwav_size= u32_from_u8_data(data, audio_offset + current_audio_offset);
+             u32 cwav_offset = audio_offset + current_audio_offset + 0x8;
+             // sfx has no header, use the cwav one instead
+             if (cwav_size == 0x56415743) {
+                 cwav_offset = audio_offset + current_audio_offset;
++                if ((u64)cwav_offset + 0x10 > decompressed_size) {
++                    free(data);
++                    printf("ERROR: The sound effects in body_LZ.bin are damaged.\n");
++                    return 1;
++                }
+                 cwav_size = u32_from_u8_data(data, cwav_offset + 0xC);
+             }
++            if ((u64)cwav_offset + cwav_size > decompressed_size || (u64)current_audio_offset + cwav_size + 0x8 + 0x2C > 0xFFFFFFFFull) {
++                free(data);
++                printf("ERROR: The sound effects in body_LZ.bin are damaged.\n");
++                return 1;
++            }
+ 
+             if (cwav_size > 0) {
+                 if(!write_file(&data[cwav_offset], cwav_size, (resourcepath + STR_TOKEN + SFX[i] + ".bcwav").c_str())) {
