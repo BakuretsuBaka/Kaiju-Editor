@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 (Kaiju Editor)
+
+* No changes to the editor itself
+* Windows packages are built faster and more reliably (the Windows on ARM build of 2.1.0 needed a second try)
+* The readme has new screenshots and describes everything that is new in 2.1.0
+
 ## 2.1.0 (Kaiju Editor)
 
 * A red accent is the new default look; picking #45a463 brings back the original green
