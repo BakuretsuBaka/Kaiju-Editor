@@ -4,6 +4,8 @@
 #include <QtWidgets>
 
 #include <QNetworkReply>
+#include <QThread>
+#include <memory>
 
 #include "librarypage.h"
 #include "../dock/settingswidget.h"
@@ -767,42 +769,56 @@ void LibraryPage::managePack() {
             } else if ("sha256:" + QString(hash->result().toHex()) != digest) {
                 message = tr("The download is damaged (checksum mismatch). Please try again.");
             } else {
+                // Unpacking checks every picture and sound, which takes a while: it runs on a worker
+                // thread so the window stays responsive. It cannot be cancelled half way.
                 progress->setLabelText(tr("Unpacking..."));
-                QApplication::processEvents();
+                progress->setCancelButton(nullptr);
+                progress->setRange(0, 0);
                 // Unpack beside the old pack first, so a failure never destroys a working one.
-                QString staging = packFolder() + ".new";
-                QDir(staging).removeRecursively();
-                QString error;
-                int added = Packs::install(path, staging, &error);
-                if (added < 0) {
-                    message = error;
-                } else {
-                    // Move the old pack aside, put the new one in its place and bring the old one
-                    // back if that fails (a locked file on Windows, for example).
-                    const QString pack = packFolder();
-                    const QString old = pack + ".old";
-                    QDir(old).removeRecursively();
-                    const bool hadPack = QFileInfo::exists(pack);
-                    bool replaced = false;
-                    if (!hadPack || QDir().rename(pack, old)) {
-                        replaced = QDir().rename(staging, pack);
-                        if (!replaced && hadPack) {
-                            QDir().rename(old, pack);
-                        }
-                    }
-                    if (replaced) {
-                        QDir(old).removeRecursively();
-                        QFile marker(pack + "/digest");
-                        if (marker.open(QIODevice::WriteOnly)) {
-                            marker.write(digest.toLatin1());
-                        }
-                        message = tr("Installed %n item(s).", "", added);
+                const QString staging = packFolder() + ".new";
+                auto error = std::make_shared<QString>();
+                auto added = std::make_shared<int>(-1);
+                QThread *worker = QThread::create([path, staging, error, added]() {
+                    QDir(staging).removeRecursively();
+                    *added = Packs::install(path, staging, error.get());
+                });
+                connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+                connect(worker, &QThread::finished, progress, [path, staging, error, added, digest, finish]() {
+                    QString message;
+                    if (*added < 0) {
+                        message = *error;
                     } else {
-                        // Same text as Packs::install, so the existing translations apply.
-                        message = QObject::tr("The pack could not be written to disk.");
+                        // Move the old pack aside, put the new one in its place and bring the old one
+                        // back if that fails (a locked file on Windows, for example).
+                        const QString pack = packFolder();
+                        const QString old = pack + ".old";
+                        QDir(old).removeRecursively();
+                        const bool hadPack = QFileInfo::exists(pack);
+                        bool replaced = false;
+                        if (!hadPack || QDir().rename(pack, old)) {
+                            replaced = QDir().rename(staging, pack);
+                            if (!replaced && hadPack) {
+                                QDir().rename(old, pack);
+                            }
+                        }
+                        if (replaced) {
+                            QDir(old).removeRecursively();
+                            QFile marker(pack + "/digest");
+                            if (marker.open(QIODevice::WriteOnly)) {
+                                marker.write(digest.toLatin1());
+                            }
+                            message = tr("Installed %n item(s).", "", *added);
+                        } else {
+                            // Same text as Packs::install, so the existing translations apply.
+                            message = QObject::tr("The pack could not be written to disk.");
+                        }
                     }
-                }
-                QDir(staging).removeRecursively();
+                    QDir(staging).removeRecursively();
+                    QFile::remove(path);
+                    finish(message);
+                });
+                worker->start();
+                return;
             }
             QFile::remove(path);
             finish(message);

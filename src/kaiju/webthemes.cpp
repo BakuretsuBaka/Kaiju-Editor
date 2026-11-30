@@ -62,6 +62,8 @@ QList<QUrl> WebThemes::archiveSources(const QString &source, const QString &id) 
     QList<QUrl> urls;
     const QString file = archiveIndex().value(source + "\t" + id);
     if (!file.isEmpty()) {
+        // The archive.org copy of Theme Plaza holds only the themes the site removed (its NSFW and
+        // "sketchy" sections), which is why its folder has that name.
         const QString base = source == "3dst" ? "https://archive.org/download/3dsthem.es-archive/Themes/Themes/"
             : source == "tp" ? "https://archive.org/download/3ds-theme-plaza-archive/Theme%20Plaza%20NSFW%20Archive/"
             : "https://archive.org/download/3ds-official-themes-archive/";
@@ -72,6 +74,9 @@ QList<QUrl> WebThemes::archiveSources(const QString &source, const QString &id) 
         urls << QUrl::fromEncoded((base + parts.join('/')).toLatin1());
     }
     if (source == "tp") {
+        // Theme Plaza itself only answers browsers (a Cloudflare check), so its downloads come from
+        // the Wayback Machine. The date picks the snapshot closest to it, so a late one means the
+        // newest copy; "id_" asks for the file as it was saved, without the archive's page around it.
         const QString wayback = "https://web.archive.org/web/2026id_/";
         urls << QUrl(wayback + "https://themeplaza.art/download/" + id) << QUrl(wayback + "https://themeplaza.eu/download/" + id);
     }
@@ -161,7 +166,13 @@ WebThemes::WebThemes(KameWidget *window) : QDialog(window), _window(window) {
     _matches = new QListWidget();
     _matches->setMinimumHeight(220);
     _matches->hide();
-    connect(_input, &QLineEdit::textChanged, this, [this](const QString &text) {
+    // Searching all archived names takes a moment, so it waits for a short pause in typing.
+    QTimer *pause = new QTimer(this);
+    pause->setSingleShot(true);
+    pause->setInterval(250);
+    connect(_input, &QLineEdit::textChanged, pause, qOverload<>(&QTimer::start));
+    connect(pause, &QTimer::timeout, this, [this]() {
+        const QString text = _input->text();
         _matches->clear();
         // Anything that is not an ID or link searches the archived themes by name.
         if (sources(text).isEmpty()) {

@@ -121,7 +121,7 @@ class ThemezerTest : public QObject {
                     }
                 }
                 QTRY_VERIFY(dialog.findChild<AdpcmPlayer*>()->filepath().endsWith("listen.bcstm"));
-                QCOMPARE(dialog.findChild<AdpcmPlayer*>()->samples(), 49092);
+                QTRY_COMPARE(dialog.findChild<AdpcmPlayer*>()->samples(), 49092);
                 // While it plays the button stops it; afterwards it offers to listen again.
                 QPushButton *listen = nullptr;
                 for (QPushButton *button : dialog.findChildren<QPushButton*>()) {

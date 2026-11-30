@@ -17,6 +17,8 @@
 #include <QDebug>
 #include <QFileInfo>
 #include <QLocale>
+#include <QThread>
+#include <memory>
 
 #include "../preview/adpcmplayer.h"
 #include "../kaiju/audio.h"
@@ -39,6 +41,8 @@ AdpcmPlayer::AdpcmPlayer(QWidget *parent) : QWidget(parent) {
     _position = 0;
     _playing = false;
     _wavscale = 1;
+    _numsamples = 0;
+    _samplerate = 0;
 }
 
 AdpcmPlayer::~AdpcmPlayer() {
@@ -82,7 +86,8 @@ void AdpcmPlayer::setAvailable(bool value) {
 }
 
 bool AdpcmPlayer::isPlaying() {
-    return Pa_IsStreamActive(_stream) == 1 && _playing;
+    // A sound that is still being decoded counts as playing: it starts as soon as it is ready.
+    return _playing && ((_loading && _pendingPlay) || Pa_IsStreamActive(_stream) == 1);
 }
 
 QString AdpcmPlayer::errors() {
@@ -90,21 +95,33 @@ QString AdpcmPlayer::errors() {
 }
 
 void AdpcmPlayer::play() {
-    if (!_filepath.isEmpty()) {
-        _playing = true;
-        if (!_streamOpened) {
-            openStream();
-        } else {
-            Pa_StartStream(_stream);
-        }
+    if (_filepath.isEmpty()) {
+        return;
+    }
+    _playing = true;
+    if (_loading) {
+        // Starts as soon as the sound is decoded.
+        _pendingPlay = true;
+        return;
+    }
+    startPlayback();
+}
+
+void AdpcmPlayer::startPlayback() {
+    if (!_streamOpened) {
+        openStream();
+    } else {
+        Pa_StartStream(_stream);
     }
 }
 
 void AdpcmPlayer::pause() {
+    _pendingPlay = false;
     Pa_StopStream(_stream);
 }
 
 void AdpcmPlayer::reset() {
+    _pendingPlay = false;
     Pa_AbortStream(_stream);
     if (_mediaStream != nullptr && _mediaStream->isOpen()) {
         _mediaStream->seek(_wavstart);
@@ -118,6 +135,9 @@ void AdpcmPlayer::unload() {
     reset();
 
     _filepath = "";
+    // A decode still running for the old file is ignored when it finishes.
+    _generation++;
+    _loading = false;
     release();
     _description = "";
 }
@@ -126,61 +146,107 @@ long long AdpcmPlayer::toMSecs(long long duration) {
     return duration * 1000 * 1000 * _wavscale / _samplerate / _samplerate;
 }
 
-// Decodes the whole file to 16 bit PCM; loop points are kept in samples.
+// Decodes the whole file to 16 bit PCM on a worker thread, so long songs do not freeze the
+// window; loop points are kept in samples.
 void AdpcmPlayer::decode() {
     _errors = "";
-    QString error;
-    Audio::Data audio = Audio::load(_filepath, &error);
-    if (!audio.isValid()) {
-        _description = error;
-        emit fileError();
-        return;
-    }
-    _samplerate = audio.rate;
-    _numsamples = audio.samples();
-    _loopstart = audio.loop ? audio.loopStart : 0;
-    _loopend = audio.loop ? audio.loopEnd : -1;
-    // The sound card gets at most two channels.
-    if (audio.channels.size() > 2) {
-        audio = Audio::convert(audio, 0, 2);
-    }
-    _wavnumchannels = audio.channels.size();
-    _wavsamplerate = audio.rate;
-    _wavbitspersample = 16;
-    _sampleFormat = paInt16;
-    _wavstart = 0;
-
-    // What the user is told about the file, before it is adapted for playback.
-    const int rate = audio.rate;
-    const long long loopStart = _loopstart, loopEnd = _loopend;
-    // The sound is converted to the sound card's own rate here. Left to the sound library, low
-    // rates are fed in tiny pieces that can crackle.
+    _loading = true;
+    const int generation = ++_generation;
+    const QString path = _filepath;
+    // The sound card's rate is asked for here: portaudio is only used from this thread.
     const PaDeviceIndex device = Pa_GetDefaultOutputDevice();
     const PaDeviceInfo *info = device == paNoDevice ? nullptr : Pa_GetDeviceInfo(device);
-    if (info != nullptr && info->defaultSampleRate >= 8000 && static_cast<int>(info->defaultSampleRate) != audio.rate) {
-        const bool loops = audio.loop;
-        audio = Audio::convert(audio, static_cast<int>(info->defaultSampleRate), 0);
-        _wavsamplerate = audio.rate;
-        _loopstart = loops ? audio.loopStart : 0;
-        _loopend = loops ? audio.loopEnd : -1;
-    }
+    const int deviceRate = info != nullptr ? static_cast<int>(info->defaultSampleRate) : 0;
 
-    QByteArray pcm = Audio::toWav(audio).mid(44);
-    _mediaStream = new QBuffer();
-    _mediaStream->setData(pcm);
-    _mediaStream->open(QIODevice::ReadOnly);
+    struct Result {
+        QString error;
+        bool loop = false;
+        int rate = 0;
+        int samples = 0;
+        long long loopStart = 0;
+        long long loopEnd = -1;
+        int channels = 0;
+        int playbackRate = 0;
+        long long playbackLoopStart = 0;
+        long long playbackLoopEnd = -1;
+        QByteArray pcm;
+    };
+    auto result = std::make_shared<Result>();
+    QThread *worker = QThread::create([path, deviceRate, result]() {
+        QString error;
+        Audio::Data audio = Audio::load(path, &error);
+        if (!audio.isValid()) {
+            result->error = error.isEmpty() ? QString("?") : error;
+            return;
+        }
+        result->rate = audio.rate;
+        result->samples = audio.samples();
+        result->loop = audio.loop;
+        result->loopStart = audio.loop ? audio.loopStart : 0;
+        result->loopEnd = audio.loop ? audio.loopEnd : -1;
+        // The sound card gets at most two channels.
+        if (audio.channels.size() > 2) {
+            audio = Audio::convert(audio, 0, 2);
+        }
+        result->channels = audio.channels.size();
+        result->playbackLoopStart = result->loopStart;
+        result->playbackLoopEnd = result->loopEnd;
+        // The sound is converted to the sound card's own rate here. Left to the sound library, low
+        // rates are fed in tiny pieces that can crackle.
+        if (deviceRate >= 8000 && deviceRate != audio.rate) {
+            audio = Audio::convert(audio, deviceRate, 0);
+            result->playbackLoopStart = result->loop ? audio.loopStart : 0;
+            result->playbackLoopEnd = result->loop ? audio.loopEnd : -1;
+        }
+        result->playbackRate = audio.rate;
+        result->pcm = Audio::toWav(audio).mid(44);
+    });
+    connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+    connect(worker, &QThread::finished, this, [this, generation, result]() {
+        // Another file was loaded, or this one unloaded, in the meantime.
+        if (generation != _generation) {
+            return;
+        }
+        _loading = false;
+        if (!result->error.isEmpty()) {
+            _description = result->error;
+            _pendingPlay = false;
+            _playing = false;
+            emit fileError();
+            return;
+        }
+        _samplerate = result->rate;
+        _numsamples = result->samples;
+        _wavnumchannels = result->channels;
+        _wavsamplerate = result->playbackRate;
+        _wavbitspersample = 16;
+        _sampleFormat = paInt16;
+        _wavstart = 0;
+        _loopstart = result->playbackLoopStart;
+        _loopend = result->playbackLoopEnd;
 
-    QLocale locale = this->locale();
-    _description = tr("sample rate: %1 Hz").arg(rate) + "\n"
-        + tr("channels: %1").arg(_wavnumchannels) + "\n"
-        + tr("length: %1 samples (%2 s)").arg(_numsamples).arg(static_cast<double>(_numsamples) / rate, 0, 'f', 2) + "\n"
-        + (audio.loop ? tr("loop: %1 to %2 samples").arg(loopStart).arg(loopEnd) + "\n" : QString())
-        + tr("file size: %1").arg(locale.formattedDataSize(QFileInfo(_filepath).size(), 2, QLocale::DataSizeTraditionalFormat)) + "\n";
+        _mediaStream = new QBuffer();
+        _mediaStream->setData(result->pcm);
+        _mediaStream->open(QIODevice::ReadOnly);
 
-    _position = 0;
-    emit positionChanged(_position);
-    emit durationChanged(pcm.size());
-    emit fileLoaded();
+        // What the user is told about the file, before it is adapted for playback.
+        QLocale locale = this->locale();
+        _description = tr("sample rate: %1 Hz").arg(result->rate) + "\n"
+            + tr("channels: %1").arg(_wavnumchannels) + "\n"
+            + tr("length: %1 samples (%2 s)").arg(_numsamples).arg(static_cast<double>(_numsamples) / result->rate, 0, 'f', 2) + "\n"
+            + (result->loop ? tr("loop: %1 to %2 samples").arg(result->loopStart).arg(result->loopEnd) + "\n" : QString())
+            + tr("file size: %1").arg(locale.formattedDataSize(QFileInfo(_filepath).size(), 2, QLocale::DataSizeTraditionalFormat)) + "\n";
+
+        _position = 0;
+        emit positionChanged(_position);
+        emit durationChanged(result->pcm.size());
+        emit fileLoaded();
+        if (_pendingPlay) {
+            _pendingPlay = false;
+            startPlayback();
+        }
+    });
+    worker->start();
 }
 
 void AdpcmPlayer::openStream() {

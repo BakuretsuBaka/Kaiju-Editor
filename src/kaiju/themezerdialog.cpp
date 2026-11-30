@@ -60,6 +60,9 @@ ThemezerDialog::ThemezerDialog(KameWidget *window, Tab tab, Themezer::Search kin
     setWindowTitle(tr("Themezer"));
     resize(820, 620);
     _player = new AdpcmPlayer(this);
+    // Sounds are decoded in the background, so problems are reported when they happen.
+    connect(_player, &AdpcmPlayer::streamError, this, [this]() { _status->setText(_player->errors().toHtmlEscaped()); });
+    connect(_player, &AdpcmPlayer::fileError, this, [this]() { _status->setText(_player->description().toHtmlEscaped()); });
     _player->hide();
     _playback = new QTimer(this);
     _playback->setInterval(150);

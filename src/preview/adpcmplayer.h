@@ -69,6 +69,7 @@ class AdpcmPlayer : public QWidget {
         static int paStreamCallback_map(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags, void *userData);
         int paStreamCallback(const void *inputBuffer, void *outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags);
         void decode();
+        void startPlayback();
         void openStream();
         void release();
 
@@ -94,6 +95,10 @@ class AdpcmPlayer : public QWidget {
         bool _playing;
         std::atomic<int> _volume{100};
         QString _errors;
+        // Decoding runs on a worker thread; play() before it finishes starts once it is done.
+        bool _loading = false;
+        bool _pendingPlay = false;
+        int _generation = 0;
 };
 
 #endif // ADPCMPLAYER_H
