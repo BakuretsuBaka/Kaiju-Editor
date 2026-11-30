@@ -10,12 +10,12 @@ Theme files are built by the command line tool [kame-tools](https://gitlab.com/b
 
 ### 1. Find out which computer you have
 
-There are two kinds of processors, and each needs its own download. **Most computers are Intel/AMD.** Picking the wrong one gives "This app can't run on your PC".
+**Windows: nothing to check.** There is one Windows download for every Windows PC; on ARM laptops (Snapdragon, some Surface models) Windows runs it through its built-in emulation.
+
+On a Mac or Linux there are two kinds of processors, and each needs its own download:
 
 | System | Where to look | What it says | You need |
 |---|---|---|---|
-| Windows | *Settings → System → About*, the line **System type** | "x64-based processor" | **Intel/AMD** |
-| | | "ARM-based processor" (Snapdragon laptops, some Surface models) | **ARM** |
 | Mac | *Apple menu → About This Mac* | "Chip: Apple M1/M2/M3/M4…" | **Apple Silicon** |
 | | | "Processor: … Intel …" | **Intel** |
 | Linux | run `uname -m` in a terminal | `x86_64` | **Intel/AMD** |
@@ -27,14 +27,13 @@ Open the [latest release](https://github.com/BakuretsuBaka/Kaiju-Editor/releases
 
 | Your computer | File |
 |---|---|
-| **Windows, Intel/AMD** (almost every Windows PC) | `Kaiju-Editor-…-windows-x86_64-setup.exe` |
-| Windows, ARM | `Kaiju-Editor-…-windows-arm64-setup.exe` |
+| **Windows** (any Windows PC, ARM laptops included) | `Kaiju-Editor-…-windows-x86_64-setup.exe` |
 | Mac, Apple Silicon | `Kaiju-Editor-…-macOS-arm64.dmg` |
 | Mac, Intel | `Kaiju-Editor-…-macOS-x86_64.dmg` |
 | Linux, Intel/AMD | `Kaiju-Editor-…-linux-x86_64.tar.gz` |
 | Linux, ARM | `Kaiju-Editor-…-linux-arm64.tar.gz` |
 
-`x86_64` means Intel/AMD, `arm64` means ARM. Windows also has a `-portable.zip` of each, for running Kaiju without installing it.
+`x86_64` means Intel/AMD, `arm64` means ARM. Windows also has a `-portable.zip`, for running Kaiju without installing it. Releases up to 2.1.1 also had separate Windows ARM files; they are no longer needed.
 
 ### 3. Install and start it
 
@@ -56,7 +55,7 @@ Open the [latest release](https://github.com/BakuretsuBaka/Kaiju-Editor/releases
 
 | What you see | What it means | What to do |
 |---|---|---|
-| "This app can't run on your PC" | You downloaded the ARM version on an Intel/AMD PC (or the other way round) | Check step 1 and download the other file, usually `windows-x86_64` |
+| "This app can't run on your PC" | A file for another system: for example the Windows ARM file of an older release on an Intel/AMD PC | Download `…-windows-x86_64-setup.exe` |
 | "Windows protected your PC" | Windows does not know the publisher yet | Click **More info**, then **Run anyway** |
 | "…dll was not found" or "The code execution cannot proceed" | The portable version was started from inside the zip, or a file was moved out of its folder | Extract the whole zip and start `kaiju-editor.exe` from the extracted folder |
 | "OpenGL Version Not Supported" | The graphics driver is too old, or the computer is from before about 2012 | Update the graphics driver; very old computers cannot run Kaiju |

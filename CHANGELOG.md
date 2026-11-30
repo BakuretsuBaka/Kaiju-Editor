@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* One Windows download for every PC: the separate Windows on ARM files are gone, since Windows on ARM runs the x64 version through its built-in emulation (the installer accepts ARM PCs)
 * When the console preview does not fit on the screen, Kaiju offers once to make the interface smaller so the whole console shows; *Settings → Interface Size* changes it later
 * The readme and the release page explain step by step which download fits which computer and what each startup message means
 

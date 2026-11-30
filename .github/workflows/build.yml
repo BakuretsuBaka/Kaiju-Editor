@@ -68,7 +68,8 @@ jobs:
       matrix:
         include:
           - { name: windows-x86_64, os: windows-2022, msystem: UCRT64, prefix: mingw-w64-ucrt-x86_64, compiler: gcc }
-          - { name: windows-arm64, os: windows-11-arm, msystem: CLANGARM64, prefix: mingw-w64-clang-aarch64, compiler: clang }
+          # No separate Windows on ARM build: Windows 11 on ARM runs the x64 build through its own
+          # emulation, and the x64 installer accepts ARM PCs (x64compatible in packaging/windows.iss).
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     # A build takes a few minutes; stop one that hangs.
