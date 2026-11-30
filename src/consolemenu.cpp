@@ -65,6 +65,14 @@ QStringList ConsoleMenu::DEFAULT_PUBLISHER = {
     "Kaiju Editor"
 };
 
+
+// The copy of the theme that kame-tools builds from, with the color-reduced textures. It lives in
+// this run's temporary folder, never beside the user's theme file.
+static QString deployCopyPath(const QString &theme) {
+    QDir(SettingsWidget::tempFolder()).mkpath("deploy");
+    return SettingsWidget::tempFolder() + "/deploy/" + QFileInfo(theme).completeBaseName() + ".rgb565.rc";
+}
+
 ConsoleMenu::ConsoleMenu(QWidget *parent) : QWidget(parent) {
     _unsavedChangesTitle = tr("Theme has unsaved changes", "Title for the dialog");
     _unsavedChanges = tr("The current theme has unsaved changes. Would you like to save them before loading or starting a new one?", "Asks the user whether or not they want to save the current theme before creating a new theme.");
@@ -410,7 +418,7 @@ void ConsoleMenu::deployTheme() {
         }
         if (saveSourceFile(false, true)) {
             connect(_kametools, &KameTools::themeDeployed, this, &ConsoleMenu::handleDeploy);
-            _kametools->makeTheme(SourceFile::rgb565path(_filepath, "rc"), _deploypath, _deploytype);
+            _kametools->makeTheme(deployCopyPath(_filepath), _deploypath, _deploytype);
             QProgressBar *bar = new QProgressBar();
             QPalette pal = bar->palette();
             pal.setColor(QPalette::Highlight, Color::MAIN);
@@ -617,11 +625,8 @@ void ConsoleMenu::handleDeploy(bool success, QString output) {
             mz_zip_add_mem_to_archive_file_in_place(_deploypath.toLocal8Bit(), "preview.png", previewData.data(), previewData.size(), "no comment", (uint16_t)strlen("no comment"), MZ_BEST_COMPRESSION);
         }
     }
-    // Only the temporary copy made for deploying is removed, never the theme itself.
-    QString temporary = SourceFile::rgb565path(_filepath, "rc");
-    if (temporary != _filepath && temporary != QFileInfo(_filepath).canonicalFilePath()) {
-        QFile::remove(temporary);
-    }
+    // The temporary copy made for deploying is removed; it never sits beside the theme itself.
+    QFile::remove(deployCopyPath(_filepath));
 
     QSettings settings;
     QDir tmp(SettingsWidget::tempFolder());
@@ -1465,11 +1470,9 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
         }
 
         if (rgb565) {
-            QString rgb565path = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.rc";
-            if (QFileInfo(rgb565path) != QFileInfo(filepath)) {
-                QFile::remove(rgb565path);
-                QFile::copy(filepath, rgb565path);
-            }
+            QString rgb565path = deployCopyPath(filepath);
+            QFile::remove(rgb565path);
+            QFile::copy(filepath, rgb565path);
             QSettings * rgb565source = new QSettings(rgb565path, QSettings::IniFormat);
             if (!rgb565Icon.isEmpty()) {
                 rgb565source->setValue("info/icon", rgb565Icon);
@@ -1500,6 +1503,16 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
                 }
             }
 
+            // The copy sits in another folder, so the theme's files are given by their full paths.
+            for (const QString &key : rgb565source->allKeys()) {
+                if (!(key.startsWith("textures/") || key.startsWith("audio/") || key == "info/icon" || key == "info/smallicon")) {
+                    continue;
+                }
+                const QString value = rgb565source->value(key).toString();
+                if (!value.isEmpty() && QFileInfo(value).isRelative() && QFileInfo::exists(sourceDir.absoluteFilePath(value))) {
+                    rgb565source->setValue(key, sourceDir.cleanPath(sourceDir.absoluteFilePath(value)));
+                }
+            }
             rgb565source->sync();
             delete rgb565source;
         }

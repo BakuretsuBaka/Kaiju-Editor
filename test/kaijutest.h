@@ -349,6 +349,20 @@ class KaijuTest : public QObject {
             QCOMPARE(SourceFile::ratings[8]["age"].toInt(), 15);
             QCOMPARE(SourceFile::folderbackbuttoncolors["textshadowpos"].toDouble(), 3.0);
             QTest::qWait(1000);
+
+            // Building works from the temporary copy, and nothing new appears beside the theme.
+            QTemporaryDir out;
+            QSignalSpy built(menu, &ConsoleMenu::archiveBuilt);
+            QVERIFY2(menu->buildArchive(out.filePath("theme.zip")), "kame-tools must be on PATH");
+            QVERIFY(built.wait(30000));
+            QVERIFY(built.first().first().toBool());
+            QStringList expected = files;
+            expected << "theme.rc";
+            expected.removeDuplicates();
+            expected.sort();
+            QStringList present = QDir(dir.path()).entryList(QDir::Files);
+            present.sort();
+            QCOMPARE(present, expected);
             SourceFile::recentlyModified = false;
         }
 
