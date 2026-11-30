@@ -5,6 +5,7 @@
 #include <QDesktopServices>
 
 #include "themezerdialog.h"
+#include "../dock/settingswidget.h"
 #include "librarypage.h"
 #include "credits.h"
 #include "audio.h"
@@ -377,7 +378,7 @@ void ThemezerDialog::downloadSelected(bool toLibrary) {
             return;
         }
         self->busy(false);
-        QString folder = QSettings().value("import/tmp").toString() + "/themezer";
+        QString folder = SettingsWidget::tempFolder() + "/themezer";
         QDir().mkpath(folder);
         QString id = theme.hexId;
         id.remove(QRegularExpression("[^A-Za-z0-9]"));

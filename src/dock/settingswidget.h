@@ -42,6 +42,10 @@ class SettingsWidget : public QFrame {
         static const QStringList APPEARANCE;
         bool autosaveFilesPending;
 
+        // This run's temporary folder. Each running copy of the app has its own; it is
+        // removed when the app quits.
+        static QString tempFolder();
+
     signals:
         void deployPathUpdated();
         void bgmAutoplayChanged(bool enabled);
@@ -111,7 +115,6 @@ class SettingsWidget : public QFrame {
         QPushButton *_resetbutton;
         QPushButton *_restartbutton;
         QCheckBox *_branding;
-        QTemporaryDir *_tempimportdir;
 
         bool _isfolderimport;
         bool _isimportenabled;

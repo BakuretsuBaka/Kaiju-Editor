@@ -462,7 +462,7 @@ void KameWidget::onThemeFileChanged() {
         _current = SourceFile::snapshot();
         _saved = _current;
     }
-    if (!path.isEmpty() && !path.startsWith(QSettings().value("import/tmp").toString())) {
+    if (!path.isEmpty() && !path.startsWith(SettingsWidget::tempFolder())) {
         QSettings settings;
         QStringList recent = settings.value("recent").toStringList();
         recent.removeAll(path);

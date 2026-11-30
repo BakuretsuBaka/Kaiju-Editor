@@ -6,6 +6,7 @@
 #include <QNetworkReply>
 
 #include "librarypage.h"
+#include "../dock/settingswidget.h"
 #include "packs.h"
 #include "../kametools.h"
 #include "../preview/adpcmplayer.h"
@@ -481,7 +482,7 @@ void LibraryPage::importThemes(QStringList themes, int added) {
     setEnabled(false);
     _window->statusBar()->showMessage(tr("Unpacking themes: %1 left").arg(themes.size()));
     QString theme = themes.takeFirst();
-    QString output = QSettings().value("import/tmp").toString() + "/library/" + QFileInfo(theme).completeBaseName();
+    QString output = SettingsWidget::tempFolder() + "/library/" + QFileInfo(theme).completeBaseName();
     QDir(output).removeRecursively();
     QDir().mkpath(output);
     delete _tools;
@@ -776,13 +777,30 @@ void LibraryPage::managePack() {
                 if (added < 0) {
                     message = error;
                 } else {
-                    QDir(packFolder()).removeRecursively();
-                    QDir().rename(staging, packFolder());
-                    QFile marker(packFolder() + "/digest");
-                    if (marker.open(QIODevice::WriteOnly)) {
-                        marker.write(digest.toLatin1());
+                    // Move the old pack aside, put the new one in its place and bring the old one
+                    // back if that fails (a locked file on Windows, for example).
+                    const QString pack = packFolder();
+                    const QString old = pack + ".old";
+                    QDir(old).removeRecursively();
+                    const bool hadPack = QFileInfo::exists(pack);
+                    bool replaced = false;
+                    if (!hadPack || QDir().rename(pack, old)) {
+                        replaced = QDir().rename(staging, pack);
+                        if (!replaced && hadPack) {
+                            QDir().rename(old, pack);
+                        }
                     }
-                    message = tr("Installed %n item(s).", "", added);
+                    if (replaced) {
+                        QDir(old).removeRecursively();
+                        QFile marker(pack + "/digest");
+                        if (marker.open(QIODevice::WriteOnly)) {
+                            marker.write(digest.toLatin1());
+                        }
+                        message = tr("Installed %n item(s).", "", added);
+                    } else {
+                        // Same text as Packs::install, so the existing translations apply.
+                        message = QObject::tr("The pack could not be written to disk.");
+                    }
                 }
                 QDir(staging).removeRecursively();
             }

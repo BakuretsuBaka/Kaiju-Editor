@@ -6,6 +6,7 @@
 #include <QRegularExpression>
 
 #include "webthemes.h"
+#include "../dock/settingswidget.h"
 #include "../kamewidget.h"
 #include "../miniz.h"
 
@@ -228,7 +229,7 @@ void WebThemes::fetch(QList<QUrl> urls) {
             _status->setText(tr("No theme could be downloaded. %1").arg(reply->error() == QNetworkReply::NoError ? QString() : reply->errorString()));
             return;
         }
-        QString folder = QSettings().value("import/tmp").toString() + "/web";
+        QString folder = SettingsWidget::tempFolder() + "/web";
         QDir().mkpath(folder);
         QString path = folder + "/web-" + QString::number(QDateTime::currentSecsSinceEpoch()) + ".zip";
         QFile file(path);

@@ -86,13 +86,10 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     _showfolderletter = settings.contains("folderletter") ? settings.value("folderletter").toBool() : true;
     _folderletter->setChecked(_showfolderletter);
 
-    _tempimportdir = new QTemporaryDir();
-    if (!_tempimportdir->isValid()) {
-        qDebug() << _tempimportdir->errorString();
-    }
-    QDir(_tempimportdir->path()).mkdir("imports");
-    _defaultimportpath = _tempimportdir->path() + "/imports";
-    settings.setValue("import/tmp", _tempimportdir->path());
+    QDir(tempFolder()).mkdir("imports");
+    _defaultimportpath = tempFolder() + "/imports";
+    // Older versions kept the folder in the settings, where two running copies overwrote it.
+    settings.remove("import/tmp");
     _isimportenabled = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty();
     _importenabled = new QCheckBox(tr("Custom Import Path: ", "Title for import path"));
     _importenabled->setChecked(_isimportenabled);
@@ -251,13 +248,20 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 
 }
 
+QString SettingsWidget::tempFolder() {
+    static QTemporaryDir dir;
+    if (!dir.isValid()) {
+        qDebug() << dir.errorString();
+    }
+    return dir.path();
+}
+
 SettingsWidget::~SettingsWidget() {
     delete _languageselect;
     delete _skinselect;
     delete _appearanceselect;
     delete _accentswatch;
     delete _accentdefault;
-    delete _tempimportdir;
     delete _importtype;
     delete _importenabled;
     delete _importselect;

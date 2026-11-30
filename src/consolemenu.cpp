@@ -26,6 +26,7 @@
 #include <QDebug>
 
 #include "consolemenu.h"
+#include "dock/settingswidget.h"
 #include "kaiju/extras.h"
 #include "consolewidget.h"
 #include "sourcefile.h"
@@ -579,7 +580,7 @@ void ConsoleMenu::handleImport(bool success, QString output) {
         loadSourceFile();
         //We don't want autosave in the temporary directory; it's of no use to anybody there
         QSettings settings;
-        QDir tmp(settings.value("import/tmp").toString());
+        QDir tmp(SettingsWidget::tempFolder());
         if (!tmp.cleanPath(tmp.relativeFilePath(_filepath)).startsWith("..")) {
             _filepath = _currentAutosavePath;
             generateSuffix();
@@ -623,7 +624,7 @@ void ConsoleMenu::handleDeploy(bool success, QString output) {
     }
 
     QSettings settings;
-    QDir tmp(settings.value("import/tmp").toString());
+    QDir tmp(SettingsWidget::tempFolder());
 
     if (!tmp.cleanPath(tmp.relativeFilePath(_filepath)).startsWith("..")) {
         _filepath = "";
@@ -659,7 +660,7 @@ void ConsoleMenu::importRGB565Texture(QString key) {
 QString ConsoleMenu::importOutputPath(QString input) {
     QFileInfo fileInfo(input);
     QSettings settings;
-    QString outputDir = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty() ? settings.value("import/path").toString() : settings.value("import/tmp").toString() + "/imports";
+    QString outputDir = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty() ? settings.value("import/path").toString() : SettingsWidget::tempFolder() + "/imports";
     QString name = fileInfo.baseName().isEmpty() ? QString("theme") : fileInfo.baseName();
     return outputDir + "/" + name;
 }
@@ -1062,7 +1063,7 @@ void ConsoleMenu::loadSourceFile() {
 bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
     QString filepath = autosave ? _currentAutosavePath : _filepath;
     QSettings settings;
-    QString tempPath = settings.value("import/tmp").toString() + "/deploy";
+    QString tempPath = SettingsWidget::tempFolder() + "/deploy";
     QDir(tempPath).mkpath(".");
     if (_filepath.isEmpty() || _filepath == _currentAutosavePath) {
         if (autosave) {
@@ -1123,7 +1124,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
             }
         } else {
             QFile defaultIcon(":/defaults/smdh.rgb565.png");
-            QString destPath = settings.value("import/tmp").toString() + "/deploy/smdh.rgb565.png";
+            QString destPath = SettingsWidget::tempFolder() + "/deploy/smdh.rgb565.png";
             defaultIcon.copy(destPath);
             rgb565Icon = destPath;
         }

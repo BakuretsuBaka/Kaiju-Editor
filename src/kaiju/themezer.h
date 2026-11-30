@@ -73,7 +73,9 @@ class Themezer : public QObject {
 
     private:
         typedef std::function<void(const QJsonObject &data, const QString &error, const QString &code)> Answer;
-        void graphql(const QString &query, const QJsonObject &variables, Answer done);
+        // signIn false sends the request as a visitor even while signed in.
+        void graphql(const QString &query, const QJsonObject &variables, Answer done, bool signIn = true);
+        void search(const QString &query, Search kind, std::function<void(const QList<Theme> &, const QString &error)> done, bool asVisitor);
         void readAnswer(QNetworkReply *reply, Answer done);
         void useToken(const QString &token, bool keep, Done done);
         void handleRedirect();

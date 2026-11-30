@@ -188,16 +188,16 @@ void Themezer::readAnswer(QNetworkReply *reply, Answer done) {
     });
 }
 
-void Themezer::graphql(const QString &query, const QJsonObject &variables, Answer done) {
+void Themezer::graphql(const QString &query, const QJsonObject &variables, Answer done, bool signIn) {
     QNetworkRequest r = request(QUrl(apiBase + "/graphql"));
     r.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-    if (!_token.isEmpty()) {
+    if (signIn && !_token.isEmpty()) {
         r.setRawHeader("Authorization", "Bearer " + _token.toLatin1());
     }
     QJsonObject body;
     body["query"] = query;
     body["variables"] = variables;
-    const bool signedRequest = !_token.isEmpty();
+    const bool signedRequest = signIn && !_token.isEmpty();
     readAnswer(_network.post(r, QJsonDocument(body).toJson(QJsonDocument::Compact)),
         [this, done, signedRequest](const QJsonObject &data, const QString &error, const QString &code) {
             // A revoked token signs out here too.
@@ -212,19 +212,21 @@ void Themezer::graphql(const QString &query, const QJsonObject &variables, Answe
 }
 
 void Themezer::search(const QString &text, Search kind, std::function<void(const QList<Theme> &, const QString &)> done) {
+    search(text, kind, done, false);
+}
+
+void Themezer::search(const QString &text, Search kind, std::function<void(const QList<Theme> &, const QString &)> done, bool asVisitor) {
     static const char *filters[] = {"", "hasBgm:true, ", "hasCustomFolderModel:true, ", "hasCustomGamecardIcon:true, ", "hasCustomSfx:true, "};
     QString query = QString("query($q:String){ threeDs { theme { themes(query:$q, %1paginationArgs:{limit:50}) "
         "{ nodes { hexId name pageUrl bgmInfo bgmPreviewUrl topImageUrl bottomImageUrl folderClosedUrl folderOpenUrl "
         "iconBorderLargeUrl iconBorderSmallUrl creator { username } } } } } }").arg(filters[kind]);
     QJsonObject variables;
     variables["q"] = text;
-    graphql(query, variables, [this, done, kind, text](const QJsonObject &data, const QString &error, const QString &code) {
-        // A sign-in that may not read still lets everyone search as a visitor.
-        if (!_token.isEmpty() && (code == "FORBIDDEN" || error.contains("scope", Qt::CaseInsensitive))) {
-            QString token = _token;
-            _token.clear();
-            search(text, kind, done);
-            _token = token;
+    graphql(query, variables, [this, done, kind, text, asVisitor](const QJsonObject &data, const QString &error, const QString &code) {
+        // A sign-in that may not read still lets everyone search as a visitor. Only once: a
+        // visitor search that fails the same way reports its error instead of trying again.
+        if (!asVisitor && !_token.isEmpty() && (code == "FORBIDDEN" || error.contains("scope", Qt::CaseInsensitive))) {
+            search(text, kind, done, true);
             return;
         }
         QList<Theme> themes;
@@ -252,7 +254,7 @@ void Themezer::search(const QString &text, Search kind, std::function<void(const
             themes << theme;
         }
         done(themes, error);
-    });
+    }, !asVisitor);
 }
 
 void Themezer::findOwn(const QString &name, std::function<void(const QStringList &, const QString &)> done) {

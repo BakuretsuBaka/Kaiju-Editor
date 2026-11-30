@@ -93,9 +93,6 @@ For users who want to bundle Kame Editor as a standalone app, you can use [macde
 
 I never actually tried building Kame Editor statically, but you're welcome to try it.
 
-### Deb Packages
-There is a circleci configuration for this. See the `build-debs` job in the `.circleci/config.yml` file for more details. This will probably create a working .deb package, but I am not well versed enough in deb packaging to make it conform to particular distro packaging guidelines.
-
 ## Issues
 
 On some graphics configurations, [OpenGL](https://stackoverflow.com/questions/53768408/qt3d-qt-glx-qglx-findconfig-failed-to-finding-matching-fbconfig-warning) [multisampling](https://forum.qt.io/topic/102442/linux-build-qt-glx-problem) [doesn't](https://github.com/YosysHQ/nextpnr/issues/240) work properly if you build with Qt5.12 and up, so an extra argument has been provided to disable it if this happens to you:
