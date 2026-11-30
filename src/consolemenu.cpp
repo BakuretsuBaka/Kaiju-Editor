@@ -25,6 +25,8 @@
 #include <QMap>
 #include <QDebug>
 
+#include <QCryptographicHash>
+
 #include "consolemenu.h"
 #include "dock/settingswidget.h"
 #include "kaiju/extras.h"
@@ -68,6 +70,16 @@ QStringList ConsoleMenu::DEFAULT_PUBLISHER = {
 
 // The copy of the theme that kame-tools builds from, with the color-reduced textures. It lives in
 // this run's temporary folder, never beside the user's theme file.
+static QString deployCopyPath(const QString &theme);
+
+// Where the autosave of a saved theme goes: the app's hidden folder, named after the theme's full
+// path so every theme has its own, instead of beside the theme file.
+static QString autosaveFor(const QString &theme) {
+    const QFileInfo info(theme);
+    const QString key = QCryptographicHash::hash(info.absoluteFilePath().toUtf8(), QCryptographicHash::Sha1).toHex().left(12);
+    return SourceFile::generatedFolder("autosave") + "/" + key + "-" + info.fileName() + ".autosave";
+}
+
 static QString deployCopyPath(const QString &theme) {
     QDir(SettingsWidget::tempFolder()).mkpath("deploy");
     return SettingsWidget::tempFolder() + "/deploy/" + QFileInfo(theme).completeBaseName() + ".rgb565.rc";
@@ -541,7 +553,11 @@ void ConsoleMenu::openPath(QString path) {
 }
 
 void ConsoleMenu::loadPath(QString filepath) {
-    QString autosavePath = filepath + ".autosave";
+    QString autosavePath = autosaveFor(filepath);
+    // Older versions kept the autosave beside the theme.
+    if (!QFile::exists(autosavePath) && QFile::exists(filepath + ".autosave")) {
+        autosavePath = filepath + ".autosave";
+    }
     if (QFile(autosavePath).exists()) {
         QMessageBox::StandardButton reply;
         reply = QMessageBox::question(window(), tr("Theme has an autosave file", "Title for the autosave detected dialog"),
@@ -557,7 +573,7 @@ void ConsoleMenu::loadPath(QString filepath) {
         }
     }
     if (checkMissingResources(filepath)) {
-        _currentAutosavePath = autosavePath;
+        _currentAutosavePath = filepath == autosavePath ? autosavePath : autosaveFor(filepath);
         _filepath = filepath;
         loadSourceFile();
         emit sourceLoaded();
@@ -575,7 +591,7 @@ void ConsoleMenu::handleImport(bool success, QString output) {
     } else {
         deleteAutosave();
         _filepath = importOutputPath(_importpath) + "/" + ConsoleMenu::DEFAULT_IMPORT_RC;
-        _currentAutosavePath = _filepath + ".autosave";
+        _currentAutosavePath = autosaveFor(_filepath);
         delete _sourcefile;
         _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
         if (_sourcefile->value("frames/top.type").toString() == "texture") {
@@ -1466,7 +1482,7 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
         if (!autosave) {
             SourceFile::recentlyModified = false;
             deleteAutosave();
-            _currentAutosavePath = _filepath + ".autosave";
+            _currentAutosavePath = autosaveFor(_filepath);
         }
 
         if (rgb565) {

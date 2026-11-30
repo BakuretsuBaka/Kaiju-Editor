@@ -350,6 +350,16 @@ class KaijuTest : public QObject {
             QCOMPARE(SourceFile::folderbackbuttoncolors["textshadowpos"].toDouble(), 3.0);
             QTest::qWait(1000);
 
+            // The autosave goes to the app's hidden folder, and its files are still found from there.
+            QVERIFY(menu->saveSourceFile(true));
+            QDir autosaves(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/autosave");
+            const QStringList found = autosaves.entryList({"*-theme.rc.autosave"}, QDir::Files);
+            QVERIFY(!found.isEmpty());
+            QSettings autosave(autosaves.filePath(found.first()), QSettings::IniFormat);
+            QVERIFY(QFileInfo::exists(autosaves.absoluteFilePath(autosave.value("textures/top.image").toString())));
+            menu->deleteAutosave();
+            QVERIFY(!QFileInfo::exists(autosaves.filePath(found.first())));
+
             // Building works from the temporary copy, and nothing new appears beside the theme.
             QTemporaryDir out;
             QSignalSpy built(menu, &ConsoleMenu::archiveBuilt);
