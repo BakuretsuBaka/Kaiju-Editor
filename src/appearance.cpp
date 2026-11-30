@@ -59,7 +59,7 @@ void Appearance::apply() {
     static QTemporaryDir arrows;
     auto arrow = [](const QString &name) {
         const QString original = ":/resources/dock/" + name + ".png";
-        if (Color::MAIN == Color::DEFAULT_ACCENT || !arrows.isValid()) {
+        if (Color::MAIN == Color::CLASSIC_GREEN || !arrows.isValid()) {
             return original;
         }
         QImage picture = QImage(original).convertToFormat(QImage::Format_ARGB32_Premultiplied);

@@ -35,6 +35,9 @@ class Color {
 
         // The accent the app has by default.
         static const QColor DEFAULT_ACCENT;
+        // The green of Kaiju's first look. The arrow pictures are drawn in it, and picking it
+        // brings back that hand-tuned dark theme.
+        static const QColor CLASSIC_GREEN;
         static void load(bool light, const QColor &accent);
         // WCAG contrast ratio, 1 to 21.
         static double contrast(const QColor &first, const QColor &second);

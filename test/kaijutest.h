@@ -50,14 +50,17 @@ class KaijuTest : public QObject {
             QSurfaceFormat::setDefaultFormat(format);
         }
 
-        // The default look is untouched; light and picked colors stay readable.
+        // The default is red, the classic green look is untouched, and light and picked colors stay readable.
         void appearanceColors() {
             Color::load(false, QColor());
-            Color::load(false, Color::DEFAULT_ACCENT);
+            QCOMPARE(Color::MAIN, QColor("#e5484d"));
+            QCOMPARE(Color::DARK, QColor("#262932"));
+            Color::load(false, Color::CLASSIC_GREEN);
             QCOMPARE(Color::MAIN, QColor("#45a463"));
+            QCOMPARE(Color::LIGHT, QColor("#e6ffea"));
             QCOMPARE(Color::DARK, QColor("#262932"));
             for (bool light : {false, true}) {
-                for (const char *accent : {"#45a463", "#000000", "#ffffff", "#ffd400", "#10104a", "#e91e63"}) {
+                for (const char *accent : {"#45a463", "#e5484d", "#000000", "#ffffff", "#ffd400", "#10104a", "#e91e63"}) {
                     Color::load(light, QColor(accent));
                     QCOMPARE(Color::DARK.lightness() > 128, light);
                     QVERIFY2(Color::contrast(Color::MAIN, Color::DARK) >= 3.0, accent);

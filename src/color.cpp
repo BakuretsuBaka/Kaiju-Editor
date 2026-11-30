@@ -8,7 +8,8 @@
 
 #include "color.h"
 
-const QColor Color::DEFAULT_ACCENT = QColor("#45a463");
+const QColor Color::DEFAULT_ACCENT = QColor("#e5484d");
+const QColor Color::CLASSIC_GREEN = QColor("#45a463");
 
 QColor Color::MAIN;
 QColor Color::DARK;
@@ -45,7 +46,7 @@ static QColor mix(const QColor &a, const QColor &b, double share) {
 }
 
 void Color::load(bool light, const QColor &accent) {
-    // The default look: dark with a green accent.
+    // The classic look: dark with a green accent.
     MAIN = QColor("#45a463");
     DARK = QColor("#262932");
     BLACK = QColor("#1a1c23");
@@ -65,8 +66,8 @@ void Color::load(bool light, const QColor &accent) {
     BUTTON_TEXT = QColor("#d6dde3");
     MUTED = QColor("#8b93a1");
     FAINT = QColor("#5c6270");
-    const bool standard = !accent.isValid() || accent.rgb() == QColor("#45a463").rgb();
-    if (!light && standard) {
+    const QColor chosen = accent.isValid() ? accent : DEFAULT_ACCENT;
+    if (!light && chosen.rgb() == CLASSIC_GREEN.rgb()) {
         return;
     }
     if (light) {
@@ -86,7 +87,7 @@ void Color::load(bool light, const QColor &accent) {
     }
     // A picked color that would be hard to read on the panels is made lighter or darker until
     // it can be read, keeping its hue.
-    MAIN = (standard ? DEFAULT_ACCENT : accent).toRgb();
+    MAIN = chosen.toRgb();
     MAIN.setAlpha(255);
     for (int step = 0; step < 50 && contrast(MAIN, DARK) < 3.2; step++) {
         float h, s, l;
