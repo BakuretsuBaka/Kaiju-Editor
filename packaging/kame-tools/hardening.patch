@@ -1,4 +1,4 @@
-# Bounds checks for theme files read by kame-tools, applied by build-kame-tools.sh.
+# Bounds checks for theme files read by kame-tools, applied by ../build-kame-tools.sh.
 # Unpacking a damaged or crafted theme fails with an error instead of reading or writing
 # outside its buffers: the LZ11 decompressor checks every read and write, and every part
 # body_LZ.bin points to is checked against its size before it is read.

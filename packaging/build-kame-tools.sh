@@ -10,7 +10,9 @@ git -c core.autocrlf=false clone -q https://gitlab.com/beelzy/kame-tools.git "$W
 cd "$WORK"
 git checkout -q "$COMMIT"
 # Unpacking themes from the web must not trust the file: see the patch for details.
-git apply "$HERE/kame-tools-hardening.patch"
+git apply "$HERE/kame-tools/hardening.patch"
+# kame-tools bundles stb_image 2.25 (2020); 2.30 (nothings/stb 013ac3be) fixes known decoding bugs.
+cp "$HERE/kame-tools/stb_image.h" source/pc/stb_image.h
 IFS=. read -r MAJOR MINOR MICRO <<<"$(git describe --tags --abbrev=0 | tr -d v)"
 
 # The sources are compiled directly: upstream's Makefile does not know every platform built here.

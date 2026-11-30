@@ -11,6 +11,7 @@ miniz - MIT, https://github.com/richgel999/miniz
 tinyobjloader - MIT, https://github.com/syoyo/tinyobjloader
 dr_mp3 - public domain or MIT-0, https://github.com/mackron/dr_libs
 stb_vorbis - public domain or MIT, https://github.com/nothings/stb
+stb_image 2.30 (built into kame-tools) - public domain or MIT, https://github.com/nothings/stb
 Qt Color Widgets - LGPL v3+, https://gitlab.com/mattbas/Qt-Color-Widgets
 qAccordion - GPL v3, https://github.com/crapp/qaccordion
 Nimbus Sans - GPL, URW++

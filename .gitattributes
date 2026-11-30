@@ -1,2 +1,2 @@
 # Applied with git apply to a kame-tools checkout: keep exact line endings.
-packaging/*.patch -text
+packaging/kame-tools/* -text
