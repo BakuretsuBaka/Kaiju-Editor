@@ -17,8 +17,11 @@ static const int SCREEN_HEIGHT = 240;
 static const int BGM_LIMIT = 3371008;
 static const int SFX_LIMIT = 0x2dc00;
 
+// The 3DS XL and 2DS gaps are measured from their preview skins, which draw both screens at their
+// real pixel size: the bottom screen's top minus the top screen's bottom.
 QList<Console> consoles() {
-    return {{"3DS", 92}, {"New 3DS", 88}, {"New 3DS XL", 73}, {"New 2DS XL", 85}};
+    return {{"3DS", 92, "3ds"}, {"3DS XL", 70, "3dsxl"}, {"2DS", 30, "2ds"},
+            {"New 3DS", 88, ""}, {"New 3DS XL", 73, "new3dsxl"}, {"New 2DS XL", 85, "new2dsxl"}};
 }
 
 // Places a visible area at the top left of a 512x256 texture and repeats its edges into the padding.
@@ -57,10 +60,16 @@ QImage joinBothScreens(const QImage &top, const QImage &bottom, int gap) {
 // Asks which console the hinge gap should match; starts at the preview's skin. -1 if cancelled.
 static int chooseGap(QWidget *parent) {
     const QString skin = QSettings().value("skin", "new3dsxl").toString();
-    int current = skin == "3ds" ? 0 : skin == "new2dsxl" ? 3 : 2;
     QStringList names;
+    int current = -1;
     for (const Console &console : consoles()) {
+        if (skin == console.skin) {
+            current = names.size();
+        }
         names << console.name;
+    }
+    if (current < 0) {
+        current = names.indexOf("New 3DS XL");
     }
     bool ok = false;
     QString choice = QInputDialog::getItem(parent, QObject::tr("Both Screens, One Picture"),

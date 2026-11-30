@@ -19,6 +19,7 @@ namespace Extras {
     struct Console {
         const char *name;
         int gap;
+        const char *skin; // the preview skin of this console, if there is one
     };
     QList<Console> consoles();
 
