@@ -21,6 +21,8 @@
 #include <QDir>
 #include <QDataStream>
 #include <QIODevice>
+#include <QCryptographicHash>
+#include <QStandardPaths>
 
 #include "sourcefile.h"
 
@@ -203,9 +205,33 @@ namespace SourceFile {
         return color;
     }
 
+    QString generatedFolder(QString name) {
+        QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/" + name;
+        QDir().mkpath(folder);
+        return folder;
+    }
+
+    static QString hiddenDitherPath(const QFileInfo &file) {
+        // Named after the picture's full path, so two pictures with the same name never collide.
+        QString key = QCryptographicHash::hash(file.absoluteFilePath().toUtf8(), QCryptographicHash::Sha1).toHex().left(12);
+        return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/dithered/" + key + "-" + file.completeBaseName() + ".rgb565.png";
+    }
+
+    QString ditherTarget(QString path) {
+        generatedFolder("dithered");
+        return hiddenDitherPath(QFileInfo(path));
+    }
+
     QString rgb565path(QString path, QString ext) {
         QFileInfo file(path);
         if (file.exists() && !file.completeSuffix().endsWith("rgb565." + ext)) {
+            if (ext == "png") {
+                QFileInfo hidden(hiddenDitherPath(file));
+                if (hidden.exists()) {
+                    return hidden.canonicalFilePath();
+                }
+            }
+            // Copies beside the picture: themes made by older versions, and imported themes.
             QFileInfo ditherpath(file.dir().path() + "/" + file.completeBaseName() + ".rgb565." + ext);
             return ditherpath.exists() ? ditherpath.canonicalFilePath() : path;
         }

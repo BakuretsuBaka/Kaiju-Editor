@@ -4,6 +4,7 @@
 #include <QtWidgets>
 
 #include "imagefit.h"
+#include "../sourcefile.h"
 
 namespace ImageFit {
     QSize visibleSize(const QSize &texture, const QSize &hint) {
@@ -51,18 +52,14 @@ namespace ImageFit {
         }
         QImage result = compose(source, texture, visible, box.clickedButton() == crop);
 
+        // The fitted copy goes to the app's hidden data folder, never beside the user's picture.
+        // It is kept there for good: saved themes point at it.
         QFileInfo info(path);
         QString name = QString("%1_fit%2x%3.png").arg(info.completeBaseName()).arg(texture.width()).arg(texture.height());
-        QString target = info.dir().filePath(name);
-        if (QFile::exists(target) || !result.save(target, "PNG")) {
-            // Never overwrite: use a numbered copy in the app's data folder instead.
-            QDir dir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/fitted");
-            dir.mkpath(".");
-            target = dir.filePath(QString::number(QDateTime::currentMSecsSinceEpoch()) + "_" + name);
-            if (!result.save(target, "PNG")) {
-                QMessageBox::warning(parent, QObject::tr("File Write Error"), QObject::tr("The fitted image could not be saved."));
-                return QString();
-            }
+        QString target = QDir(SourceFile::generatedFolder("fitted")).filePath(QString::number(QDateTime::currentMSecsSinceEpoch()) + "_" + name);
+        if (!result.save(target, "PNG")) {
+            QMessageBox::warning(parent, QObject::tr("File Write Error"), QObject::tr("The fitted image could not be saved."));
+            return QString();
         }
         return target;
     }

@@ -105,6 +105,26 @@ class KaijuTest : public QObject {
             qApp->setStyleSheet(QString());
         }
 
+        // Copies Kaiju makes of a picture go to the app's hidden folder, not beside the picture.
+        void generatedCopiesStayHidden() {
+            QStandardPaths::setTestModeEnabled(true);
+            QTemporaryDir dir;
+            QString picture = image(dir, "wallpaper.png", QSize(512, 256), Qt::red);
+            QString target = SourceFile::ditherTarget(picture);
+            QVERIFY(!target.startsWith(dir.path()));
+            QVERIFY(target.startsWith(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)));
+            QVERIFY(target.endsWith(".rgb565.png"));
+            QCOMPARE(SourceFile::rgb565path(picture), picture);
+            QVERIFY(QImage(picture).save(target, "PNG"));
+            QCOMPARE(SourceFile::rgb565path(picture), QFileInfo(target).canonicalFilePath());
+            // Another picture with the same name gets its own copy.
+            QTemporaryDir other;
+            QString twin = image(other, "wallpaper.png", QSize(512, 256), Qt::blue);
+            QVERIFY(SourceFile::ditherTarget(twin) != target);
+            QFile::remove(target);
+            QCOMPARE(QDir(dir.path()).entryList(QDir::Files), QStringList{"wallpaper.png"});
+        }
+
         void snapshotRoundTrip() {
             SourceFile::reset();
             QByteArray empty = SourceFile::snapshot();

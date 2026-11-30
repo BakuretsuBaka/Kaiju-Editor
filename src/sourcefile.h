@@ -115,6 +115,11 @@ namespace SourceFile {
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern QString rgb565path(QString path, QString ext="png");
+    // Where the color-reduced copy of an image is written: the app's hidden data folder,
+    // not beside the user's picture. The folder is made when needed.
+    extern QString ditherTarget(QString path);
+    // The app's hidden folder for files Kaiju makes from the user's pictures.
+    extern QString generatedFolder(QString name);
     extern QMap<QString, QColor> toQColorMap(QMap<QString, QVariant>);
     extern void toQVariantMap(QMap<QString, QColor>, QMap<QString, QVariant>*);
     extern void reset();

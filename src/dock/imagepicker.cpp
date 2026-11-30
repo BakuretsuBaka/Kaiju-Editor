@@ -185,8 +185,7 @@ void ImagePicker::onSelectClicked() {
                     connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onUserDithered);
 
                     _filepath = fileName;
-                    QString ditherpath = pathInfo.dir().path() + "/" + pathInfo.completeBaseName() + ".rgb565.png";
-                    _kametools->convertImageRGB565(fileName, ditherpath);
+                    _kametools->convertImageRGB565(fileName, SourceFile::ditherTarget(fileName));
                     _warning->hide();
                 }
             } else {
@@ -225,13 +224,11 @@ void ImagePicker::setImage(QString path, bool isUser) {
                 _warning->setToolTip(_rgb565warning);
                 _warning->show();
             } else {
-                QFile file(fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png");
                 qDebug() << "dither" << path;
                 connect(_kametools, &KameTools::imageRGB565Converted, this, &ImagePicker::onDithered);
 
                 _filepath = path;
-                QString ditherpath = fileInfo.dir().path() + "/" + fileInfo.completeBaseName() + ".rgb565.png";
-                _kametools->convertImageRGB565(path, ditherpath);
+                _kametools->convertImageRGB565(path, SourceFile::ditherTarget(path));
                 _warning->hide();
             }
         }
