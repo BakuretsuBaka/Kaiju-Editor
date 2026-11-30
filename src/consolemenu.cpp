@@ -346,18 +346,21 @@ void ConsoleMenu::importTheme(QString path) {
         } else {
             _importpath = path;
         }
+        // The imported theme replaces the open one, so unsaved changes are offered for saving first,
+        // as with New and Open.
+        if (!_importpath.isEmpty() && !confirmDiscard()) {
+            _importpath.clear();
+            return;
+        }
         if (!_importpath.isEmpty()) {
-            connect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
-            QString output = importOutputPath(_importpath);
-            QDir existing(output);
-            if (existing.exists() && !existing.isEmpty() && !existing.exists(ConsoleMenu::DEFAULT_IMPORT_RC)) {
-                QMessageBox::warning(window(), tr("Theme Import Results"),
-                    tr("The folder %1 already exists and was not made by an import. Move it or choose another import path.").arg(QDir::toNativeSeparators(output)));
+            _importoutput = importOutputPath(_importpath);
+            if (!QDir().mkpath(_importoutput)) {
+                QMessageBox::warning(window(), tr("Theme Import Results"), tr("The theme could not be saved to %1.").arg(QDir::toNativeSeparators(_importoutput)));
                 _importpath.clear();
                 return;
             }
-            resetImportOutputPath(_importpath);
-            _kametools->extractTheme(_importpath, output + "/" + ConsoleMenu::DEFAULT_IMPORT_RC, output);
+            connect(_kametools, &KameTools::themeExtracted, this, &ConsoleMenu::handleImport);
+            _kametools->extractTheme(_importpath, _importoutput + "/" + ConsoleMenu::DEFAULT_IMPORT_RC, _importoutput);
             QProgressBar *bar = new QProgressBar();
             QPalette pal = bar->palette();
             pal.setColor(QPalette::Highlight, Color::MAIN);
@@ -586,11 +589,12 @@ void ConsoleMenu::handleImport(bool success, QString output) {
     QMessageBox msgBox(QMessageBox::NoIcon, tr("Theme Import Results", "Title of the message that appears after a theme finished importing"), tr("Theme imported.", "Message that appears when a theme finishes importing"), QFlag(0), this);
     _progress->cancel();
     if (!success) {
-        msgBox.setText("Theme import failed.");
-        // A failed import leaves nothing worth deleting.
+        msgBox.setText(tr("Theme import failed."));
+        // The folder was made for this import alone, so whatever it unpacked can go.
+        QDir(_importoutput).removeRecursively();
     } else {
         deleteAutosave();
-        _filepath = importOutputPath(_importpath) + "/" + ConsoleMenu::DEFAULT_IMPORT_RC;
+        _filepath = _importoutput + "/" + ConsoleMenu::DEFAULT_IMPORT_RC;
         _currentAutosavePath = autosaveFor(_filepath);
         delete _sourcefile;
         _sourcefile = new QSettings(_filepath, QSettings::IniFormat);
@@ -678,27 +682,21 @@ void ConsoleMenu::importRGB565Texture(QString key) {
     }
 }
 
+// A new folder for each import, named after the theme file: "Name", then "Name (2)" and so on.
+// Earlier imports are never replaced, since the user may have edited and saved them.
 QString ConsoleMenu::importOutputPath(QString input) {
     QFileInfo fileInfo(input);
     QSettings settings;
     QString outputDir = settings.contains("import/path") && !settings.value("import/path").toString().isEmpty() ? settings.value("import/path").toString() : SettingsWidget::tempFolder() + "/imports";
-    QString name = fileInfo.baseName().isEmpty() ? QString("theme") : fileInfo.baseName();
-    return outputDir + "/" + name;
-}
-
-void ConsoleMenu::resetImportOutputPath(QString input, bool recreate) {
-    QString outputDir = importOutputPath(input);
-    QFileInfo fileInfo(input);
-    QDir dir(outputDir);
-    // Only an earlier import (recognised by its theme.rc) is replaced, and never one holding the input.
-    bool earlierImport = !fileInfo.baseName().isEmpty() && dir.exists(ConsoleMenu::DEFAULT_IMPORT_RC)
-        && !(fileInfo.absoluteFilePath() + "/").startsWith(dir.absolutePath() + "/");
-    if (earlierImport) {
-        dir.removeRecursively();
+    QString name = fileInfo.isDir() ? fileInfo.fileName() : fileInfo.completeBaseName();
+    if (name.isEmpty()) {
+        name = "theme";
     }
-    if (recreate) {
-        dir.mkpath(".");
+    QString candidate = outputDir + "/" + name;
+    for (int number = 2; QFileInfo::exists(candidate); number++) {
+        candidate = outputDir + "/" + name + " (" + QString::number(number) + ")";
     }
+    return candidate;
 }
 
 void ConsoleMenu::checkKameTools() {
@@ -1126,15 +1124,15 @@ bool ConsoleMenu::saveSourceFile(bool autosave, bool rgb565) {
         bool hasPublisher = false;
         for (int i = 0; i < SourceFile::LANGUAGES.size(); i++) {
             if (!SourceFile::shorttitle[i].isEmpty()) {
-                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "shorttitle", SourceFile::shorttitle[i].trimmed());
+                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "shorttitle", SourceFile::clipTitle(SourceFile::shorttitle[i].trimmed(), SourceFile::SHORTTITLE_MAX));
                 hasShortTitle = true;
             }
             if (!SourceFile::longtitle[i].isEmpty()) {
-                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "longtitle", SourceFile::longtitle[i].trimmed());
+                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "longtitle", SourceFile::clipTitle(SourceFile::longtitle[i].trimmed(), SourceFile::LONGTITLE_MAX));
                 hasLongTitle = true;
             }
             if (!SourceFile::publisher[i].isEmpty()) {
-                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "publisher", SourceFile::publisher[i].trimmed());
+                _sourcefile->setValue(SourceFile::LANGUAGES[i] + "publisher", SourceFile::clipTitle(SourceFile::publisher[i].trimmed(), SourceFile::PUBLISHER_MAX));
                 hasPublisher = true;
             }
         }

@@ -202,6 +202,15 @@ class SourceFileTest : public QObject {
             QVERIFY(SourceFile::deploypath.isEmpty());
         };
 
+        void titlesAreClipped() {
+            QCOMPARE(SourceFile::clipTitle("short", 63), QString("short"));
+            QCOMPARE(SourceFile::clipTitle(QString(70, 'a'), 63).size(), 63);
+            // An emoji is two UTF-16 units; it is dropped whole rather than cut in half.
+            QString text = QString(62, 'a') + QString::fromUtf8("\xF0\x9F\x90\xA2");
+            QCOMPARE(SourceFile::clipTitle(text, 63), QString(62, 'a'));
+            QCOMPARE(SourceFile::clipTitle(text, 64), text);
+        }
+
         void rgb565path() {
             QFileInfo input("mock/smdh.png");
             QFileInfo inputRGB565("mock/smdh.rgb565.png");

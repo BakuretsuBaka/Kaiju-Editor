@@ -2,6 +2,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QImageReader>
 #include "../src/kamewidget.h"
 #include "../src/color.h"
 #include "../src/appearance.h"
@@ -123,6 +124,14 @@ class KaijuTest : public QObject {
             QVERIFY(SourceFile::ditherTarget(twin) != target);
             QFile::remove(target);
             QCOMPARE(QDir(dir.path()).entryList(QDir::Files), QStringList{"wallpaper.png"});
+        }
+
+        // Every picture type the file dialogs offer can be read; WebP needs Qt's image formats module.
+        void offeredImageTypesAreReadable() {
+            const QList<QByteArray> formats = QImageReader::supportedImageFormats();
+            for (const char *type : {"png", "jpg", "jpeg", "bmp", "gif", "webp"}) {
+                QVERIFY2(formats.contains(type), type);
+            }
         }
 
         void snapshotRoundTrip() {
@@ -291,12 +300,21 @@ class KaijuTest : public QObject {
             QVERIFY(!WebThemes::archiveSources(found.first().source, found.first().id).isEmpty());
             QVERIFY(WebThemes::search("m").isEmpty());
             QStandardPaths::setTestModeEnabled(true);
-            Credits::remember("/lib/song.bcstm", "Sea", "ona", "https://themezer.net/x");
+            QTemporaryDir lib;
+            const QString song = lib.filePath("song.bcstm");
+            QFile(song).open(QIODevice::WriteOnly);
+            Credits::remember(song, "Sea", "ona", "https://themezer.net/x");
             Credits::remember("themezer-TAB", "Base", "kim", QString());
-            QString text = Credits::markdown({"/lib/song.bcstm", "/tmp/themezer-TAB/a.png", "/mine.png"}, "me");
+            QString text = Credits::markdown({song, "/tmp/themezer-TAB/a.png", "/mine.png"}, "me");
             QVERIFY(text.contains("[Sea](https://themezer.net/x) by ona"));
             QVERIFY(text.contains("Based on \"Base\" by kim"));
-            QVERIFY(Credits::markdown({"/lib/song.bcstm"}, "ona").isEmpty());
+            QVERIFY(Credits::markdown({song}, "ona").isEmpty());
+            // Credits of files that are gone are dropped the next time the list is written.
+            QFile::remove(song);
+            Credits::remember("themezer-TCD", "Other", "lee", QString());
+            QVERIFY(!Credits::markdown({song}, "me").contains("Sea"));
+            // A second import of the same theme goes to "themezer-TAB (2)" and keeps its credit.
+            QVERIFY(Credits::markdown({"/tmp/themezer-TAB (2)/a.png"}, "me").contains("Based on \"Base\" by kim"));
             QStandardPaths::setTestModeEnabled(false);
         }
 
@@ -456,6 +474,9 @@ class KaijuTest : public QObject {
             QCOMPARE(ColorWidget::readPalette("GIMP Palette\nName: Test\nColumns: 2\n# note\n255   0   0\tRed\n  0 128 255 Blue\n"), expected);
             QByteArray riff("RIFF\x14\0\0\0PAL data\x0c\0\0\0\0\x03\x02\0\xff\0\0\0\0\x80\xff\0", 32);
             QCOMPARE(ColorWidget::readPalette(riff), expected);
+            // Paint.NET writes AARRGGBB; the web's notation is #RRGGBBAA.
+            QCOMPARE(ColorWidget::readPalette(";paint.net Palette File\nFFFF0000\n800080FF\n"), (QList<QColor>{QColor(255, 0, 0), QColor(0, 128, 255, 128)}));
+            QCOMPARE(ColorWidget::readPalette("#ff000080\n#0080ffff\n"), (QList<QColor>{QColor(255, 0, 0, 128), QColor(0, 128, 255)}));
             QVERIFY(ColorWidget::readPalette("not a palette").isEmpty());
             QVERIFY(ColorWidget::readPalette(QByteArray()).isEmpty());
         }

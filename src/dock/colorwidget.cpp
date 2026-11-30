@@ -547,7 +547,15 @@ QList<QColor> ColorWidget::readPalette(const QByteArray &data) {
                 color = QColor(qMin(255, match.captured(1).toInt()), qMin(255, match.captured(2).toInt()), qMin(255, match.captured(3).toInt()));
             }
         } else {
-            color = QColor(bare.match(line).hasMatch() ? "#" + line : line);
+            // Bare eight digits are Paint.NET's AARRGGBB. With "#" they are the web's #RRGGBBAA,
+            // which Qt would otherwise read alpha first.
+            static const QRegularExpression web("^#[0-9A-Fa-f]{8}$");
+            if (web.match(line).hasMatch()) {
+                color = QColor("#" + line.mid(1, 6));
+                color.setAlpha(line.mid(7, 2).toInt(nullptr, 16));
+            } else {
+                color = QColor(bare.match(line).hasMatch() ? "#" + line : line);
+            }
         }
         if (!color.isValid()) {
             return QList<QColor>();

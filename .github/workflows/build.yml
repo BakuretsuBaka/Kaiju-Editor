@@ -47,7 +47,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/aqt"
           "$RUNNER_TEMP/aqt/bin/pip" install -q aqtinstall==3.2.1
-          "$RUNNER_TEMP/aqt/bin/aqt" install-qt ${{ matrix.host }} desktop $QT_VERSION ${{ matrix.arch }} --outputdir "$RUNNER_TEMP/Qt"
+          "$RUNNER_TEMP/aqt/bin/aqt" install-qt ${{ matrix.host }} desktop $QT_VERSION ${{ matrix.arch }} -m qtimageformats --outputdir "$RUNNER_TEMP/Qt"
       - name: Build and package
         run: |
           export QMAKE="$RUNNER_TEMP/Qt/$QT_VERSION/${{ matrix.dir }}/bin/qmake"
@@ -85,7 +85,7 @@ jobs:
           msystem: ${{ matrix.msystem }}
           update: true
           install: git zip
-          pacboy: ${{ matrix.compiler }}:p make:p qt6-base:p qt6-tools:p portaudio:p
+          pacboy: ${{ matrix.compiler }}:p make:p qt6-base:p qt6-imageformats:p qt6-tools:p portaudio:p
       - name: Install Inno Setup
         shell: pwsh
         run: |
@@ -134,7 +134,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/aqt"
           "$RUNNER_TEMP/aqt/bin/pip" install -q aqtinstall==3.2.1
-          "$RUNNER_TEMP/aqt/bin/aqt" install-qt linux desktop $QT_VERSION linux_gcc_64 --outputdir "$RUNNER_TEMP/Qt"
+          "$RUNNER_TEMP/aqt/bin/aqt" install-qt linux desktop $QT_VERSION linux_gcc_64 -m qtimageformats --outputdir "$RUNNER_TEMP/Qt"
       - name: Build kame-tools
         run: bash packaging/build-kame-tools.sh "$RUNNER_TEMP/deps"
       - name: Build and run the tests

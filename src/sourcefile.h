@@ -115,6 +115,12 @@ namespace SourceFile {
     extern QColor hexToColor(QString hex);
     extern QString colorToHex(QColor color, QColor::NameFormat format = QColor::HexRgb);
     extern QString rgb565path(QString path, QString ext="png");
+    // The longest titles the 3DS stores (UTF-16 units, one left for the terminator).
+    const int SHORTTITLE_MAX = 63;
+    const int LONGTITLE_MAX = 127;
+    const int PUBLISHER_MAX = 63;
+    // Cuts text to at most max UTF-16 units without splitting a character such as an emoji.
+    extern QString clipTitle(const QString &text, int max);
     // Where the color-reduced copy of an image is written: the app's hidden data folder,
     // not beside the user's picture. The folder is made when needed.
     extern QString ditherTarget(QString path);

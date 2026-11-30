@@ -349,6 +349,10 @@ void SMDHWidget::addRequiredFields() {
     _longtitle = dynamic_cast<QLineEdit*>(dynamic_cast<QHBoxLayout*>(descriptionfield->itemAt(1))->itemAt(0)->widget());
     QVBoxLayout *publisherfield = createTextField(tr("Publisher", "Title for SMDH publisher."));
     _publisher = dynamic_cast<QLineEdit*>(dynamic_cast<QHBoxLayout*>(publisherfield->itemAt(1))->itemAt(0)->widget());
+    // The 3DS keeps only this much of each title; longer text would be cut off when building.
+    _shorttitle->setMaxLength(SourceFile::SHORTTITLE_MAX);
+    _longtitle->setMaxLength(SourceFile::LONGTITLE_MAX);
+    _publisher->setMaxLength(SourceFile::PUBLISHER_MAX);
     
     int index = createGroup(_accordion, tr("Required Fields", "Title for Theme Info widget required fields accordion."), tr("Required information metadata.", "Tooltip for Theme Info widget required fields accordion."), false);
 

@@ -104,7 +104,6 @@ class ConsoleMenu : public QWidget {
         void mouseMoveEvent(QMouseEvent *event);
         void importRGB565Texture(QString key);
         QString importOutputPath(QString input);
-        void resetImportOutputPath(QString input, bool recreate=true);
 
         QPixmap combineIcons(QPixmap button, QPixmap option);
         QPixmap overlayIcons(QPixmap button, QPixmap icon, int offsetY = 0);
@@ -132,6 +131,8 @@ class ConsoleMenu : public QWidget {
         QString _filepath;
         QString _deploypath;
         QString _importpath;
+        // The folder the current import unpacks into.
+        QString _importoutput;
 
         KameTools *_kametools;
         QProgressDialog *_progress;

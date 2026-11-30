@@ -205,6 +205,17 @@ namespace SourceFile {
         return color;
     }
 
+    QString clipTitle(const QString &text, int max) {
+        if (text.size() <= max) {
+            return text;
+        }
+        QString clipped = text.left(max);
+        if (!clipped.isEmpty() && clipped.back().isHighSurrogate()) {
+            clipped.chop(1);
+        }
+        return clipped;
+    }
+
     QString generatedFolder(QString name) {
         QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/" + name;
         QDir().mkpath(folder);
