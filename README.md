@@ -4,7 +4,65 @@ A 3DS HOME Menu theme editor made in Qt. It is a fork of [Kame Editor](https://g
 
 ![screenshot](screenshot.png)
 
-Theme files are built by the command line tool [kame-tools](https://gitlab.com/beelzy/kame-tools). Download it for Windows, macOS or Linux (Intel/AMD or ARM64) from the [latest release](https://github.com/BakuretsuBaka/Kaiju-Editor/releases/latest). kame-tools is included. The apps are not code signed: on macOS right-click and choose *Open* the first time, on Windows choose *More info*, then *Run anyway*. To make the packages yourself, run `packaging/package.sh <version>`.
+Theme files are built by the command line tool [kame-tools](https://gitlab.com/beelzy/kame-tools), which comes included. **[Download the latest release](https://github.com/BakuretsuBaka/Kaiju-Editor/releases/latest)**, and see [Installation](#installation) below for which file to pick. To make the packages yourself, run `packaging/package.sh <version>`.
+
+## Installation
+
+### 1. Find out which computer you have
+
+There are two kinds of processors, and each needs its own download. **Most computers are Intel/AMD.** Picking the wrong one gives "This app can't run on your PC".
+
+| System | Where to look | What it says | You need |
+|---|---|---|---|
+| Windows | *Settings → System → About*, the line **System type** | "x64-based processor" | **Intel/AMD** |
+| | | "ARM-based processor" (Snapdragon laptops, some Surface models) | **ARM** |
+| Mac | *Apple menu → About This Mac* | "Chip: Apple M1/M2/M3/M4…" | **Apple Silicon** |
+| | | "Processor: … Intel …" | **Intel** |
+| Linux | run `uname -m` in a terminal | `x86_64` | **Intel/AMD** |
+| | | `aarch64` (Raspberry Pi and other ARM boards) | **ARM** |
+
+### 2. Download the right file
+
+Open the [latest release](https://github.com/BakuretsuBaka/Kaiju-Editor/releases/latest) and download, under *Assets* (the version number in the names changes):
+
+| Your computer | File |
+|---|---|
+| **Windows, Intel/AMD** (almost every Windows PC) | `Kaiju-Editor-…-windows-x86_64-setup.exe` |
+| Windows, ARM | `Kaiju-Editor-…-windows-arm64-setup.exe` |
+| Mac, Apple Silicon | `Kaiju-Editor-…-macOS-arm64.dmg` |
+| Mac, Intel | `Kaiju-Editor-…-macOS-x86_64.dmg` |
+| Linux, Intel/AMD | `Kaiju-Editor-…-linux-x86_64.tar.gz` |
+| Linux, ARM | `Kaiju-Editor-…-linux-arm64.tar.gz` |
+
+`x86_64` means Intel/AMD, `arm64` means ARM. Windows also has a `-portable.zip` of each, for running Kaiju without installing it.
+
+### 3. Install and start it
+
+**Windows (setup.exe):** run the file. Windows says "Windows protected your PC" because the app is not signed by a paid publisher: click **More info**, then **Run anyway**. Kaiju installs for your user only (no admin rights needed) and appears in the Start menu. It updates itself later.
+
+**Windows (portable.zip):** right-click the zip, choose **Extract All**, open the extracted folder and start `kaiju-editor.exe`. Do not start it from inside the zip without extracting: it cannot find its files there. Keep the whole folder together.
+
+**Mac:** open the `.dmg` and drag *Kaiju Editor* into *Applications*. The first time, right-click the app and choose **Open**, then **Open** again (or allow it under *System Settings → Privacy & Security*). It updates itself later.
+
+**Linux:** extract the archive (`tar -xzf Kaiju-Editor-…tar.gz`) and run `./kaiju-editor` in the extracted folder.
+
+### Requirements
+
+* A 64-bit computer
+* Windows 10 or 11, macOS 12 (Monterey) or newer, or Linux with glibc 2.35 or newer (Ubuntu 22.04, or 24.04 for ARM, and similar)
+* Graphics with OpenGL 3.3, which every computer from about 2012 on has
+
+### If it does not start
+
+| What you see | What it means | What to do |
+|---|---|---|
+| "This app can't run on your PC" | You downloaded the ARM version on an Intel/AMD PC (or the other way round) | Check step 1 and download the other file, usually `windows-x86_64` |
+| "Windows protected your PC" | Windows does not know the publisher yet | Click **More info**, then **Run anyway** |
+| "…dll was not found" or "The code execution cannot proceed" | The portable version was started from inside the zip, or a file was moved out of its folder | Extract the whole zip and start `kaiju-editor.exe` from the extracted folder |
+| "OpenGL Version Not Supported" | The graphics driver is too old, or the computer is from before about 2012 | Update the graphics driver; very old computers cannot run Kaiju |
+| Mac: "cannot be opened because Apple cannot check it" or "is damaged" | macOS blocks apps that are not notarized | Right-click the app, choose **Open**; or run `xattr -dr com.apple.quarantine "/Applications/Kaiju Editor.app"` in Terminal |
+| The file vanishes, or nothing happens | An antivirus program removed it | Restore it from the antivirus quarantine and allow it |
+| Linux: "GLIBC_2.35 not found" | The Linux version is too old | Use a newer distribution |
 
 ## What is different from Kame Editor
 
@@ -90,8 +148,6 @@ Please make sure you put these tools somewhere on your PATH or in the same direc
 
 To build Kaiju Editor, clone this project and just run `qmake` and then `make` in the root directory of the project. You can now run the `kaiju-editor` binary (in `build/`). Please note that you can still run Kaiju Editor without having the tools in your PATH listed above, but the features provided by them will be missing.
 
-The tests are built from the `test` folder with `qmake ../kaiju-editor.pro "CONFIG += test"` and `make`, and run there as `./test/build/kaiju-tests`. They need kame-tools on the PATH, and on Linux without a screen a virtual one (`xvfb-run`); see the `tests` job in `.github/workflows/build.yml`.
-
 ### Windows (MinGW)
 
 Some build instructions for making Windows builds on MinGW have been provided by [luigoalma](https://github.com/luigoalma). You can find the build instructions in [MINGW.md](MINGW.md).
@@ -120,7 +176,7 @@ OpenGL fails to start under Wayland on some systems, so Kaiju Editor uses X11 (X
 
 ## Unit Tests
 
-Go into the `test` folder and run `qmake ../kaiju-editor.pro "CONFIG += test"`. Run `make` and then run `test/build/kaiju-tests` to build and run the tests.
+Go into the `test` folder and run `qmake ../kaiju-editor.pro "CONFIG += test"`. Run `make` and then run `test/build/kaiju-tests` to build and run the tests. They need kame-tools on the PATH, OpenGL 3.3 and a sound device; on Linux without a screen, a virtual one (`xvfb-run`) and a null sound sink work, see the `tests` job in `.github/workflows/build.yml`. CI runs them on every push, and a release is only published when they pass.
 
 ## Translations
 
