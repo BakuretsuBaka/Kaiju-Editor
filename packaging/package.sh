@@ -123,9 +123,13 @@ MINGW*|MSYS*)
     # windeployqt copies Qt itself; add the other libraries from the toolchain until nothing is missing.
     # ldd runs each file to find its libraries, so it is asked about one file at a time.
     echo "== collecting libraries"
+    # Each file is asked once: later passes only look at the libraries the earlier ones added.
+    declare -A scanned=()
     while :; do
         added=0
         while IFS= read -r file; do
+            [ -z "${scanned[$file]:-}" ] || continue
+            scanned[$file]=1
             echo "ldd $(basename "$file")"
             found=
             for attempt in 1 2 3; do

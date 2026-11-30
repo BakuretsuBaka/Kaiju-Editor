@@ -72,7 +72,7 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     # A build takes a few minutes; stop one that hangs.
-    timeout-minutes: 30
+    timeout-minutes: 50
     defaults:
       run:
         shell: msys2 {0}
@@ -96,7 +96,7 @@ jobs:
           # pipe, so a process left behind cannot keep the step waiting, and a second try follows.
           for attempt in 1 2; do
             rm -rf dist
-            if timeout -k 30 660 bash packaging/package.sh "$VERSION" > build.log 2>&1; then
+            if timeout -k 30 1200 bash packaging/package.sh "$VERSION" > build.log 2>&1; then
               cat build.log; exit 0
             fi
             cat build.log
