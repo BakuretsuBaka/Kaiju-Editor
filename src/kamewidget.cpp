@@ -832,6 +832,62 @@ void KameWidget::connectAudioWidget(AudioWidget *audioWidget) {
     connect(this, &KameWidget::windowInactive, audioWidget, &AudioWidget::pauseAll);
 }
 
+void KameWidget::offerSmallerInterface() {
+    QSettings settings;
+    QScrollArea *preview = findChild<QScrollArea*>("preview");
+    if (preview == nullptr || _consoleWidget == nullptr || screen() == nullptr || settings.value("interface/asked").toBool()) {
+        return;
+    }
+    // How tall the window would have to be to show the whole console, and how tall it can be.
+    const int missing = _consoleWidget->height() - preview->viewport()->height();
+    if (missing <= 0) {
+        return;
+    }
+    const int needed = height() + missing;
+    const int room = screen()->availableGeometry().height() - (frameGeometry().height() - height());
+    if (needed <= room) {
+        return;
+    }
+    const int current = settings.value("interface/scale", 100).toInt();
+    const int scale = std::max(60, (current * room / needed) / 5 * 5);
+    if (scale >= current) {
+        return;
+    }
+    settings.setValue("interface/asked", true);
+    QMessageBox box(QMessageBox::Question, tr("Interface Size"),
+        tr("The console preview does not fit on this screen, so part of it is cut off. Make Kaiju's interface smaller (%1%) so that it fits?").arg(scale)
+            + "\n\n" + tr("You can change this later under Settings, Interface size."),
+        QMessageBox::NoButton, this);
+    QPushButton *smaller = box.addButton(tr("Make Smaller and Restart"), QMessageBox::AcceptRole);
+    box.addButton(tr("Keep This Size"), QMessageBox::RejectRole);
+    box.exec();
+    if (box.clickedButton() != smaller) {
+        return;
+    }
+    settings.setValue("interface/scale", scale);
+    settings.sync();
+    if (_consoleWidget->checkQuit()) {
+        restart();
+    }
+}
+
+void KameWidget::restart() {
+    saveWindowState();
+    const QStringList arguments = QCoreApplication::arguments().mid(1);
+#ifdef Q_OS_MACOS
+    // The app is opened through its bundle once this copy has quit, so the Dock shows one icon.
+    const QString bundle = Updater::bundlePath();
+    if (!bundle.isEmpty()) {
+        QProcess::startDetached("/bin/sh", {"-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open \"$1\"",
+                                            QString::number(QCoreApplication::applicationPid()), bundle});
+        QCoreApplication::quit();
+        return;
+    }
+#endif
+    QProcess::startDetached(QCoreApplication::applicationFilePath(), arguments);
+    QCoreApplication::quit();
+}
+
 void KameWidget::checkForUpdates(bool quiet) {
     if (_updater == nullptr) {
         _updater = new Updater(this);

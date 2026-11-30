@@ -18,6 +18,8 @@
 #include <QTranslator>
 #include <QLibraryInfo>
 #include <QTimer>
+#include <QSettings>
+#include <algorithm>
 #include <QFile>
 #include <QFileInfo>
 
@@ -81,6 +83,16 @@ int main(int argc, char *argv[]) {
     QSurfaceFormat::setDefaultFormat(fmt);
 
 
+    // The interface size chosen in the settings (or offered when the preview does not fit the
+    // screen) has to be known before Qt starts.
+    {
+        QSettings early("kaiju-editor", "kaiju-editor");
+        const int scale = std::clamp(early.value("interface/scale", 100).toInt(), 50, 200);
+        if (scale != 100 && !qEnvironmentVariableIsSet("QT_SCALE_FACTOR")) {
+            qputenv("QT_SCALE_FACTOR", QByteArray::number(scale / 100.0));
+        }
+    }
+
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication a(argc, argv);
     QCoreApplication::setApplicationName("kaiju-editor");
@@ -139,6 +151,9 @@ int main(int argc, char *argv[]) {
             k.grab().save(target);
             QCoreApplication::exit(0);
         });
+    }
+    if (shot < 0) {
+        QTimer::singleShot(2000, &k, [&k]() { k.offerSmallerInterface(); });
     }
     if (shot < 0 && settings.value("update/check", true).toBool()) {
         QTimer::singleShot(4000, &k, [&k]() { k.checkForUpdates(true); });

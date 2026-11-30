@@ -63,6 +63,7 @@ Open the [latest release](https://github.com/BakuretsuBaka/Kaiju-Editor/releases
 | Mac: "cannot be opened because Apple cannot check it" or "is damaged" | macOS blocks apps that are not notarized | Right-click the app, choose **Open**; or run `xattr -dr com.apple.quarantine "/Applications/Kaiju Editor.app"` in Terminal |
 | The file vanishes, or nothing happens | An antivirus program removed it | Restore it from the antivirus quarantine and allow it |
 | Linux: "GLIBC_2.35 not found" | The Linux version is too old | Use a newer distribution |
+| The bottom of the console preview (NEW, SOURCE, LOAD) is cut off | The screen is not tall enough for the console at its real size | Accept Kaiju's offer to make the interface smaller, or choose a size under *Settings → Interface Size*; you can also scroll the preview |
 
 ## What is different from Kame Editor
 

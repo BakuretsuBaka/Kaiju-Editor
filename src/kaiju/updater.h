@@ -31,13 +31,13 @@ class Updater : public QObject {
         static Release parse(const QByteArray &json, const QString &current);
         // Swaps the application folder at target for the one at fresh; the old one survives a failure.
         static bool replaceBundle(const QString &fresh, const QString &target, QString *error);
+        // The running .app folder, empty when not running from one.
+        static QString bundlePath();
 
     private:
         void offer(const Release &release);
         void download(const Release &release);
         void install(const QString &image);
-        // The running .app folder, empty when not running from one.
-        static QString bundlePath();
 
         QWidget *_window;
         QNetworkAccessManager _network;

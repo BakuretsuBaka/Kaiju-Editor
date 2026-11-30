@@ -45,6 +45,11 @@ class KameWidget : public QMainWindow {
         // Opens a theme source or archive, or applies an image to a screen.
         void openAny(const QString &path);
         void checkForUpdates(bool quiet);
+        // When the console preview cannot fit on this screen even in a full-height window, offers
+        // once to make the whole interface smaller (it applies after a restart).
+        void offerSmallerInterface();
+        // Starts Kaiju again with the same arguments and quits this copy.
+        void restart();
 
         bool isValid;
 

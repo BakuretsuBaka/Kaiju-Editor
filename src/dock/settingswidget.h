@@ -91,6 +91,7 @@ class SettingsWidget : public QFrame {
     private:
         QComboBox *_languageselect;
         QComboBox *_skinselect;
+        QComboBox *_interfacesize;
         QComboBox *_appearanceselect;
         ColorSwatch *_accentswatch;
         QPushButton *_accentdefault;

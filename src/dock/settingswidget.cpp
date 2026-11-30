@@ -68,6 +68,25 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     accentcontrols->addWidget(_accentdefault);
     accentcontrols->addStretch(1);
 
+    QLabel *interfacesize = new QLabel(tr("Interface Size: ", "Title for making the whole interface larger or smaller"));
+    _interfacesize = new QComboBox();
+    for (int percent : {60, 70, 75, 80, 85, 90, 100, 110, 125}) {
+        _interfacesize->addItem(QString::number(percent) + " %", percent);
+    }
+    {
+        const int current = settings.value("interface/scale", 100).toInt();
+        const int index = _interfacesize->findData(current);
+        _interfacesize->setCurrentIndex(index >= 0 ? index : _interfacesize->findData(100));
+    }
+    _interfacesize->setToolTip(tr("Makes everything smaller or larger, for example when the console preview does not fit on a small screen. Takes effect the next time Kaiju starts.", "Tooltip for the interface size option"));
+    connect(_interfacesize, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() {
+        QSettings settings;
+        settings.setValue("interface/scale", _interfacesize->currentData().toInt());
+        // Choosing a size counts as an answer: Kaiju no longer offers one by itself.
+        settings.setValue("interface/asked", true);
+        QMessageBox::information(this, tr("Interface Size"), tr("The new size applies the next time Kaiju starts."));
+    });
+
     QLabel *skin = new QLabel(tr("Console Skin: ", "Title for selecting console appearance."));
     _skinselect = new QComboBox();
     _skinselect->addItems(QStringList() << tr("3DS", "Console skin option") << tr("2DS", "Console skin option") << tr("3DS XL", "Console skin option") << tr("New 3DS XL", "Console skin option") << tr("New 2DS XL", "Console skin option"));
@@ -204,6 +223,8 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addLayout(accentcontrols);
     layout->addWidget(skin);
     layout->addWidget(_skinselect);
+    layout->addWidget(interfacesize);
+    layout->addWidget(_interfacesize);
     layout->addWidget(_bgmautoplay);
     layout->addWidget(_folderletter);
     layout->addWidget(_importtype);
@@ -259,6 +280,7 @@ QString SettingsWidget::tempFolder() {
 SettingsWidget::~SettingsWidget() {
     delete _languageselect;
     delete _skinselect;
+    delete _interfacesize;
     delete _appearanceselect;
     delete _accentswatch;
     delete _accentdefault;
