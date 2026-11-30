@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.1.0 (Kaiju Editor)
+
+* A red accent is the new default look; picking #45a463 brings back the original green
+* The preview's first app icon is drawn on a dark backdrop again, like a real 3DS app, in the accent color
+* Both Screens, One Picture: the 3DS XL and 2DS can be chosen, and the console shown in the preview is offered first
+* WebP pictures can be opened in all builds
+* Kaiju no longer leaves files next to your own: cropped copies, color-reduced copies, autosaves and the copy used for building now live in the app's own folders
+* Importing a theme (menu, drop, web, Themezer) asks to save unsaved changes first, and never deletes an earlier import; each gets its own folder
+* Listen and resource pack installation no longer freeze the window; the archive search waits for a pause in typing
+* Damaged or crafted themes from the web are refused cleanly instead of being misread by kame-tools, which is now built with bounds checks and stb_image 2.30
+* Titles are limited to the length the 3DS keeps, without cutting an emoji in half
+* Palette files with #RRGGBBAA colors are read correctly
+* Fixed: updating the resource pack could lose both the old and the new pack, a Themezer search could retry forever, and two open copies of Kaiju could delete each other's temporary files
+* Builds are tested automatically before a release is published
+
 ## 2.0.6 (Kaiju Editor)
 
 * Themezer search: Apply to Theme puts found music, folder textures, file icons or sound effects straight into the open theme
