@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.2 (Kaiju Editor)
 
 * Sharp console preview on Windows and Linux with 125 % to 175 % display scaling: the interface is drawn at the nearest whole scale below (like Kame Editor) instead of stretching the console art, which blurred it and made it too tall for many laptop screens
 * One Windows download for every PC: the separate Windows on ARM files are gone, since Windows on ARM runs the x64 version through its built-in emulation (the installer accepts ARM PCs)
