@@ -93,7 +93,11 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    // The console skins and screens are drawn pixel for pixel. A fractional display scale (125 %
+    // or 150 % on many Windows laptops) would stretch them and blur them, and make the console too
+    // tall for the screen, so it is rounded down to a whole number: 1x at 125 to 175 %, 2x at
+    // 200 %. Macs use 2x anyway. QT_SCALE_FACTOR_ROUNDING_POLICY still overrides this.
+    QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::RoundPreferFloor);
     QApplication a(argc, argv);
     QCoreApplication::setApplicationName("kaiju-editor");
     QCoreApplication::setOrganizationName("kaiju-editor");
