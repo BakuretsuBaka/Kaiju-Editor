@@ -70,7 +70,7 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
 
     QLabel *interfacesize = new QLabel(tr("Interface Size: ", "Title for making the whole interface larger or smaller"));
     _interfacesize = new QComboBox();
-    for (int percent : {60, 70, 75, 80, 85, 90, 100, 110, 125}) {
+    for (int percent = 60; percent <= 125; percent += 5) {
         _interfacesize->addItem(QString::number(percent) + " %", percent);
     }
     {
