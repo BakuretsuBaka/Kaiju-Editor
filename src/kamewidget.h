@@ -46,8 +46,10 @@ class KameWidget : public QMainWindow {
         void openAny(const QString &path);
         void checkForUpdates(bool quiet);
         // When the console preview cannot fit on this screen even in a full-height window, offers
-        // once to make the whole interface smaller (it applies after a restart).
-        void offerSmallerInterface();
+        // to make the whole interface smaller (it applies after a restart): once at start, and
+        // again after a change of console skin unless it was declined for that skin.
+        // skin: the skin just chosen, or empty for the check at start.
+        void offerSmallerInterface(const QString &skin = QString());
         // Starts Kaiju again with the same arguments and quits this copy.
         void restart();
 

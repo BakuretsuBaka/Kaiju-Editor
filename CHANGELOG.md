@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* The offer to make the interface smaller also appears after choosing a larger console skin (such as the original 3DS) that does not fit the screen; declining it for one skin does not stop it for others
+
 ## 2.1.2 (Kaiju Editor)
 
 * Sharp console preview on Windows and Linux with 125 % to 175 % display scaling: the interface is drawn at the nearest whole scale below (like Kame Editor) instead of stretching the console art, which blurred it and made it too tall for many laptop screens
