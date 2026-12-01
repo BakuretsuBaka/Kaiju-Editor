@@ -6,6 +6,7 @@
 * When the console preview does not fit in the window but would in a taller one, Kaiju makes its window taller by itself (at start and after choosing another console skin)
 * The offer to make the interface smaller also appears after choosing a larger console skin (such as the original 3DS) that does not fit the screen; declining it for one skin does not stop it for others
 * Interface Size goes in 5 % steps (60 % to 125 %) instead of jumps of 10 %; Settings now also shows the right size when Kaiju picked one such as 65 % by itself
+* Fixed a preview bug inherited from Kame Editor: a top screen image could show up tiled and faded (many small copies) after reopening a theme, because the preview updated its OpenGL data while another context was active. The theme itself was never affected
 
 ## 2.1.2 (Kaiju Editor)
 

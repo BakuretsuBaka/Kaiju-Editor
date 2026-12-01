@@ -31,6 +31,34 @@
 #include "objloader.h"
 #include "../sourcefile.h"
 
+namespace {
+// OpenGL work outside paintGL() has to run in this widget's own context. Otherwise it lands in
+// whatever context is current at that moment (or none), and the preview keeps old data: a theme
+// opened while the preview was not painting showed its top image tiled across the screen with
+// the coordinates of the default background. Before initializeGL() there is no context at all;
+// it then uploads everything itself.
+class CurrentContext {
+public:
+    explicit CurrentContext(QOpenGLWidget *widget) : _widget(widget),
+        _switched(widget->context() != nullptr && QOpenGLContext::currentContext() != widget->context()) {
+        if (_switched) {
+            _widget->makeCurrent();
+        }
+    }
+    ~CurrentContext() {
+        if (_switched) {
+            _widget->doneCurrent();
+        }
+    }
+    bool ready() const {
+        return _widget->context() != nullptr;
+    }
+private:
+    QOpenGLWidget *_widget;
+    bool _switched;
+};
+}
+
 // 400 / 64
 const GLfloat TopView::TILE_X = 6.25;
 // 240 / 64
@@ -69,6 +97,8 @@ TopView::TopView(QWidget *parent) : QOpenGLWidget(parent) {
     _gradientbrightness = 1.0;
     _alphaext = 1.0;
     _drawtype = DrawType::NONE;
+    _texture = nullptr;
+    _textureext = nullptr;
 
     _animated = true;
 
@@ -221,7 +251,9 @@ void TopView::initializeGL() {
     updateDrawType();
 
     // Tiling animation and texture
+    delete _texture;
     _texture = new QOpenGLTexture(_textureimage);
+    delete _textureext;
     _textureext = new QOpenGLTexture(_textureextimage);
 }
 
@@ -280,6 +312,15 @@ void TopView::updateDrawType() {
     _uv = QVector<QVector2D>();
     _uv << QVector2D(startX, offsetY) << QVector2D(startX, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, 0) << QVector2D(offsetX, offsetY) << QVector2D(startX, offsetY);
 
+    uploadCoordinates();
+    updateAnimation();
+}
+
+void TopView::uploadCoordinates() {
+    CurrentContext current(this);
+    if (!current.ready()) {
+        return;
+    }
     _vbo.bind();
     _vbo.allocate(_vertices.constData(), 18 * sizeof(GLfloat));
 
@@ -298,7 +339,9 @@ void TopView::updateDrawType() {
 
     _vbo.release();
     _tvbo.release();
+}
 
+void TopView::updateAnimation() {
     if (_animated) {
         if (_drawtype == DrawType::TEXTURE) {
             if (!_scrollenabled) {
@@ -318,45 +361,47 @@ void TopView::updateDrawType() {
 }
 
 void TopView::setFrameType() {
-    _textureimage = QImage(_texturepath).mirrored();
-    if (static_cast<FrameType>(SourceFile::topframe) != FrameType::SINGLE) {
-        _textureimage = _textureimage.copy(QRect(0, 0, 1008, 256));
+    // Scrolling frames use a wider part of the picture, so it is cut again.
+    if (!_texturepath.isEmpty()) {
+        setTexture(_texturepath);
     }
-    delete _texture;
-    _texture = new QOpenGLTexture(_textureimage);
-
-    checkUpdate();
 }
 
 void TopView::setTexture(QString path) {
     QImage image = QImage(QString(path)).mirrored();
     if (!image.isNull() && !path.isEmpty()) {
+        _texturepath = path;
         if (static_cast<FrameType>(SourceFile::topframe) != FrameType::SINGLE && _drawtype == DrawType::TEXTURE) {
             _textureimage = image.copy(QRect(0, 0, 1008, 256));
         } else {
             _textureimage = image;
         }
-        delete _texture;
-        _texture = new QOpenGLTexture(_textureimage);
+        replaceTexture(&_texture, _textureimage);
     } else if (_drawtype != DrawType::TEXTURE) {
         _textureimage = QImage(DEFAULT_TEXTURE).mirrored();
-        delete _texture;
-        _texture = new QOpenGLTexture(_textureimage);
+        replaceTexture(&_texture, _textureimage);
     }
 
     checkUpdate();
+}
+
+void TopView::replaceTexture(QOpenGLTexture **texture, const QImage &image) {
+    CurrentContext current(this);
+    if (!current.ready()) {
+        return;
+    }
+    delete *texture;
+    *texture = new QOpenGLTexture(image);
 }
 
 void TopView::setTextureExt(QString path) {
     QImage image = QImage(QString(path)).mirrored();
     if (!image.isNull() && !path.isEmpty()) {
         _textureextimage = image;
-        delete _textureext;
-        _textureext = new QOpenGLTexture(_textureextimage);
+        replaceTexture(&_textureext, _textureextimage);
     } else if (_drawtype != DrawType::TEXTURE) {
         _textureextimage = QImage(DEFAULT_TEXTURE).mirrored();
-        delete _textureext;
-        _textureext = new QOpenGLTexture(_textureextimage);
+        replaceTexture(&_textureext, _textureextimage);
     }
 
     checkUpdate();

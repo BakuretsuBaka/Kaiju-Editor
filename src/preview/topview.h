@@ -114,6 +114,9 @@ class TopView : public QOpenGLWidget, protected QOpenGLFunctions {
         void cleanup();
         void drawForeground(QPainter *p);
         void updateDrawType();
+        void uploadCoordinates();
+        void updateAnimation();
+        void replaceTexture(QOpenGLTexture **texture, const QImage &image);
         void checkUpdate();
         bool needsUpdate();
 
