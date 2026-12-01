@@ -21,6 +21,7 @@
 #include "audiowidget.h"
 #include "../kaiju/audio.h"
 #include "../kaiju/credits.h"
+#include "../sourcefile.h"
 #include <QThread>
 #include <QSaveFile>
 #include <QCheckBox>
@@ -394,7 +395,7 @@ void AudioWidget::changeFormat(int index) {
 
 void AudioWidget::inputChanged(bool value) {
     if (value) {
-        _convert->setEnabled(!_input->filepath().isEmpty() && !_destpath.isEmpty());
+        _convert->setEnabled(!_input->filepath().isEmpty());
     }
 }
 
@@ -411,13 +412,38 @@ void AudioWidget::selectOutput() {
         _output->setText(_destpath);
     }
 
-    _convert->setEnabled(!_destpath.isEmpty() && !_input->filepath().isEmpty());
+    _convert->setEnabled(!_input->filepath().isEmpty());
+}
+
+// Without a chosen destination the result is kept in Kaiju's own data folder, like the dithered
+// pictures, so converting music for the theme does not ask where to save it.
+QString AudioWidget::keptOutputPath(const QString &input) const {
+    const QString folder = SourceFile::generatedFolder("converted");
+    const QString suffix = _format == Format::BCSTM ? ".bcstm" : ".bcwav";
+    QString name = QFileInfo(input).completeBaseName();
+    if (name.isEmpty()) {
+        name = "audio";
+    }
+    QString candidate = folder + "/" + name + suffix;
+    for (int number = 2; QFileInfo::exists(candidate); number++) {
+        candidate = folder + "/" + name + " (" + QString::number(number) + ")" + suffix;
+    }
+    return candidate;
 }
 
 // Converts on a worker thread so the window stays responsive.
 void AudioWidget::convertClicked() {
     const QString input = _input->filepath();
-    const QString output = _destpath;
+    const bool assigned = _format == Format::BCSTM ? _bgmassignment->currentIndex() > 0 : _sfxassignment->currentIndex() > 0;
+    if (_destpath.isEmpty() && !assigned) {
+        // Not used in the theme either: the file is only useful saved somewhere the user picks.
+        selectOutput();
+        if (_destpath.isEmpty()) {
+            return;
+        }
+    }
+    const QString output = _destpath.isEmpty() ? keptOutputPath(input) : _destpath;
+    _convertedpath = output;
     const Format target = _format;
     const bool setLoop = _input->loopEditEnabled() && _input->loopstart() < _input->loopend();
     const int loopStart = _input->loopstart();
@@ -474,42 +500,42 @@ void AudioWidget::convertFinished(const QString &error) {
     } else {
         if (_format == Format::BCSTM) {
             if (_bgmassignment->currentIndex() > 0) {
-                _bgm->loadFile(_destpath);
+                _bgm->loadFile(_convertedpath);
                 bgmChanged(true);
             }
         } else {
                 Assign assign = static_cast<Assign>(_sfxassignment->currentIndex());
                 switch(assign) {
                     case Assign::CURSOR:
-                        _sfxes["cursor"]->loadFile(_destpath);
+                        _sfxes["cursor"]->loadFile(_convertedpath);
                         cursorChanged(true);
                         break;
                     case Assign::LAUNCH:
-                        _sfxes["launch"]->loadFile(_destpath);
+                        _sfxes["launch"]->loadFile(_convertedpath);
                         launchChanged(true);
                         break;
                     case Assign::FOLDER:
-                        _sfxes["folder"]->loadFile(_destpath);
+                        _sfxes["folder"]->loadFile(_convertedpath);
                         folderChanged(true);
                         break;
                     case Assign::CLOSE:
-                        _sfxes["close"]->loadFile(_destpath);
+                        _sfxes["close"]->loadFile(_convertedpath);
                         closeChanged(true);
                         break;
                     case Assign::FRAME0:
-                        _sfxes["frame0"]->loadFile(_destpath);
+                        _sfxes["frame0"]->loadFile(_convertedpath);
                         frame0Changed(true);
                         break;
                     case Assign::FRAME1:
-                        _sfxes["frame1"]->loadFile(_destpath);
+                        _sfxes["frame1"]->loadFile(_convertedpath);
                         frame1Changed(true);
                         break;
                     case Assign::FRAME2:
-                        _sfxes["frame2"]->loadFile(_destpath);
+                        _sfxes["frame2"]->loadFile(_convertedpath);
                         frame2Changed(true);
                         break;
                     case Assign::RESUME:
-                        _sfxes["resume"]->loadFile(_destpath);
+                        _sfxes["resume"]->loadFile(_convertedpath);
                         resumeChanged(true);
                         break;
                     case Assign::NONE:
@@ -520,7 +546,7 @@ void AudioWidget::convertFinished(const QString &error) {
     }
     _destpath = "";
     _output->setText(tr(noFile));
-    _convert->setEnabled(false);
+    _convert->setEnabled(!_input->filepath().isEmpty());
     msgBox.addButton(tr("OK"), QMessageBox::AcceptRole);
     msgBox.exec();
 }
@@ -531,7 +557,7 @@ void AudioWidget::addConverter() {
     _input->setTooltip(tr("Audio file to convert: WAV, MP3, OGG, BCSTM, BFSTM, BRSTM, BCWAV, BFWAV, DSP, IDSP, ADX or HPS. Loop values are in samples of the source file."));
     _input->setAccordionWidget(this);
 
-    QLabel *destlabel = new QLabel(tr("Destination:", "Text indicating where the output selection for the audio converter apppears."));
+    QLabel *destlabel = new QLabel(tr("Save a Copy To (optional):", "Text above the optional destination of the audio converter."));
 
     _selectoutput = new QPushButton();
     _selectoutput->setObjectName("select");
@@ -539,6 +565,9 @@ void AudioWidget::addConverter() {
     _selectoutput->setCursor(Qt::PointingHandCursor);
 
     _output = new QLabel(tr(noFile));
+    const QString destinationTip = tr("Only needed to keep the converted file somewhere yourself. Without it, Kaiju keeps the file and uses it in the theme as chosen under Assign to.", "Tooltip for the optional destination of the audio converter.");
+    _selectoutput->setToolTip(destinationTip);
+    _output->setToolTip(destinationTip);
 
     QHBoxLayout *selectlayout = new QHBoxLayout();
     selectlayout->addWidget(_selectoutput);
@@ -553,6 +582,8 @@ void AudioWidget::addConverter() {
 
     _bgmassignment = new QComboBox();
     _bgmassignment->addItems(QStringList() << tr("Do not assign", "Initial option in the combobox for assigning the bgm after conversion.") << "BGM");
+    // Converted music is nearly always meant for the theme.
+    _bgmassignment->setCurrentIndex(1);
 
     _sfxassignment = new QComboBox();
     _sfxassignment->addItems(QStringList() << tr("Do not assign", "Initial option in the combobx for assigning the sfx after conversion.") << "Cursor" << "Launch" << "Folder" << "Close" << "Frame 0" << "Frame 1" << "Frame 2" << "Open Lid");

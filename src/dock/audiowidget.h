@@ -117,6 +117,9 @@ class AudioWidget : public AccordionWidget {
         QLabel *_output;
         QPushButton *_convert;
         QString _destpath;
+        // Where the last conversion went: the chosen destination, or a file Kaiju keeps.
+        QString _convertedpath;
+        QString keptOutputPath(const QString &input) const;
 
         Format _format;
         QProgressDialog *_progress;
