@@ -485,9 +485,13 @@ void SettingsWidget::selectPath() {
     enableSave(0);
 }
 
+// The skin is seen at once, so like the colors it is saved right away and needs no Save.
 void SettingsWidget::selectSkin(int index) {
+    if (index < 0 || index >= SKIN.size()) {
+        return;
+    }
+    QSettings().setValue("skin", SKIN[index]);
     emit skinChanged(SKIN[index]);
-    enableSave(0);
 }
 
 void SettingsWidget::resetImportPath() {
