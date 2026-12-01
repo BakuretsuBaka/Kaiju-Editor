@@ -842,8 +842,7 @@ void KameWidget::offerSmallerInterface(const QString &skin) {
     // The skin chosen in the settings is shown at once but only saved with Save, so it is passed in.
     const bool skinChanged = !skin.isEmpty();
     const QString declined = "interface/declined/" + (skinChanged ? skin : settings.value("skin").toString());
-    if (preview == nullptr || _consoleWidget == nullptr || screen() == nullptr
-            || (skinChanged ? settings.value(declined).toBool() : settings.value("interface/asked").toBool())) {
+    if (preview == nullptr || _consoleWidget == nullptr || screen() == nullptr) {
         return;
     }
     // How tall the window would have to be to show the whole console, and how tall it can be.
@@ -853,7 +852,18 @@ void KameWidget::offerSmallerInterface(const QString &skin) {
     }
     const int needed = height() + missing;
     const int room = screen()->availableGeometry().height() - (frameGeometry().height() - height());
-    if (needed <= room) {
+    // A window that is not as tall as the screen allows grows first, as far as the console needs,
+    // and moves up if it would reach past the bottom of the screen.
+    if (!isMaximized() && !isFullScreen() && height() < room) {
+        resize(width(), std::min(needed, room));
+        const QRect area = screen()->availableGeometry();
+        const QRect frame = frameGeometry();
+        if (frame.bottom() > area.bottom()) {
+            move(x(), std::max(area.top(), y() - (frame.bottom() - area.bottom())));
+        }
+    }
+    // The offer comes once at start, and after a skin change unless declined for that skin.
+    if (needed <= room || (skinChanged ? settings.value(declined).toBool() : settings.value("interface/asked").toBool())) {
         return;
     }
     const int current = settings.value("interface/scale", 100).toInt();
