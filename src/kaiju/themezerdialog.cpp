@@ -51,6 +51,13 @@ static QByteArray fromArchive(const QString &archive, const QString &name) {
     return result;
 }
 
+// The sound files kame-tools unpacks, in slot order.
+static const QStringList &soundFiles() {
+    static const QStringList names = {"cursor.bcwav", "launch.bcwav", "folder.bcwav", "close.bcwav", "frame0.bcwav", "frame1.bcwav",
+                                      "frame2.bcwav", "openlid.bcwav"};
+    return names;
+}
+
 static QString themeName() {
     return SourceFile::shorttitle[2].isEmpty() ? SourceFile::shorttitle[0] : SourceFile::shorttitle[2];
 }
@@ -155,6 +162,22 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     }
     pictures->addStretch();
     _pictureColumn->setVisible(kind != Themezer::MUSIC && kind != Themezer::SOUNDS);
+    _soundColumn = new QWidget();
+    _soundColumn->setFixedWidth(260);
+    QVBoxLayout *sounds = new QVBoxLayout(_soundColumn);
+    sounds->setContentsMargins(0, 0, 0, 0);
+    sounds->addWidget(new QLabel(tr("Listen to the theme's sounds:")));
+    const QStringList slotTitles = {tr("Cursor"), tr("Launch"), tr("Folder"), tr("Close"),
+        tr("Frame 0"), tr("Frame 1"), tr("Frame 2"), tr("Open Lid")};
+    for (int i = 0; i < 8; i++) {
+        _sounds[i] = new QPushButton(slotTitles[i]);
+        _sounds[i]->setProperty("title", slotTitles[i]);
+        _sounds[i]->setEnabled(false);
+        connect(_sounds[i], &QPushButton::clicked, this, [this, i]() { playSound(i); });
+        sounds->addWidget(_sounds[i]);
+    }
+    sounds->addStretch();
+    _soundColumn->setVisible(kind == Themezer::SOUNDS);
     _open = new QPushButton(tr("Open Theme"));
     _add = new QPushButton(tr("Add to Library"));
     _apply = new QPushButton(tr("Apply to Theme"));
@@ -165,6 +188,7 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     connect(_add, &QPushButton::clicked, this, [this]() { downloadSelected(true); });
     connect(_listen, &QPushButton::clicked, this, [this]() { _listening ? stopListening() : listen(); });
     connect(_results, &QListWidget::currentRowChanged, this, &ThemezerDialog::stopListening);
+    connect(_results, &QListWidget::currentRowChanged, this, &ThemezerDialog::loadSounds);
     connect(_page, &QPushButton::clicked, this, [this]() {
         QUrl url(_themes.value(_results->currentRow()).pageUrl);
         if (url.scheme() == "https") {
@@ -189,6 +213,7 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
     QHBoxLayout *middle = new QHBoxLayout();
     middle->addWidget(_results, 1);
     middle->addWidget(_pictureColumn);
+    middle->addWidget(_soundColumn);
     layout->addLayout(middle, 1);
     layout->addLayout(bottom);
     updateButtons();
@@ -299,6 +324,8 @@ void ThemezerDialog::search() {
     _results->clear();
     // Music and sound effects have no pictures.
     _pictureColumn->setVisible(kind != Themezer::MUSIC && kind != Themezer::SOUNDS);
+    _soundColumn->setVisible(kind == Themezer::SOUNDS);
+    loadSounds();
     updateButtons();
     _themezer->search(_query->text(), kind, [self, kind, number](const QList<Themezer::Theme> &themes, const QString &error) {
         if (!self || self->_search != number) {
@@ -490,10 +517,7 @@ void ThemezerDialog::applyFiles(const Themezer::Theme &theme, Themezer::Search k
         case Themezer::MUSIC: names = {"bgm.bcstm"}; break;
         case Themezer::FOLDERS: names = {"defaultfolder.png", "openedfolder.png"}; break;
         case Themezer::ICONS: names = {"largefile.png", "smallfile.png"}; break;
-        case Themezer::SOUNDS:
-            names = {"cursor.bcwav", "launch.bcwav", "folder.bcwav", "close.bcwav", "frame0.bcwav", "frame1.bcwav",
-                     "frame2.bcwav", "openlid.bcwav"};
-            break;
+        case Themezer::SOUNDS: names = soundFiles(); break;
         default: return;
     }
     // The theme keeps pointing at these files, so they are stored with the library.
@@ -598,6 +622,10 @@ void ThemezerDialog::stopListening() {
     _playback->stop();
     _player->unload();
     _listen->setText(tr("Listen"));
+    if (_playingSlot >= 0) {
+        _sounds[_playingSlot]->setText(_sounds[_playingSlot]->property("title").toString());
+        _playingSlot = -1;
+    }
     if (loading) {
         _status->clear();
     }
@@ -632,6 +660,84 @@ void ThemezerDialog::listenToPreview(const Themezer::Theme &theme) {
         }
         self->play(path);
     });
+}
+
+// The sounds sit inside the theme's body, so the theme is downloaded and unpacked by kame-tools.
+void ThemezerDialog::loadSounds() {
+    const int request = ++_soundRequest;
+    for (QPushButton *button : _sounds) {
+        button->setEnabled(false);
+    }
+    const Themezer::Theme theme = _themes.value(_results->currentRow());
+    if (_shownKind != Themezer::SOUNDS || theme.hexId.isEmpty()) {
+        return;
+    }
+    if (_soundFolders.contains(theme.hexId)) {
+        showSounds(_soundFolders.value(theme.hexId));
+        return;
+    }
+    _status->setText(tr("Loading sounds..."));
+    const QString hexId = theme.hexId;
+    QString id = hexId;
+    id.remove(QRegularExpression("[^A-Za-z0-9]"));
+    QPointer<ThemezerDialog> self(this);
+    _themezer->download(_themezer->themeDownloadUrl(hexId), [self, request, hexId, id](const QByteArray &data, const QString &error) {
+        // Another result was picked meanwhile.
+        if (!self || self->_soundRequest != request) {
+            return;
+        }
+        const QString archive = self->_temp.filePath("sounds-" + id + ".zip");
+        if (!data.startsWith("PK") || !writeFile(archive, data)) {
+            self->_status->setText(tr("The sounds could not be loaded. %1").arg(error.toHtmlEscaped()));
+            return;
+        }
+        const QString folder = self->_temp.filePath("sounds-" + id);
+        QDir(folder).removeRecursively();
+        QDir().mkpath(folder);
+        // Its own kame-tools, so applying or adding to the library at the same time is not mixed up.
+        delete self->_soundTools;
+        self->_soundTools = new KameTools(self);
+        connect(self->_soundTools, &KameTools::themeExtracted, self, [self, request, hexId, folder](bool success, const QString &) {
+            if (success) {
+                self->_soundFolders.insert(hexId, folder);
+            }
+            if (self->_soundRequest != request) {
+                return;
+            }
+            if (!success) {
+                self->_status->setText(tr("The theme could not be unpacked. Check that kame-tools is installed."));
+                return;
+            }
+            self->_status->clear();
+            self->showSounds(folder);
+        });
+        self->_soundTools->extractTheme(archive, folder + "/theme.rc", folder);
+    });
+}
+
+void ThemezerDialog::showSounds(const QString &folder) {
+    int found = 0;
+    for (int i = 0; i < 8; i++) {
+        const bool exists = QFileInfo(folder + "/" + soundFiles()[i]).size() > 0;
+        _sounds[i]->setEnabled(exists);
+        found += exists ? 1 : 0;
+    }
+    if (found == 0) {
+        _status->setText(tr("This theme has no sound effects of its own."));
+    }
+}
+
+void ThemezerDialog::playSound(int slot) {
+    // The same button stops what it started.
+    const bool same = _playingSlot == slot;
+    stopListening();
+    const QString folder = _soundFolders.value(_themes.value(_results->currentRow()).hexId);
+    if (same || folder.isEmpty()) {
+        return;
+    }
+    _playingSlot = slot;
+    _sounds[slot]->setText(tr("Stop"));
+    play(folder + "/" + soundFiles()[slot]);
 }
 
 // Builds the open theme as a ZIP with kame-tools, then hands it to done().

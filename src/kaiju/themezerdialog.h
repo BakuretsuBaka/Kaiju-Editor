@@ -48,6 +48,10 @@ class ThemezerDialog : public QDialog {
         void stopListening();
         void listenToPreview(const Themezer::Theme &theme);
         void play(const QString &path);
+        // A sound search plays the sounds of the chosen theme itself, slot by slot.
+        void loadSounds();
+        void showSounds(const QString &folder);
+        void playSound(int slot);
         void upload();
         void send(const QString &replaceId);
         void install();
@@ -73,6 +77,13 @@ class ThemezerDialog : public QDialog {
         QPushButton *_page;
         QLabel *_pictures[2];
         QWidget *_pictureColumn;
+        QWidget *_soundColumn;
+        QPushButton *_sounds[8];
+        // Unpacked themes by Themezer ID, so going back to a result plays at once.
+        QHash<QString, QString> _soundFolders;
+        int _soundRequest = 0;
+        int _playingSlot = -1;
+        KameTools *_soundTools = nullptr;
         Themezer::Search _shownKind = Themezer::ALL;
         QHash<QString, QPixmap> _cache;
         QList<Themezer::Theme> _themes;
