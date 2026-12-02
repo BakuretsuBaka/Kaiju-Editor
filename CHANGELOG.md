@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.3 (Kaiju Editor)
 
 * Uploading to Themezer works again: Themezer renamed its "AI generated images" field on 2 December 2026 (to `isAIGenerated`), and every upload was refused with an error about `hasAIGeneratedImages`
 * The console skin is remembered as soon as it is chosen, like the accent color, instead of only after Save
