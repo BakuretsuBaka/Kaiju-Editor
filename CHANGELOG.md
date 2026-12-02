@@ -3,6 +3,8 @@
 ## Unreleased
 
 * Pressing Enter in the Themezer search box only searches: it also clicked Sign In / Log Out, signing you in or out
+* The library shows large and small file icons in one "File icons" tab, like closed and open folders share "Folder textures". Icon pairs from resource packs appear once with both pictures and apply both; a single icon goes to the large or small slot by its size
+* A Themezer search for sound effects lets you listen to them: picking a theme loads its sounds, and each slot (Cursor, Launch, Folder, Close, Frame 0 to 2, Open Lid) has its own button. Before, that search showed no preview at all
 
 ## 2.1.3 (Kaiju Editor)
 

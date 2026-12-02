@@ -16,7 +16,20 @@
 #include "../kamewidget.h"
 #include "../sourcefile.h"
 
-static const char *FOLDERS[] = {"wallpapers", "folders", "files-large", "files-small", "music", "sounds", "sound-sets"};
+// Where each category keeps its files. Large and small file icons stay in their own folders
+// (they had separate tabs before), so existing libraries keep working.
+static const char *FOLDERS[] = {"wallpapers", "folders", "files-large", "music", "sounds", "sound-sets"};
+static const char *SMALL_ICONS = "files-small";
+static const QSize SMALL_ICON_SIZE(32, 64);
+
+// The folders a category's own files are kept in.
+static QStringList foldersOf(int category) {
+    QStringList folders = {LibraryPage::root() + "/" + FOLDERS[category]};
+    if (category == LibraryPage::FILE_ICON) {
+        folders << LibraryPage::root() + "/" + SMALL_ICONS;
+    }
+    return folders;
+}
 static const char *PACK_RELEASE = "https://api.github.com/repos/BakuretsuBaka/Umami-3DS-Theme-Editor/releases/tags/library-pack";
 static const char *PACK_ASSET = "library-pack.zip";
 
@@ -62,11 +75,8 @@ int LibraryPage::categoryOf(const QString &path) {
     if (size == QSize(128, 64)) {
         return FOLDER;
     }
-    if (size == QSize(64, 128)) {
-        return FILE_LARGE;
-    }
-    if (size == QSize(32, 64)) {
-        return FILE_SMALL;
+    if (size == QSize(64, 128) || size == SMALL_ICON_SIZE) {
+        return FILE_ICON;
     }
     return -1;
 }
@@ -79,7 +89,8 @@ bool LibraryPage::store(const QString &path, QString *stored) {
     }
     QByteArray data = file.readAll();
     QString hash = QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex().left(8);
-    QDir dir(root() + "/" + FOLDERS[category]);
+    const bool small = category == FILE_ICON && QImageReader(path).size() == SMALL_ICON_SIZE;
+    QDir dir(root() + "/" + (small ? SMALL_ICONS : FOLDERS[category]));
     dir.mkpath(".");
     if (!dir.entryList(QStringList() << "*_" + hash + ".*", QDir::Files).isEmpty()) {
         return false;
@@ -142,8 +153,8 @@ static int mainHue(const QImage &image) {
 
 // The pack entry kind shown in a category, or -1.
 static int packKind(int category) {
-    static const QMap<int, int> kinds = {{LibraryPage::FOLDER, Packs::FOLDER_TEXTURE}, {LibraryPage::FILE_LARGE, Packs::ICON_TEXTURE},
-        {LibraryPage::FILE_SMALL, Packs::ICON_TEXTURE}, {LibraryPage::MUSIC, Packs::MUSIC}, {LibraryPage::SOUND_SET, Packs::SOUND_SET}};
+    static const QMap<int, int> kinds = {{LibraryPage::FOLDER, Packs::FOLDER_TEXTURE}, {LibraryPage::FILE_ICON, Packs::ICON_TEXTURE},
+        {LibraryPage::MUSIC, Packs::MUSIC}, {LibraryPage::SOUND_SET, Packs::SOUND_SET}};
     return kinds.value(category, -1);
 }
 
@@ -190,7 +201,7 @@ LibraryPage::LibraryPage(KameWidget *window) : _window(window) {
     importing->addSeparator();
     importing->addAction(tr("Search Themezer..."), this, [this]() {
         // Start the search on the kind of thing being browsed.
-        static const Themezer::Search kinds[] = {Themezer::ALL, Themezer::FOLDERS, Themezer::ICONS, Themezer::ICONS,
+        static const Themezer::Search kinds[] = {Themezer::ALL, Themezer::FOLDERS, Themezer::ICONS,
             Themezer::MUSIC, Themezer::SOUNDS, Themezer::SOUNDS};
         ThemezerDialog(_window, ThemezerDialog::SEARCH, kinds[_category->currentIndex()]).exec();
         refresh();
@@ -332,12 +343,14 @@ QStringList LibraryPage::filesOf(const QListWidgetItem *item) const {
 
 // How many entries each category holds, whatever is filtered out at the moment.
 void LibraryPage::updateCounts() {
-    const QStringList names = {tr("Wallpapers"), tr("Folder textures"), tr("Large file icons"),
-        tr("Small file icons"), tr("Music"), tr("Sound effects"), tr("Sound effect sets")};
+    const QStringList names = {tr("Wallpapers"), tr("Folder textures"), tr("File icons"), tr("Music"), tr("Sound effects"), tr("Sound effect sets")};
     QList<Packs::Item> packed = Packs::read(importedFolder());
     packed += Packs::read(packFolder());
     for (int category = 0; category < CATEGORIES; category++) {
-        int count = QDir(root() + "/" + FOLDERS[category]).entryList(QDir::Files).size();
+        int count = 0;
+        for (const QString &folder : foldersOf(category)) {
+            count += QDir(folder).entryList(QDir::Files).size();
+        }
         for (const Packs::Item &item : packed) {
             count += packKind(category) == item.kind ? 1 : 0;
         }
@@ -362,9 +375,8 @@ void LibraryPage::refresh() {
             item->setIcon(icon);
         }
     };
-    QDir dir(root() + "/" + FOLDERS[category]);
-    {
-        const QFileInfoList files = dir.entryInfoList(QDir::Files, QDir::Name);
+    for (const QString &folder : foldersOf(category)) {
+        const QFileInfoList files = QDir(folder).entryInfoList(QDir::Files, QDir::Name);
         for (const QFileInfo &info : files) {
             QString name = info.completeBaseName();
             add(name.left(name.lastIndexOf('_')), QStringList() << info.absoluteFilePath(), true);
@@ -376,9 +388,7 @@ void LibraryPage::refresh() {
             if (packKind(category) != item.kind) {
                 continue;
             }
-            // The small icon category shows the second file of an icon pair.
-            QStringList files = category == FILE_SMALL ? QStringList() << item.files.value(1) : item.files;
-            add(item.name, files, folder == importedFolder());
+            add(item.name, item.files, folder == importedFolder());
         }
     }
     updateCounts();
@@ -406,7 +416,12 @@ void LibraryPage::updatePreview() {
     const bool picture = !path.isEmpty() && category < MUSIC;
     QListWidgetItem *entry = _list->currentItem();
     _export->setEnabled(!path.isEmpty());
-    _remove->setEnabled(!path.isEmpty() && entry->data(Qt::UserRole + 1).toBool() && path.contains(root() + "/" + FOLDERS[category]));
+    bool removable = !path.isEmpty() && entry->data(Qt::UserRole + 1).toBool();
+    bool inLibrary = false;
+    for (const QString &folder : foldersOf(category)) {
+        inLibrary = inLibrary || path.startsWith(folder + "/");
+    }
+    _remove->setEnabled(removable && inLibrary);
     _recolor->setVisible(picture);
     _title->setText(path.isEmpty() ? QString() : entry->text());
     _second->setVisible(false);
@@ -856,8 +871,8 @@ void LibraryPage::exportItem() {
         return;
     }
     if (target.endsWith(".umamipack")) {
-        static const QMap<int, int> kinds = {{FOLDER, Packs::FOLDER_TEXTURE}, {FILE_LARGE, Packs::ICON_TEXTURE},
-            {FILE_SMALL, Packs::ICON_TEXTURE}, {MUSIC, Packs::MUSIC}, {SOUND_SET, Packs::SOUND_SET}};
+        static const QMap<int, int> kinds = {{FOLDER, Packs::FOLDER_TEXTURE}, {FILE_ICON, Packs::ICON_TEXTURE},
+            {MUSIC, Packs::MUSIC}, {SOUND_SET, Packs::SOUND_SET}};
         QList<Packs::Item> items;
         for (QListWidgetItem *entry : chosen) {
             Packs::Item item;
@@ -868,7 +883,7 @@ void LibraryPage::exportItem() {
             if (category == FOLDER && item.files.size() == 1) {
                 item.files << item.files.first();
             }
-            if ((category == FILE_LARGE || category == FILE_SMALL) && item.files.size() < 2) {
+            if (category == FILE_ICON && item.files.size() < 2) {
                 QMessageBox::information(_window, tr("Export"), tr("A pack stores file icons as a large and small pair, so a single icon can only be exported as a file."));
                 return;
             }
@@ -915,8 +930,8 @@ void LibraryPage::apply(int target) {
     const QString slot = Packs::slotNames().value(target);
     QStringList files = filesOf(_list->currentItem());
     files[0] = path;
-    // A folder pair recolors both images and applies both.
-    if (category == FOLDER && files.size() == 2 && path != selected()) {
+    // A folder or icon pair recolors both images and applies both.
+    if ((category == FOLDER || category == FILE_ICON) && files.size() == 2 && path != selected()) {
         QString open = path + ".open.png";
         recolor(QImage(files[1]), _hue->value(), _saturation->value(), _brightness->value(), _targetHue).save(open, "PNG");
         files[1] = open;
@@ -969,13 +984,14 @@ void LibraryPage::apply(int target) {
                     SourceFile::foldericons[target] = path;
                 }
                 break;
-            case FILE_LARGE:
-                SourceFile::fileicons[0] = path;
+            case FILE_ICON:
                 if (files.size() == 2) {
-                    SourceFile::fileicons[1] = files[1];
+                    SourceFile::fileicons = files;
+                } else {
+                    // A single icon goes where its size fits.
+                    SourceFile::fileicons[size == SMALL_ICON_SIZE ? 1 : 0] = path;
                 }
                 break;
-            case FILE_SMALL: SourceFile::fileicons[1] = path; break;
             case MUSIC: SourceFile::bgm = path; break;
             case SOUND: SourceFile::sfxes[slot] = path; break;
             case SOUND_SET:
@@ -1025,7 +1041,7 @@ void LibraryPage::freeUpSpace() {
         for (const char *folder : FOLDERS) {
             QDir(root() + "/" + folder).removeRecursively();
         }
-        for (const char *folder : {"imported", "recolored", "sets", "themezer"}) {
+        for (const char *folder : {SMALL_ICONS, "imported", "recolored", "sets", "themezer"}) {
             QDir(root() + "/" + folder).removeRecursively();
         }
     }

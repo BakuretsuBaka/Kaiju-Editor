@@ -26,7 +26,8 @@ class LibraryPage : public QWidget {
     public:
         explicit LibraryPage(KameWidget *window);
 
-        enum Category { WALLPAPER_TOP_OR_BOTTOM, FOLDER, FILE_LARGE, FILE_SMALL, MUSIC, SOUND, SOUND_SET, CATEGORIES };
+        // Large and small file icons share one category, like closed and open folders.
+        enum Category { WALLPAPER_TOP_OR_BOTTOM, FOLDER, FILE_ICON, MUSIC, SOUND, SOUND_SET, CATEGORIES };
         static QString root();
         // Which category a file belongs to, or -1 if the library cannot use it.
         static int categoryOf(const QString &path);
