@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Uploading to Themezer works again: Themezer renamed its "AI generated images" field on 2 December 2026 (to `isAIGenerated`), and every upload was refused with an error about `hasAIGeneratedImages`
 * The console skin is remembered as soon as it is chosen, like the accent color, instead of only after Save
 * When the console preview does not fit in the window but would in a taller one, Kaiju makes its window taller by itself (at start and after choosing another console skin)
 * The offer to make the interface smaller also appears after choosing a larger console skin (such as the original 3DS) that does not fit the screen; declining it for one skin does not stop it for others

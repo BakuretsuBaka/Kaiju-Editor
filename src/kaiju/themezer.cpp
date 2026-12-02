@@ -286,7 +286,7 @@ void Themezer::upload(const Upload &theme, const QString &replaceId, std::functi
     d["tags"] = QJsonArray::fromStringList(theme.tags);
     d["isPrivate"] = theme.isPrivate;
     d["isNSFW"] = theme.isNsfw;
-    d["hasAIGeneratedImages"] = theme.hasAiImages;
+    d["isAIGenerated"] = theme.hasAiImages;
     d["externalEditor"] = true;
     d["body"] = QJsonValue();
     d["preview"] = QJsonValue();
