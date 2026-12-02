@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Pressing Enter in the Themezer search box only searches: it also clicked Sign In / Log Out, signing you in or out
+
 ## 2.1.3 (Kaiju Editor)
 
 * Uploading to Themezer works again: Themezer renamed its "AI generated images" field on 2 December 2026 (to `isAIGenerated`), and every upload was refused with an error about `hasAIGeneratedImages`

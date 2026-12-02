@@ -107,6 +107,14 @@ ThemezerDialog::ThemezerDialog(KameWidget *window, Tab tab, Themezer::Search kin
     layout->addWidget(_status);
     layout->addWidget(close);
 
+    // Enter in a text field must not press a button: every QPushButton in a dialog is
+    // auto-default, so Enter in the search box also clicked Sign In / Log Out.
+    // The search box searches on Enter by itself.
+    for (QPushButton *button : findChildren<QPushButton *>()) {
+        button->setAutoDefault(false);
+        button->setDefault(false);
+    }
+
     connect(window->consolewidget()->consoleMenu(), &ConsoleMenu::archiveBuilt, this, &ThemezerDialog::built);
 
     updateAccount();
@@ -131,7 +139,6 @@ QWidget *ThemezerDialog::createSearch(Themezer::Search kind) {
         }
     });
     QPushButton *find = new QPushButton(tr("Search"));
-    find->setDefault(true);
     connect(find, &QPushButton::clicked, this, &ThemezerDialog::search);
     connect(_query, &QLineEdit::returnPressed, this, &ThemezerDialog::search);
     _results = new QListWidget();
