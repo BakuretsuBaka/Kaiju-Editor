@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.4 (Kaiju Editor)
 
 * Pressing Enter in the Themezer search box only searches: it also clicked Sign In / Log Out, signing you in or out
 * The library shows large and small file icons in one "File icons" tab, like closed and open folders share "Folder textures". Icon pairs from resource packs appear once with both pictures and apply both; a single icon goes to the large or small slot by its size
