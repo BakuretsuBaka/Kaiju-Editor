@@ -89,38 +89,59 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent) {
     preview->setAlignment(Qt::AlignCenter);
     preview->setWidget(_consoleWidget);
 
-    QSplitter *splitter = new QSplitter(Qt::Horizontal);
-    splitter->setObjectName("main");
-    splitter->addWidget(_pages);
-    _previewPanel = createPreviewPanel(preview);
-    splitter->addWidget(_previewPanel);
-    splitter->setStretchFactor(0, 1);
-    splitter->setStretchFactor(1, 0);
-    splitter->setChildrenCollapsible(false);
-
-    QWidget *central = new QWidget();
-    QHBoxLayout *layout = new QHBoxLayout(central);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(0);
-    layout->addWidget(_nav);
-    layout->addWidget(splitter, 1);
-    setCentralWidget(central);
-
     QRect screen = QGuiApplication::primaryScreen()->availableGeometry();
     QSize size = QSize(1340, 880).boundedTo(screen.size());
     resize(size);
     move(screen.center() - QPoint(size.width() / 2, size.height() / 2));
-    splitter->setSizes(QList<int>() << 460 << size.width() - 600);
-
     QSettings settings;
-    restoreGeometry(settings.value("window/geometry").toByteArray());
-    splitter->restoreState(settings.value("window/splitter").toByteArray());
-    connect(splitter, &QSplitter::splitterMoved, this, [splitter]() {
-        QSettings().setValue("window/splitter", splitter->saveState());
-    });
 
-    // The library needs the whole window; every other page keeps the console preview beside it.
-    connect(_pages, &QStackedWidget::currentChanged, _previewPanel, [this](int page) { _previewPanel->setVisible(page != LIBRARY); });
+    if (_docked) {
+        // As in Kame Editor: the window is only the console, on a see-through background, with
+        // the panels docked at its sides. Kaiju's toolbar, tiles and status bar are left out; the
+        // menus still hold everything.
+        setObjectName("kame");
+        setAttribute(Qt::WA_TranslucentBackground);
+        setAttribute(Qt::WA_StyledBackground);
+        preview->setProperty("kame", true);
+        setCentralWidget(preview);
+        findChild<QToolBar*>()->hide();
+        statusBar()->hide();
+        setDockOptions(QMainWindow::AnimatedDocks | QMainWindow::AllowTabbedDocks | QMainWindow::AllowNestedDocks);
+        setTabPosition(Qt::AllDockWidgetAreas, QTabWidget::North);
+        resize(std::min(1600, screen.width()), std::min(screen.height(), _consoleWidget->height() + 40));
+        move(screen.center() - QPoint(width() / 2, height() / 2));
+        placeDocks();
+        restoreGeometry(settings.value("window/geometry").toByteArray());
+        restoreState(settings.value("window/docks").toByteArray());
+        keepTabTitles();
+    } else {
+        _previewPanel = createPreviewPanel(preview);
+        QSplitter *splitter = new QSplitter(Qt::Horizontal);
+        splitter->setObjectName("main");
+        splitter->addWidget(_pages);
+        splitter->addWidget(_previewPanel);
+        splitter->setStretchFactor(0, 1);
+        splitter->setStretchFactor(1, 0);
+        splitter->setChildrenCollapsible(false);
+
+        QWidget *central = new QWidget();
+        QHBoxLayout *layout = new QHBoxLayout(central);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(0);
+        layout->addWidget(_nav);
+        layout->addWidget(splitter, 1);
+        setCentralWidget(central);
+        splitter->setSizes(QList<int>() << 460 << size.width() - 600);
+
+        restoreGeometry(settings.value("window/geometry").toByteArray());
+        splitter->restoreState(settings.value("window/splitter").toByteArray());
+        connect(splitter, &QSplitter::splitterMoved, this, [splitter]() {
+            QSettings().setValue("window/splitter", splitter->saveState());
+        });
+
+        // The library needs the whole window; every other page keeps the console preview beside it.
+        connect(_pages, &QStackedWidget::currentChanged, _previewPanel, [this](int page) { _previewPanel->setVisible(page != LIBRARY); });
+    }
 
     resetHistory();
     QTimer *timer = new QTimer(this);
@@ -149,17 +170,32 @@ void KameWidget::handleFocus(Qt::ApplicationState state) {
 
 void KameWidget::saveWindowState() {
     QSettings().setValue("window/geometry", saveGeometry());
+    if (_docked) {
+        QSettings().setValue("window/docks", saveState());
+    }
 }
 
 EditorPage *KameWidget::addPage(const QString &title, QWidget *contents) {
     EditorPage *page = new EditorPage(contents);
-    _pages->addWidget(page);
+    if (_docked) {
+        QDockWidget *dock = new QDockWidget(title, this);
+        // The name lets saveState() and restoreState() recognize the panel.
+        dock->setObjectName("panel" + QString::number(_docks.size()));
+        dock->setWidget(page);
+        dock->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
+        connect(dock, &QDockWidget::dockLocationChanged, this, &KameWidget::keepTabTitles);
+        connect(dock, &QDockWidget::topLevelChanged, this, &KameWidget::keepTabTitles);
+        _docks << dock;
+    } else {
+        _pages->addWidget(page);
+    }
     QListWidgetItem *item = new QListWidgetItem(title, _nav);
     item->setSizeHint(QSize(120, 40));
     return page;
 }
 
 void KameWidget::createPages() {
+    _docked = QSettings().value("interface/layout").toString() == "panels";
     _nav = new QListWidget();
     _nav->setObjectName("nav");
     _nav->setFixedWidth(136);
@@ -198,22 +234,44 @@ void KameWidget::createPages() {
         << qMakePair(_consoleWidget->colorsButton(), int(COLORS)) << qMakePair(_consoleWidget->audioButton(), int(AUDIO));
     for (const auto &entry : buttons) {
         int page = entry.second;
-        connect(entry.first, &QAbstractButton::clicked, this, [this, page]() { showPage(page); });
-        connect(_pages, &QStackedWidget::currentChanged, entry.first, [entry](int current) { entry.first->setChecked(current == entry.second); });
+        connect(entry.first, &QAbstractButton::clicked, this, [this, page]() { togglePage(page); });
+        if (_docked) {
+            // Lit while its panel can be seen, as in Kame Editor.
+            connect(_docks[page], &QDockWidget::visibilityChanged, entry.first, [entry](bool visible) { entry.first->setChecked(visible); });
+        } else {
+            connect(_pages, &QStackedWidget::currentChanged, entry.first, [entry](int current) { entry.first->setChecked(current == entry.second); });
+        }
     }
     ConsolePad *pad = _consoleWidget->pad();
-    connect(pad->up(), &QAbstractButton::clicked, this, [this]() { showPage(ABOUT); });
-    connect(pad->down(), &QAbstractButton::clicked, this, [this]() { showPage(SETTINGS); });
-    connect(pad->right(), &QAbstractButton::clicked, this, [this]() { showPage(HELP); });
+    connect(pad->up(), &QAbstractButton::clicked, this, [this]() { togglePage(ABOUT); });
+    connect(pad->down(), &QAbstractButton::clicked, this, [this]() { togglePage(SETTINGS); });
+    connect(pad->right(), &QAbstractButton::clicked, this, [this]() { togglePage(HELP); });
     connect(pad->left(), &QAbstractButton::toggled, this, [this](bool hidden) {
-        _pages->setVisible(!hidden);
-        _nav->setVisible(!hidden);
+        if (!_docked) {
+            _pages->setVisible(!hidden);
+            _nav->setVisible(!hidden);
+            return;
+        }
+        // As in Kame Editor, the lock holds the panels where they are.
+        const QDockWidget::DockWidgetFeatures features = hidden ? QDockWidget::NoDockWidgetFeatures
+            : QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable;
+        for (QDockWidget *dock : _docks) {
+            dock->setFeatures(features);
+        }
     });
-    connect(_pages, &QStackedWidget::currentChanged, pad, [pad](int current) {
-        pad->up()->setChecked(current == ABOUT);
-        pad->down()->setChecked(current == SETTINGS);
-        pad->right()->setChecked(current == HELP);
-    });
+    if (_docked) {
+        const QList<QPair<QAbstractButton*, int>> directions = {{pad->up(), ABOUT}, {pad->down(), SETTINGS}, {pad->right(), HELP}};
+        for (const auto &direction : directions) {
+            QAbstractButton *button = direction.first;
+            connect(_docks[direction.second], &QDockWidget::visibilityChanged, button, [button](bool visible) { button->setChecked(visible); });
+        }
+    } else {
+        connect(_pages, &QStackedWidget::currentChanged, pad, [pad](int current) {
+            pad->up()->setChecked(current == ABOUT);
+            pad->down()->setChecked(current == SETTINGS);
+            pad->right()->setChecked(current == HELP);
+        });
+    }
 
     ConsoleMenu *menu = _consoleWidget->consoleMenu();
     connect(_smdhWidget, &SMDHWidget::smdhRequiredFieldsChanged, menu, &ConsoleMenu::checkSourceFile);
@@ -247,6 +305,15 @@ void KameWidget::createPages() {
     // A larger skin may not fit where the previous one did: check again once the preview has its new size.
     connect(_settingsWidget, &SettingsWidget::skinChanged, this, [this](const QString &skin) {
         QTimer::singleShot(300, this, [this, skin]() { offerSmallerInterface(skin); });
+    });
+    connect(_settingsWidget, &SettingsWidget::layoutChanged, this, [this]() {
+        QMessageBox box(QMessageBox::Question, tr("Window Layout"), tr("The new layout applies the next time Kaiju starts."), QMessageBox::NoButton, this);
+        QPushButton *now = box.addButton(tr("Restart Now"), QMessageBox::AcceptRole);
+        box.addButton(tr("Later"), QMessageBox::RejectRole);
+        box.exec();
+        if (box.clickedButton() == now && _consoleWidget->checkQuit()) {
+            restart();
+        }
     });
     connect(_settingsWidget, &SettingsWidget::autosaveChanged, menu, &ConsoleMenu::autosaveChanged);
     connect(_settingsWidget, &SettingsWidget::folderLetterChanged, _consoleWidget->bottomwidget()->gridwidget(), &GridWidget::onFolderLetterChanged);
@@ -374,6 +441,15 @@ void KameWidget::createActions() {
         action(view, _nav->item(i)->text(), QKeySequence(QString("Ctrl+%1").arg(i + 1)), [this, i]() { showPage(i); });
     }
 
+    if (_docked) {
+        action(view, tr("Reset Panel Layout"), QKeySequence(), [this]() {
+            for (QDockWidget *dock : _docks) {
+                removeDockWidget(dock);
+            }
+            placeDocks();
+        });
+    }
+
     view->addSeparator();
     _muteAction = view->addAction(tr("Mute Preview Sounds"));
     _muteAction->setIconText(tr("Mute"));
@@ -414,7 +490,61 @@ void KameWidget::createActions() {
     updateRecentMenu();
 }
 
+// Kame Editor's arrangement: about, theme info and audio stacked on the left, textures and colors
+// on the right, and settings in a window of its own. The library and help, which Kame Editor did
+// not have, start as hidden windows.
+void KameWidget::placeDocks() {
+    const QList<QPair<Qt::DockWidgetArea, QList<int>>> sides = {{Qt::LeftDockWidgetArea, {ABOUT, SETTINGS, INFO, AUDIO}}, {Qt::RightDockWidgetArea, {TEXTURES, COLORS}}, {Qt::LeftDockWidgetArea, {LIBRARY, HELP}}};
+    for (const auto &side : sides) {
+        for (int page : side.second) {
+            QDockWidget *dock = _docks[page];
+            addDockWidget(side.first, dock, Qt::Vertical);
+            dock->setFloating(page == SETTINGS || page == LIBRARY || page == HELP);
+            dock->setVisible(page != LIBRARY && page != HELP);
+        }
+    }
+    _docks[LIBRARY]->resize(900, 620);
+    _docks[HELP]->resize(520, 620);
+    _docks[SETTINGS]->resize(420, 620);
+    // Sizes only take hold once the window is laid out.
+    QTimer::singleShot(0, this, [this]() {
+        // The console keeps its full size; the panels share what is left beside it.
+        const int side = std::max(300, (width() - _consoleWidget->width() - 40) / 2);
+        resizeDocks({_docks[INFO], _docks[TEXTURES]}, {side, side}, Qt::Horizontal);
+        const int tall = height();
+        resizeDocks({_docks[ABOUT], _docks[INFO], _docks[AUDIO]}, {tall / 6, tall / 2, tall / 3}, Qt::Vertical);
+    });
+    keepTabTitles();
+}
+
+// Qt shortens tab titles to fit ("Tex..."); scrolling the tabs keeps them readable. Tab bars are
+// made whenever panels are tabbed together, so this runs again after every move.
+void KameWidget::keepTabTitles() {
+    QTimer::singleShot(0, this, [this]() {
+        for (QTabBar *bar : findChildren<QTabBar*>(Qt::FindDirectChildrenOnly)) {
+            bar->setElideMode(Qt::ElideNone);
+            bar->setUsesScrollButtons(true);
+        }
+    });
+}
+
+void KameWidget::togglePage(int page) {
+    QDockWidget *dock = _docks.value(page);
+    if (_docked && dock != nullptr && dock->isVisible()) {
+        dock->close();
+        return;
+    }
+    showPage(page);
+}
+
 void KameWidget::showPage(int page) {
+    if (_docked) {
+        if (QDockWidget *dock = _docks.value(page)) {
+            dock->show();
+            dock->raise();
+        }
+        return;
+    }
     // Choosing a page brings the editor back if it was hidden.
     _consoleWidget->pad()->left()->setChecked(false);
     _pages->setCurrentIndex(page);

@@ -192,6 +192,13 @@ void Appearance::apply() {
             "QScrollArea#preview {background: " + Color::PREVIEW.name() + ";}"
             "QScrollArea#preview > QWidget {background: " + Color::PREVIEW.name() + ";}"
             "QSplitter::handle {background: " + Color::BLACK.name() + "; width: 4px;}"
+            // The panels layout (like Kame Editor).
+            "QDockWidget {color: " + Color::STRONG.name() + ";}"
+            "QDockWidget::title {background: " + Color::BLACK.name() + "; padding: 6px 8px; text-align: left;}"
+            "QDockWidget > EditorPage {background: " + Color::DARK.name() + ";}"
+            "QMainWindow::separator {background: " + Color::BLACK.name() + "; width: 4px; height: 4px;}"
+            "QMainWindow#kame, QScrollArea#preview[kame=\"true\"], QScrollArea#preview[kame=\"true\"] > QWidget {background: transparent;}"
+            "QMainWindow#kame QDockWidget {background: " + Color::DARK.name() + ";}"
             "QStatusBar {background: " + Color::BLACK.name() + ";}"
             "QStatusBar::item {border: none;}"
             "QMenu {background: " + Color::DARK.name() + "; border: 1px solid " + Color::BORDER.name() + ";}"

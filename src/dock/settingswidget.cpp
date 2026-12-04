@@ -87,6 +87,17 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
         QMessageBox::information(this, tr("Interface Size"), tr("The new size applies the next time Kaiju starts."));
     });
 
+    QLabel *windowlayout = new QLabel(tr("Window Layout: ", "Title for choosing between pages and movable panels"));
+    _layoutselect = new QComboBox();
+    _layoutselect->addItem(tr("Pages", "Window layout option: one page at a time beside the preview"), "pages");
+    _layoutselect->addItem(tr("Panels (like Kame Editor)", "Window layout option: movable panels around the preview"), "panels");
+    _layoutselect->setCurrentIndex(std::max(0, _layoutselect->findData(settings.value("interface/layout", "pages").toString())));
+    _layoutselect->setToolTip(tr("Panels puts every page in a panel that can be moved, tabbed together, floated or closed around the console preview, like Kame Editor. Takes effect after a restart.", "Tooltip for the window layout option"));
+    connect(_layoutselect, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() {
+        QSettings().setValue("interface/layout", _layoutselect->currentData().toString());
+        emit layoutChanged();
+    });
+
     QLabel *skin = new QLabel(tr("Console Skin: ", "Title for selecting console appearance."));
     _skinselect = new QComboBox();
     _skinselect->addItems(QStringList() << tr("3DS", "Console skin option") << tr("2DS", "Console skin option") << tr("3DS XL", "Console skin option") << tr("New 3DS XL", "Console skin option") << tr("New 2DS XL", "Console skin option"));
@@ -225,6 +236,8 @@ SettingsWidget::SettingsWidget(QWidget * parent) : QFrame(parent) {
     layout->addWidget(_skinselect);
     layout->addWidget(interfacesize);
     layout->addWidget(_interfacesize);
+    layout->addWidget(windowlayout);
+    layout->addWidget(_layoutselect);
     layout->addWidget(_bgmautoplay);
     layout->addWidget(_folderletter);
     layout->addWidget(_importtype);

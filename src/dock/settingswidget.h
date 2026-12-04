@@ -55,6 +55,8 @@ class SettingsWidget : public QFrame {
         void autosaveRestored(QString path);
         void deployTypeChanged(bool enabled);
         void restart();
+        // The window layout was changed; it applies after a restart.
+        void layoutChanged();
 
     public slots:
         void updatePath();
@@ -92,6 +94,7 @@ class SettingsWidget : public QFrame {
         QComboBox *_languageselect;
         QComboBox *_skinselect;
         QComboBox *_interfacesize;
+        QComboBox *_layoutselect;
         QComboBox *_appearanceselect;
         ColorSwatch *_accentswatch;
         QPushButton *_accentdefault;

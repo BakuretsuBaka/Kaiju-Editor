@@ -75,6 +75,11 @@ class KameWidget : public QMainWindow {
 
     private:
         void createPages();
+        // Panels layout (like Kame Editor): every page in a dock around the console preview.
+        void placeDocks();
+        // A console button opens its page; in the panels layout it closes the panel again.
+        void togglePage(int page);
+        void keepTabTitles();
         void createActions();
         EditorPage *addPage(const QString &title, QWidget *contents);
         QWidget *createHelpPage();
@@ -93,6 +98,8 @@ class KameWidget : public QMainWindow {
         ConsoleWidget *_consoleWidget;
         QListWidget *_nav;
         QStackedWidget *_pages;
+        bool _docked = false;
+        QList<QDockWidget*> _docks;
 
         AboutWidget *_aboutWidget;
         SettingsWidget *_settingsWidget;
