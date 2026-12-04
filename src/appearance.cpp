@@ -194,7 +194,7 @@ void Appearance::apply() {
             "QSplitter::handle {background: " + Color::BLACK.name() + "; width: 4px;}"
             // The panels layout (like Kame Editor).
             "QDockWidget {color: " + Color::STRONG.name() + ";}"
-            "QDockWidget {titlebar-normal-icon: url(:/resources/dock/floatbutton.png); titlebar-close-icon: url(:/resources/dock/closebutton.png);}"
+            "QDockWidget {titlebar-normal-icon: url(" + arrow("floatbutton") + "); titlebar-close-icon: url(" + arrow("closebutton") + ");}"
             "QDockWidget::title {background: " + Color::BLACK.name() + "; padding: 6px 8px; text-align: left;}"
             "QDockWidget::close-button, QDockWidget::float-button {background: transparent; border: none; subcontrol-origin: padding;}"
             "QDockWidget::close-button {subcontrol-position: top right; right: 4px;}"
