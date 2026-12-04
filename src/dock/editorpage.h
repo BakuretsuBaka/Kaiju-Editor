@@ -13,9 +13,16 @@ class EditorPage : public QScrollArea {
     public:
         explicit EditorPage(QWidget *contents, QWidget *parent = nullptr);
 
+        // As a panel the page is never narrower than its contents, so nothing is cut off.
+        void setFitsContents(bool value);
+        QSize minimumSizeHint() const override;
+
     public slots:
         // Panels ask to be locked while a picker dialog or a conversion is open.
         void setEnabled(bool value);
+
+    private:
+        bool _fitscontents = false;
 };
 
 #endif // EDITORPAGE_H

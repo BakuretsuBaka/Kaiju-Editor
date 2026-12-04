@@ -16,6 +16,7 @@
 #include "kaiju/previewpanel.h"
 #include "sourcefile.h"
 #include "color.h"
+#include "appearance.h"
 #include "preview/preview.h"
 #include "dock/kameaccordion/kameaccordion.h"
 #include "dock/kameslider.h"
@@ -176,6 +177,54 @@ void KameWidget::saveWindowState() {
     }
 }
 
+// A panel's title bar as in Kame Editor: the title on the left, float and close on the right,
+// drawn the same way on every system and in the accent color.
+static QWidget *createDockTitle(QDockWidget *dock) {
+    QWidget *bar = new QWidget(dock);
+    bar->setObjectName("docktitle");
+    bar->setAttribute(Qt::WA_StyledBackground);
+    QHBoxLayout *layout = new QHBoxLayout(bar);
+    layout->setContentsMargins(8, 3, 4, 3);
+    layout->setSpacing(2);
+    QLabel *label = new QLabel(dock->windowTitle());
+    label->setObjectName("docktitle");
+    layout->addWidget(label, 1);
+    auto button = [layout](const QString &tip) {
+        QToolButton *button = new QToolButton();
+        button->setObjectName("dockbutton");
+        button->setToolTip(tip);
+        button->setFocusPolicy(Qt::NoFocus);
+        button->setAutoRaise(true);
+        button->setFixedSize(18, 18);
+        layout->addWidget(button);
+        return button;
+    };
+    QToolButton *floatbutton = button(KameWidget::tr("Float or Dock"));
+    QToolButton *closebutton = button(KameWidget::tr("Close"));
+    QObject::connect(floatbutton, &QToolButton::clicked, dock, [dock]() { dock->setFloating(!dock->isFloating()); });
+    QObject::connect(closebutton, &QToolButton::clicked, dock, &QDockWidget::close);
+    QObject::connect(dock, &QWidget::windowTitleChanged, label, &QLabel::setText);
+    auto showButtons = [dock, floatbutton, closebutton]() {
+        floatbutton->setVisible(dock->features() & QDockWidget::DockWidgetFloatable);
+        closebutton->setVisible(dock->features() & QDockWidget::DockWidgetClosable);
+    };
+    QObject::connect(dock, &QDockWidget::featuresChanged, bar, showButtons);
+    showButtons();
+    Appearance::follow(bar, [floatbutton, closebutton]() {
+        auto tinted = [](const QString &path) {
+            QImage picture = QImage(path).convertToFormat(QImage::Format_ARGB32_Premultiplied);
+            QPainter painter(&picture);
+            painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            painter.fillRect(picture.rect(), Color::MAIN);
+            painter.end();
+            return QIcon(QPixmap::fromImage(picture));
+        };
+        floatbutton->setIcon(tinted(":/resources/dock/floatbutton.png"));
+        closebutton->setIcon(tinted(":/resources/dock/closebutton.png"));
+    });
+    return bar;
+}
+
 EditorPage *KameWidget::addPage(const QString &title, QWidget *contents) {
     EditorPage *page = new EditorPage(contents);
     if (_docked) {
@@ -183,6 +232,8 @@ EditorPage *KameWidget::addPage(const QString &title, QWidget *contents) {
         // The name lets saveState() and restoreState() recognize the panel.
         dock->setObjectName("panel" + QString::number(_docks.size()));
         dock->setWidget(page);
+        page->setFitsContents(true);
+        dock->setTitleBarWidget(createDockTitle(dock));
         dock->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
         connect(dock, &QDockWidget::dockLocationChanged, this, &KameWidget::keepTabTitles);
         connect(dock, &QDockWidget::topLevelChanged, this, &KameWidget::keepTabTitles);
