@@ -1,9 +1,9 @@
 # Changelog
 
-
 ## Unreleased
 
 * New setting Window Layout: "Panels (like Kame Editor)" brings back Kame Editor's window for those who prefer it. The window shows only the console, on a see-through background; About, Theme Info and Audio are docked on its left, Textures and Colors on its right, and Settings opens in a window of its own (Library and Help as well, from the menus). Panels can be moved, stacked, tabbed, pulled out into their own windows or closed, the console buttons open and close them, and the D-pad's left button locks them in place, as in Kame Editor. The arrangement is remembered, and View > Reset Panel Layout restores it. Takes effect after a restart
+
 ## 2.1.4 (Kaiju Editor)
 
 * Pressing Enter in the Themezer search box only searches: it also clicked Sign In / Log Out, signing you in or out
