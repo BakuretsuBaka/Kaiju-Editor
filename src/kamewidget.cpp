@@ -100,6 +100,7 @@ KameWidget::KameWidget(QWidget * parent) : QMainWindow(parent) {
         // the panels docked at its sides. Kaiju's toolbar, tiles and status bar are left out; the
         // menus still hold everything.
         setObjectName("kame");
+        setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
         setAttribute(Qt::WA_TranslucentBackground);
         setAttribute(Qt::WA_StyledBackground);
         preview->setProperty("kame", true);
@@ -1047,6 +1048,40 @@ void KameWidget::checkForUpdates(bool quiet) {
 
 ConsoleWidget *KameWidget::consolewidget() {
     return _consoleWidget;
+}
+
+void KameWidget::mousePressEvent(QMouseEvent *event) {
+    // Kame Editor's window has no frame: it is moved by dragging the console.
+    if (_docked && event->button() == Qt::LeftButton && windowHandle() != nullptr) {
+        windowHandle()->startSystemMove();
+        event->accept();
+        return;
+    }
+    QMainWindow::mousePressEvent(event);
+}
+
+void KameWidget::paintEvent(QPaintEvent *event) {
+    if (!_docked) {
+        QMainWindow::paintEvent(event);
+        return;
+    }
+    // As in Kame Editor: a dimmed backdrop with dashed outlines marking where panels can dock.
+    QPainter p(this);
+    QPen pen;
+    pen.setColor(Color::MAIN);
+    pen.setDashPattern(QVector<qreal>() << 4 << 2);
+    p.setPen(pen);
+    p.setBrush(Qt::transparent);
+    QColor color = Color::BLACK;
+    color.setAlpha(0xC0);
+    p.fillRect(0, 0, width() - 1, height() - 1, color);
+    p.drawRect(0, 0, width() - 1, height() - 1);
+    color = Color::MAIN;
+    color.setAlpha(0xF0);
+    pen.setColor(color);
+    pen.setDashPattern(QVector<qreal>() << 1 << 3);
+    p.setPen(pen);
+    p.drawRect(80, 80, width() - 1 - 160, height() - 1 - 160);
 }
 
 void KameWidget::closeEvent(QCloseEvent *event) {
