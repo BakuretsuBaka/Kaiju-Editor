@@ -28,6 +28,7 @@
 #include "kaiju/webthemes.h"
 #include "kaiju/themezerdialog.h"
 #include "kaiju/updater.h"
+#include "kaiju/discordpresence.h"
 #include "kaiju/extras.h"
 
 static const int HISTORY_LIMIT = 200;
@@ -518,6 +519,15 @@ void KameWidget::createActions() {
     startup->setCheckable(true);
     startup->setChecked(QSettings().value("update/check", true).toBool());
     connect(startup, &QAction::toggled, this, [](bool enabled) { QSettings().setValue("update/check", enabled); });
+    QAction *discord = help->addAction(tr("Show Activity on Discord"));
+    discord->setCheckable(true);
+    discord->setChecked(QSettings().value("discord/presence", true).toBool());
+    _presence = new DiscordPresence(this);
+    connect(discord, &QAction::toggled, this, [this](bool enabled) {
+        QSettings().setValue("discord/presence", enabled);
+        _presence->setEnabled(enabled);
+    });
+    _presence->setEnabled(discord->isChecked());
 
     toolbar->addAction(newAction);
     toolbar->addAction(openAction);
@@ -744,6 +754,9 @@ void KameWidget::updateStatus() {
     bool modified = SourceFile::recentlyModified;
     setWindowModified(modified);
     setWindowFilePath(path);
+    if (_presence != nullptr) {
+        _presence->setTheme(path, modified);
+    }
     _pathStatus->setText((path.isEmpty() ? tr("Untitled theme (not saved)") : QDir::toNativeSeparators(path)) + (modified ? tr("  \u2022 unsaved changes") : QString()));
     _undoAction->setEnabled(!_undoStack.isEmpty());
     _redoAction->setEnabled(!_redoStack.isEmpty());

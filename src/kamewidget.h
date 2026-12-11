@@ -25,6 +25,7 @@
 class LibraryPage;
 class PreviewPanel;
 class Updater;
+class DiscordPresence;
 
 // The single application window: page sidebar, editor page and console preview.
 class KameWidget : public QMainWindow {
@@ -111,6 +112,7 @@ class KameWidget : public QMainWindow {
         AudioWidget *_audioWidget;
         LibraryPage *_libraryPage;
         Updater *_updater;
+        DiscordPresence *_presence = nullptr;
 
         QAction *_undoAction;
         QAction *_redoAction;

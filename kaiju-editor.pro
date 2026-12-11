@@ -33,6 +33,7 @@ HEADERS += src/dock/editorpage.h \
            src/kaiju/extras.h \
            src/kaiju/credits.h \
            src/kaiju/updater.h \
+           src/kaiju/discordpresence.h \
            src/kaiju/themezerdialog.h \
            src/kaiju/imagefit.h \
            src/kaiju/autocolors.h \
@@ -49,6 +50,7 @@ SOURCES += src/dock/editorpage.cpp \
            src/kaiju/extras.cpp \
            src/kaiju/credits.cpp \
            src/kaiju/updater.cpp \
+           src/kaiju/discordpresence.cpp \
            src/kaiju/themezerdialog.cpp \
            src/kaiju/imagefit.cpp \
            src/kaiju/autocolors.cpp \
