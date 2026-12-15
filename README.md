@@ -1,3 +1,5 @@
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-bakubaka-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/bakubaka)
+
 # <img src="resources/icons/icon-64x64.png"> Kaiju Editor
 
 A 3DS HOME Menu theme editor made in Qt. It is a fork of [Kame Editor](https://gitlab.com/beelzy/kame-editor) by beelzy, with a single-window interface and features inspired by [Umami 3DS Theme Editor](https://github.com/BakuretsuBaka/Umami-3DS-Theme-Editor).
