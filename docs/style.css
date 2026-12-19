@@ -59,6 +59,8 @@ h2{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.03em;font-
 .dl a small{color:var(--mute);font-size:.85rem}
 .dl a.rec{border-color:var(--red);box-shadow:0 0 50px -12px rgba(224,52,44,.6)}
 .dl a.rec::after{content:"Recommended for you";position:absolute;top:-11px;right:16px;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;background:var(--red);padding:3px 10px;border-radius:999px;color:#fff;font-weight:700}
+.dl a.rec2{border-color:rgba(224,52,44,.5)}
+.dl a.rec2::after{content:"Check your chip";position:absolute;top:-11px;right:16px;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;background:#2a2a35;border:1px solid var(--red);padding:3px 10px;border-radius:999px;color:#fff;font-weight:700}
 .note{margin-top:22px;color:var(--mute);font-size:.9rem}
 .note a{color:var(--red2);border-bottom:1px solid rgba(255,90,77,.4)}
 footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--mute);font-size:.9rem}
