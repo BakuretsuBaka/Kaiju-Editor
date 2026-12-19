@@ -1,0 +1,22 @@
+(function(){
+  var REPO='BakuretsuBaka/Kaiju-Editor';
+  var ua=navigator.userAgent, plat=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+  var os=/Win/i.test(plat+ua)?'win':/Mac/i.test(plat+ua)?'mac':/Linux|X11/i.test(plat+ua)&&!/Android/i.test(ua)?'linux':'';
+  var rec={win:'win-setup',mac:'mac-arm',linux:'linux-x64'}[os];
+  if(rec){var el=document.querySelector('[data-id="'+rec+'"]');if(el)el.classList.add('rec')}
+  fetch('https://api.github.com/repos/'+REPO+'/releases/latest').then(function(r){return r.json()}).then(function(rel){
+    if(!rel||!rel.assets)return;
+    document.querySelectorAll('[data-asset]').forEach(function(a){
+      var re=new RegExp(a.dataset.asset),m=rel.assets.find(function(x){return re.test(x.name)});
+      if(m)a.href=m.browser_download_url;
+    });
+    document.querySelectorAll('[data-version]').forEach(function(e){e.textContent=rel.tag_name});
+  }).catch(function(){});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(e){io.observe(e)});
+  var f=document.querySelector('.shot .frame');
+  if(f&&matchMedia('(hover:hover)').matches)document.querySelector('.shot').addEventListener('mousemove',function(e){
+    var b=this.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
+    f.style.setProperty('--ry',(x*8)+'deg');f.style.setProperty('--rx',(4-y*6)+'deg');
+  });
+})();
