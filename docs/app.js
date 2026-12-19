@@ -17,6 +17,6 @@
   var f=document.querySelector('.shot .frame');
   if(f&&matchMedia('(hover:hover)').matches)document.querySelector('.shot').addEventListener('mousemove',function(e){
     var b=this.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
-    f.style.setProperty('--ry',(x*8)+'deg');f.style.setProperty('--rx',(4-y*6)+'deg');
+    f.style.setProperty('--ry',(x*5)+'deg');f.style.setProperty('--rx',(-y*4)+'deg');
   });
 })();
