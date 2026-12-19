@@ -1,10 +1,13 @@
 (function(){
   var REPO='BakuretsuBaka/Kaiju-Editor';
+  function get(u){var k='rel:'+u,c;try{c=JSON.parse(sessionStorage.getItem(k)||'null')}catch(e){}
+    if(c&&Date.now()-c.t<6e5)return Promise.resolve(c.d);
+    return fetch(u).then(function(r){return r.json()}).then(function(d){if(d&&d.assets)try{sessionStorage.setItem(k,JSON.stringify({t:Date.now(),d:d}))}catch(e){}return d})}
   var ua=navigator.userAgent, plat=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
   var os=/Win/i.test(plat+ua)?'win':/Mac/i.test(plat+ua)?'mac':/Linux|X11/i.test(plat+ua)&&!/Android/i.test(ua)?'linux':'';
   var rec={win:'win-setup',mac:'mac-arm',linux:'linux-x64'}[os];
   if(rec){var el=document.querySelector('[data-id="'+rec+'"]');if(el)el.classList.add('rec')}
-  fetch('https://api.github.com/repos/'+REPO+'/releases/latest').then(function(r){return r.json()}).then(function(rel){
+  get('https://api.github.com/repos/'+REPO+'/releases/latest').then(function(rel){
     if(!rel||!rel.assets)return;
     document.querySelectorAll('[data-asset]').forEach(function(a){
       var re=new RegExp(a.dataset.asset),m=rel.assets.find(function(x){return re.test(x.name)});
